@@ -17,6 +17,7 @@ func _ready() -> void:
 	_slip.mesh = paper
 	add_child(_slip)
 	_count.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_count.add_to_group(PhotoMode.HIDE_GROUP)
 	_count.no_depth_test = true
 	_count.font_size = 36
 	_count.outline_size = 10

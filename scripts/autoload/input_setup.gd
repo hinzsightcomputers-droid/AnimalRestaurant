@@ -57,6 +57,9 @@ const PAD_BUTTONS := {
 	"phone": JOY_BUTTON_BACK,  # View / Select / Share: the chef's phone (Moober Treats).
 }
 
+const TAB_PREV := "ui_tab_prev"  # LB: the tab before, on screens with tabs (chef looks, collections, the summary's pages).
+const TAB_NEXT := "ui_tab_next"  # RB: the tab after.
+
 var _devices: Dictionary = {}  # player_index -> device name. Lasts across days (this is an autoload).
 # Two players sharing the keyboard (Settings, set from there). Off: nobody joins on
 # the arrow keys, and Player 1 on the keyboard can use WASD + E or the arrows + Enter.
@@ -77,11 +80,16 @@ func _ready() -> void:
 	assign_device(0, "keys_left")
 	_add_pad_button("ui_accept", JOY_BUTTON_A)
 	_add_pad_button("ui_cancel", JOY_BUTTON_B)
+	_add_pad_button(TAB_PREV, JOY_BUTTON_LEFT_SHOULDER)
+	_add_pad_button(TAB_NEXT, JOY_BUTTON_RIGHT_SHOULDER)
 
 
 # Godot's own accept and back actions have no gamepad buttons, so menus (the
-# title, the chef picker, settings) couldn't be used with one: A presses, B backs out.
+# title, the chef picker, settings) couldn't be used with one: A presses, B backs
+# out, and LB / RB go to the tab before or after on screens with tabs.
 func _add_pad_button(action: String, button_index: JoyButton) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
 	for event in InputMap.action_get_events(action):
 		if event is InputEventJoypadButton and event.button_index == button_index:
 			return

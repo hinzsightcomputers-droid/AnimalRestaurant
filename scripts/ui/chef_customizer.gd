@@ -78,6 +78,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and can_cancel:
 		get_viewport().set_input_as_handled()
 		close(false)
+	for step in [[InputSetup.TAB_PREV, -1], [InputSetup.TAB_NEXT, 1]]:  # LB / RB: the page before or after.
+		if event.is_action_pressed(step[0]):
+			get_viewport().set_input_as_handled()
+			var index := wrapi(_pages.find(_page) + step[1], 0, _pages.size())
+			show_page(_pages[index])
+			for tab in _tabs:
+				if tab.text == _page:
+					tab.grab_focus()
 
 
 func close(save: bool) -> void:
@@ -92,6 +100,11 @@ func show_page(page: String) -> void:
 	_page = page
 	for tab in _tabs:
 		tab.set_pressed_no_signal(tab.text == page)
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus != null and _page_box.is_ancestor_of(focus):  # Its button is about to go (e.g. "Next: Body"): a gamepad would be left with nothing picked.
+		for tab in _tabs:
+			if tab.text == page:
+				tab.grab_focus()
 	for child in _page_box.get_children():
 		child.queue_free()
 	_refreshers.clear()

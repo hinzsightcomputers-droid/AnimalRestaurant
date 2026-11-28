@@ -8,12 +8,19 @@
 #         the mouse wheel or Z / X zoom, right-drag to orbit, Shift for faster.
 #         H hides the help line. F12 takes the picture; F10 or Escape goes back
 #         to the game just as it was.
+#   On a gamepad (a Steam Deck has no F keys) photo mode starts from Settings'
+#   "Photo mode" button: left stick moves, right stick turns and tilts, LT / RT
+#   zoom, hold RB for faster, Y hides the help, A takes the picture, B or Start
+#   goes back. The help line shows whichever was touched last.
 extends Node
 
+const HIDE_GROUP := "hide_in_photos"  # 3D words that are really UI (the menu board's nudge, "+$12" pops...): hidden too.
 const PHOTO_KEY := KEY_F10
 const SHOT_KEY := KEY_F12
 const FOLDER := "user://screenshots"
 const HELP := "PHOTO MODE   WASD move   Q/E turn   R/F tilt   wheel or Z/X zoom   right-drag orbit   Shift faster   H hide this   F12 take picture   F10 back"
+const PAD_HELP := "PHOTO MODE   left stick move   right stick turn and tilt   LT/RT zoom   hold RB faster   Y hide this   A take picture   B back"
+const PAD_DEADZONE := 0.2
 const MOVE_SPEED := 4.0     # Meters a second across the floor (times the zoom).
 const TURN_SPEED := 1.6     # Radians a second.
 const ZOOM_STEP := 0.9      # Each wheel notch brings it this much closer.
@@ -40,6 +47,8 @@ var _pitch := 0.0
 var _distance := 6.0
 var _dragging := false
 var _taking := false
+var _pad_axes := {}        # JoyAxis -> value, from the gamepad's own events (so any pad works).
+var _pad_fast := false     # RB held.
 
 
 func _ready() -> void:
@@ -85,7 +94,31 @@ func _input(event: InputEvent) -> void:
 			return
 		if active and key.keycode == KEY_H:
 			_help.visible = not _help.visible
+		if active:
+			_help.text = HELP
 	if not active:
+		return
+	var pad_button := event as InputEventJoypadButton
+	if pad_button != null:
+		_help.text = PAD_HELP
+		if pad_button.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+			_pad_fast = pad_button.pressed
+		elif pad_button.pressed:
+			match pad_button.button_index:
+				JOY_BUTTON_A:
+					take_screenshot()
+				JOY_BUTTON_B, JOY_BUTTON_START:
+					set_active(false)
+				JOY_BUTTON_Y:
+					_help.visible = not _help.visible
+		get_viewport().set_input_as_handled()
+		return
+	var pad_motion := event as InputEventJoypadMotion
+	if pad_motion != null:
+		_pad_axes[pad_motion.axis] = pad_motion.axis_value
+		if absf(pad_motion.axis_value) > 0.5:
+			_help.text = PAD_HELP
+		get_viewport().set_input_as_handled()
 		return
 	var button := event as InputEventMouseButton
 	if button != null:
@@ -107,16 +140,24 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not active or _camera == null or not is_instance_valid(_camera):
 		return
-	var fast := 3.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0
-	var turn := _axis(KEY_E, KEY_Q)
+	var fast := 3.0 if Input.is_key_pressed(KEY_SHIFT) or _pad_fast else 1.0
+	var turn := _axis(KEY_E, KEY_Q) - _stick(JOY_AXIS_RIGHT_X)
 	_yaw += turn * TURN_SPEED * fast * delta
-	_pitch += _axis(KEY_R, KEY_F) * TURN_SPEED * 0.6 * fast * delta
-	_distance *= pow(1.6, _axis(KEY_X, KEY_Z) * fast * delta)
+	_pitch += (_axis(KEY_R, KEY_F) + _stick(JOY_AXIS_RIGHT_Y)) * TURN_SPEED * 0.6 * fast * delta
+	_distance *= pow(1.6, (_axis(KEY_X, KEY_Z) + _stick(JOY_AXIS_TRIGGER_LEFT) - _stick(JOY_AXIS_TRIGGER_RIGHT)) * fast * delta)
 	var move := Vector2(_axis(KEY_D, KEY_A) + _axis(KEY_RIGHT, KEY_LEFT), _axis(KEY_S, KEY_W) + _axis(KEY_DOWN, KEY_UP))
+	var keys_move := move != Vector2.ZERO
+	move += Vector2(_stick(JOY_AXIS_LEFT_X), _stick(JOY_AXIS_LEFT_Y))
 	if move != Vector2.ZERO:
-		var step := move.normalized().rotated(-_yaw) * MOVE_SPEED * fast * delta * clampf(_distance / 6.0, 0.4, 3.0)
+		var step := (move.normalized() if keys_move else move.limit_length(1.0)).rotated(-_yaw) * MOVE_SPEED * fast * delta * clampf(_distance / 6.0, 0.4, 3.0)
 		_pivot += Vector3(step.x, 0.0, step.y)
 	_place()
+
+
+# A gamepad stick or trigger, 0 inside the deadzone.
+func _stick(axis: JoyAxis) -> float:
+	var value: float = _pad_axes.get(axis, 0.0)
+	return 0.0 if absf(value) < PAD_DEADZONE else value
 
 
 func _axis(plus: Key, minus: Key) -> float:
@@ -151,6 +192,8 @@ func set_active(on: bool, keep_view_ui := false, help := true) -> void:
 	active = on
 	_help.visible = on and help
 	_dragging = false
+	_pad_axes.clear()
+	_pad_fast = false
 	if on:
 		_was_paused = get_tree().paused
 		get_tree().paused = true
@@ -186,7 +229,7 @@ func _hide_ui(keep_view_ui := false) -> void:
 
 
 func _is_overlay(node: Node) -> bool:
-	if node is WaitIcon:
+	if node is WaitIcon or node.is_in_group(HIDE_GROUP):
 		return true
 	if node is Label3D:
 		if _script_is(node, "interact_prompt.gd"):

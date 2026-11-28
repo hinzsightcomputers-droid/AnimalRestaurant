@@ -212,6 +212,7 @@ func _build_stand() -> void:
 	visual.add_child(ledge)
 	_nudge = Label3D.new()
 	_nudge.text = "Write the menu!"
+	_nudge.add_to_group(PhotoMode.HIDE_GROUP)
 	_nudge.font = load("res://assets/fonts/Fredoka.ttf")
 	_nudge.font_size = 64
 	_nudge.pixel_size = 0.004

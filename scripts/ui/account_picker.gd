@@ -39,6 +39,12 @@ func _ready() -> void:
 	name_edit.text_submitted.connect(func(_text): _create_new())
 	new_button.pressed.connect(_create_new)
 	_build_letters()
+	var pad_hint := Label.new()
+	pad_hint.text = RestaurantSetup.PAD_KEYS_HINT
+	pad_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pad_hint.add_theme_font_size_override("font_size", 15)
+	pad_hint.add_theme_color_override("font_color", RestaurantSetup.TEXT_COLOR)
+	letters.add_sibling(pad_hint)
 	player_manager.player_joined.connect(_on_player_joined)
 	# Players spawned before we were ready (e.g. Player 1 on startup).
 	for player_index in InputSetup.active_players():
@@ -100,6 +106,23 @@ func _show_next() -> void:
 # Space types a space instead of pressing the focused letter button).
 func _input(event: InputEvent) -> void:
 	if not visible or name_edit.has_focus():
+		return
+	var pad := event as InputEventJoypadButton  # Gamepad shortcuts for the letters.
+	if pad != null and pad.pressed:
+		match pad.button_index:
+			JOY_BUTTON_B:
+				if name_edit.text.is_empty():
+					return
+				_delete_letter()
+			JOY_BUTTON_X:
+				_type(" ")
+			JOY_BUTTON_START:
+				if name_edit.text.strip_edges().is_empty() and not Accounts.available().is_empty():
+					return  # Nothing typed: Start isn't a new chef by mistake.
+				_create_new()
+			_:
+				return
+		get_viewport().set_input_as_handled()
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed:

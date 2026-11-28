@@ -135,9 +135,16 @@ func _build() -> void:
 	_mark(shared_keys, _row_label(grid, "Keyboard"))
 	grid.add_child(shared_keys)
 	_label(grid, "", 18, TEXT)
-	_row_label(grid, "Photos")
-	_label(grid, "F12 screenshot, F10 photo mode (frozen, no UI, free camera)", 18, TEXT)
-	_label(grid, "", 18, TEXT)
+	var photo := Button.new()  # (A gamepad has no F10: this is its way in.)
+	photo.text = "Photo mode"
+	photo.tooltip_text = "The game freezes, the UI hides and the camera is free. Keys: F10 photo mode, F12 screenshot."
+	photo.add_theme_font_size_override("font_size", 20)
+	photo.pressed.connect(func():
+		close()
+		PhotoMode.set_active(true))
+	_mark(photo, _row_label(grid, "Photos"))
+	grid.add_child(photo)
+	_label(grid, "Keys: F10, F12", 18, TEXT)
 	_heading(grid, "Screen and world")
 	var hybrid := CheckButton.new()
 	hybrid.text = "Hybrid camera with two players"

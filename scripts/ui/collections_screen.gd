@@ -71,6 +71,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		close()
 		return
+	if event.is_action_pressed(InputSetup.TAB_PREV) or event.is_action_pressed(InputSetup.TAB_NEXT):  # LB / RB: the other log.
+		get_viewport().set_input_as_handled()
+		_show_tab(Tab.FORAGE if _tab == Tab.FISH else Tab.FISH)
+		(_fish_button if _tab == Tab.FISH else _forage_button).grab_focus()
+		return
 	for player_index in InputSetup.MAX_PLAYERS:
 		if event.is_action_pressed(InputSetup.action_name(player_index, "interact")):
 			get_viewport().set_input_as_handled()

@@ -20,6 +20,7 @@ const DELETE_KEY := "Del"
 # (No sky blue: that's the chef's own name in the dialogue box.)
 const COLORS := ["#d1453b", "#e0780f", "#c99a06", "#3f8a3a", "#1f8f8a", "#3a5bc7", "#8a4fc4", "#d14f8f"]
 const TEXT_COLOR := Color("#502312")
+const PAD_KEYS_HINT := "Gamepad: B deletes, X adds a space, Start is done"
 
 var _name_edit := LineEdit.new()
 var _letters := GridContainer.new()
@@ -73,6 +74,7 @@ func _ready() -> void:
 		button.pressed.connect(_on_letter_pressed.bind(key))
 		_letters.add_child(button)
 	column.add_child(_letters)
+	column.add_child(_label(PAD_KEYS_HINT, 15))
 
 	var difficulty_row := HBoxContainer.new()
 	difficulty_row.add_theme_constant_override("separation", 10)
@@ -131,6 +133,19 @@ func _ready() -> void:
 # letter keys type instead of pressing buttons).
 func _input(event: InputEvent) -> void:
 	if _name_edit.has_focus():
+		return
+	var pad := event as InputEventJoypadButton  # Gamepad shortcuts, so typing isn't all hunting for keys.
+	if pad != null and pad.pressed:
+		match pad.button_index:
+			JOY_BUTTON_B:
+				_delete_letter()
+			JOY_BUTTON_X:
+				_type(" ")
+			JOY_BUTTON_START:
+				_finish()
+			_:
+				return
+		get_viewport().set_input_as_handled()
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed:

@@ -9,6 +9,7 @@ const SECONDS := 1.8
 
 static func pop(parent: Node, at: Vector3, text: String, color: Color, font_size := 44) -> Label3D:
 	var label := Label3D.new()
+	label.add_to_group(PhotoMode.HIDE_GROUP)
 	label.text = text
 	label.font_size = font_size
 	label.outline_size = 12

@@ -82,6 +82,26 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
+	if event.is_action_pressed("ui_cancel"):  # Back (Escape, B): out of a page, or closed if it's only being looked at again.
+		if _page != Page.SUMMARY:
+			get_viewport().set_input_as_handled()
+			var opener: Button = {Page.FRIENDS: friends_button, Page.SHOP: shop_button, Page.RATING: _rating_button}[_page]
+			_toggle_page(_page)
+			opener.grab_focus()
+		elif _from_host_stand and not next_button.disabled and not DayCycle.is_new_day_waiting():
+			get_viewport().set_input_as_handled()
+			_on_next_pressed()
+		return
+	for step in [[InputSetup.TAB_PREV, -1], [InputSetup.TAB_NEXT, 1]]:  # LB / RB: the page before or after (summary, friends, shop, rating).
+		if event.is_action_pressed(step[0]):
+			get_viewport().set_input_as_handled()
+			var pages := [Page.SUMMARY, Page.FRIENDS, Page.SHOP, Page.RATING]
+			_page = pages[wrapi(pages.find(_page) + step[1], 0, pages.size())]
+			_refresh_page()
+			var button: Button = {Page.SUMMARY: next_button, Page.FRIENDS: friends_button, Page.SHOP: shop_button, Page.RATING: _rating_button}[_page]
+			if _page != Page.SHOP and not button.disabled:  # (The shop puts focus on what's to buy.)
+				button.grab_focus()
+			return
 	for player_index in InputSetup.MAX_PLAYERS:
 		if event.is_action_pressed(InputSetup.action_name(player_index, "interact")):
 			get_viewport().set_input_as_handled()
