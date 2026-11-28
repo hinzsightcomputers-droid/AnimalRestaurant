@@ -189,6 +189,7 @@ func _build() -> void:
 	_switch_row(grid, "Display", "Fullscreen", "fullscreen", "On: the whole screen. Off: a window.")
 	_switch_row(grid, "VSync", "Match the screen's refresh", "vsync", "On: smooth, no tearing. Off: can feel snappier on some screens.")
 	_choice_row(grid, "Frame rate cap", "max_fps", Settings.FPS_CHOICES, func(v): return "No cap" if int(v) == 0 else "%d fps" % int(v))
+	_choice_row(grid, "Effects", "effects", Settings.EFFECTS, func(v): return "Full" if int(v) == Settings.FULL else "Light (faster)")
 	_choice_row(grid, "3D sharpness", "render_scale", Settings.RENDER_SCALES, func(v): return "%d%%%s" % [roundi(float(v) * 100.0), "" if float(v) >= 1.0 else " (faster)"])
 
 	_heading(grid, "Accessibility")

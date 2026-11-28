@@ -41,11 +41,11 @@ func _physics_process(_delta: float) -> void:
 		var interactable := node as Interactable
 		if interactable == null or not interactable.enabled:
 			continue
-		if interactable.prompt_for(_player_index()).is_empty():
-			continue  # Nothing this player can do there right now.
 		var distance := _flat_distance(global_position, interactable.global_position)
 		if distance > interactable.radius:
-			continue
+			continue  # (Checked before the prompt: working that out is the costly part, and most are out of reach.)
+		if interactable.prompt_for(_player_index()).is_empty():
+			continue  # Nothing this player can do there right now.
 		var better_priority := best == null or interactable.priority > best.priority
 		var same_priority_but_closer := best != null and interactable.priority == best.priority and distance < best_distance
 		if better_priority or same_priority_but_closer:

@@ -33,6 +33,14 @@ var fullscreen := false
 var vsync := true
 var max_fps := 0              # 0: no cap.
 var render_scale := 1.0       # How sharp the 3D is drawn (lower runs faster on a slow PC); the UI stays sharp.
+# Effects: FULL, or LIGHT for a slow GPU (no ambient occlusion or glow, simpler
+# far-off trees): about a third less GPU time on the Intel UHD laptop chip.
+# Picked by itself the first time on built-in graphics (a laptop chip, a Steam Deck).
+var effects := FULL
+const FULL := 1
+const LIGHT := 0
+const EFFECTS := [FULL, LIGHT]
+const LIGHT_LOD_THRESHOLD := 4.0  # Pixels of error allowed before a mesh's simpler LOD is used (Godot's default is 1).
 # Accessibility.
 var text_size := 1.0          # Times the usual size of the dialogue boxes, popups and HUD.
 var text_speed := 1.0         # How fast dialogue types out; INSTANT_TEXT shows each line at once.
@@ -51,7 +59,10 @@ func _ready() -> void:
 	cursor_speed_range = Vector2(float(range_list[0]), float(range_list[1]))
 	_apply_values(data.get("defaults", {}))
 	if not ReelSandbox.active():  # A reel always sounds the same: the defaults.
-		_apply_values(_read_json(PATH))
+		var saved := _read_json(PATH)
+		if not saved.has("effects"):  # Never chosen: light on built-in graphics.
+			effects = LIGHT if built_in_graphics() else FULL
+		_apply_values(saved)
 	for bus in [MUSIC_BUS, SFX_BUS]:
 		if AudioServer.get_bus_index(bus) < 0:
 			AudioServer.add_bus()
@@ -78,9 +89,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		SettingsScreen.open(get_tree())
 
 
+# A laptop's or handheld's built-in graphics (Intel UHD / Iris, AMD's
+# "Radeon Graphics", a Steam Deck), not a graphics card. Direct3D 12 calls the
+# Intel UHD chip discrete, so the name is checked too.
+static func built_in_graphics() -> bool:
+	if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
+		return true
+	var gpu := RenderingServer.get_video_adapter_name().to_lower()
+	if "intel" in gpu and not "arc" in gpu:
+		return true
+	return gpu.contains("radeon(tm) graphics") or gpu.contains("radeon graphics") or gpu.contains("vega") or gpu.contains("custom gpu") or gpu.contains("van gogh")
+
+
 # Sounds play on the SFX bus, unless they asked for another (Music's are on Music).
 func _on_node_added(node: Node) -> void:
 	MenuTheme.watch(node)
+	MeshDetail.watch(node)  # Code-built balls and rings at a sensible detail.
+	if node is WorldEnvironment or node is SubViewport:
+		_apply_effects.call_deferred(node)
 	if node is SubViewport and render_scale < 1.0:
 		_scale_viewport.call_deferred(node)
 	if node is AudioStreamPlayer or node is AudioStreamPlayer2D or node is AudioStreamPlayer3D:
@@ -101,6 +127,28 @@ func _apply_graphics() -> void:
 	get_tree().root.scaling_3d_scale = render_scale
 	for viewport in get_tree().root.find_children("*", "SubViewport", true, false):
 		_scale_viewport(viewport)
+	_apply_all_effects()
+
+
+# Effects on every environment and view there is (new ones get them as they come).
+func _apply_all_effects() -> void:
+	_apply_effects(get_tree().root)
+	for node in get_tree().root.find_children("*", "WorldEnvironment", true, false) + get_tree().root.find_children("*", "SubViewport", true, false):
+		_apply_effects(node)
+
+
+func _apply_effects(node: Node) -> void:
+	if not is_instance_valid(node):
+		return
+	if node is Viewport:
+		node.mesh_lod_threshold = LIGHT_LOD_THRESHOLD if effects == LIGHT else 1.0
+	elif node is WorldEnvironment and node.environment != null:
+		var environment: Environment = node.environment
+		if not environment.has_meta(&"designed_ssao"):  # What it was made with, to go back to.
+			environment.set_meta(&"designed_ssao", environment.ssao_enabled)
+			environment.set_meta(&"designed_glow", environment.glow_enabled)
+		environment.ssao_enabled = bool(environment.get_meta(&"designed_ssao")) and effects == FULL
+		environment.glow_enabled = bool(environment.get_meta(&"designed_glow")) and effects == FULL
 
 
 # Each player's view is a SubViewport of its own: drawn at the same sharpness.
@@ -131,7 +179,7 @@ func save() -> void:
 		"guide_always": guide_always,
 		"two_on_keyboard": two_on_keyboard,
 		"save_slot": save_slot,
-		"fullscreen": fullscreen, "vsync": vsync, "max_fps": max_fps, "render_scale": render_scale,
+		"fullscreen": fullscreen, "vsync": vsync, "max_fps": max_fps, "render_scale": render_scale, "effects": effects,
 		"text_size": text_size, "text_speed": text_speed, "auto_advance": auto_advance,
 	}, "\t"))
 
@@ -150,6 +198,7 @@ func _apply_values(values: Dictionary) -> void:
 	vsync = bool(values.get("vsync", vsync))
 	max_fps = int(values.get("max_fps", max_fps))
 	render_scale = clampf(float(values.get("render_scale", render_scale)), 0.5, 1.0)
+	effects = LIGHT if int(values.get("effects", effects)) == LIGHT else FULL
 	text_size = clampf(float(values.get("text_size", text_size)), 1.0, 1.3)
 	text_speed = clampf(float(values.get("text_speed", text_speed)), 0.6, INSTANT_TEXT)
 	auto_advance = bool(values.get("auto_advance", auto_advance))

@@ -20,6 +20,9 @@ static func merge(at: Node3D, cast_shadow := true) -> MeshInstance3D:
 		while up != at:
 			place = (up as Node3D).transform * place
 			up = up.get_parent()
+		var scale := place.basis.get_scale()
+		var box := shape.mesh.get_aabb()
+		MeshDetail.trim(shape.mesh, maxf(box.size.x * absf(scale.x), maxf(box.size.y * absf(scale.y), box.size.z * absf(scale.z))))
 		for surface in shape.mesh.get_surface_count():
 			var paint: Material = shape.material_override
 			if paint == null:

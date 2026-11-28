@@ -23,7 +23,9 @@ func _ready() -> void:
 		await get_tree().create_timer(0.5).timeout
 	await _pick_accounts()
 	await get_tree().create_timer(2.0).timeout
-	print("window ", DisplayServer.window_get_size(), " gpu ", RenderingServer.get_video_adapter_name(), " / ", RenderingServer.get_rendering_device().get_device_name() if RenderingServer.get_rendering_device() != null else "?")
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # Again: Settings puts the player's own back once the window's up.
+	Engine.max_fps = 0
+	print("window ", DisplayServer.window_get_size(), " gpu ", RenderingServer.get_video_adapter_name(), " (type %d)  effects %s  ssao %s" % [RenderingServer.get_video_adapter_type(), "full" if Settings.effects == Settings.FULL else "light", _find(main, func(n): return n is WorldEnvironment)[0].environment.ssao_enabled])
 	var pm: PlayerManager = _find(main, func(n): return n is PlayerManager)[0]
 	for count in [1, 2, 3, 4]:
 		while InputSetup.active_players().size() < count:
@@ -49,6 +51,20 @@ func _measure(label: String, seconds: float) -> void:
 	var times := []
 	var draws := []
 	var prims := []
+	var cpu := []   # The game's own scripts and physics, ms a frame.
+	var gpu := []   # The players' views on the GPU, ms a frame (all of them together).
+	var clock_first: Node = preload("res://tools/frame_clock.gd").new()
+	clock_first.process_priority = -1000000
+	clock_first.process_physics_priority = -1000000
+	var clock_last: Node = preload("res://tools/frame_clock.gd").new()
+	clock_last.process_priority = 1000000
+	clock_last.process_physics_priority = 1000000
+	clock_last.first = clock_first
+	add_child(clock_first)
+	add_child(clock_last)
+	var views := _find(main, func(n): return n is SubViewport and n.size.x > 0)
+	for v in views:
+		RenderingServer.viewport_set_measure_render_time(v.get_viewport_rid(), true)
 	var start := Time.get_ticks_usec()
 	var last := start
 	while Time.get_ticks_usec() - start < seconds * 1000000.0:
@@ -58,6 +74,14 @@ func _measure(label: String, seconds: float) -> void:
 		last = now
 		draws.append(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 		prims.append(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
+		var render_cpu := RenderingServer.get_frame_setup_time_cpu()
+		for v in views:
+			render_cpu += RenderingServer.viewport_get_measured_render_time_cpu(v.get_viewport_rid())
+		cpu.append([clock_last.spent, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, render_cpu, clock_last.physics_spent])
+		var g := 0.0
+		for v in views:
+			g += RenderingServer.viewport_get_measured_render_time_gpu(v.get_viewport_rid())
+		gpu.append(g)
 	times.sort()
 	var avg := 0.0
 	for t in times:
@@ -68,8 +92,15 @@ func _measure(label: String, seconds: float) -> void:
 	for t in worst:
 		low += t
 	low /= maxf(worst.size(), 1)
-	print("PERF %-10s avg %.1f fps (%.2f ms)  1%% low %.1f fps  worst %.1f ms  draw calls %d  triangles %dk  customers %d" % [
-		label, 1000.0 / avg, avg, 1000.0 / low, times.back(), _avg(draws), _avg(prims) / 1000,
+	clock_first.queue_free()
+	clock_last.queue_free()
+	var parts := [0.0, 0.0, 0.0, 0.0]
+	for c in cpu:
+		for i in 4:
+			parts[i] += c[i] / maxf(cpu.size(), 1)
+	print("PERF %-10s CPU: scripts' _process %.2f ms  physics (Godot's figure) %.2f ms, of it scripts' _physics_process %.2f ms  drawing %.2f ms" % [label, parts[0], parts[1], parts[3], parts[2]])
+	print("PERF %-10s avg %.1f fps (%.2f ms)  1%% low %.1f fps  worst %.1f ms  views on GPU %.1f ms  draw calls %d  triangles %dk  customers %d" % [
+		label, 1000.0 / avg, avg, 1000.0 / low, times.back(), _avg(gpu), _avg(draws), _avg(prims) / 1000,
 		get_tree().get_nodes_in_group("customers").size() if get_tree().has_group("customers") else _find(main, func(n): return n is Customer).size()])
 
 

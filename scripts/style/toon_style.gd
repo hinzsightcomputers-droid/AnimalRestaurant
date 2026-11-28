@@ -362,8 +362,8 @@ func _switch() -> void:
 			_tune(material, enabled)
 	var environment := world_environment.environment if world_environment != null else null
 	if environment != null:
-		environment.glow_enabled = enabled
-		environment.ssao_enabled = enabled
+		environment.glow_enabled = enabled and Settings.effects == Settings.FULL  # (Light effects keep them off.)
+		environment.ssao_enabled = enabled and Settings.effects == Settings.FULL
 		environment.adjustment_enabled = enabled
 	for lamp in get_tree().get_nodes_in_group(lamps_group):
 		lamp.visible = enabled

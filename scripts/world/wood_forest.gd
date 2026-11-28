@@ -37,7 +37,7 @@ extends Node3D
 		seed_value = value
 		_rebuild()
 
-const CHUNK := 48.0  # Meters: each batch covers one square this size, so ones out of view are skipped.
+const CHUNK := 16.0  # Meters: each batch covers one square this size, so ones out of view are skipped, and far ones use the models' simpler LODs (picked per batch).
 
 const TREES := [["wood_tree_pine", 4.0], ["wood_tree_oak", 3.0], ["wood_tree_birch", 2.0], ["wood_tree_fruit", 0.6]]
 const SMALL := [["wood_bush_round", 3.0], ["wood_fern", 3.0], ["wood_bush_berry", 1.2], ["wood_rock_big", 1.0],
