@@ -18,7 +18,7 @@ const RESULT_SHOW_TIME := 0.5
 @export var start_plates := 10
 @export var bins := 2
 @export var rack_slots := 14              # How many plates the rack shows (it holds any number).
-@export var bin_spot := Vector3(-1.325, COUNTER_TOP, 0.0)  # Where spare bins stack (clear of the one being washed).
+@export var bin_spot := Vector3(-0.775, COUNTER_TOP, 0.0)  # Where spare bins stack (clear of the one being washed).
 @export var rack_spot := Vector3(0.8, COUNTER_TOP, -0.05)   # The middle of the rack.
 @export var rack_width := 0.34            # From the first slot to the last (plates never overlap: they're PLATE_THICK).
 @export_group("Close-up")

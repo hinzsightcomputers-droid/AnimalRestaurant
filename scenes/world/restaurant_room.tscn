@@ -507,12 +507,12 @@ script = ExtResource("cz_cozy_prop")
 kind = "herb_bundles"
 
 [node name="SpiceRack" type="Node3D" parent="Kitchen/Cozy"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1, 1.5, -8.3)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1, 1.45, -9.4)
 script = ExtResource("cz_cozy_prop")
 kind = "spice_rack"
 
 [node name="UtensilRail" type="Node3D" parent="Kitchen/Cozy"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1, 2.1, -9.7)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1, 2.2, -9.4)
 script = ExtResource("cz_cozy_prop")
 kind = "utensil_rail"
 

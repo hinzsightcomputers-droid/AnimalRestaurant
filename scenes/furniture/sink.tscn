@@ -17,7 +17,7 @@ yaw_degrees = 0.0
 duration = 0.5
 
 [sub_resource type="BoxShape3D" id="Shape_sink"]
-size = Vector3(2.65, 0.9, 0.76)
+size = Vector3(2.1, 0.9, 0.76)
 
 [node name="Sink" type="StaticBody3D"]
 script = ExtResource("1_sink")
@@ -29,12 +29,6 @@ closeup_zoom = SubResource("Zoom_closeup")
 [node name="Visual" type="Node3D" parent="."]
 
 [node name="BinCounter" type="Node3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.325, 0, 0)
-script = ExtResource("rp_room_panel")
-kind = 2
-size = Vector3(0.55, 0.9, 0.76)
-
-[node name="LeftCounter" type="Node3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.775, 0, 0)
 script = ExtResource("rp_room_panel")
 kind = 2
@@ -58,11 +52,11 @@ kind = 2
 size = Vector3(0.55, 0.9, 0.76)
 
 [node name="Collision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.275, 0.45, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("Shape_sink")
 
 [node name="Interactable" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, 0.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0, 0.75)
 script = ExtResource("2_interactable")
 prompt = "Take dish bin"
 radius = 1.5

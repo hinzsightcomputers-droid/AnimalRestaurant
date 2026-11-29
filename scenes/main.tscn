@@ -123,7 +123,7 @@ order_board = NodePath("../../OrderBoard")
 view_manager = NodePath("../../Views")
 
 [node name="Freezer" parent="Furniture" unique_id=6222894 node_paths=PackedStringArray("order_board") instance=ExtResource("15_freezer")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.6, 0, -8.45)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.4, 0, -7.7)
 order_board = NodePath("../../OrderBoard")
 
 [node name="ChoppingBoard" parent="Furniture" unique_id=827735368 node_paths=PackedStringArray("view_manager") instance=ExtResource("17_board")]
@@ -140,7 +140,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 0, -10.85)
 view_manager = NodePath("../../Views")
 
 [node name="OvenSlot2" type="Node3D" parent="Furniture"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.4, 0, -8.05)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.4, 0, -9.25)
 script = ExtResource("33_slot")
 upgrade_id = "second_oven"
 counter_size = Vector3(1.8, 0.9, 0.8)
@@ -150,7 +150,7 @@ order_board = NodePath("../../../OrderBoard")
 view_manager = NodePath("../../../Views")
 
 [node name="StoveSlot3" type="Node3D" parent="Furniture"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.4, 0, -9.7)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.6, 0, -8.25)
 script = ExtResource("33_slot")
 upgrade_id = "third_stove"
 
@@ -159,7 +159,7 @@ order_board = NodePath("../../../OrderBoard")
 view_manager = NodePath("../../../Views")
 
 [node name="BoardSlot3" type="Node3D" parent="Furniture"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.6, 0, -9.75)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.6, 0, -9.85)
 script = ExtResource("33_slot")
 upgrade_id = "third_board"
 counter_size = Vector3(1.26, 0.9, 0.76)
