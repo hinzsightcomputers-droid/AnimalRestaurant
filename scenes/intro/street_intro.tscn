@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" path="res://design/woodland/textures/mossy_cobbles.png" id="wt_cobbles"]
 [ext_resource type="Script" path="res://scripts/intro/street_intro.gd" id="1_intro"]
 [ext_resource type="Script" path="res://scripts/player/chef_model.gd" id="c1_chef"]
-[ext_resource type="Texture2D" path="res://assets/dinner_time_logo.png" id="2_logo"]
+[ext_resource type="Texture2D" path="res://assets/main_logo.png" id="2_logo"]
 [ext_resource type="Script" path="res://scripts/world/model_grid.gd" id="m0_model_gridgd"]
 [ext_resource type="Script" path="res://scripts/world/model_fit.gd" id="m3_model_fitgd"]
 
