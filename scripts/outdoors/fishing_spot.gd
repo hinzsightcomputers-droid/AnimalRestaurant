@@ -24,6 +24,8 @@ const HOLD_UP := Vector3(0.0, 0.78, 0.42)       # Where the fish is held: in bot
 var session: CookSession = null
 var _fisher: Player = null
 var _interactable := Interactable.new()
+var interactable: Interactable:  # (For the Guide.)
+	get: return _interactable
 var _line: Node3D = null
 var _zoom := CameraZoomSettings.new()
 
@@ -118,6 +120,7 @@ func _on_finished(_quality: float) -> void:
 	_fisher.release_camera_focus()
 	_fisher.hide_from_own_view(false)
 	_fisher.ignore_interact_until_released()
+	GameEvents.done("fish", _fisher.player_index)
 	_fisher = null
 
 

@@ -53,6 +53,8 @@
 		"hint_font_size": 24,
 		"lesson_done_title": "Tutorial complete!",
 		"lesson_done": "Now on to the rest of the customers! You know the way now, so you're on your own from here.",
+		"evening_done_title": "Your first evening",
+		"evening_done": "The rest of the night is yours: fish, forage, decorate from the shop, or change your look at the wardrobe. A new restaurant day starts at 5 AM.",
 		"meanwhile": "{job} (then back to {name})",
 		"hints": {
 			"open_up": "Open up for the day at the host stand",
@@ -86,7 +88,10 @@
 			"wait_drink": "{name}'s drink is on its way",
 			"wait_food": "{name}'s {dish} is on its way",
 			"wait_eating": "{name} is eating. Have a chat, or wait for the bill",
-			"wait_bill": "{name}'s bill is on its way"
+			"wait_bill": "{name}'s bill is on its way",
+			"evening_shop": "Spend today's money: the shop is at the host stand",
+			"evening_fish": "Out the back door: try fishing at the pond",
+			"evening_forage": "Something's growing outside: pick it up"
 		}
 	},
 	"dash_tip": "Tap {button} to dash (and bump a friend out of the way!), or hold it to run.",

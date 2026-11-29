@@ -13,6 +13,8 @@ const CHECK_EVERY := 1.0
 
 var spot_index := 0
 var _interactable := Interactable.new()
+var interactable: Interactable:  # (For the Guide.)
+	get: return _interactable
 var _shown_id := ""
 var _model: Node3D = null
 var _glow: MeshInstance3D
@@ -72,6 +74,7 @@ func _on_interacted(player_index: int) -> void:
 	if item.is_empty():
 		_refresh()
 		return
+	GameEvents.done("forage", player_index)
 	# It hops up toward the chef and shrinks away.
 	var picked := _model
 	_model = null

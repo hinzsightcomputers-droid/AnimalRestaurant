@@ -117,6 +117,10 @@ var hidden_secret: Dictionary = {}
 var house_day: Dictionary = {}
 var guided: Array = []  # Account ids done with the Guide's arrow (after their first customer, or a whole shift); it's only shown to new chefs.
 var guide_old_save := false  # Loaded from before the guide: the Guide counts everyone already here as shown.
+# The first evening's walk-through (Guide): account id -> the after-hours things
+# they've done ("shop", "fish", "forage"), with "all" once it's over for them.
+var evening_learned: Dictionary = {}
+var evening_old_save := false  # Loaded from before it: everyone already here counts as shown.
 # The star rating (see Rating): the stars earned, the average satisfaction of
 # each recent day open (oldest first), the day the critic last came, whether
 # they've earned a star that's given out at closing, and the restaurant day the
@@ -200,6 +204,19 @@ func begin_day() -> void:
 	LineBag.reset()
 	town_news = Townsfolk.rotate(day_number)
 	replan_today()
+
+
+# They did one of the evening walk-through's things (see Guide), or "all".
+func learn_evening(account_id: String, what: String) -> void:
+	if account_id.is_empty():
+		return
+	var done: Array = evening_learned.get_or_add(account_id, [])
+	if not what in done:
+		done.append(what)
+
+
+func knows_evening(account_id: String, what := "all") -> bool:
+	return what in evening_learned.get(account_id, [])
 
 
 func mark_guided(account_id: String) -> void:
@@ -435,6 +452,7 @@ func to_save_data() -> Dictionary:
 		"phone_unlocked": phone_unlocked,
 		"night_calls_total": night_calls_total,
 		"guided": guided,
+		"evening_learned": evening_learned,
 		"night_calls_used": night_calls_used,
 		"menu_written_meal": menu_written_meal,
 		"birthdays": birthdays,
@@ -506,6 +524,8 @@ func apply_save_data(data: Dictionary) -> void:
 	night_calls_total = int(data.get("night_calls_total", 0))
 	guided = data.get("guided", [])
 	guide_old_save = not data.has("guided") and day_number > 1
+	evening_learned = data.get("evening_learned", {}) if data.get("evening_learned", {}) is Dictionary else {}
+	evening_old_save = not data.has("evening_learned") and day_number > 1
 	night_calls_used = int(data.get("night_calls_used", 0))
 	birthdays = data.get("birthdays", {}) if data.get("birthdays", {}) is Dictionary else {}
 	hemisphere = "south" if data.get("hemisphere", "north") == "south" else "north"

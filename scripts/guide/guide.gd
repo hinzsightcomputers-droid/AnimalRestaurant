@@ -8,21 +8,25 @@
 # Who's guided: a new chef (any account until it has finished its first
 # customer, or worked a shift), or everyone with the "Guide arrow" setting on.
 # A new chef's first customer is followed through their whole visit, from the
-# host stand to a clean table, and then the arrow's done (see _follow_lesson). Text and sizes in
-# data/service.json "guide".
+# host stand to a clean table, and then the arrow's done (see _follow_lesson).
+# Their first evening after hours, it shows them round once more: the shop,
+# fishing at the pond, picking up something growing (see _evening_step). Text
+# and sizes in data/service.json "guide".
 class_name Guide
 extends Node3D
 
 const CELL := 0.25                    # The walking grid's squares (meters).
-const AREA := Rect2(-8.0, -12.0, 16.0, 19.0)  # The building, x/z, with a margin.
+const AREA := Rect2(-15.0, -20.0, 31.0, 27.0)  # The building and the back garden (pond, forage spots), x/z.
 const BODY_RADIUS := 0.3              # Room a chef needs to walk through.
 const BODY_BOTTOM := 0.15             # ...from this far off the floor...
 const BODY_TOP := 1.4                 # ...up to here.
 const GRID_SECONDS := 20.0            # How often the walking grid is redone (it only changes if furniture does).
+const GRID_COLUMNS_A_FRAME := 12      # ...a few columns of squares each frame (the whole grid at once is ~19 ms).
 const ROUTE_SECONDS := 0.25           # How often each route is redone.
 const LOOK_AHEAD := 0.9               # The arrow points at the route this far along.
 const ON_TOP := 0.3                   # Closer than this to the step counts as there, whatever's showing.
 const CUSTOMER_CELLS := 2               # Squares either side of a standing customer that are in the way.
+const EVENING_STEPS := ["shop", "fish", "forage"]  # The first evening's walk-through, in order (GameState.evening_learned).
 
 @export var customer_manager: CustomerManager
 @export var delivery_manager: DeliveryManager
@@ -31,12 +35,15 @@ const CUSTOMER_CELLS := 2               # Squares either side of a standing cust
 @export var view_manager: ViewManager
 
 var _grid := AStarGrid2D.new()
+var _next_grid: AStarGrid2D = null  # Being built, a few columns a frame; replaces _grid when done.
+var _next_column := 0
 var _grid_left := 0.0
 var _arrows := {}   # player_index -> GuideArrow
 var _routes := {}   # player_index -> { target, left, points }
 var _found := {}    # Furniture type -> the nodes of it (see _all).
 var _lessons := {}  # player_index -> their first customer: { customer, table, done? } (see _follow_lesson).
 var steps := {}     # player_index -> their step this frame (see next_step), for anyone curious.
+var _evening_cheer := {}  # player_index -> true: their evening walk-through just ended, the box is still to show.
 
 
 func _ready() -> void:
@@ -45,6 +52,11 @@ func _ready() -> void:
 		for account in Accounts.accounts:
 			GameState.mark_guided(account["id"])
 		GameState.guide_old_save = false
+	if GameState.evening_old_save:
+		for account in Accounts.accounts:
+			GameState.learn_evening(account["id"], "all")
+		GameState.evening_old_save = false
+	GameEvents.did.connect(_on_did)
 
 
 static func settings() -> Dictionary:
@@ -60,18 +72,33 @@ func _process(delta: float) -> void:
 	var serving := DayCycle.is_open() or DayCycle.is_closing() or DayCycle.is_night() or DayCycle.is_new_day_waiting()
 	var players: Array = get_tree().get_nodes_in_group(Player.GROUP).filter(func(p): return p is Player)
 	players.sort_custom(func(a, b): return a.player_index < b.player_index)
-	if serving and players.any(func(p): return guides(p.player_index)):
+	var evening := is_evening()
+	if (serving and players.any(func(p): return guides(p.player_index))) or (evening and players.any(func(p): return new_to_evening(p.player_index))):
 		_grid_left -= delta
 		if _grid_left <= 0.0:
 			_grid_left = GRID_SECONDS
-			_build_grid(players)
+			_next_grid = _new_grid()
+			_next_column = 0
+		if _next_grid != null:
+			_next_column = _fill_columns(_next_grid, _next_column, GRID_COLUMNS_A_FRAME, players)
+			if _next_column >= _next_grid.region.size.x:
+				_grid = _next_grid
+				_next_grid = null
 	var claimed := {}
 	steps.clear()
 	for player: Player in players:
 		if serving:
 			_follow_lesson(player)
 		var arrow := _arrow_for(player)
-		var step := next_step(player, claimed) if serving and guides(player.player_index) else {}
+		var step := {}
+		if serving and guides(player.player_index):
+			step = next_step(player, claimed)
+		elif evening and new_to_evening(player.player_index):
+			step = _evening_step(player)
+			_check_evening(player)
+		if _evening_cheer.has(player.player_index) and not player.movement_locked and not player.in_conversation():
+			_evening_cheer.erase(player.player_index)
+			_celebrate(player, "evening_done_title", "evening_done")
 		steps[player.player_index] = step
 		if step.has("claim"):
 			claimed[step["claim"]] = true
@@ -209,7 +236,7 @@ func _follow_lesson(player: Player) -> void:
 	if lesson.get("done", false):
 		if lesson.get("celebrate", false) and not player.movement_locked and not player.in_conversation():
 			lesson.erase("celebrate")
-			_celebrate(player)
+			_celebrate(player, "lesson_done_title", "lesson_done")
 		return
 	var customer: Customer = lesson["customer"] if is_instance_valid(lesson["customer"]) else null
 	if customer != null and customer.seat != null and customer.seat.table != null:
@@ -222,9 +249,10 @@ func _follow_lesson(player: Player) -> void:
 		GameState.mark_guided(Accounts.id_of(index))  # They know the way now: no more arrow (unless the setting asks).
 
 
-# Done with the first customer: a box in their view says so, with a chime,
-# and waits for them to carry on.
-func _celebrate(player: Player) -> void:
+# Done with the first customer (or the first evening): a box in their view
+# says so, with a chime, and waits for them to carry on. Its title and text
+# are under these keys in the guide settings.
+func _celebrate(player: Player, title_key: String, text_key: String) -> void:
 	player.movement_locked = true
 	var chime := AudioStreamPlayer.new()
 	chime.stream = CookSounds.get_sound("ding")
@@ -232,7 +260,7 @@ func _celebrate(player: Player) -> void:
 	chime.play()
 	chime.finished.connect(chime.queue_free)
 	var box := ConversationBox.open(ConversationBox.parent_for(view_manager, player.player_index, self), player.player_index)
-	await box.tell(String(settings().get("lesson_done_title", "Tutorial complete!")), String(settings().get("lesson_done", "Now on to the rest of the customers!")))
+	await box.tell(String(settings().get(title_key, "Tutorial complete!")), String(settings().get(text_key, "")))
 	box.close()
 	if is_instance_valid(player):
 		player.movement_locked = false
@@ -244,6 +272,72 @@ static func is_new_chef(player_index: int) -> bool:
 	if account.is_empty():
 		return GameState.day_number <= 1
 	return not account in GameState.guided
+
+
+# --- The first evening ---------------------------------------------------------
+
+# After hours (before it's a new day), not during the summary.
+static func is_evening() -> bool:
+	return DayCycle.phase == DayCycle.Phase.AFTER_HOURS and not DayCycle.is_new_day_waiting()
+
+
+# A chef who's served (done their first customer, or a shift) but hasn't been
+# shown round an evening yet.
+static func new_to_evening(player_index: int) -> bool:
+	var account := Accounts.id_of(player_index)
+	return not account.is_empty() and not is_new_chef(player_index) and not GameState.knows_evening(account)
+
+
+# The first of the evening's things they haven't done yet that they can do
+# now: the shop at the host stand, a free fishing spot (hands free), something
+# growing outside. {} when none can be done just now.
+func _evening_step(player: Player) -> Dictionary:
+	var account := Accounts.id_of(player.player_index)
+	for what in EVENING_STEPS:
+		if GameState.knows_evening(account, what):
+			continue
+		match what:
+			"shop":
+				return _step(customer_manager.order_counter.interactable, "evening_shop")
+			"fish":
+				var spots := _all(FishingSpot).filter(func(s): return s.session == null)
+				if player.held_item == null and not spots.is_empty():
+					return _nearest(player, spots, "evening_fish")
+			"forage":
+				var growing := _growing(player)
+				if not growing.is_empty():
+					return _nearest(player, growing, "evening_forage")
+	return {}
+
+
+# The forage spots with something this chef could pick up now.
+func _growing(player: Player) -> Array:
+	return _all(ForageSpot).filter(func(s): return is_instance_valid(s) and not s.interactable.prompt_for(player.player_index).is_empty())
+
+
+# Over once they've found the shop and fished, and picked something up (or
+# there's nothing growing to pick).
+func _check_evening(player: Player) -> void:
+	var account := Accounts.id_of(player.player_index)
+	if not (GameState.knows_evening(account, "shop") and GameState.knows_evening(account, "fish")):
+		return
+	if not GameState.knows_evening(account, "forage") and not _growing(player).is_empty():
+		return
+	GameState.learn_evening(account, "all")
+	_evening_cheer[player.player_index] = true
+	SaveGame.save_game()
+
+
+# They did one of the evening's things (arrow or not): remembered for their
+# account, or for everyone playing (-1: the shop is one screen for all).
+func _on_did(what: String, player_index: int) -> void:
+	if not what in EVENING_STEPS:
+		return
+	for player in get_tree().get_nodes_in_group(Player.GROUP):
+		if player is Player and (player_index < 0 or player.player_index == player_index):
+			var account := Accounts.id_of(player.player_index)
+			if not GameState.knows_evening(account):
+				GameState.learn_evening(account, what)
 
 
 # The next thing for the lesson's customer, or a "wait" with no target while
@@ -414,12 +508,26 @@ func _heading(from: Vector3, points: Array, goal: Vector3) -> Vector3:
 	return heading.normalized() if heading.length() > 0.01 else Vector3.FORWARD
 
 
-# The walking grid: which squares of the building a chef fits in.
+# The walking grid all at once: which squares a chef fits in.
 func _build_grid(players: Array) -> void:
-	_grid.region = Rect2i(0, 0, ceili(AREA.size.x / CELL), ceili(AREA.size.y / CELL))
-	_grid.cell_size = Vector2.ONE
-	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-	_grid.update()
+	var grid := _new_grid()
+	_fill_columns(grid, 0, grid.region.size.x, players)
+	_grid = grid
+
+
+func _new_grid() -> AStarGrid2D:
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(0, 0, ceili(AREA.size.x / CELL), ceili(AREA.size.y / CELL))
+	grid.cell_size = Vector2.ONE
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	return grid
+
+
+# Marks the squares chefs don't fit in, for count columns from first.
+# Returns the column after the last one done.
+func _fill_columns(grid: AStarGrid2D, first: int, count: int, players: Array) -> int:
+	var last := mini(first + count, grid.region.size.x)
 	var shape := CylinderShape3D.new()  # From just off the floor to head height, so low chair seats count.
 	shape.radius = BODY_RADIUS
 	shape.height = BODY_TOP - BODY_BOTTOM
@@ -428,10 +536,11 @@ func _build_grid(players: Array) -> void:
 	query.collision_mask = 1
 	query.exclude = players.map(func(p): return p.get_rid())
 	var space := get_world_3d().direct_space_state
-	for x in _grid.region.size.x:
-		for y in _grid.region.size.y:
+	for x in range(first, last):
+		for y in grid.region.size.y:
 			query.transform = Transform3D(Basis(), _world(Vector2i(x, y)) + Vector3(0.0, (BODY_TOP + BODY_BOTTOM) / 2.0, 0.0))
-			_grid.set_point_solid(Vector2i(x, y), not space.intersect_shape(query, 1).is_empty())
+			grid.set_point_solid(Vector2i(x, y), not space.intersect_shape(query, 1).is_empty())
+	return last
 
 
 func _cell(at: Vector3) -> Vector2i:

@@ -182,6 +182,7 @@ func _refresh_page() -> void:
 			title_label.text = "Shop"
 			body_label.text = "You have $%d. Treat the restaurant to something nice!" % GameState.money
 			_build_upgrade_list()
+			GameEvents.done("shop")  # (The Guide's evening walk-through: they've found the shop.)
 		_:
 			if _summary.is_empty():  # A day that ended before summaries were kept.
 				title_label.text = "After hours"
