@@ -18,7 +18,7 @@ look = "pastry"
 [node name="Tray" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.012, -0.02)
 script = ExtResource("2_surface")
-size = Vector2(0.42, 0.3)
+size = Vector2(0.42, 0.36)
 look = "tray"
 thickness = 0.012
 color = Color(0.42, 0.44, 0.48, 1)

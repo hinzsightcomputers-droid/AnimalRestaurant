@@ -273,6 +273,8 @@ func _on_minigame_finished(quality: float) -> void:
 		if session != null and session.surface(session.recipe.serve_on) != null:  # It looks the way it came out.
 			cooked.look = session.snapshot(session.recipe.serve_on)
 			cooked.look_radius = session.surface(session.recipe.serve_on).radius()
+		if session != null:
+			cooked.bonus_pieces = int(session.context.get("bonus_pieces", 0))
 		_cook.set_held_item(cooked)
 		GameState.record_chef_action(_cook.player_index, "cooked")
 		FloorCare.cooked(self, quality)

@@ -1925,7 +1925,9 @@ func _settle_bill(player: Player, customer: Customer) -> void:
 		ChefReactions.react(get_tree(), "customer_left_angry", player.player_index)
 	var streak_percent := ServiceStreak.tip_percent(customer.streak)
 	var save_percent := float(ServiceStreak.settings().get("just_in_time_tip_percent", 10)) if customer.just_in_time else 0.0
-	var amount := Satisfaction.bill_for(customer.dish, customer.served_drink, reaction, streak_percent + save_percent)
+	var bonus_pieces := customer.served_dish.bonus_pieces if customer.served_dish != null else 0
+	var bonus_percent := bonus_pieces * float(GameData.service.get("bonus_piece_tip_percent", 5))  # Bonus cookies: part of the tip.
+	var amount := Satisfaction.bill_for(customer.dish, customer.served_drink, reaction, streak_percent + save_percent + bonus_percent)
 	var lines: Array = reaction.get("lines", ["Thank you!"])
 	var line: String = LineBag.pick("reaction:" + String(reaction.get("id", "")), lines)
 	var feeling := &"happy" if satisfaction >= 0.75 else (&"sad" if satisfaction < 0.4 else &"")
@@ -1966,12 +1968,12 @@ func _settle_bill(player: Player, customer: Customer) -> void:
 
 	GameState.add_money(amount)
 	var price := roundi(Satisfaction.price_of(customer.dish, customer.served_drink))
-	var without_save := Satisfaction.bill_for(customer.dish, customer.served_drink, reaction, streak_percent)
+	var without_save := Satisfaction.bill_for(customer.dish, customer.served_drink, reaction, streak_percent + bonus_percent)
 	var save_bonus := amount - without_save
-	var streak_bonus := without_save - Satisfaction.bill_for(customer.dish, customer.served_drink, reaction)
+	var streak_bonus := without_save - Satisfaction.bill_for(customer.dish, customer.served_drink, reaction, bonus_percent)
 	_pop_payment(customer, amount, amount - price - streak_bonus - save_bonus, streak_bonus, save_bonus, reaction)
 	if amount > price:
-		GameEvents.announce("%s paid $%d (+$%d tip)." % [_who(customer).capitalize(), amount, amount - price])
+		GameEvents.announce("%s paid $%d (+$%d tip%s)." % [_who(customer).capitalize(), amount, amount - price, ", with %d bonus cookie%s" % [bonus_pieces, "" if bonus_pieces == 1 else "s"] if bonus_pieces > 0 else ""])
 	else:
 		GameEvents.announce("%s paid $%d." % [_who(customer).capitalize(), amount])
 	if customer.is_critic:

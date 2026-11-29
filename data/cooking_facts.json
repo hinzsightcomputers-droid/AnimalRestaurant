@@ -1523,6 +1523,10 @@
 		},
 		"acorn_cookies": {
 			"steps": {
+				"Crack the acorns": "A nutcracker works as a lever: the longer the handles, the less you have to squeeze to crack the shell.",
+				"Grind the acorns": "Grind nuts in short bursts. Keep going too long and their oil comes out, and the meal turns into nut butter.",
+				"Cut the cookies": "Flour the cutter between cuts so the dough lets go cleanly, and cut close together to waste less dough.",
+				"Dip the caps": "Melt chocolate gently over warm water, never fast, or it goes grainy and thick.",
 				"Roll the dough": "Chill cookie dough before rolling and cutting: cold dough keeps its shape in the oven.",
 				"Bake": "Cookies keep cooking on the hot tray after they come out, so take them out when the edges are just golden."
 			},

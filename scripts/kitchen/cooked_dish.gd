@@ -11,6 +11,7 @@ var quality: float
 # placed around the top middle of a plate look_radius wide. Empty otherwise.
 var look: Array = []
 var look_radius := 0.0
+var bonus_pieces := 0  # Extra pieces cooked beyond what the dish needs (more acorn cookies than six): a bigger tip.
 
 
 func _init(for_order: Order, cooked_quality: float) -> void:

@@ -133,6 +133,7 @@ func _cut_twice(id: String, session: CookSession, cut: CutAction) -> void:
 		Input.action_press("p0_interact")
 		await get_tree().create_timer(0.12).timeout
 		Input.action_release("p0_interact")
+	await get_tree().create_timer(0.1).timeout  # (An acorn cutter cuts as the button comes up: holding it turns it.)
 	if not is_instance_valid(session):
 		return
 	if cut.cookies > 1:
