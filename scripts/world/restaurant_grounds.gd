@@ -48,6 +48,7 @@ func _ready() -> void:
 	_build_sign()
 	_build_tall_front_wall()
 	_build_cottage()
+	HolidayDecor.build(self)  # Dressed for the holiday, in its season.
 	_refresh(true)
 
 

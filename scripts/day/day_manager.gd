@@ -307,6 +307,11 @@ func _open_meal(phase: int, light_seconds := -1.0) -> void:
 	customer_manager.start_phase(plan[phase] if phase < plan.size() else [], GameState.phase_done)
 	var on := GameData.meal_menu()
 	GameEvents.announce("%s time!%s" % [info.get("name", "Meal"), "" if on.is_empty() or on.size() > 4 else " On the menu: %s." % ", ".join(on.map(func(d): return String(d["name"])))])
+	var special := EventCalendar.special_dish()
+	var special_dish := on.filter(func(d): return d["id"] == special)
+	if not special_dish.is_empty():
+		var season := EventCalendar.season_today()
+		GameEvents.announce(String(EventCalendar.data().get("special_announce", "{holiday} special: {dish}!")).format({ "holiday": season.get("name", "Holiday"), "dish": special_dish[0]["name"] }))
 	phase_started.emit(phase)
 	if phase == 0 and GameState.day_number <= DASH_TIP_DAYS and light_seconds == 0.0:
 		var hints: Array[String] = []

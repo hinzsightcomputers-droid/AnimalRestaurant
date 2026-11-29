@@ -240,7 +240,8 @@ func get_caller(caller_id: String) -> Dictionary:
 func menu() -> Array[Dictionary]:
 	if not GameState.forced_dish.is_empty():
 		return dishes.filter(func(d): return d["id"] == GameState.forced_dish)
-	return dishes.filter(func(d): return is_unlocked(d["id"]) and Pantry.can_make(d))
+	var special := EventCalendar.special_dish()  # A holiday's special is on, bought or not.
+	return dishes.filter(func(d): return (is_unlocked(d["id"]) or d["id"] == special) and Pantry.can_make(d))
 
 
 # What's on for the meal being served (data/day.json "menu"), which walk-ins
@@ -253,7 +254,8 @@ func meal_menu() -> Array[Dictionary]:
 	var settings: Dictionary = GameState.phase_info(DayCycle.meal).get("menu", {})
 	if settings.is_empty():
 		return all
-	var on := all.filter(func(d): return d["id"] in settings["dishes"] if settings.has("dishes") else not d["id"] in settings.get("except", []))
+	var special := EventCalendar.special_dish()
+	var on := all.filter(func(d): return d["id"] == special or (d["id"] in settings["dishes"] if settings.has("dishes") else not d["id"] in settings.get("except", [])))
 	return on if on.size() >= int(settings.get("least", day_settings.get("menu_least", 2))) else all
 
 
@@ -291,6 +293,9 @@ func shop_dishes() -> Array[Dictionary]:
 
 func random_dish() -> Dictionary:
 	var on_menu := meal_menu()
+	var special := on_menu.filter(func(d): return d["id"] == EventCalendar.special_dish())
+	if not special.is_empty() and randf() < float(EventCalendar.data().get("special_chance", 0.2)):
+		return special[0]  # Plenty want the holiday special.
 	return on_menu.pick_random() if not on_menu.is_empty() else {}
 
 

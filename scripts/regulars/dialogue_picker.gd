@@ -154,6 +154,11 @@ static func _condition_met(key: String, want: Variant, context: Dictionary) -> b
 	match key:
 		"regular":
 			return context.get("regular", "") == want
+		"holiday":  # "christmas" or [...]: it's that holiday's season (EventCalendar.season_on: the weeks before, the day, a little after).
+			return String(EventCalendar.season_today().get("id", "")) in _as_list(want)
+		"holiday_day":  # "christmas" or [...]: it's the day itself.
+			var season := EventCalendar.season_today()
+			return not season.is_empty() and int(season["days_to"]) == 0 and String(season["id"]) in _as_list(want)
 		"rating_needs":  # The area furthest from the next star: service, menu, community or decor.
 			return Rating.holding_back() == want
 		"personality":

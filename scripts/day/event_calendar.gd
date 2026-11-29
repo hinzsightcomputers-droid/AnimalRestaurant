@@ -43,6 +43,43 @@ static func events_on(date: String) -> Array[Dictionary]:
 	return events
 
 
+# --- Holiday seasons -----------------------------------------------------------
+
+# The holiday whose season `date` falls in (its "season": { before, after }
+# days around the day itself), with "days_to" added (0 on the day, negative
+# after it), or {} for none. The nearest wins if two overlap.
+static func season_on(date: String) -> Dictionary:
+	if date.length() < 10:
+		return {}
+	var unix := Time.get_unix_time_from_datetime_string(date.left(10) + "T12:00:00")
+	var year := int(date.left(4))
+	var best := {}
+	for holiday in data().get("holidays", []):
+		var season: Dictionary = holiday.get("season", {})
+		if season.is_empty():
+			continue
+		for y in [year - 1, year, year + 1]:  # (New Year's season starts in December.)
+			var on: String = holiday.get("date", "")
+			if on == "easter":
+				on = easter(y)
+			var days := roundi((Time.get_unix_time_from_datetime_string("%04d-%sT12:00:00" % [y, on]) - unix) / 86400.0)
+			if days <= int(season.get("before", 0)) and days >= -int(season.get("after", 0)):
+				if best.is_empty() or absi(days) < absi(int(best["days_to"])):
+					best = holiday.duplicate()
+					best["days_to"] = days
+	return best
+
+
+# The restaurant day's holiday season (see season_on).
+static func season_today() -> Dictionary:
+	return season_on(GameState.date if not GameState.date.is_empty() else GameClock.today())
+
+
+# The dish that's this season's special (on the menu whether bought or not), or "".
+static func special_dish() -> String:
+	return String(season_today().get("special", ""))
+
+
 # The first date after `date` with anything on it, within a year and a bit ("" if none).
 static func next_event_after(date: String) -> String:
 	var unix := Time.get_unix_time_from_datetime_string(date + "T12:00:00")
