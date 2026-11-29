@@ -1,9 +1,13 @@
 // A sauce lying on food (SauceSheet): a net over the plate, lifted to wherever
 // the sauce is (its texture: how high what's under it is, and how deep the sauce
 // is there). See-through where it's thin and deep-colored where it pools, with a
-// wet shine; it isn't drawn at all where there's none.
+// wet shine; fully see-through where there's none.
+// No `discard` and no depth_draw_always: on Intel UHD graphics (Direct3D 12) a
+// see-through shader that discards lost the whole graphics device the moment
+// the syrup went on (2026-11-28). Where there's no sauce its alpha is 0 instead,
+// and without depth writes those clear parts don't hide the butter.
 shader_type spatial;
-render_mode cull_disabled, depth_draw_always;
+render_mode cull_disabled;
 
 uniform sampler2D heights : filter_linear, repeat_disable;  // r: what's under it (m), g: the sauce (m).
 uniform float cells = 80.0;
@@ -48,9 +52,6 @@ void fragment() {
 	vec2 here = sample_smooth(spot);
 	float depth = here.g;
 	float edge = smoothstep(0.00022, 0.00036, depth);
-	if (edge < 0.03) {
-		discard;
-	}
 	float step_uv = 1.3 / cells;
 	vec2 left = sample_smooth(spot - vec2(step_uv, 0.0));
 	vec2 right = sample_smooth(spot + vec2(step_uv, 0.0));
