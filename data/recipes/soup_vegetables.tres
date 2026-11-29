@@ -17,7 +17,7 @@ set_aside = Vector3(0.5, 0.02, 90)
 [sub_resource type="Resource" id="Resource_skin"]
 script = ExtResource("4_peel")
 title = "Skin the onion"
-hint = "Hold [grip] at the onion's tip and pull along it with [stick], left to right, to strip off the papery skin. All three sides!"
+hint = "Hold [grip] and drag the peeler along the onion with [stick], left to right, to strip off the papery skin. All three sides!"
 weight = 0.5
 vegetable = "onion"
 sides = 3

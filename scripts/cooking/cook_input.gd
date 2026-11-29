@@ -14,7 +14,8 @@
 # Every step starts fresh (new_step): the cursor (and the mouse pointer) in its
 # middle, staying there till the camera's arrived and a stick still pushed from
 # the last step has been let go; and a button still held, or being mashed, from
-# the last step doesn't count until it's been let go for RELEASE_SECONDS. The
+# the last step doesn't count until it's been let go for RELEASE_SECONDS. A step
+# with breather_seconds also ignores every press for that long first. The
 # cursor never leaves what the cook's view shows (VIEW_MARGIN).
 class_name CookInput
 extends RefCounted
@@ -27,6 +28,7 @@ var just_released := false
 var flick := Vector2.ZERO      # x, z on the surface, normalized; zero when there's no flick.
 var stick := Vector2.ZERO      # x, z on the surface, up to 1 long; zero in the deadzone.
 var using_mouse := false       # The mouse moved the cursor last (rather than the stick).
+var settling := false          # In a step's settle time (CookAction.breather_seconds): presses don't count yet.
 var scripted := false          # A reel is playing: the step plays itself (CookAction.scripted_hold), and nothing real counts.
 
 const SCRIPTED_HAND_SPEED := 0.9  # Meters a second a reel's chef moves the cursor.
@@ -55,6 +57,7 @@ var _stick_wait := 0.0         # Seconds left of ignoring a stick still pushed f
 var _to_middle := false        # Put the mouse pointer on the cursor once the camera's there.
 var _keys_down := {}           # Direction keys held at the last update (for _key_flick).
 var _key_move_time := 0.0      # Seconds the direction keys have been moving the cursor.
+var _settle_left := 0.0        # Seconds of the step's settle time to go.
 var _scripted_step: CookAction = null  # The step a reel's hand was last on: a new one starts with the button up.
 
 
@@ -67,8 +70,10 @@ func _init(session: CookSession, player_index: int, view_manager: ViewManager) -
 # A new step: nothing left over from the last one counts, and it starts at
 # `middle`. With keeps_press, a button held over is still held (reeling in the
 # fish that's just been hooked).
-func new_step(middle: Vector3, keeps_press := false) -> void:
+func new_step(middle: Vector3, keeps_press := false, settle := 0.0) -> void:
 	cursor = Vector3(middle.x, height, middle.z)
+	_settle_left = settle if not scripted else 0.0
+	settling = settle > 0.0 and not scripted
 	if scripted:
 		return
 	if not keeps_press:
@@ -128,7 +133,13 @@ func update(delta: float) -> void:
 	var now_held := Input.is_action_pressed(_action("interact")) \
 		or (mouse_point != null and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) \
 		or (pad >= 0 and Input.get_joy_axis(pad, JOY_AXIS_TRIGGER_RIGHT) > 0.5)
-	if _wait_for_release:  # The press that opened the close-up, or went on from the last step: it doesn't count as the first one.
+	if _settle_left > 0.0:  # The step's breather: nothing counts, and a button still down must be let go after.
+		_settle_left -= delta
+		settling = _settle_left > 0.0
+		_wait_for_release = true
+		_up_time = 0.0 if now_held else _up_time + delta
+		now_held = false
+	elif _wait_for_release:  # The press that opened the close-up, or went on from the last step: it doesn't count as the first one.
 		_up_time = 0.0 if now_held else _up_time + delta
 		_wait_for_release = _up_time < RELEASE_SECONDS
 		now_held = false

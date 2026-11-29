@@ -94,7 +94,8 @@ func update(delta: float, input: CookInput) -> void:
 		session.set_status("Press %d of %d: hold, then let go in the green" % [_index + 1, _targets.size()])
 	else:
 		var pot := target as CookSurface
-		_amount = minf(_amount + rise, 1.0)
+		if not input.settling:  # (It only starts coming up once presses count.)
+			_amount = minf(_amount + rise, 1.0)
 		_hiss.volume_db = lerpf(-24.0, -6.0, _amount)
 		if pot.liquid != null:
 			pot.liquid.set_boil(_amount)

@@ -6,8 +6,8 @@
 # strokes ran down the middle of the carrot and how few it took. Leaves the
 # peeled carrot in the session's context "carrot" (see ChopAction.lay_along)
 # for chopping. The other vegetables (Veg) go the same way, under their own names
-# in the context: a potato with the peeler, an onion by hand (pull the papery skin
-# off it in strips, from its tip to its root). With brought_from it slides onto
+# in the context: a potato, and an onion (its papery skin coming off in strips,
+# from its tip to its root), each with the peeler too. With brought_from it slides onto
 # the board for its turn, and with set_aside it's put down beside the board after
 # (its peelings swept off), leaving the board for the next one.
 class_name PeelAction
@@ -110,11 +110,7 @@ func _begin() -> void:
 			_spin.add_child(strip)
 			strips.append(strip)
 		_strips.append(strips)
-	if _is_onion():  # Skinned by hand.
-		_peeler = Node3D.new()
-		session.add_child(_peeler)
-	else:
-		_peeler = _make_peeler()
+	_peeler = _make_peeler()
 	if brought_from > 0.0:
 		_rolling = true  # Not yet.
 		var home := _carrot.position.x

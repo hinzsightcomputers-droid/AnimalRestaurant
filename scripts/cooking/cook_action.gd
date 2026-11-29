@@ -14,6 +14,7 @@ extends Resource
 @export_multiline var hint := ""   # How to do it. [button] and [stick] become this player's controls.
 @export var weight := 1.0          # Its share of the dish's quality (0 = doesn't count).
 @export var cue := ""              # Pops up over what it works on as it starts, e.g. "Twist!".
+@export var breather_seconds := 0.0  # A breather as it starts: presses don't count for this long, and the button has to be let go after (CookInput.settling). For a step that starts right as the last one ends with the button busy.
 # Runs alongside the steps after it instead of before them (e.g. the griddle's
 # heat, which keeps cooking while you pour and flip). It finishes on its own.
 @export var background := false

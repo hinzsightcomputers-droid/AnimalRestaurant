@@ -22,6 +22,7 @@ weight = 0.4
 script = ExtResource("saute")
 title = "Soften in butter"
 cue = "Sizzle!"
+breather_seconds = 0.8
 hint = "The butter melts and the vegetables sizzle. Press [button] when the meter's in the green: soft and golden, not burnt."
 weight = 0.6
 view_distance = 0.5

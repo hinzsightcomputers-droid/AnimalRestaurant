@@ -156,7 +156,8 @@ func update(delta: float, input: CookInput) -> void:
 		tween.parallel().tween_property(_board, "rotation", Vector3.ZERO, 0.2)
 		tween.tween_property(_board, "position", Vector3(_home.x, _carry_y(), _home.z), 0.25).set_trans(Tween.TRANS_QUAD)
 		tween.tween_property(_board, "position", _home, 0.15).set_trans(Tween.TRANS_QUAD)
-		finish(average(_scores))
+		var score := average(_scores)
+		tween.tween_callback(func(): finish(score))  # Done once the board's back down, not while it's still swinging off the pot.
 	session.set_status(_status() if _phase == Phase.SCRAPE else "")
 
 

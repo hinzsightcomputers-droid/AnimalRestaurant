@@ -166,7 +166,7 @@ func _next_step() -> void:
 		var middle := action.view_point()  # Start in the middle of where the step is (and the camera will be).
 		if area.has_area():
 			middle = Vector3(area.get_center().x, 0.0, area.get_center().y)
-		input.new_step(clamp_to_bounds(middle), action.keeps_press())
+		input.new_step(clamp_to_bounds(middle), action.keeps_press(), action.breather_seconds)
 		_how_time = 0.0
 		_frame_step(action)
 		_fact_for(action)
