@@ -44,7 +44,8 @@ func _ready() -> void:
 	_build_lantern()
 	_build_forage_spots()
 	for plant in PLANTS:
-		WoodPiece.make(plant[0], self, plant[1], plant[2])
+		if RestaurantGrounds.outdoors(plant[1]):  # (A stage's bigger kitchen may stand there now.)
+			WoodPiece.make(plant[0], self, plant[1], plant[2])
 
 
 func _process(delta: float) -> void:
@@ -127,6 +128,8 @@ func _build_forage_spots() -> void:
 		if spots[i].get("area", "garden") != "garden":
 			continue  # E.g. the beach's (see Beach).
 		var at: Array = spots[i].get("at", [0.0, 0.0])
+		if not RestaurantGrounds.outdoors(Vector3(float(at[0]), 0.0, float(at[1]))):
+			continue  # Inside a stage's bigger kitchen now.
 		var spot := ForageSpot.new()
 		spot.name = "ForageSpot%d" % i
 		spot.spot_index = i

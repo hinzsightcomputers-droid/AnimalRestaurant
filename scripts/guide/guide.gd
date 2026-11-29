@@ -183,8 +183,14 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 			"hint": _hint("app_order", { "button": InputSetup.phone_hint(index) }) }] if app_waiting else [])
 	var pass_counter := _first(PassCounter) as PassCounter
 	jobs.append([_job(pass_counter.interactable if pass_counter != null and pass_counter.has_items() else null, "pick_up", "pass")])
-	var freezer := _first(Freezer) as Freezer
-	jobs.append([_job(freezer.interactable if freezer != null and order_board.next_to_gather() != null else null, "freezer", "freezer")])
+	# One chef per order waiting for its ingredients, up to one per freezer (a bigger kitchen has two).
+	var gathering: Array = []
+	var waiting_orders := order_board.orders.filter(func(o): return o.state == Order.State.WAITING and o.on_wheel).size()
+	var freezers := _all(Freezer).filter(func(n): return is_instance_valid(n) and n.is_inside_tree())
+	freezers.sort_custom(func(a, b): return _distance(player, a.interactable) < _distance(player, b.interactable))
+	for i in mini(waiting_orders, freezers.size()):
+		gathering.append(_job(freezers[i].interactable, "freezer", "freezer_%d" % i))
+	jobs.append(gathering)
 	var drinks := DrinkStation.with_work_for(get_tree(), index)
 	jobs.append([_job(drinks.interactable if drinks != null else null, "make_drink", "drinks")])
 	var sink := _first(Sink) as Sink
@@ -367,7 +373,7 @@ func _lesson_step(player: Player) -> Dictionary:
 		Customer.State.WAITING_FOOD_ORDER:
 			return _lesson_job(customer.interactable, "food_order", words, customer)
 		Customer.State.WAITING_FOR_FOOD:
-			return _food_step(customer, words)
+			return _food_step(player, customer, words)
 		Customer.State.EATING:
 			return _wait("wait_eating", words)
 		Customer.State.WANTS_BILL:
@@ -379,7 +385,7 @@ func _lesson_step(player: Player) -> Dictionary:
 
 # Their dish, wherever it's got to: on the wheel waiting for its ingredients,
 # cooking, or ready on the pass.
-func _food_step(customer: Customer, words: Dictionary) -> Dictionary:
+func _food_step(player: Player, customer: Customer, words: Dictionary) -> Dictionary:
 	var order: Order = null
 	for o in order_board.orders:
 		if o.customer == customer:
@@ -389,7 +395,8 @@ func _food_step(customer: Customer, words: Dictionary) -> Dictionary:
 		return _wait("wait_food", words)
 	words["dish"] = order.dish.get("name", "it")
 	if order.state == Order.State.WAITING and order.on_wheel:
-		return _lesson_job(_spot(Freezer), "freezer", words, "freezer")
+		var freezer := _nearest_of(player, _all(Freezer)) as Freezer
+		return _lesson_job(freezer.interactable if freezer != null else null, "freezer", words, "freezer_0")
 	var pass_counter := _first(PassCounter) as PassCounter
 	if pass_counter != null and pass_counter.holds_order(order):
 		return _lesson_job(pass_counter.interactable, "pick_up", words, "pass")
@@ -454,6 +461,13 @@ func _all(type: Variant) -> Array:
 	if not _found.has(type):
 		_found[type] = get_parent().find_children("*", "", true, false).filter(func(n): return is_instance_of(n, type))
 	return _found[type].duplicate()
+
+
+# The one of these nodes (each with an interactable) nearest the player, or null.
+func _nearest_of(player: Player, nodes: Array) -> Node:
+	nodes = nodes.filter(func(n): return is_instance_valid(n) and n.is_inside_tree())
+	nodes.sort_custom(func(a, b): return _distance(player, a.interactable) < _distance(player, b.interactable))
+	return nodes[0] if not nodes.is_empty() else null
 
 
 func _first(type: Variant) -> Node:

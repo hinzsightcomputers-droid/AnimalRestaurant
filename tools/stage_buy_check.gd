@@ -26,9 +26,14 @@ func _ready() -> void:
 	ok = _check("3 m grown, +%d customers" % Stages.arrival_bonus(), Stages.grown_left() == 3.0 and Stages.arrival_bonus() >= 1) and ok
 	GameState.stars = 3
 	GameState.money = 99999
-	ok = _check("stage 3 isn't sold yet: %s" % Stages.why_not(Stages.next()), not GameState.buy_stage()) and ok
+	ok = _check("stage 3 bought", GameState.buy_stage() and GameState.stage_building == 3) and ok
+	GameState.date = "2000-01-02"
+	GameState.begin_day()
+	ok = _check("stage 3 built overnight: kitchen %.1f m bigger, +%d customers" % [Stages.kitchen_grown_left(), Stages.arrival_bonus()], GameState.stage == 3 and Stages.kitchen_grown_left() == 3.0 and Stages.grown_left() == 3.0 and Stages.arrival_bonus() >= 2) and ok
+	GameState.stars = 4
+	ok = _check("stage 4 isn't sold yet: %s" % Stages.why_not(Stages.next()), not GameState.buy_stage()) and ok
 	var saved := GameState.to_save_data()
-	ok = _check("saved", int(saved.get("stage", 0)) == 2 and saved.has("stage_building")) and ok
+	ok = _check("saved", int(saved.get("stage", 0)) == 3 and saved.has("stage_building")) and ok
 	print("STAGEBUY ", "ALL OK" if ok else "FAILED")
 	get_tree().quit(0 if ok else 1)
 

@@ -1,5 +1,5 @@
 {
-	"_about": "The restaurant's stages (see the GDD's Restaurant stages). Each needs its star rating ('stars') and a fee, bought in the shop at the host stand (or the end-of-day shop) once you have both; the crew builds it overnight and the next day opens on it ('reveal' is announced). Names, fees, descriptions and what each adds are PLACEHOLDERS until the user sets them. 'built': false means the layout isn't made yet, so the shop shows it but can't sell it. 'arrival_bonus' adds to the customer cap (ArrivalPacing). Layout (stage 2): 'grow_left' meters the dining room is knocked through to the left (its left wall moves out, and so do the decor spots on it and the furniture and plants standing against it; the floor decor grid grows to match), and 'tables' are new tables there: at [x, z], with a 'spot' name (said in 'got the nook table' and used by regulars' favourite tables).",
+	"_about": "The restaurant's stages (see the GDD's Restaurant stages). Each needs its star rating ('stars') and a fee, bought in the shop at the host stand (or the end-of-day shop) once you have both; the crew builds it overnight and the next day opens on it ('reveal' is announced). Names, fees, descriptions and what each adds are PLACEHOLDERS until the user sets them. 'built': false means the layout isn't made yet, so the shop shows it but can't sell it. 'arrival_bonus' adds to the customer cap (ArrivalPacing). Layout (stage 2): 'grow_left' meters the dining room is knocked through to the left (its left wall moves out, and so do the decor spots on it and the furniture and plants standing against it; the floor decor grid grows to match), and 'tables' are new tables there: at [x, z], with a 'spot' name (said in 'got the nook table' and used by regulars' favourite tables). Stage 3: 'grow_kitchen_left' meters the kitchen is knocked through to the left (its left wall and what stands against it step out), and 'kitchen' are stations standing in the new strip: a scene, a node name, at [x, z], and facing in degrees (0: from the back wall, facing into the kitchen).",
 	"stages": [
 		{ "stage": 1, "name": "Corner Diner", "stars": 1, "fee": 0, "built": true,
 			"description": "Where it all started." },
@@ -12,8 +12,16 @@
 				{ "at": [-6.6, -0.8], "spot": "nook" },
 				{ "at": [-6.6, 2.2], "spot": "bay" }
 			] },
-		{ "stage": 3, "name": "Neighborhood Restaurant", "stars": 3, "fee": 3000, "built": false,
-			"description": "A bigger kitchen with a second prep area, counter seats and dining by the pond." },
+		{ "stage": 3, "name": "Neighborhood Restaurant", "stars": 3, "fee": 3000, "built": true,
+			"description": "The crew knocks the kitchen through to the left overnight: room to move, a second freezer and another chopping board.",
+			"reveal": "The crew worked through the night: welcome to the Neighborhood Restaurant! The kitchen's bigger.",
+			"_not_yet": "From the draft, not built yet: counter seats and dining by the pond.",
+			"arrival_bonus": 1,
+			"grow_kitchen_left": 3.0,
+			"kitchen": [
+				{ "scene": "res://scenes/furniture/freezer.tscn", "name": "FreezerStage", "at": [-0.55, -10.85], "facing": 0 },
+				{ "scene": "res://scenes/furniture/chopping_board.tscn", "name": "ChoppingBoardStage", "at": [0.7, -10.85], "facing": 0 }
+			] },
 		{ "stage": 4, "name": "Town Favorite", "stars": 4, "fee": 7000, "built": false,
 			"description": "An upstairs room, the restaurant's own delivery car, and decor outside." },
 		{ "stage": 5, "name": "Landmark", "stars": 5, "fee": 15000, "built": false,

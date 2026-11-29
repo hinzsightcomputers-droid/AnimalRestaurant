@@ -4,7 +4,11 @@
 # the left (Stages.grown_left meters): the left wall moves out, and the back
 # and front walls, the floor and new tables fill the strip. Decor spots on the
 # left wall move with it (Decor.spot_position), and RestaurantGrounds.outdoors
-# counts the strip as indoors.
+# counts the strip as indoors. Stage 3 knocks the kitchen through to the left
+# (Stages.kitchen_grown_left) the same way: its left wall, the counters and
+# shelves along it step out, the back wall and the tiles carry on, and the
+# stage's "kitchen" stations (a second freezer, another board) stand in the
+# new strip.
 class_name StageLayout
 extends RefCounted
 
@@ -18,12 +22,23 @@ const DINING_FRONT := 5.15
 const WALL_THICK := 0.3
 const CHAIR_FROM_TABLE := 1.1  # Chairs either side of a table, as in the main scene.
 const AGAINST_LEFT_WALL := -6.0  # Furniture and plants left of this stand against the left wall, and move out with it.
+const KITCHEN_LEFT := 0.85   # The kitchen's left wall before any stage...
+const KITCHEN_BACK := -11.45  # ...its back wall...
+const KITCHEN_FRONT := -5.15  # ...and the dining room's back wall in front of it.
+const AGAINST_KITCHEN_WALL := Vector2(0.85, 1.8)  # Kitchen furniture and shelves with x in here stand against its left wall.
 
 
 static func apply(main: Node) -> void:
-	var grow := Stages.grown_left()
 	var room := main.get_node_or_null("RestaurantRoom") as Node3D
-	if grow <= 0.0 or room == null:
+	if room == null:
+		return
+	_grow_dining(main, room)
+	_grow_kitchen(main, room)
+
+
+static func _grow_dining(main: Node, room: Node3D) -> void:
+	var grow := Stages.grown_left()
+	if grow <= 0.0:
 		return
 	var left := DINING_LEFT - grow
 	var left_wall := room.get_node_or_null("Walls/LeftWall") as Node3D
@@ -46,6 +61,91 @@ static func apply(main: Node) -> void:
 			for table in Stages.info(stage).get("tables", []):
 				_add_table(furniture, table)
 				_add_lamp(main.get_node_or_null("Lamps"), table)
+
+
+# The kitchen knocked through to the left by Stages.kitchen_grown_left.
+static func _grow_kitchen(main: Node, room: Node3D) -> void:
+	var grow := Stages.kitchen_grown_left()
+	var kitchen := room.get_node_or_null("Kitchen") as Node3D
+	if grow <= 0.0 or kitchen == null:
+		return
+	var left := KITCHEN_LEFT - grow
+	var middle_z := (KITCHEN_BACK + KITCHEN_FRONT) / 2.0
+	var left_wall := kitchen.get_node_or_null("LeftWall") as Node3D
+	if left_wall != null:
+		left_wall.position.x = left
+	_add_wall(kitchen, "BackWallStage", Vector3(KITCHEN_LEFT - 0.15 - grow / 2.0, 0.0, KITCHEN_BACK), grow, 3.0, Vector3.FORWARD)
+	# The dining room's back wall now has kitchen behind it: plain on that side too.
+	var lining := RoomPanel.new()
+	lining.name = "KitchenLiningStage"
+	lining.size = Vector3(grow, 3.0, 0.04)
+	lining.position = Vector3(KITCHEN_LEFT - 0.15 - grow / 2.0, 0.0, KITCHEN_FRONT - WALL_THICK / 2.0 - 0.03)
+	kitchen.add_child(lining)
+	var floor_body := StaticBody3D.new()
+	floor_body.name = "FloorStage"
+	var width := grow + 0.15
+	floor_body.position = Vector3(left - 0.15 + width / 2.0, -0.1, middle_z)
+	kitchen.add_child(floor_body)
+	var tiles := RoomPanel.new()
+	tiles.kind = RoomPanel.Kind.FLOOR
+	tiles.kitchen_tiles = true
+	tiles.size = Vector3(width, 0.2, KITCHEN_FRONT - KITCHEN_BACK)
+	tiles.position.y = -0.1
+	floor_body.add_child(tiles)
+	var floor_shape := BoxShape3D.new()
+	floor_shape.size = tiles.size
+	var floor_collision := CollisionShape3D.new()
+	floor_collision.shape = floor_shape
+	floor_body.add_child(floor_collision)
+	var light := kitchen.get_node_or_null("Light") as OmniLight3D
+	if light != null:  # A second one over the new strip, the same.
+		var more := light.duplicate() as OmniLight3D
+		more.name = "LightStage"
+		more.position.x = left + grow / 2.0
+		kitchen.add_child(more)
+	# What stood against the old wall steps out with it.
+	var decor := room.get_node_or_null("Decor")
+	for group in [main.get_node_or_null("Furniture"), decor, kitchen.get_node_or_null("Cozy")]:
+		if group == null:
+			continue
+		for child in group.get_children():
+			var node := child as Node3D
+			if node != null and node.position.z < KITCHEN_FRONT - 0.3 and node.position.z > KITCHEN_BACK and node.position.x > AGAINST_KITCHEN_WALL.x and node.position.x < AGAINST_KITCHEN_WALL.y:
+				node.position.x -= grow
+	var runner := kitchen.get_node_or_null("Cozy/Runner") as Node3D
+	if runner != null:  # The rug down the kitchen stays in the middle of the walk.
+		runner.position.x -= grow / 2.0
+	# Yard scenery the kitchen now covers goes (the pond is too near to step it out).
+	var outside := room.get_node_or_null("Outside")
+	if outside != null:
+		for child in outside.get_children():
+			var plant := child as Node3D
+			if plant != null and plant.position.x > left - 0.8 and plant.position.x < KITCHEN_LEFT + 0.2 and plant.position.z > KITCHEN_BACK - 0.3 and plant.position.z < KITCHEN_FRONT:
+				plant.visible = false
+				plant.process_mode = Node.PROCESS_MODE_DISABLED
+	var furniture := main.get_node_or_null("Furniture")
+	if furniture != null:
+		for stage in range(2, GameState.stage + 1):
+			for record in Stages.info(stage).get("kitchen", []):
+				_add_station(main, furniture, record)
+
+
+# A kitchen station a stage adds: { scene, name, at: [x, z], facing (degrees: 0 faces the room from the back wall) }.
+static func _add_station(main: Node, furniture: Node, record: Dictionary) -> void:
+	var path := String(record.get("scene", ""))
+	if not ResourceLoader.exists(path):
+		push_warning("A stage's kitchen station needs a scene: %s" % path)
+		return
+	var station := (load(path) as PackedScene).instantiate() as Node3D
+	station.name = String(record.get("name", "StationStage"))
+	var at: Array = record.get("at", [0.0, 0.0])
+	station.position = Vector3(float(at[0]), 0.0, float(at[1]))
+	station.rotation.y = deg_to_rad(float(record.get("facing", 0.0)))
+	if "order_board" in station:
+		station.set("order_board", main.get_node_or_null("OrderBoard"))
+	if "view_manager" in station:
+		station.set("view_manager", main.get_node_or_null("Views"))
+	furniture.add_child(station)
 
 
 # A stretch of plain wall `width` wide and `height` tall (solid to

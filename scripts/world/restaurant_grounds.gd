@@ -25,7 +25,8 @@ const LOW_FRONT_LAYER := 16   # ...and the room's low one, for views inside.
 const SIDE_WALL_LAYER := 18   # The right-hand walls, hidden from inside views when the camera looks in over them (CameraRig.VIEW_YAW).
 const SIDE_WALLS := ["RestaurantRoom/Walls/RightWall", "RestaurantRoom/Kitchen/RightWall"]
 # Inside the restaurant (x and z): the dining room, then the kitchen (before
-# any stage: outdoors() adds what Stages.grown_left knocked through).
+# any stage: outdoors() adds what Stages.grown_left and kitchen_grown_left
+# knocked through).
 const INDOORS: Array[Rect2] = [Rect2(-7.15, -5.15, 14.3, 10.3), Rect2(0.85, -11.45, 6.3, 6.3)]
 
 @export var day_manager: DayManager
@@ -246,7 +247,8 @@ func _build_cottage() -> void:
 	CottageDressing.ivy(cottage, Vector3(door_left - 0.35, 0.0, face), 2.0, 11)
 	var top := 3.0
 	CottageDressing.roof(cottage, Vector3((left_end + 7.3) / 2.0, top, 0.0), Vector2(7.3 - left_end, 10.6), 2.0)
-	CottageDressing.roof(cottage, Vector3(4.0, top, -8.4), Vector2(6.6, 6.4), 1.5, true)
+	var kitchen_grow := Stages.kitchen_grown_left()
+	CottageDressing.roof(cottage, Vector3(4.0 - kitchen_grow / 2.0, top, -8.4), Vector2(6.6 + kitchen_grow, 6.4), 1.5, true)
 	CottageDressing.chimney(cottage, Vector3(left_end + 3.0, top + 0.6, -2.6), 1.7)
 	_put_on_layer(cottage, TALL_FRONT_LAYER)
 
@@ -271,9 +273,12 @@ static func _put_on_layer(node: Node, layer: int) -> void:
 # Whether a point's outdoors (not in the dining room or the kitchen).
 static func outdoors(point: Vector3) -> bool:
 	var grown := Stages.grown_left()
+	var kitchen_grown := Stages.kitchen_grown_left()
 	for area: Rect2 in INDOORS:
 		if grown > 0.0 and area == INDOORS[0]:
 			area = Rect2(area.position.x - grown, area.position.y, area.size.x + grown, area.size.y)
+		elif kitchen_grown > 0.0 and area == INDOORS[1]:
+			area = Rect2(area.position.x - kitchen_grown, area.position.y, area.size.x + kitchen_grown, area.size.y)
 		if area.has_point(Vector2(point.x, point.z)):
 			return false
 	return true

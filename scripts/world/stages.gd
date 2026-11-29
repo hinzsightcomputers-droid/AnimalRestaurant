@@ -53,6 +53,14 @@ static func grown_left() -> float:
 	return total
 
 
+# How many meters the kitchen has grown to the left, all stages built so far.
+static func kitchen_grown_left() -> float:
+	var total := 0.0
+	for stage in range(2, GameState.stage + 1):
+		total += float(info(stage).get("grow_kitchen_left", 0.0))
+	return total
+
+
 # What the built stages add to the customer cap (ArrivalPacing.bonus).
 static func arrival_bonus() -> int:
 	var total := 0
