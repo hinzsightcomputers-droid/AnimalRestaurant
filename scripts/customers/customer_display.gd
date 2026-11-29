@@ -5,7 +5,10 @@
 # looks like that model instead (scaled to its height), and so does anyone
 # whose species has "models" (one picked at random, at a height in its range),
 # walking, sitting and talking with its animations (named in model_animations
-# in data/regulars.json). Their head turns to look at a chef nearby (HeadTurn).
+# in data/regulars.json). Optional ones, played only if the model has them:
+# "eat" while eating, "drink" now and then once their drink has come (every
+# DRINK_EVERY seconds), and "wave" once as they reach the host stand; without
+# them it's "sit", "sit" and "idle" as before. Their head turns to look at a chef nearby (HeadTurn).
 # A model without animations bobs along as it walks. A regular's feelings
 # (Customer.emote) pop up over their head with a sound and a bounce. How
 # their meal came out shows while they eat: sparkles rising off a
@@ -36,6 +39,10 @@ var _food_material := StandardMaterial3D.new()
 var _look: Node3D = null           # A close-up dish as it came out, on their plate.
 var _model: Node3D = null          # A regular's own model, instead of the placeholder shapes.
 var _animations: AnimationPlayer = null
+const DRINK_EVERY := 20.0  # Seconds between sips, at the table with their drink.
+var _waved := false        # Waved hello at the host stand this visit.
+var _wave_until := 0.0     # Waving until then (ticks in seconds).
+var _drink_from := 0.0     # When the current sip started (ticks in seconds), 0 for none yet.
 var _clips := {}  # What this model calls walk, idle, talk...
 var _held_clips := []  # Its clips that are a single motion, not a loop.
 var _lean: LeanDamp = null  # Keeps its back straighter while it sits down and stands up.
@@ -363,6 +370,8 @@ func _process(delta: float) -> void:
 		return
 	var seated := customer.seat != null and not customer.is_walking() and customer.is_seated()
 	var animation := "walk" if customer.is_walking() else ("sit" if seated else "idle")
+	if _animations != null and not customer.talking:
+		animation = _extra_clip(animation, seated)
 	if customer.talking:
 		animation = "sit_talk" if seated else "talk"
 	if customer.sitting_down:
@@ -424,6 +433,39 @@ func _skeleton_to_display() -> Transform3D:
 
 
 # Play one of the model's animations, by what it's for (walk, idle, sit, talk, sit_talk), looping.
+# The optional clips (see the top): "eat", "drink" or "wave" in place of
+# `base` when the model has them and it's the moment, else `base`.
+func _extra_clip(base: String, seated: bool) -> String:
+	var now := Time.get_ticks_msec() / 1000.0
+	if seated and customer.state == Customer.State.EATING and _has_clip("eat"):
+		return "eat"
+	if seated and not customer.served_drink.is_empty() and customer.state in [Customer.State.WAITING_FOOD_ORDER, Customer.State.WAITING_FOR_FOOD, Customer.State.WANTS_BILL] and _has_clip("drink"):
+		var sip := _clip_length("drink")
+		if _drink_from == 0.0 or now - _drink_from >= DRINK_EVERY + sip:
+			_drink_from = now
+		if now - _drink_from < sip:
+			return "drink"
+	if base == "idle" and customer.state == Customer.State.WAITING_TO_BE_SEATED and customer.line_place == 0 and not _waved and _has_clip("wave"):
+		_waved = true
+		_wave_until = now + _clip_length("wave")
+	if base == "idle" and now < _wave_until:
+		return "wave"
+	return base
+
+
+# The model has a clip for `what` (named in its "animations", or called that).
+func _has_clip(what: String) -> bool:
+	return _animations.has_animation(String(_clips.get(what, what)))
+
+
+# How long `what` plays: its part (clip_parts) or the whole clip.
+func _clip_length(what: String) -> float:
+	var part: Array = _clip_parts.get(what, [])
+	if not part.is_empty():
+		return float(part[1]) - float(part[0])
+	return _animations.get_animation(String(_clips.get(what, what))).length
+
+
 func _play(what: String) -> void:
 	var animation_name: String = _clips.get(what, what)
 	if not _animations.has_animation(animation_name) or _animations.assigned_animation == animation_name:

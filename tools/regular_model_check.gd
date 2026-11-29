@@ -29,6 +29,10 @@ func _ready() -> void:
 	camera.current = true
 	var manager: Node = _find(main, func(n): return n.get_script() != null and n.get_script().resource_path.ends_with("customer_manager.gd"))[0]
 	var player: Node3D = Player.find(get_tree(), 0)
+	var board := MenuBoard.find(get_tree())
+	if board != null and DayCycle.phase == DayCycle.Phase.MEAL and GameState.menu_written_meal != DayCycle.meal:
+		GameState.menu_written_meal = DayCycle.meal  # The menu's up: the meal opens.
+		board.written.emit(DayCycle.meal)
 	for who in OS.get_environment("WHO").split(",", false):
 		GameState.forced_visitors.append(who)
 		var customer: Customer = null
@@ -72,6 +76,23 @@ func _ready() -> void:
 		await get_tree().create_timer(1.5).timeout
 		await _shot_of(customer, who + "_7_sit_talk.png")
 		customer.talking = false
+		# A drink on the table: a model with a "drink" clip sips it (else it just sits).
+		customer.served_drink = GameData.get_drink("water")
+		customer.state = Customer.State.WAITING_FOR_FOOD
+		await get_tree().create_timer(2.0).timeout
+		var playing: String = display.get("_animations").current_animation if display != null and display.get("_animations") != null else "-"
+		print("MODEL %s with a drink: playing '%s'" % [who, playing])
+		await _shot_of(customer, who + "_7b_drink.png")
+		var front := customer.global_position + Vector3(0.0, 0.7, 0.0)  # From in front of them, across the table.
+		camera.global_position = front + customer.global_basis.z.normalized() * 2.2 + Vector3(0.0, 0.6, 0.0)
+		camera.look_at(front)
+		for i in 3:
+			await get_tree().create_timer(1.2).timeout
+			await RenderingServer.frame_post_draw
+			get_tree().root.get_texture().get_image().save_png(OS.get_environment("SHOTS") + "/" + who + "_7c_drink_front_%d.png" % i)
+		customer.state = Customer.State.EATING
+		await get_tree().create_timer(1.0).timeout
+		print("MODEL %s eating: playing '%s'" % [who, display.get("_animations").current_animation if display != null and display.get("_animations") != null else "-"])
 		await get_tree().create_timer(1.0).timeout
 		customer.leave([customer.global_position + Vector3(0, 0, 1.5), Vector3(0, 0, 8)], "", 0)
 		while not customer.standing_up:
