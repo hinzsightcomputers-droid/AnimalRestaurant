@@ -622,9 +622,10 @@ turn_degrees = 190.0
 
 [node name="Forest" type="Node3D" parent="Outside"]
 script = ExtResource("wf_wood_forest")
-area = Rect2(-48, -40, 96, 84)
+area = Rect2(-48, -64, 96, 108)
 keep_clear = Array[Rect2]([Rect2(-22, -20, 44, 30.6), Rect2(-80, 8, 160, 10), Rect2(-23, 17, 46, 7.5)])
 clearing = Rect2(-22, -20, 44, 44)
+clear_walkable_areas = true
 spacing = 4.5
 
 [node name="LaneWell" type="Node3D" parent="Outside"]

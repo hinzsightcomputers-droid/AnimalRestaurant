@@ -115,7 +115,7 @@ static func _grow_kitchen(main: Node, room: Node3D) -> void:
 	var runner := kitchen.get_node_or_null("Cozy/Runner") as Node3D
 	if runner != null:  # The rug down the kitchen stays in the middle of the walk.
 		runner.position.x -= grow / 2.0
-	# Yard scenery the kitchen now covers goes (the pond is too near to step it out).
+	# Yard scenery the kitchen now covers goes.
 	var outside := room.get_node_or_null("Outside")
 	if outside != null:
 		for child in outside.get_children():

@@ -57,7 +57,7 @@
 				{ "box": [1.4, 0.9, 0.02], "color": "#f6d6e2", "at": [0, -0.45, 0] },
 				{ "box": [1.2, 0.35, 0.02], "color": "#e08aa8", "at": [0, -0.7, 0.01] }
 			] },
-		{ "id": "luna_mural_summer", "name": "Luna's Summer Mural", "description": "The pond at sunset, with the three docks.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 4, "size": [1.4, 0.1],
+		{ "id": "luna_mural_summer", "name": "Luna's Summer Mural", "description": "The pond at sunset, with its little docks.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 4, "size": [1.4, 0.1],
 			"parts": [
 				{ "box": [1.4, 0.9, 0.02], "color": "#f7b267", "at": [0, -0.45, 0] },
 				{ "box": [1.2, 0.35, 0.02], "color": "#4f7ca8", "at": [0, -0.7, 0.01] }

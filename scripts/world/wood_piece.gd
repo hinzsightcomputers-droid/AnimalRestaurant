@@ -61,6 +61,12 @@ const WHITE := Color("FFF6E8")
 
 static var _parts := {}
 static var _paints := {}
+static var _fades := {}  # A material -> its twin that fades near the camera (fade_near_camera).
+
+const FADE := preload("res://assets/shaders/soft_toon_fade.gdshader")
+const FADE_DOUBLE := preload("res://assets/shaders/soft_toon_double_fade.gdshader")
+const FADE_FROM := 4.0  # Meters from the camera: a tree starts to dither away nearer than this...
+const FADE_GONE := 2.2  # ...and is gone by this (soft_toon_surface's near_fade defaults match).
 
 
 # A WoodPiece of `id` under `parent` at `at` (height 0: its usual one).
@@ -131,12 +137,50 @@ func _rebuild() -> void:
 		fit.model = load(DIR + piece + ".glb")
 		if not Engine.is_editor_hint():
 			ToonStyle.apply_bare(fit)
+			if piece.begins_with("wood_tree"):
+				fade_near_camera(fit)
 		return
 	var shape := Node3D.new()  # Built at the usual size, then scaled to fit.
 	holder.add_child(shape)
 	_build(shape, piece)
 	MeshMerge.merge(shape)  # One mesh per piece (a surface per color): hundreds of these are about.
 	shape.scale = Vector3.ONE * (tall / usual.z)
+	if piece.begins_with("wood_tree") and not Engine.is_editor_hint():
+		fade_near_camera(shape)
+
+
+# Every material under `root` swapped for one that dithers away close to the
+# camera (soft_toon_fade; a placeholder's with distance fade), so a tree
+# between a chef and their camera doesn't fill the view. WoodForest's
+# batches copy these too. One twin per material, shared.
+static func fade_near_camera(root: Node) -> void:
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		if mesh_node.mesh == null:
+			continue
+		if mesh_node.material_override != null:
+			mesh_node.material_override = _faded(mesh_node.material_override)
+			continue
+		for surface in mesh_node.mesh.get_surface_count():
+			var shown := mesh_node.get_active_material(surface)
+			if shown != null:
+				mesh_node.set_surface_override_material(surface, _faded(shown))
+
+
+static func _faded(material: Material) -> Material:
+	if _fades.has(material):
+		return _fades[material]
+	var twin := material
+	if material is ShaderMaterial and (material as ShaderMaterial).shader in [ToonStyle.TOON, ToonStyle.TOON_DOUBLE]:
+		twin = material.duplicate()
+		(twin as ShaderMaterial).shader = FADE_DOUBLE if (material as ShaderMaterial).shader == ToonStyle.TOON_DOUBLE else FADE
+	elif material is BaseMaterial3D:
+		twin = material.duplicate()
+		(twin as BaseMaterial3D).distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+		(twin as BaseMaterial3D).distance_fade_min_distance = FADE_GONE
+		(twin as BaseMaterial3D).distance_fade_max_distance = FADE_FROM
+	_fades[material] = twin
+	return twin
 
 
 # --- The placeholders --------------------------------------------------------

@@ -1,17 +1,16 @@
 # BackGarden: the bit of outdoors behind the restaurant, out the back door:
-# a pond with three little docks to fish from (FishingSpot), stepping stones
-# from the door, reeds and lily pads, a few more trees (pines by the pond,
-# oaks to the east), places to forage (ForageSpot), and a lantern that
-# comes on from evening to early morning (the real hour). Built in code; the
-# lighting overall follows the real hour after hours (DayManager).
+# stepping stones from the door toward the pond trail, a few trees (birches
+# and pines to the west, oaks to the east), the meadow places to forage
+# (ForageSpot), and a lantern that comes on from evening to early morning (the
+# real hour). Past the back fence, down their trails, are the pond and the
+# woods (OutdoorAreas, built here too), where the fishing and the rest of the
+# foraging are. Built in code; the lighting overall follows the real hour
+# after hours (DayManager).
 class_name BackGarden
 extends Node3D
 
-const POND_CENTER := Vector3(-7.0, 0.0, -11.0)
-const POND_RADIUS := 2.4
-const SPOT_DISTANCE := 2.95          # From the pond's middle to where a fisher stands.
-const SPOT_ANGLES := [0.0, 45.0, -45.0]  # Degrees round from the side facing the restaurant.
 const BACK_DOOR_OUTSIDE := Vector3(-3.3, 0.0, -5.9)
+const STONES_TO := Vector3(-10.0, 0.0, -18.6)  # Where the stepping stones lead: the pond trail.
 const LANTERN_SPOT := Vector3(-5.1, 0.0, -7.7)
 const LANTERN_HOURS := ["evening", "late_night", "early_morning"]
 const PLANTS := [
@@ -31,21 +30,20 @@ const PLANTS := [
 var _lantern_light: OmniLight3D
 var _lantern_glass: StandardMaterial3D
 var _lantern_check := 0.0
-var _rng := RandomNumberGenerator.new()  # Seeded: the same reeds and stones every time.
+var _rng := RandomNumberGenerator.new()  # Seeded: the same stones every time.
 
 
 func _ready() -> void:
 	_rng.seed = 7
-	_build_pond()
-	for angle in SPOT_ANGLES:
-		_build_spot(deg_to_rad(angle))
 	_build_path()
-	_build_reeds_and_pads()
 	_build_lantern()
 	_build_forage_spots()
 	for plant in PLANTS:
 		if RestaurantGrounds.outdoors(plant[1]):  # (A stage's bigger kitchen may stand there now.)
 			WoodPiece.make(plant[0], self, plant[1], plant[2])
+	var areas := OutdoorAreas.new()
+	areas.name = "OutdoorAreas"
+	add_child(areas)
 
 
 func _process(delta: float) -> void:
@@ -57,68 +55,13 @@ func _process(delta: float) -> void:
 		_lantern_glass.emission_energy_multiplier = 2.5 if lit else 0.0
 
 
-func _build_pond() -> void:
-	var bank := _cylinder(POND_RADIUS + 0.35, 0.03, Color(0.42, 0.36, 0.24))
-	bank.position = POND_CENTER + Vector3(0.0, -0.035, 0.0)
-	var water := _cylinder(POND_RADIUS, 0.04, Color(0.25, 0.5, 0.68, 0.88))
-	var water_material: StandardMaterial3D = water.mesh.material
-	water_material.roughness = 0.05
-	water_material.metallic = 0.3
-	water.position = POND_CENTER + Vector3(0.0, -0.03, 0.0)
-	var body := StaticBody3D.new()
-	body.name = "PondEdge"
-	var shape := CollisionShape3D.new()
-	var cylinder := CylinderShape3D.new()
-	cylinder.radius = POND_RADIUS - 0.15
-	cylinder.height = 2.0
-	shape.shape = cylinder
-	shape.position = POND_CENTER + Vector3(0.0, 1.0, 0.0)
-	body.add_child(shape)
-	add_child(body)
-
-
-# A little dock reaching over the water, and the spot to fish from on it.
-func _build_spot(angle: float) -> void:
-	var outward := Vector3(sin(angle), 0.0, cos(angle))  # From the pond's middle.
-	var at := POND_CENTER + outward * SPOT_DISTANCE
-	var facing := Basis.looking_at(-outward)
-	var dock := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.9, 0.06, 1.3)
-	mesh.material = _material(Color(0.55, 0.38, 0.24))
-	dock.mesh = mesh
-	dock.basis = facing
-	dock.position = at - outward * 0.45 + Vector3(0.0, 0.01, 0.0)
-	add_child(dock)
-	var spot := FishingSpot.new()
-	spot.name = "FishingSpot"
-	spot.basis = facing
-	spot.position = at
-	add_child(spot)
-
-
 func _build_path() -> void:
-	var to := POND_CENTER + Vector3(0.0, 0.0, SPOT_DISTANCE + 0.6)
-	var stones := 6
+	var to := STONES_TO
+	var stones := 14
 	for i in stones:
 		var t := (i + 0.5) / stones
 		var stone := _cylinder(_rng.randf_range(0.26, 0.34), 0.04, Color(0.62, 0.6, 0.56))
 		stone.position = BACK_DOOR_OUTSIDE.lerp(to, t) + Vector3(_rng.randf_range(-0.12, 0.12), -0.01, _rng.randf_range(-0.08, 0.08))
-
-
-# Reeds round the far side, lily pads on the water.
-func _build_reeds_and_pads() -> void:
-	for i in 26:
-		var angle := deg_to_rad(_rng.randf_range(100.0, 260.0))
-		var reed := _cylinder(0.015, _rng.randf_range(0.5, 0.9), Color(0.36, 0.55, 0.25))
-		var radius := POND_RADIUS + _rng.randf_range(-0.15, 0.25)
-		reed.position = POND_CENTER + Vector3(sin(angle) * radius, reed.mesh.height / 2.0 - 0.03, cos(angle) * radius)
-		reed.rotation = Vector3(_rng.randf_range(-0.12, 0.12), 0.0, _rng.randf_range(-0.12, 0.12))
-	for i in 6:
-		var angle := _rng.randf() * TAU
-		var radius := _rng.randf_range(0.6, POND_RADIUS - 0.4)
-		var pad := _cylinder(_rng.randf_range(0.14, 0.22), 0.012, Color(0.3, 0.58, 0.28))
-		pad.position = POND_CENTER + Vector3(sin(angle) * radius, 0.0, cos(angle) * radius)
 
 
 # Where things to forage might turn up (data/forage.json; see ForageSpot).

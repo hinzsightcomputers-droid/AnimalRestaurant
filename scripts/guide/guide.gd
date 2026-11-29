@@ -15,8 +15,9 @@
 class_name Guide
 extends Node3D
 
+const OFF_TRAIL := 2.0                 # Meters from a trail (OutdoorAreas) before the way back starts at its nearest point.
 const CELL := 0.25                    # The walking grid's squares (meters).
-const AREA := Rect2(-15.0, -20.0, 31.0, 27.0)  # The building and the back garden (pond, forage spots), x/z.
+const AREA := Rect2(-15.0, -20.0, 31.0, 27.0)  # The building and the back garden (forage spots, the trailheads to the pond and the woods), x/z.
 const BODY_RADIUS := 0.3              # Room a chef needs to walk through.
 const BODY_BOTTOM := 0.15             # ...from this far off the floor...
 const BODY_TOP := 1.4                 # ...up to here.
@@ -581,8 +582,55 @@ func _open_cell(at: Vector3) -> Vector2i:
 	return cell
 
 
-# The walking route as floor points (x, z), or [] if there's none.
+# The walking route as floor points (x, z), or [] if there's none (then
+# straight there). To and from the places past the back fence (the pond, the
+# woods: OutdoorAreas) it goes by their trails; within one, straight there.
 func _route(from: Vector3, to: Vector3) -> Array:
+	var from_area := OutdoorAreas.area_at(from)
+	var to_area := OutdoorAreas.area_at(to)
+	if from_area.is_empty() and to_area.is_empty():
+		return _grid_route(from, to)
+	if from_area == to_area:
+		return []
+	var points := []
+	var here := from
+	if not from_area.is_empty():  # Back up this trail first.
+		var back := OutdoorAreas.trail_to(from)
+		back.reverse()
+		points.append_array(_ahead(back, from))
+		here = Vector3(back.back().x, 0.0, back.back().y)
+	if to_area.is_empty():
+		points.append_array(_grid_route(here, to))
+	else:
+		var trail := OutdoorAreas.trail_to(to)
+		points.append_array(_grid_route(here, Vector3(trail[0].x, 0.0, trail[0].y)))
+		points.append_array(trail)
+	points.append(Vector2(to.x, to.z))
+	return points
+
+
+# The rest of a trail from `at`: from the end of the stretch they're on, or
+# from the nearest point when they're off it (among the trees, say).
+static func _ahead(trail: Array, at: Vector3) -> Array:
+	var here := Vector2(at.x, at.z)
+	var stretch := 0
+	var off := INF
+	for i in range(trail.size() - 1):
+		var gap := here.distance_to(Geometry2D.get_closest_point_to_segment(here, trail[i], trail[i + 1]))
+		if gap < off:
+			off = gap
+			stretch = i
+	if off <= OFF_TRAIL:
+		return trail.slice(stretch + 1)
+	var nearest := 0
+	for i in trail.size():
+		if here.distance_to(trail[i]) < here.distance_to(trail[nearest]):
+			nearest = i
+	return trail.slice(nearest)
+
+
+# A route on the walking grid (the building and the back garden), or [].
+func _grid_route(from: Vector3, to: Vector3) -> Array:
 	if _grid.region.size == Vector2i.ZERO:
 		return []
 	var start := _open_cell(from)

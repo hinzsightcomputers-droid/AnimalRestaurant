@@ -74,34 +74,72 @@ func _refresh(instant: bool) -> void:
 func _build_ground() -> void:
 	var body := StaticBody3D.new()
 	body.name = "Ground"
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(GROUNDS_MAX.x - GROUNDS_MIN.x + 4.0, 0.2, GROUNDS_MAX.y - GROUNDS_MIN.y + 4.0)
-	shape.shape = box
-	shape.position = Vector3((GROUNDS_MIN.x + GROUNDS_MAX.x) / 2.0, -0.1, (GROUNDS_MIN.y + GROUNDS_MAX.y) / 2.0)
-	body.add_child(shape)
+	for rect in walk_rects():
+		var grown := rect.grow(2.0)
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(grown.size.x, 0.2, grown.size.y)
+		shape.shape = box
+		shape.position = Vector3(grown.get_center().x, -0.1, grown.get_center().y)
+		body.add_child(shape)
 	add_child(body)
 
 
+# An invisible fence round the grounds and the places past them, open where they meet.
 func _build_fence() -> void:
 	var body := StaticBody3D.new()
 	body.name = "Fence"
-	var width := GROUNDS_MAX.x - GROUNDS_MIN.x
-	var depth := GROUNDS_MAX.y - GROUNDS_MIN.y
-	var middle := Vector2((GROUNDS_MIN.x + GROUNDS_MAX.x) / 2.0, (GROUNDS_MIN.y + GROUNDS_MAX.y) / 2.0)
-	for side in [
-		[Vector3(middle.x, 1.5, GROUNDS_MIN.y), Vector3(width, 3.0, 0.3)],
-		[Vector3(middle.x, 1.5, GROUNDS_MAX.y), Vector3(width, 3.0, 0.3)],
-		[Vector3(GROUNDS_MIN.x, 1.5, middle.y), Vector3(0.3, 3.0, depth)],
-		[Vector3(GROUNDS_MAX.x, 1.5, middle.y), Vector3(0.3, 3.0, depth)],
-	]:
+	for wall in fence_walls(walk_rects()):
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
-		box.size = side[1]
+		box.size = Vector3(maxf(wall.size.x, 0.3), 3.0, maxf(wall.size.y, 0.3))
 		shape.shape = box
-		shape.position = side[0]
+		shape.position = Vector3(wall.get_center().x, 1.5, wall.get_center().y)
 		body.add_child(shape)
 	add_child(body)
+
+
+# Everywhere the chefs can walk outside (x, z): the grounds, then the pond,
+# the woods and their trails (OutdoorAreas).
+static func walk_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = [Rect2(GROUNDS_MIN, GROUNDS_MAX - GROUNDS_MIN)]
+	rects.append_array(OutdoorAreas.walk_rects())
+	return rects
+
+
+# The fence round a set of rects: each rect's sides, less the stretches where
+# another rect carries on past them. Each wall a thin rect (x, z), zero thick.
+static func fence_walls(rects: Array[Rect2]) -> Array[Rect2]:
+	const PROBE := 0.05
+	var walls: Array[Rect2] = []
+	for rect in rects:
+		for side in [[rect.position, Vector2(rect.end.x, rect.position.y), Vector2(0.0, -PROBE)],
+				[Vector2(rect.position.x, rect.end.y), rect.end, Vector2(0.0, PROBE)],
+				[rect.position, Vector2(rect.position.x, rect.end.y), Vector2(-PROBE, 0.0)],
+				[Vector2(rect.end.x, rect.position.y), rect.end, Vector2(PROBE, 0.0)]]:
+			var from: Vector2 = side[0]
+			var to: Vector2 = side[1]
+			var length := from.distance_to(to)
+			# Walk the side in short steps, keeping the stretches with nothing past them.
+			var steps := maxi(ceili(length / 0.1), 1)
+			var open_from := -1.0
+			for i in steps + 1:
+				var t := float(i) / steps
+				var probe: Vector2 = from.lerp(to, minf(t + 0.5 / steps, 1.0)) + side[2]
+				var covered := i == steps
+				if not covered:
+					for other in rects:
+						if other != rect and other.has_point(probe):
+							covered = true
+							break
+				if not covered and open_from < 0.0:
+					open_from = t
+				elif covered and open_from >= 0.0:
+					var a := from.lerp(to, open_from)
+					var b := from.lerp(to, t)
+					walls.append(Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (b - a).abs()))
+					open_from = -1.0
+	return walls
 
 
 # An invisible wall across a doorway, for while the chefs should stay in.

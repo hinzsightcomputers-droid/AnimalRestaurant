@@ -36,6 +36,15 @@ extends Node3D
 	set(value):
 		seed_value = value
 		_rebuild()
+# Also keep out of the walkable places past the back garden (OutdoorAreas.walk_rects).
+@export var clear_walkable_areas := false:
+	set(value):
+		clear_walkable_areas = value
+		_rebuild()
+
+# Set in code before it is added: (spot: Vector2, margin: float) -> bool, true
+# where nothing should stand (an area's paths and docks, say: OutdoorAreas).
+var keep_out := Callable()
 
 const CHUNK := 16.0  # Meters: each batch covers one square this size, so ones out of view are skipped, and far ones use the models' simpler LODs (picked per batch).
 
@@ -167,7 +176,11 @@ func _open(spot: Vector2, margin: float) -> bool:
 	for rect in keep_clear:
 		if rect.grow(margin).has_point(spot):
 			return false
-	return true
+	if clear_walkable_areas:
+		for rect in OutdoorAreas.walk_rects():
+			if rect.grow(margin).has_point(spot):
+				return false
+	return not (keep_out.is_valid() and keep_out.call(spot, margin))
 
 
 func _pick(table: Array, rng: RandomNumberGenerator) -> String:
