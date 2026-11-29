@@ -4,3 +4,6 @@
 
 # Editor scratch files left behind on Windows
 *.TMP
+
+# Exported game builds (export_presets.cfg)
+/build/
