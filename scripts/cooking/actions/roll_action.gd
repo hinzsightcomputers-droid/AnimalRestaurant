@@ -22,7 +22,9 @@ const PIN_MODEL := "res://design/restaurant/rolling_pin.glb"
 @export var stretch := 0.3                 # How much the dough grows per meter rolled over it.
 @export var pin_length := 0.16
 @export var dough_color := Color(0.69, 0.48, 0.27)  # When there are no ingredients to take it from.
-@export var perfect_within := 0.15         # This far off the outline's shape (both ways added) still gets full marks.
+@export var perfect_within := 0.35         # This far off the outline's shape (both ways added) still gets full marks...
+@export var falloff := 0.9                 # ...losing this much a whole unit further off.
+@export var assist := 0.6                  # How much each roll goes where the sheet's short, whichever way it's rolled (0: only the way it's rolled).
 
 var _size := Vector2.ZERO
 var _volume := 0.0
@@ -117,8 +119,16 @@ func update(delta: float, input: CookInput) -> void:
 		session.burst(Vector3(spot.x, _center.y + _thickness(), spot.z), Color(1.0, 0.98, 0.94, 0.5), 2, 0.12)
 	if pressing and _rolling and moved.length() > 0.0005:
 		# Grow the way it's rolled, keeping the dough's volume.
-		_size.x += absf(moved.x) * stretch
-		_size.y += absf(moved.z) * stretch
+		# (Helped along: part of each roll goes to whichever side is short.)
+		var amount := (absf(moved.x) + absf(moved.z)) * stretch
+		var fill_to := _goal()
+		var short_x := maxf(1.0 - _size.x / fill_to.x, 0.0)
+		var short_z := maxf(1.0 - _size.y / fill_to.y, 0.0)
+		var need_x := short_x / (short_x + short_z) if short_x + short_z > 0.0001 else 0.5
+		var way_x := absf(moved.x) / maxf(absf(moved.x) + absf(moved.z), 0.0001)
+		var to_x := lerpf(way_x, need_x, assist)
+		_size.x += amount * to_x
+		_size.y += amount * (1.0 - to_x)
 		_shape()
 		# The pin lies across the way it's rolled (either end first: it's the same pin).
 		var across := atan2(-moved.z, moved.x) + PI * 0.5
@@ -132,7 +142,7 @@ func update(delta: float, input: CookInput) -> void:
 	session.set_status("Sheet: %d%% of the %s" % [roundi(minf(_size.x * _size.y / (fill.x * fill.y), 1.0) * 100.0), "square" if fill.x == fill.y else "rectangle"])
 	if _size.x * _size.y >= fill.x * fill.y * 0.97:
 		var off := absf(_size.x - fill.x) / fill.x + absf(_size.y - fill.y) / fill.y
-		var score := clampf(1.0 - maxf(off - perfect_within, 0.0) * 1.5, 0.0, 1.0)
+		var score := clampf(1.0 - maxf(off - perfect_within, 0.0) * falloff, 0.0, 1.0)
 		session.pop_text("Nice and even!" if score >= 0.85 else ("Bit lopsided" if score >= 0.5 else "That's a strip!"), _center, CookSession.mood_of(score))
 		session.context["dough"] = { "node": _dough, "size": _size, "center": _center }
 		finish(score)

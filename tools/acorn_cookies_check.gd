@@ -164,9 +164,15 @@ func _dip(session: CookSession) -> void:
 	while dip._scores.size() < 2:
 		await get_tree().process_frame
 	Input.action_release("p0_interact")
+	await get_tree().create_timer(0.2).timeout
+	await _shot("acorn_dip_strand.png")
 	_check("held all the way in: a blob, scores low (%.2f)" % dip._scores[1], dip._scores[1] < 0.6)
 	session.input.scripted = true
+	var shot_in := false
 	while not dip.done:
+		if not shot_in and dip._phase == 2 and dip._depth > 0.012:
+			shot_in = true
+			await _shot("acorn_dip_in.png")
 		await get_tree().process_frame
 	_check("the reel dips the rest just right (%s)" % [dip._scores.slice(2)], dip._scores.slice(2).all(func(s): return s >= 0.95))
 	await get_tree().create_timer(0.8).timeout
