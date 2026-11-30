@@ -40,6 +40,7 @@ var _lumpy_said := 0.0
 var _sound: AudioStreamPlayer3D
 var _scripted_angle := 0.0
 var _finishing := false
+var _last_middle := Vector3.ZERO          # Where the mortar was (it's gone once it's tipped out).
 
 
 func _init() -> void:
@@ -48,7 +49,7 @@ func _init() -> void:
 
 
 func view_point() -> Vector3:
-	return _middle() if _mortar != null else super.view_point()
+	return _middle() if _mortar != null or _last_middle != Vector3.ZERO else super.view_point()
 
 
 func uses_cursor() -> bool:
@@ -208,7 +209,9 @@ func _done_grinding() -> void:
 
 
 func _middle() -> Vector3:
-	return _mortar.position + Vector3(0.0, _radius() * 0.92, 0.0)
+	if is_instance_valid(_mortar):
+		_last_middle = _mortar.position + Vector3(0.0, _radius() * 0.92, 0.0)
+	return _last_middle
 
 
 func _radius() -> float:

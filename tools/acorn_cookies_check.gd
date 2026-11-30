@@ -93,6 +93,8 @@ func _grind(session: CookSession) -> void:
 	await get_tree().create_timer(1.5).timeout
 	await _shot("acorn_grind.png")
 	while session.current == grind:
+		if grind._finishing:  # Hands off as the mortar tips out and goes (it crashed here once).
+			session.input.scripted = false
 		await get_tree().process_frame
 	_check("ground too fast: scores less (%.2f)" % grind.quality, grind.quality < 0.6)
 
