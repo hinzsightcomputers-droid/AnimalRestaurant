@@ -23,7 +23,8 @@ const STONE_INSIDE := Color(0.38, 0.36, 0.34)
 @export var acorns := 5
 @export var squeeze_speed := 0.6          # Of a full squeeze a second, while held.
 @export var crack_at := Vector2(0.35, 0.68)  # Where a shell gives, picked for each acorn between these.
-@export var crack_width := Vector2(0.13, 0.2)  # How long (of the squeeze) it stays split before it's crushed.
+@export var crack_width := Vector2(0.17, 0.22)  # How long (of the squeeze) it stays split before it's crushed...
+@export var split_speed := 0.5           # ...going this much slower once it's split (the shell giving): about 0.55-0.75 s to let go.
 @export var crushed_score := 0.35
 @export var acorn_size := 0.022           # The nut's radius across.
 @export var cracker_at := Vector2(-0.14, 0.04)  # From the surface's middle (x, z).
@@ -94,7 +95,7 @@ func update(delta: float, input: CookInput) -> void:
 	var acorn := _acorns[0]
 	var gives := _gives[0]
 	if input.held:
-		_squeeze += squeeze_speed * delta
+		_squeeze += squeeze_speed * (split_speed if _split else 1.0) * delta
 		_creak_in -= delta
 		if _creak_in <= 0.0 and not _split:  # Creaking faster, and higher, the harder it's squeezed.
 			_creak_in = lerpf(0.32, 0.12, minf(_squeeze / gives.x, 1.0))
