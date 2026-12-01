@@ -380,7 +380,7 @@ static func dishes_held(tree: SceneTree) -> int:
 # --- How they look ---------------------------------------------------------------
 
 func _build_look() -> void:
-	var look: Dictionary = settings.get("model", {})
+	var look := Staff.look_of(staff_id)
 	var path := String(look.get("path", ""))
 	if not path.is_empty() and ResourceLoader.exists(path):
 		_model = load(path).instantiate()

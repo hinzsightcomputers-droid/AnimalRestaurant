@@ -168,8 +168,11 @@ static func _can_say(townsfolk_id: String, chef_id: String, line: Dictionary, wo
 # min_stage ({ regular: stage }), rough_yesterday (true or false), season,
 # not_friends (they haven't had their first time in with them yet),
 # dirty_table, has_decor, no_decor (none of those ids placed), decor_up (placed),
-# any_decor (one of those placed), few_decor (fewer than that placed), full_set.
+# any_decor (one of those placed), few_decor (fewer than that placed), full_set,
+# hiring and not_staff (see _staff_ok).
 static func _true_now(townsfolk_id: String, line: Dictionary) -> bool:
+	if not _staff_ok(line):
+		return false
 	if line.has("in_town") and not Townsfolk.is_in_town(line["in_town"]):
 		return false
 	if line.has("away") and Townsfolk.is_in_town(line["away"]):
@@ -542,6 +545,8 @@ static func _can_converse(townsfolk_id: String, chef_id: String, line: Dictionar
 		"grudge":
 			if not has_grudge(townsfolk_id, chef_id):
 				return false  # Seth's apology: only with his grudge.
+	if not _staff_ok(line):
+		return false
 	if not _usable(line["text"], words):
 		return false
 	for choice in line.get("choices", []):
@@ -685,3 +690,13 @@ static func after_visit(townsfolk_id: String, dish: Dictionary, quality: float) 
 	state["last_tier"] = CookingMinigame.quality_label(quality).to_lower()
 	state["last_dish"] = dish.get("id", "")
 	state["last_seen_unix"] = GameClock.now_unix()
+
+
+# The staff keys a line (or ordering conversation) can have: "hiring": true
+# while the shop has a helper on offer you haven't hired (Juno's "You're HIRING
+# now?"), false once there's nobody left to hire; "not_staff": a townsfolk id
+# who doesn't work here (Rush's "Juno asked if you're hiring again").
+static func _staff_ok(line: Dictionary) -> bool:
+	if line.has("hiring") and bool(line["hiring"]) != Staff.hiring():
+		return false
+	return not line.has("not_staff") or not String(line["not_staff"]) in Staff.hired_townsfolk()

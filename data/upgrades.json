@@ -49,7 +49,7 @@
 		{ "id": "welcome_sign", "name": "Welcome Sign", "price": 200,
 			"description": "Customers arrive 20% more often.",
 			"multiplier": { "arrival_interval": 0.8 } },
-		{ "id": "busser", "name": "Hire a Busser", "price": 300,
-			"description": "A helper who clears tables, wipes them and washes up: slower than you, but it all adds up. Paid $25 for each day they work." }
+		{ "id": "busser", "name": "Hire Juno", "price": 300,
+			"description": "She's been asking for weeks. Juno clears tables, wipes them and washes up: slower than you, but it all adds up. Paid $25 for each day she works." }
 	]
 }

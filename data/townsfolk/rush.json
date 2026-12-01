@@ -143,7 +143,7 @@
 				{ "tone": "straight", "text": "Not really.", "reply": "Try it. Life-changing. I'm serious.", "mood": 0 },
 				{ "tone": "rude", "text": "That's lazy.", "reply": "It's called resting, bro. Look it up. (He looks away.)", "mood": -0.05 }
 			] },
-			{ "text": "Juno asked if you're hiring again. I told her you'd be crazy not to. Just so you know.", "choices": [
+			{ "not_staff": "juno", "text": "Juno asked if you're hiring again. I told her you'd be crazy not to. Just so you know.", "choices": [
 				{ "tone": "warm", "text": "That's kind of you to look out for her.", "reply": "Somebody's gotta, bro. She drops stuff. She's good people, though.", "mood": 0.05 },
 				{ "tone": "playful", "text": "Are you putting in a word for yourself too?", "reply": "Me? Work? Bro. (Goofiest laugh.) No. Never.", "mood": 0.05 },
 				{ "tone": "straight", "text": "I'll think about it.", "reply": "Cool. That's all I'm asking.", "mood": 0 },

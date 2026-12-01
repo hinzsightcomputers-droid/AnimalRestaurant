@@ -56,6 +56,33 @@ static func info(id: String) -> Dictionary:
 	return found if found is Dictionary else {}
 
 
+# Townsfolk ids of the helpers hired (Juno): they don't walk in as customers
+# and stay in town while they work here (see Townsfolk).
+static func hired_townsfolk() -> Array[String]:
+	var ids: Array[String] = []
+	for id in hired():
+		var who := String(info(id).get("townsfolk", ""))
+		if not who.is_empty():
+			ids.append(who)
+	return ids
+
+
+# Whether a helper can be hired today and isn't yet: the shop has them on offer
+# (their upgrade has arrived). Juno's "You're HIRING now?" line waits for it.
+static func hiring() -> bool:
+	for id in GameData.staff:
+		var upgrade := String(info(id).get("upgrade", id))
+		if not GameState.has_upgrade(upgrade) and GameData.in_stock(upgrade):
+			return true
+	return false
+
+
+# Their look: their townsfolk's own model once they have one, else data/staff.json's.
+static func look_of(id: String) -> Dictionary:
+	var own: Dictionary = GameData.get_townsfolk(String(info(id).get("townsfolk", ""))).get("model", {})
+	return own if not own.is_empty() else info(id).get("model", {})
+
+
 # A helper's name for announcements, e.g. "the busser" (capitalized: "The busser").
 static func name_of(id: String, capitalized := false) -> String:
 	var said := String(info(id).get("name", id))

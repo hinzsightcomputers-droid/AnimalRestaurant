@@ -1,10 +1,12 @@
 {
-	"_about": "Staff you can hire in the end-of-day shop (see Staff and Busser). Each one comes with an upgrade of the same id in data/upgrades.json: buying it hires them, from the next day on. They work while the restaurant is open and through closing, then head home. Who they are (name, look, lines) is a placeholder for Alex to write.",
+	"_about": "Staff you can hire in the end-of-day shop (see Staff and Busser). Each one comes with an upgrade of the same id in data/upgrades.json: buying it hires them, from the next day on. They work while the restaurant is open and through closing, then head home. A helper who's one of the townsfolk (\"townsfolk\": their id) doesn't walk in as a customer while they work for you, stays in town, and wears that townsfolk's own model once they have one.",
 	"busser": {
 		"upgrade": "busser",
-		"_name": "What the game calls them in announcements and the day summary (placeholder).",
-		"name": "the busser",
-		"_model": "Their look: { path, height } like a townsfolk's model (placeholder: one of the extras).",
+		"_townsfolk": "Who they are in town (data/townsfolk/).",
+		"townsfolk": "juno",
+		"_name": "What the game calls them in announcements and the day summary.",
+		"name": "Juno",
+		"_model": "Their look: { path, height } like a townsfolk's model. Used until their townsfolk file has a \"model\" (placeholder: one of the extras, as there's no otter model yet).",
 		"model": { "path": "res://design/characters/Extras/chester-the-rabbit.glb", "height": 1.0 },
 		"_speeds": "Slower than a chef on purpose: help for a solo player, not a replacement. walk_speed in m/s (a chef walks 4); the rest are seconds.",
 		"walk_speed": 1.7,
@@ -14,11 +16,11 @@
 		"wash_seconds_per_dish": 2.2,
 		"_wage": "Paid at the end of each day they worked, taken off the day's money (shown on the summary). 0 for none.",
 		"wage": 25,
-		"_lines": "Announced (the toast at the top), placeholders. {name} is the name above.",
+		"_lines": "Announced (the toast at the top), drafts for Alex to rewrite. {name} is the name above.",
 		"lines": {
-			"arrives": "{Name} is in! They'll clear, wipe and wash up when they can.",
-			"first_day": "{Name} starts today: they'll clear tables, wipe them and wash up. A bit slower than you, but it all adds up!",
-			"heads_home": "{Name} heads home for the night."
+			"arrives": "{Name} is in! (She's tied her apron on twice. Once backwards.)",
+			"first_day": "{Name} starts today! She'll clear tables, wipe them and wash up. A bit slower than you, but she's SO ready.",
+			"heads_home": "{Name} heads home. \"Same time tomorrow? Same time tomorrow!\""
 		}
 	}
 }

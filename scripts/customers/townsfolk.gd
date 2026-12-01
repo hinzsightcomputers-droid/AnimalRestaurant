@@ -26,9 +26,10 @@ static func rotate(day: int) -> Array[String]:
 	var states := GameState.townsfolk
 	var first := states.is_empty()
 	var here := 0
+	var employed := Staff.hired_townsfolk()  # Juno, while she works here: in town, and not moving away.
 	for person in GameData.townsfolk:
 		var state: Dictionary = states.get_or_add(person["id"], { "in_town": false, "until": 0, "met": [], "visits": 0, "last_visit": 0 })
-		if person.get("resident", false):
+		if person.get("resident", false) or person["id"] in employed:
 			state["in_town"] = true
 			continue
 		if state["in_town"] and int(state["until"]) > 0 and int(state["until"]) <= day:
@@ -78,10 +79,11 @@ static func pick_walk_in(progress := 0.0) -> Dictionary:
 		return {}
 	var new_today := came.filter(func(s): return int(s.get("first_day", -1)) == today).size()
 	var allow_new := new_today < int(settings().get("new_per_day", 999))
+	var working := Staff.hired_townsfolk()  # Juno works here now: she comes in through the kitchen, not as a customer.
 	var free := GameData.townsfolk.filter(func(p):
 		var state: Dictionary = GameState.townsfolk.get(p["id"], {})
 		var unmet := int(state.get("visits", 0)) == 0 and not state.has("first_day")
-		return state.get("in_town", false) and int(state.get("last_visit", 0)) != today and (allow_new or not unmet))
+		return state.get("in_town", false) and int(state.get("last_visit", 0)) != today and (allow_new or not unmet) and not p["id"] in working)
 	var late_after := float(settings().get("late_after", 0.6))
 	var on_time := free.filter(func(p): return p.get("talk", {}).get("arrives", "") != "late")
 	if progress < late_after and not on_time.is_empty():
@@ -111,9 +113,10 @@ static func pick_walk_in(progress := 0.0) -> Dictionary:
 # nobody's been met yet or everyone met is already inside.
 static func pick_again(inside: Array) -> Dictionary:
 	var today := GameState.day_number
+	var working := Staff.hired_townsfolk()
 	var met := GameData.townsfolk.filter(func(p):
 		var state: Dictionary = GameState.townsfolk.get(p["id"], {})
-		return state.get("in_town", false) and (int(state.get("visits", 0)) > 0 or state.has("first_day")) and not p["id"] in inside)
+		return state.get("in_town", false) and (int(state.get("visits", 0)) > 0 or state.has("first_day")) and not p["id"] in inside and not p["id"] in working)
 	if met.is_empty():
 		return {}
 	var times := func(p) -> int:

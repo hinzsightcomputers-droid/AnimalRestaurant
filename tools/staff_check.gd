@@ -146,8 +146,24 @@ func _ready() -> void:
 	var screen = get_tree().root.find_children("SummaryScreen", "", true, false).front()
 	var lines: PackedStringArray = screen._staff_lines(summary)
 	print("STAFF  summary line: %s" % "\n".join(lines))
-	_check("summary line", lines.size() == 1 and "washed" in lines[0])
+	_check("summary line", lines.size() == 1 and "washed" in lines[0] and lines[0].begins_with(Staff.name_of("busser", true)))
+
+	# She's Juno: while she works here she isn't a customer, and the town knows.
+	_check("the busser is Juno", Array(Staff.hired_townsfolk()) == ["juno"])
+	var juno: Dictionary = GameState.townsfolk.get_or_add("juno", {})
+	juno["in_town"] = true
+	juno["visits"] = maxi(1, int(juno.get("visits", 0)))
+	var picked := []
+	for i in 40:
+		picked.append(String(Townsfolk.pick_again([]).get("id", "")))
+	_check("Juno doesn't walk in as a customer while she works here", not "juno" in picked)
+	var day_was := GameState.day_number
+	GameState.day_number = maxi(day_was, GameData.arrival_day("busser"))
+	_check("no 'You're HIRING now?' while she's hired", not TownsfolkTalk._staff_ok({ "hiring": true }))
+	_check("no 'Juno's looking for a job' while she's hired", not TownsfolkTalk._staff_ok({ "not_staff": "juno" }))
 	GameState.upgrades.erase("busser")
+	_check("let go: 'You're HIRING now?' again", TownsfolkTalk._staff_ok({ "hiring": true }) and TownsfolkTalk._staff_ok({ "not_staff": "juno" }))
+	GameState.day_number = day_was
 	_finish()
 
 

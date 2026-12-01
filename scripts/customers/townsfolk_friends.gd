@@ -136,7 +136,7 @@ static func pair_for(townsfolk_id: String, scale := 1.0) -> Dictionary:
 	var free := []
 	for friend_id in GameData.get_townsfolk(townsfolk_id).get("pairs", []):
 		var state: Dictionary = GameState.townsfolk.get(friend_id, {})
-		if state.get("in_town", false) and int(state.get("last_visit", 0)) != GameState.day_number:
+		if state.get("in_town", false) and int(state.get("last_visit", 0)) != GameState.day_number and not friend_id in Staff.hired_townsfolk():
 			free.append(friend_id)
 	if free.is_empty():
 		return {}
