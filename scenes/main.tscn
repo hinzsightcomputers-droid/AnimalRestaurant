@@ -40,6 +40,7 @@
 [ext_resource type="Environment" path="res://assets/style/warm_environment.tres" id="36_env"]
 [ext_resource type="Script" path="res://scripts/style/toon_style.gd" id="37_toon"]
 [ext_resource type="PackedScene" path="res://scenes/style/pendant_lamp.tscn" id="38_lamp"]
+[ext_resource type="Script" path="res://scripts/staff/staff.gd" id="39_staff"]
 
 [sub_resource type="Resource" id="Zoom_order_chat"]
 script = ExtResource("14_zoom")
@@ -355,6 +356,11 @@ delivery_manager = NodePath("../DeliveryManager")
 day_manager = NodePath("../DayManager")
 order_board = NodePath("../OrderBoard")
 view_manager = NodePath("../Views")
+
+[node name="Staff" type="Node3D" parent="." node_paths=PackedStringArray("guide", "customer_manager")]
+script = ExtResource("39_staff")
+guide = NodePath("../Guide")
+customer_manager = NodePath("../CustomerManager")
 
 [node name="ToonStyle" type="Node" parent="." node_paths=PackedStringArray("world_environment")]
 script = ExtResource("37_toon")

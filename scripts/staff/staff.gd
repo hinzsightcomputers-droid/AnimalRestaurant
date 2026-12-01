@@ -1,0 +1,146 @@
+# Staff: the helpers you can hire in the end-of-day shop (data/staff.json, each
+# with an upgrade of its own in data/upgrades.json). Brings each hired one in
+# through the front door while the restaurant's open (and through closing, to
+# help clean up), and sends them home after. So far there's one: the Busser,
+# who clears, wipes and washes up. They're paid at the end of each day they
+# came in (DayManager asks pay_wages() for the summary), and each one on the
+# payroll lets one more customer wait at a time (ArrivalPacing.staff_count()).
+class_name Staff
+extends Node3D
+
+const GROUP := "staff"            # Each helper in the room (a Busser).
+const CHECK_SECONDS := 1.0
+
+@export var guide: Guide                     # For the walking routes.
+@export var customer_manager: CustomerManager  # For the front door.
+
+# What each helper did today: id -> { came_in, cleared, wiped, washed }.
+# Reset when the wages are paid (see pay_wages()).
+static var today := {}
+
+var _check_left := 0.0
+var _helpers := {}  # id -> their Busser while they're about.
+
+
+func _ready() -> void:
+	GameState.upgrades_changed.connect(_check)
+	DayCycle.phase_changed.connect(func(_phase): _check())
+	DayCycle.daily_reset.connect(func(_date): today.clear())
+	_check.call_deferred()
+
+
+func _process(delta: float) -> void:
+	_check_left -= delta
+	if _check_left <= 0.0:
+		_check_left = CHECK_SECONDS
+		_check()
+
+
+# Whether they work now: serving meals, and closing (to help clean up).
+static func working_hours() -> bool:
+	return DayCycle.is_open() or DayCycle.is_closing()
+
+
+# Every helper hired (bought in the shop), by id.
+static func hired() -> Array[String]:
+	var ids: Array[String] = []
+	for id in GameData.staff:
+		var info = GameData.staff[id]
+		if info is Dictionary and GameState.has_upgrade(String(info.get("upgrade", id))):
+			ids.append(id)
+	return ids
+
+
+static func info(id: String) -> Dictionary:
+	var found = GameData.staff.get(id, {})
+	return found if found is Dictionary else {}
+
+
+# A helper's name for announcements, e.g. "the busser" (capitalized: "The busser").
+static func name_of(id: String, capitalized := false) -> String:
+	var said := String(info(id).get("name", id))
+	return said.left(1).to_upper() + said.substr(1) if capitalized else said
+
+
+# One of their lines (data/staff.json "lines"), with {name} / {Name} filled in, or "".
+static func line(id: String, key: String) -> String:
+	var text := String(info(id).get("lines", {}).get(key, ""))
+	return text.replace("{Name}", name_of(id, true)).replace("{name}", name_of(id))
+
+
+# Whether any helper is in the room at work (the Guide keeps its walking grid
+# up to date for them).
+static func on_duty(tree: SceneTree) -> bool:
+	return tree != null and not tree.get_nodes_in_group(GROUP).is_empty()
+
+
+static func note(id: String, what: String, count := 1) -> void:
+	var record: Dictionary = today.get_or_add(id, {})
+	record[what] = int(record.get(what, 0)) + count
+
+
+# The end of the day: each helper who came in today is paid their wage (taken
+# off the money). Puts { id: { name, wage, cleared, wiped, washed } } in the
+# summary as "staff" for the summary screen, and starts tomorrow's count.
+static func pay_wages(summary: Dictionary) -> void:
+	var paid := {}
+	for id in today:
+		var record: Dictionary = today[id]
+		if not record.get("came_in", false):
+			continue
+		var wage := int(info(id).get("wage", 0))
+		if wage > 0:
+			GameState.add_money(-wage)
+		paid[id] = {
+			"name": name_of(id, true), "wage": wage,
+			"cleared": int(record.get("cleared", 0)), "wiped": int(record.get("wiped", 0)), "washed": int(record.get("washed", 0)),
+		}
+	if not paid.is_empty():
+		summary["staff"] = paid
+	today.clear()
+
+
+# Brings in whoever should be working and isn't, and sends home anyone who
+# shouldn't be.
+func _check() -> void:
+	if not is_inside_tree() or customer_manager == null:
+		return
+	var working := working_hours()
+	for id in hired():
+		var found = _helpers.get(id)
+		var helper: Busser = null
+		if is_instance_valid(found) and not found.is_queued_for_deletion():
+			helper = found
+		else:
+			_helpers.erase(id)  # Gone home.
+		if working and (helper == null or helper.heading_home):
+			if helper == null:
+				_bring_in(id)
+		elif not working and helper != null and not helper.heading_home:
+			helper.go_home()
+	for id in _helpers.keys():  # Let go (the debug panel cleared the upgrades).
+		if not id in hired() and is_instance_valid(_helpers[id]) and not _helpers[id].heading_home:
+			_helpers[id].go_home()
+
+
+func _bring_in(id: String) -> void:
+	var helper := Busser.new()
+	helper.name = "Staff_" + id
+	helper.staff_id = id
+	helper.settings = info(id)
+	helper.guide = guide
+	helper.door = customer_manager.door_point.global_position
+	helper.outside = customer_manager.spawn_point.global_position
+	add_child(helper)
+	_helpers[id] = helper
+	note(id, "came_in", 0)
+	today[id]["came_in"] = true
+	helper.walk_in()
+	var record: Dictionary = GameState.staff_days.get_or_add(id, { "days": 0, "last": "" })
+	var first := int(record.get("days", 0)) == 0
+	if record.get("last", "") != GameState.date:
+		record["days"] = int(record.get("days", 0)) + 1
+		record["last"] = GameState.date
+	var said := line(id, "first_day" if first else "arrives")
+	if not said.is_empty():
+		GameEvents.announce(said)

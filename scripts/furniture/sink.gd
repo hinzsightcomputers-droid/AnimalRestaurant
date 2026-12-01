@@ -97,6 +97,21 @@ func _on_interacted(player_index: int) -> void:
 	used.emit(self, player_index)
 
 
+# For staff (see Busser): a spare bin off the counter (false if both are out),
+# and one put back.
+func take_bin() -> bool:
+	if bins_here <= 0:
+		return false
+	bins_here -= 1
+	_refresh()
+	return true
+
+
+func return_bin() -> void:
+	bins_here += 1
+	_refresh()
+
+
 # A clean plate off the rack for a dish (false if there are none).
 func take_plate() -> bool:
 	if plates <= 0:

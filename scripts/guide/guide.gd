@@ -74,7 +74,7 @@ func _process(delta: float) -> void:
 	var players: Array = get_tree().get_nodes_in_group(Player.GROUP).filter(func(p): return p is Player)
 	players.sort_custom(func(a, b): return a.player_index < b.player_index)
 	var evening := is_evening()
-	if (serving and players.any(func(p): return guides(p.player_index))) or (evening and players.any(func(p): return new_to_evening(p.player_index))):
+	if (serving and (players.any(func(p): return guides(p.player_index)) or Staff.on_duty(get_tree()))) or (evening and players.any(func(p): return new_to_evening(p.player_index))):
 		_grid_left -= delta
 		if _grid_left <= 0.0:
 			_grid_left = GRID_SECONDS
@@ -142,7 +142,7 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 	if held is Receipt:
 		return _nearest(player, _customers(Customer.State.WANTS_BILL), "give_bill")
 	if held is DishBin:
-		var dirty := _tables().filter(func(t): return not t.dishes.is_empty())
+		var dirty := _tables().filter(func(t): return not t.dishes.is_empty() and t.helper == null)
 		if not held.is_full() and not dirty.is_empty():
 			return _nearest(player, dirty, "clear")
 		return _step(_spot(Sink), "wash" if not held.dishes.is_empty() else "bin_back")
@@ -197,6 +197,8 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 	var sink := _first(Sink) as Sink
 	var cleaning: Array = []
 	for table in _tables():
+		if table.helper != null:
+			continue  # Staff have it (see Busser).
 		if not table.dishes.is_empty() and sink != null and sink.bins_here > 0:
 			cleaning.append(_job(sink.interactable, "take_bin", table))
 		elif table.dishes.is_empty() and not table.spills.is_empty():
@@ -627,6 +629,32 @@ static func _ahead(trail: Array, at: Vector3) -> Array:
 		if here.distance_to(trail[i]) < here.distance_to(trail[nearest]):
 			nearest = i
 	return trail.slice(nearest)
+
+
+# Whether a new chef's first customer sat at this table and the lesson isn't
+# over: they learn to clear it themselves, so staff leave it to them.
+func is_lesson_table(table: DiningTable) -> bool:
+	for lesson in _lessons.values():
+		if not lesson.get("done", false) and lesson.get("table") == table:
+			return true
+	return false
+
+
+# A walking route for someone else (staff: see Busser), as floor points from
+# `from` round the furniture to the nearest spot they can stand by `to` (a
+# table, the sink); just `to` if there's no way. The grid's built now if
+# nobody's needed it yet.
+func walking_route(from: Vector3, to: Vector3) -> Array[Vector3]:
+	if _grid.region.size == Vector2i.ZERO:
+		_build_grid(get_tree().get_nodes_in_group(Player.GROUP).filter(func(p): return p is Player))
+	var points: Array[Vector3] = []
+	for point in _grid_route(from, to):
+		points.append(Vector3(point.x, 0.0, point.y))
+	if points.size() > 1:
+		points.pop_front()  # Where they're standing.
+	if points.is_empty():
+		points.append(Vector3(to.x, 0.0, to.z))
+	return points
 
 
 # A route on the walking grid (the building and the back garden), or [].

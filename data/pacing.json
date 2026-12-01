@@ -34,7 +34,7 @@
 	"window_boost": 3.0,
 	"urgent_seconds": 50,
 
-	"_bonuses": "Hooks that add to the cap on top of everything else. per_staff: for each hired staff member (none can be hired yet). stars: by the restaurant's star rating.",
+	"_bonuses": "Hooks that add to the cap on top of everything else. per_staff: for each hired staff member (data/staff.json). stars: by the restaurant's star rating.",
 	"bonuses": {
 		"per_staff": 1,
 		"stars": { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 }

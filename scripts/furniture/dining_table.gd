@@ -30,6 +30,8 @@ const RESULT_SHOW_TIME := 0.45  # Seconds the close-up stays after the chore is 
 var dishes: Array[Dictionary] = []    # Left behind: { at (world), model }.
 var spills: Array[Vector3] = []       # Where (world).
 var session: CookSession = null       # Not null while someone is clearing or wiping.
+var helper: Node = null               # Staff clearing or wiping it right now (see Busser), or heading over to.
+var helper_working := false           # ...and at it: chefs leave it to them.
 var _worker: Player = null
 var _bin: DishBin = null              # The bin being filled, while clearing.
 # Set by CustomerManager: (player_index, table) -> "Seat Mabel" if that player
@@ -95,7 +97,7 @@ func can_seat(player_index: int) -> bool:
 
 
 func _prompt_for(player_index: int) -> String:
-	if session != null:
+	if session != null or helper_working:
 		return ""
 	var seating := _seating_prompt(player_index)
 	if not seating.is_empty():
@@ -114,8 +116,8 @@ func _prompt_for(player_index: int) -> String:
 
 
 func _on_interacted(player_index: int) -> void:
-	if session != null:
-		return  # The session reads the worker's button itself.
+	if session != null or helper_working:
+		return  # The session reads the worker's button itself (or staff are at it).
 	if not _seating_prompt(player_index).is_empty():
 		seat_requested.emit(self, player_index)
 		_play_bounce()
@@ -210,6 +212,25 @@ func _on_done(_quality: float) -> void:
 	_worker.ignore_interact_until_released()
 	_worker = null
 	_bin = null
+	_update_interactable()
+	cleanliness_changed.emit(self)
+
+
+# Staff (see Busser) clear one dish into their bin (false if there's none or no room),
+# and wipe the spills, no close-up: they just do it, a bit at a time.
+func helper_clear_one(bin: DishBin) -> bool:
+	if dishes.is_empty() or bin.is_full():
+		return false
+	bin.dishes.append(dishes.pop_front()["model"])
+	_play_bounce()
+	_update_interactable()
+	cleanliness_changed.emit(self)
+	return true
+
+
+func helper_wipe() -> void:
+	spills.clear()
+	_play_bounce()
 	_update_interactable()
 	cleanliness_changed.emit(self)
 

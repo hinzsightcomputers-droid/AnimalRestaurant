@@ -103,9 +103,9 @@ static func bonus() -> int:
 	return staff_count() * int(bonuses.get("per_staff", 1)) + int(bonuses.get("stars", {}).get(str(GameState.stars), 0)) 		+ Stages.arrival_bonus()  # Each stage's own (data/stages.json).
 
 
-# Hired staff members (a hook: none can be hired yet).
+# Hired staff members (see Staff): each lets one more customer wait.
 static func staff_count() -> int:
-	return 0
+	return Staff.hired().size()
 
 
 # Seconds until the next arrival once there's room: short when nobody's inside

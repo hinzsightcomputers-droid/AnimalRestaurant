@@ -596,6 +596,16 @@ func _build() -> void:
 	_add_label(box, "Arrivals", 18, true)
 	var pacing_row := _add_row(box)
 	_add_button(pacing_row, "Pacing line on/off", func(): ArrivalPacing.show_debug_line = not ArrivalPacing.show_debug_line; _refresh())
+	_add_label(box, "Staff", 18, true)
+	var staff_row := _add_row(box)
+	_add_button(staff_row, "Hire / let go the busser", func():  # In they come (while open) or off home, at once.
+		if GameState.has_upgrade("busser"):
+			GameState.upgrades.erase("busser")
+		else:
+			GameState.upgrades.append("busser")
+		GameState.upgrades_changed.emit()
+		_changed = true
+		_refresh())
 
 	_add_label(box, "Outdoors and fishing", 18, true)
 	_fishing_label = _add_label(box, "")

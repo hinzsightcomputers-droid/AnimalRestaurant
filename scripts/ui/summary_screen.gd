@@ -143,6 +143,7 @@ func _summary_text(summary: Dictionary) -> String:
 
 	lines.append("")
 	lines.append_array(_chef_lines(summary))
+	lines.append_array(_staff_lines(summary))
 	lines.append("")
 	lines.append("Total money: $%d" % GameState.money)
 	if summary.has("stars"):
@@ -151,6 +152,23 @@ func _summary_text(summary: Dictionary) -> String:
 		lines.append("")
 		lines.append(String(GameData.difficulty.get("hard_unlocked_news", "Hard mode unlocked!")))
 	return "\n".join(lines)
+
+
+# What each hired helper did today and what they were paid (see Staff.pay_wages),
+# e.g. "The busser: 4 tables cleared, 3 tables wiped, 9 dishes washed (paid $25)".
+func _staff_lines(summary: Dictionary) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var staff: Dictionary = summary.get("staff", {})
+	for id in staff:
+		var record: Dictionary = staff[id]
+		var did: Array[String] = []
+		for part in [["cleared", "table", "cleared"], ["wiped", "table", "wiped"], ["washed", "dish", "washed"]]:
+			var count := int(record.get(part[0], 0))
+			if count > 0:
+				did.append("%d %s %s" % [count, part[1] + ("" if count == 1 else ("es" if part[1] == "dish" else "s")), part[2]])
+		var wage := int(record.get("wage", 0))
+		lines.append("%s: %s%s" % [record.get("name", id), ", ".join(did) if not did.is_empty() else "a quiet day", "  (paid $%d)" % wage if wage > 0 else ""])
+	return lines
 
 
 func _open_collections() -> void:
@@ -254,8 +272,15 @@ func _build_upgrade_list() -> void:
 		decorate.pressed.connect(_decorate)
 		buttons.append(decorate)
 	for upgrade in GameData.upgrades.filter(func(u): return GameData.in_stock(u["id"]) or GameState.has_upgrade(u["id"])):
-		var button := _shop_button(upgrade["name"], upgrade["description"], int(upgrade["price"]), GameState.has_upgrade(upgrade["id"]), "Owned")
-		button.pressed.connect(_buy.bind(upgrade["id"]))
+		var hires := GameData.staff.has(upgrade["id"])  # Staff (data/staff.json) are hired, not owned.
+		var button := _shop_button(upgrade["name"], upgrade["description"], int(upgrade["price"]), GameState.has_upgrade(upgrade["id"]), "Hired" if hires else "Owned")
+		if hires and GameState.has_upgrade(upgrade["id"]):
+			# Someone hired can be let go (press twice: a stray press doesn't do it).
+			button.text = "%s  -  Hired (press to let go)\n%s" % [upgrade["name"], upgrade["description"]]
+			button.disabled = false
+			button.pressed.connect(_let_go.bind(upgrade["id"], button))
+		else:
+			button.pressed.connect(_buy.bind(upgrade["id"]))
 		buttons.append(button)
 	_stage_entry(buttons)
 	_shop_heading("New dishes")
@@ -353,6 +378,20 @@ func _shop_button(item_name: String, description: String, price: int, owned: boo
 func _buy(upgrade_id: String) -> void:
 	if GameState.buy_upgrade(upgrade_id):
 		_refresh_page()
+
+
+# Lets a hired helper go (data/staff.json): the first press asks, the second
+# does it. Hiring them again costs the full price.
+func _let_go(upgrade_id: String, button: Button) -> void:
+	if not button.has_meta("asked"):
+		button.set_meta("asked", true)
+		button.text = "Let %s go? Press again to say goodbye (hiring again costs $%d)" % [Staff.name_of(upgrade_id), int(GameData.get_upgrade(upgrade_id).get("price", 0))]
+		return
+	GameState.upgrades.erase(upgrade_id)
+	GameState.upgrades_changed.emit()
+	GameEvents.announce("%s has been let go." % Staff.name_of(upgrade_id, true))
+	SaveGame.save_game()
+	_refresh_page()
 
 
 func _buy_decor(item_id: String) -> void:

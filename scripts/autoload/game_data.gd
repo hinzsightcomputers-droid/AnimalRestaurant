@@ -29,6 +29,7 @@ const TRIPS_PATH := "res://data/trips.json"
 const HOUSES_PATH := "res://data/houses.json"
 const DIFFICULTY_PATH := "res://data/difficulty.json"
 const RATING_PATH := "res://data/rating.json"
+const STAFF_PATH := "res://data/staff.json"
 const DECOR_PATH := "res://data/decor.json"
 const DECOR_CATALOGUE_DIR := "res://data/decor_catalogue/"  # Meshy decor, one file per theme (see design/decor/README.md).
 const DECOR_MODEL_DIR := "res://design/decor/"
@@ -80,6 +81,8 @@ var upgrades: Array[Dictionary] = []
 var difficulty: Dictionary = {}
 # The star rating's thresholds, the critic and their wording (data/rating.json, see Rating).
 var rating: Dictionary = {}
+# Staff you can hire (data/staff.json): id -> { upgrade, name, model, speeds, wage, lines } (see Staff).
+var staff: Dictionary = {}
 # What decor there is, where it can go and how it scores (data/decor.json, see Decor).
 var decor: Dictionary = {}
 # The day each shop item arrives in stock, by id (see in_stock()).
@@ -144,6 +147,8 @@ func _ready() -> void:
 	shop_arrivals = _load_dictionary(UPGRADES_PATH).get("arrives", {})
 	difficulty = _load_dictionary(DIFFICULTY_PATH)
 	rating = _load_dictionary(RATING_PATH)
+	staff = _load_dictionary(STAFF_PATH)
+	staff.erase("_about")
 	decor = _load_dictionary(DECOR_PATH)
 	_load_decor_catalogue()
 	phone_settings = _load_dictionary(PHONE_PATH).get("settings", {})

@@ -115,6 +115,7 @@ var hidden_secret: Dictionary = {}
 # gift_points: { regular id: friendship from gifts today } }. A new day starts
 # it fresh (see Town.today). Saved.
 var house_day: Dictionary = {}
+var staff_days: Dictionary = {}  # Hired helper id -> { days (they've come in), last (date) } (see Staff).
 var guided: Array = []  # Account ids done with the Guide's arrow (after their first customer, or a whole shift); it's only shown to new chefs.
 var guide_old_save := false  # Loaded from before the guide: the Guide counts everyone already here as shown.
 # The first evening's walk-through (Guide): account id -> the after-hours things
@@ -465,6 +466,7 @@ func to_save_data() -> Dictionary:
 		"cheddar_left_on": cheddar_left_on,
 		"hidden_secret": hidden_secret,
 		"house_day": house_day,
+		"staff_days": staff_days,
 		"regulars": regular_memory,
 		"townsfolk": townsfolk,
 		"stars": stars,
@@ -545,6 +547,7 @@ func apply_save_data(data: Dictionary) -> void:
 	cheddar_left_on = String(data.get("cheddar_left_on", ""))
 	hidden_secret = data.get("hidden_secret", {}) if data.get("hidden_secret", {}) is Dictionary else {}
 	house_day = data.get("house_day", {}) if data.get("house_day", {}) is Dictionary else {}
+	staff_days = data.get("staff_days", {}) if data.get("staff_days", {}) is Dictionary else {}
 	var gift_points: Dictionary = house_day.get("gift_points", {}) if house_day.get("gift_points", {}) is Dictionary else {}
 	for regular_id in gift_points:
 		gift_points[regular_id] = int(gift_points[regular_id])

@@ -6,7 +6,7 @@
 		"comfy_cushions": 2, "choc_chip_pancakes": 2, "soft_pretzel": 2, "banana_milk": 2, "fawnta": 2,
 		"croissant": 3, "apple_cider": 3, "root_bear": 3,
 		"steady_stove": 4, "banana_pancakes": 4, "food_tray": 3, "big_drink_tray": 5, "pork_dumplings": 4, "mr_dibs": 4,
-		"hotteok": 5, "bubble_tea": 5, "gander_ale": 5,
+		"hotteok": 5, "bubble_tea": 5, "gander_ale": 5, "busser": 5,
 		"tip_jar": 6, "berry_pancakes": 6, "omurice": 6, "moose_tain_dew": 6,
 		"mochi": 7, "matcha_latte": 7, "hamster_energy": 7,
 		"egg_tarts": 8, "red_gull": 8,
@@ -48,6 +48,8 @@
 			"description": "A chopping board on the other side of the island." },
 		{ "id": "welcome_sign", "name": "Welcome Sign", "price": 200,
 			"description": "Customers arrive 20% more often.",
-			"multiplier": { "arrival_interval": 0.8 } }
+			"multiplier": { "arrival_interval": 0.8 } },
+		{ "id": "busser", "name": "Hire a Busser", "price": 300,
+			"description": "A helper who clears tables, wipes them and washes up: slower than you, but it all adds up. Paid $25 for each day they work." }
 	]
 }

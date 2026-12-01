@@ -185,6 +185,7 @@ func cleanup_left() -> String:
 	for node in get_tree().get_nodes_in_group(Player.GROUP):
 		if node is Player and node.held_item is DishBin:
 			to_wash += (node.held_item as DishBin).dishes.size()
+	to_wash += Busser.dishes_held(get_tree())  # In the busser's bin.
 	var sink := get_tree().get_first_node_in_group(Sink.GROUP) as Sink
 	var washing := sink != null and sink.session != null
 	var parts: Array[String] = []
@@ -362,6 +363,7 @@ func _end_night() -> void:
 # (the debug panel skipping ahead), shown with the game paused.
 func _end_day(show := true) -> void:
 	var summary := DaySummary.build(GameState.services_today, GameState.chef_actions_today)
+	Staff.pay_wages(summary)  # Before the summary is kept and saved: the wages come off today's money.
 	summary["date"] = GameState.date
 	summary["day_number"] = GameState.day_number
 	summary["stars"] = GameState.stars
