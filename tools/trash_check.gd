@@ -171,6 +171,27 @@ func _ready() -> void:
 	_check("the call starts, then catches itself", said.size() >= 2 and said[0].ends_with("—") and "Stitches really did wipe it" in said[1])
 	_check("no spills from a wiped table", table.spills.size() == was_spills)
 
+	# Moober orders stick to the meal being served: nothing off the lunch menu at breakfast.
+	var saved_phase := DayCycle.phase
+	var saved_meal := DayCycle.meal
+	DayCycle.phase = DayCycle.Phase.MEAL
+	DayCycle.meal = 0  # Breakfast.
+	var on := GameData.meal_menu().map(func(d): return d["id"])
+	var wrong := []
+	for i in 40:
+		for caller in GameData.callers:
+			var built := PhoneCalls.build({ "kind": "townsfolk", "id": caller["id"] }, "")
+			if not built["dish"].is_empty() and not built["dish"]["id"] in on:
+				wrong.append("%s: %s" % [caller["id"], built["dish"]["id"]])
+		for regular_id in GameState.regulars:
+			var built := PhoneCalls.build({ "kind": "order", "id": regular_id }, "")
+			if not built["dish"].is_empty() and not built["dish"]["id"] in on:
+				wrong.append("%s: %s" % [regular_id, built["dish"]["id"]])
+	DayCycle.phase = saved_phase
+	DayCycle.meal = saved_meal
+	print("TRASH  breakfast menu %s, off-menu Moober orders: %s" % [on, wrong.slice(0, 5)])
+	_check("Moober orders at breakfast are all breakfast dishes", wrong.is_empty())
+
 	print("TRASH  done, %d failure(s)" % failures)
 	get_tree().quit()
 

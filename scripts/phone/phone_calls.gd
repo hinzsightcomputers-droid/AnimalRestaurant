@@ -98,7 +98,7 @@ static func _build_townsfolk(caller: Dictionary) -> Dictionary:
 	if caller.is_empty():
 		return result
 	var settings := GameData.phone_settings
-	var usual: Array = GameData.menu().filter(func(d): return d["id"] == caller.get("usual_order", ""))  # Only once it's on the menu.
+	var usual: Array = GameData.meal_menu().filter(func(d): return d["id"] == caller.get("usual_order", ""))  # Only when it's on for this meal (no soup at breakfast).
 	var dish: Dictionary = usual[0] if not usual.is_empty() and randf() < settings.get("townsfolk_usual_order_chance", 0.75) else GameData.random_dish()
 	result["dish"] = dish
 	var context := {
@@ -121,13 +121,15 @@ static func _build_regular(record: Dictionary, kind: String, chef_id: String) ->
 			result["lines"].append(chat)
 		return result
 
-	var dish := RegularMemory.choose_dish(record)
+	var dish := RegularMemory.choose_dish(record, true)  # Only what's on for this meal.
 	var greeting := RegularMemory.say(record, "phone_greeting", RegularMemory.dialogue_context(record, chef_id))
 	if not greeting.is_empty():
 		result["lines"].append(greeting)
 	var order_line := RegularMemory.pick_line(record, "phone_order", RegularMemory.dialogue_context(record, chef_id))
 	var line_dish := Conversation.dish_of(order_line, record)
-	if not line_dish.is_empty():
+	if not line_dish.is_empty() and not GameData.meal_menu().any(func(d): return d["id"] == line_dish.get("id", "")):
+		order_line = {}  # It names a dish that isn't on for this meal: they just order.
+	elif not line_dish.is_empty():
 		dish = line_dish
 	var context := RegularMemory.dialogue_context(record, chef_id, { "dish": dish.get("name", "") })
 	if not order_line.is_empty():

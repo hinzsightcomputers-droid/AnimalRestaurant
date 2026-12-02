@@ -19,10 +19,11 @@ static func visits_in_person(record: Dictionary) -> bool:
 	return stage_of(record) >= GameData.regular_settings.get("lowest_stage_that_visits", -2)
 
 
-# Usually their favorite (once it's on the menu, whatever the meal); otherwise
+# Usually their favorite (once it's on the menu, whatever the meal, when they
+# come in; ordering on Moober, only if it's on for this meal); otherwise
 # anything on for this meal except the dish they dislike.
-static func choose_dish(record: Dictionary) -> Dictionary:
-	var menu := GameData.menu()
+static func choose_dish(record: Dictionary, this_meal_only := false) -> Dictionary:
+	var menu := GameData.meal_menu() if this_meal_only else GameData.menu()
 	var favorite: Array = menu.filter(func(d): return d["id"] == record["favorite_dish"])
 	if not favorite.is_empty() and randf() < GameData.regular_settings.get("favorite_order_chance", 0.7):
 		return favorite[0]
