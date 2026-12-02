@@ -2,8 +2,8 @@
 # batter spreads into a circle that grows the longer you pour; let go to stop.
 # A quick press still pours least_share of the size, so none come out too tiny to flip.
 # Pours one piece per CookRecipe.pieces. Each scores how close it came to
-# target_radius. On a flat surface the batter goes in an outlined box (like the
-# big breakfast's): the guide ring can't leave it, and a pour stops growing at
+# target_radius. On a flat surface the batter goes in a box (no outline
+# drawn: the cursor and the guide ring just can't leave it), and a pour stops growing at
 # its line, so nothing ever runs off the edge.
 # With lanes, it's piped along lines instead (churros): one line for each piece,
 # the nearest one left to the cursor is next, and target_radius is half its length.
@@ -27,7 +27,7 @@ extends CookAction
 @export var bottle_height := 0.2          # How high the nozzle is above the surface.
 @export var show_guide := true            # A faint ring the size of a perfect pour.
 @export var stack := false                # Poured straight onto a plate: it starts the plate's stack, so toppings and drizzles go on it.
-@export var zone_size := Vector2.ZERO      # The outlined box the batter goes in (zero: the surface, zone_margin in from each side). None on a round surface.
+@export var zone_size := Vector2.ZERO      # The box the batter goes in (zero: the surface, zone_margin in from each side). None on a round surface.
 @export var zone_margin := 0.05
 @export_enum("none", "chips", "banana") var speckles := "none"  # What was mixed into the batter, showing through each pancake as it cooks.
 
@@ -41,7 +41,6 @@ var _guide: MeshInstance3D
 var _lane_marks: Array = []                # Lanes: [faint outline, bright outline] for each...
 var _lane_done: Array[bool] = []           # ...and whether it's been piped.
 var _lane := 0                             # The one that's next.
-var _outline: Node3D = null
 var _glug: AudioStreamPlayer3D
 var _pouring: CookPiece = null
 var _area := 0.0
@@ -81,13 +80,12 @@ func _begin() -> void:
 	_guide = session.make_ring(target_radius)
 	if lanes:
 		_guide.visible = false
-		for i in session.recipe.pieces:
+		for i in session.recipe.pieces:  # Churros: the line is the target (let go at its end), so it shows.
 			var line := Rect2(_lane_start(i) + Vector2(0.0, -thickness * 0.75), Vector2(target_radius * 2.0, thickness * 1.5))
 			var height := session.surface(surface).position.y
 			_lane_marks.append([session.make_box_outline(line, height, Color(1.0, 1.0, 1.0, 0.3)), session.make_box_outline(line, height, Color(1.0, 1.0, 1.0, 0.9))])
 			_lane_done.append(false)
-	elif _zone().has_area():
-		_outline = session.make_box_outline(_zone(), session.surface(surface).position.y)
+	# No outline round the box: the cursor (and the pour) just can't leave it.
 	_glug = session.loop_sound("pour", -6.0)
 	_stream = PourStream.make(session, batter_color, 0.0085, 0.6)
 
@@ -158,8 +156,6 @@ func end() -> void:
 	for marks in _lane_marks:
 		for mark: Node3D in marks:
 			mark.queue_free()
-	if _outline != null:
-		_outline.queue_free()
 
 
 # Each piece side by side, stopped at just the right size.
