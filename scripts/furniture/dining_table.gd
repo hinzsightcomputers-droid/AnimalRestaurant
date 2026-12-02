@@ -75,8 +75,9 @@ func is_wiping() -> bool:
 
 
 # Called when a customer leaves; `at` is where their plate was, `dish` what they ate.
-# `spilled` false: they wiped up after themselves (Stitches), so just the plate.
-func make_dirty(at: Vector3, dish: Dictionary = {}, spilled := true) -> void:
+# `spilled` false: they wiped up after themselves (Stitches), so just the plate;
+# `wiped_by` is who, so the announcement can catch itself.
+func make_dirty(at: Vector3, dish: Dictionary = {}, spilled := true, wiped_by := "") -> void:
 	var was_clean := is_clean()
 	dishes.append({ "at": at, "model": dish.get("dirty_model", PLATE_MODEL) })
 	var toward_middle := Vector3(global_position.x - at.x, 0.0, global_position.z - at.z).normalized()
@@ -87,8 +88,18 @@ func make_dirty(at: Vector3, dish: Dictionary = {}, spilled := true) -> void:
 	cleanliness_changed.emit(self)
 	if spilled:
 		FloorCare.left(self)
-	if was_clean:
+	if not spilled and not wiped_by.is_empty():
+		_announce_wiped(wiped_by, was_clean)
+	elif was_clean:
 		GameEvents.announce("A table needs clearing.")
+
+
+# Someone wiped up after themselves (Stitches): the usual call starts, then
+# catches itself. Only the plate is left to clear.
+func _announce_wiped(who: String, was_clean: bool) -> void:
+	GameEvents.announce("A table needs clea—" if was_clean else "That table needs wip—")
+	await get_tree().create_timer(1.1).timeout
+	GameEvents.announce("...oh. %s really did wipe it. Just the plate to clear." % who)
 
 
 # Whether the customer `player_index` is leading can sit here now.

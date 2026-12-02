@@ -3,7 +3,8 @@
 # ingredients for a dish gone wrong. A thrown-out plate or set of ingredients
 # whose order is still wanted goes back to waiting, so the kitchen makes it
 # again (its ticket stays on the wheel). A dine-in plate's crockery is scraped
-# and goes back on the rack, so the sink doesn't run short. One thing per press:
+# and goes back on the rack, so the sink doesn't run short. It asks first (a
+# box like a chat, "keep it" picked to start). One thing at a time:
 # with a tray, the next one comes to hand.
 class_name TrashBin
 extends Station
@@ -66,6 +67,33 @@ static func what_is(item: RefCounted) -> String:
 
 
 func _on_interacted(player_index: int) -> void:
+	var player := Player.find(get_tree(), player_index)
+	if player == null or player.held_item == null or player.movement_locked or what_is(player.held_item).is_empty():
+		return
+	# Asked first, in a box like a chat, so nothing goes in by accident.
+	# "Keep it" comes first: pressing on through doesn't throw anything out.
+	var item := player.held_item
+	player.movement_locked = true
+	player.interactor.lock_to(interactable)
+	var box := ConversationBox.open(ConversationBox.parent_for(_view_manager(), player_index, self), player_index, "")
+	var answer := await box.ask(Accounts.name_of(player_index), "Throw out the %s?" % what_is(item), ["No, keep it", "Yes, throw it out"])
+	box.close()
+	if not is_instance_valid(player):
+		return
+	player.ignore_interact_until_released()
+	player.movement_locked = false
+	player.interactor.unlock()
+	if answer == 1 and player.held_item == item:
+		throw_out(player_index)
+
+
+func _view_manager() -> ViewManager:
+	var managers := get_tree().root.find_children("*", "ViewManager", true, false)
+	return managers.front() if not managers.is_empty() else null
+
+
+# Throws out what this player's holding (already asked).
+func throw_out(player_index: int) -> void:
 	var player := Player.find(get_tree(), player_index)
 	if player == null or player.held_item == null:
 		return

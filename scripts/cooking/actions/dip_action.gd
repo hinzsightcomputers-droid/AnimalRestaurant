@@ -9,7 +9,7 @@
 # Made to feel like the real thing: the cookie hangs on a spring and sways,
 # the chocolate is thick (it drags on the cookie and rings spread slowly out
 # from it), a strand stretches off the tip as it comes out and snaps, drops
-# fall back in, the coat runs down in little drips, and it loses its shine as
+# fall back in, a bead gathers on the tip and drips off it, and it loses its shine as
 # it sets on the tray.
 class_name DipAction
 extends CookAction
@@ -17,6 +17,7 @@ extends CookAction
 const CHOCOLATE := Color(0.24, 0.12, 0.06)
 const BOWL := Color(0.93, 0.9, 0.84)
 const SHADER := preload("res://assets/shaders/melted_chocolate.gdshader")
+const BEAD_RADIUS := 0.0034
 
 @export var bowl_on := "Counter"
 @export var bowl_radius := 0.075
@@ -50,6 +51,7 @@ var _tilt_speed := Vector2.ZERO
 var _swaying := false                     # Whether the sway turns it (not while a tween carries it home).
 var _strand: MeshInstance3D               # Chocolate pulled off the tip as it comes out.
 var _drops: Array = []                    # [node, speed] falling back into the bowl.
+var _bead: MeshInstance3D                 # Chocolate gathering on the tip (the bottom) before each drop falls.
 var _drips_left := 0
 var _drip_in := 0.0
 
@@ -81,7 +83,7 @@ func _begin() -> void:
 
 
 func end() -> void:
-	for node in [_line, _strand]:
+	for node in [_line, _strand, _bead]:
 		if is_instance_valid(node):
 			node.queue_free()
 	for drop in _drops:
@@ -281,12 +283,23 @@ func _update_strand(_delta: float) -> void:
 
 
 func _update_drops(delta: float) -> void:
-	if _phase == 3 and is_instance_valid(_cookie) and _strand == null and _drips_left > 0:
+	# Hanging cap down, the chocolate runs to the tip: a bead swells there,
+	# stretches, and lets go, again and again until the shake.
+	if _phase == 3 and _swaying and is_instance_valid(_cookie) and _strand == null and _drips_left > 0:
+		if _bead == null:
+			_bead = _drop_mesh(BEAD_RADIUS)
 		_drip_in -= delta
+		var swell := clampf(1.0 - _drip_in / 0.3, 0.0, 1.0)
+		_bead.scale = Vector3.ONE * (0.6 + swell * 0.4) * Vector3(1.0, 1.0 + swell * 0.8, 1.0)
+		_bead.position = _tip_spot() - Vector3(0.0, BEAD_RADIUS * _bead.scale.y * 0.8, 0.0)
 		if _drip_in <= 0.0:
 			_drips_left -= 1
 			_drip_in = randf_range(0.18, 0.3)
-			_drop_from(_tip_spot(), randf_range(0.0022, 0.003))
+			_drop_from(_bead.position, randf_range(0.0022, 0.003))
+			_bead.scale = Vector3.ONE * 0.6  # Most of it went with the drop.
+	elif _bead != null:
+		_bead.queue_free()
+		_bead = null
 	for drop in _drops.duplicate():
 		var node: Node3D = drop[0]
 		if not is_instance_valid(node):
@@ -303,6 +316,13 @@ func _update_drops(delta: float) -> void:
 
 
 func _drop_from(at: Vector3, radius: float) -> void:
+	var drop := _drop_mesh(radius)
+	drop.position = at
+	_drops.append([drop, 0.0])
+
+
+# A round bit of chocolate in the session.
+func _drop_mesh(radius: float) -> MeshInstance3D:
 	var drop := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = radius
@@ -311,9 +331,8 @@ func _drop_from(at: Vector3, radius: float) -> void:
 	mesh.rings = 4
 	mesh.material = _chocolate_paint(0.1)
 	drop.mesh = mesh
-	drop.position = at
 	session.add_child(drop)
-	_drops.append([drop, 0.0])
+	return drop
 
 
 # Rings spreading from here (session space) over the chocolate.
@@ -342,7 +361,7 @@ func _chocolate_paint(roughness: float) -> StandardMaterial3D:
 
 
 # Chocolate over the cookie from its cap's top down to `depth`, a little
-# proud of it on both faces, with drips running down from its edge.
+# proud of it on both faces.
 func _coat(depth: float) -> Array[MeshInstance3D]:
 	var made: Array[MeshInstance3D] = []
 	var outline := AcornCutAction.acorn_outline(_width, _length)
@@ -360,36 +379,12 @@ func _coat(depth: float) -> Array[MeshInstance3D]:
 	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for piece: PackedVector2Array in Geometry2D.intersect_polygons(outline, dipped):
 		made.append(_coat_piece(look, piece, thickness, paint))
-	# Drips: rounded runs from the edge that creep down the cookie and set.
-	var half := _half_width_at(outline, edge) * 0.75
-	if half > 0.004:
-		for i in randi_range(2, 3):
-			var x := randf_range(-half, half)
-			var wide := randf_range(0.0045, 0.007)
-			var long := randf_range(0.006, 0.014)
-			var run := PackedVector2Array()
-			for j in 13:  # Its sides down and its round end (from the edge at 0).
-				var t := PI * j / 12.0
-				run.append(Vector2(x + cos(t) * wide * 0.5, long - wide * 0.5 + sin(t) * wide * 0.5))
-			run.append(Vector2(x - wide * 0.5, -0.002))
-			run.append(Vector2(x + wide * 0.5, -0.002))
-			var clipped := PackedVector2Array()
-			for point in run:
-				clipped.append(point + Vector2(0.0, edge))
-			for piece: PackedVector2Array in Geometry2D.intersect_polygons(outline, clipped):
-				var local := PackedVector2Array()
-				for point in piece:
-					local.append(point - Vector2(0.0, edge))
-				var drip := _coat_piece(look, local, thickness, paint, 0.12)
-				drip.position.z = edge
-				drip.scale.z = 0.25
-				drip.create_tween().tween_property(drip, "scale:z", 1.0, randf_range(1.0, 1.8)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-				made.append(drip)
+	# No runs up from the edge: held cap down, the chocolate runs to the tip
+	# and drips off there (see _update_drops).
 	return made
 
 
-# (proud: how far out past each face; drips a hair less, so where they
-# overlap the coat their faces don't fight it.)
+# (proud: how far out past each face.)
 func _coat_piece(look: Node3D, outline: PackedVector2Array, thickness: float, paint: StandardMaterial3D, proud := 0.15) -> MeshInstance3D:
 	var coat := MeshInstance3D.new()
 	coat.mesh = AcornCutAction.solid(outline, thickness * (1.0 + proud * 2.0))
@@ -399,18 +394,6 @@ func _coat_piece(look: Node3D, outline: PackedVector2Array, thickness: float, pa
 	coat.set_meta("paint", paint)
 	look.add_child(coat)
 	return coat
-
-
-# Half the outline's width across at this z.
-static func _half_width_at(outline: PackedVector2Array, z: float) -> float:
-	var widest := 0.0
-	for i in outline.size():
-		var a := outline[i]
-		var b := outline[(i + 1) % outline.size()]
-		if (a.y - z) * (b.y - z) <= 0.0 and a.y != b.y:
-			var x := lerpf(a.x, b.x, (z - a.y) / (b.y - a.y))
-			widest = maxf(widest, absf(x))
-	return widest
 
 
 # The dashed line across the cookie where its cap ends, on its face.

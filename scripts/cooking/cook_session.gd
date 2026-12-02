@@ -497,6 +497,14 @@ func pop_text(text: String, at: Vector3, mood := 0) -> void:
 	tween.chain().tween_callback(label.queue_free)
 
 
+# Whether a pop-up word is showing within `within` (m, across the counter) of `at`.
+func pop_near(at: Vector3, within: float) -> bool:
+	for pop in _pops:
+		if is_instance_valid(pop) and Vector2(pop.position.x - at.x, pop.position.z - at.z).length() < within:
+			return true
+	return false
+
+
 # 1 for a score worth cheering, -1 for a bad one, 0 in between.
 static func mood_of(score: float) -> int:
 	return 1 if score >= 0.8 else (-1 if score < 0.45 else 0)

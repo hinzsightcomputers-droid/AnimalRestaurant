@@ -48,19 +48,80 @@ static func add_grime(dish: Node3D, width: float, number: int, count := 3, radiu
 	rng.seed = hash(number) + 17
 	var splotches: Array[Node3D] = []
 	var big := radius if radius > 0.0 else width * 0.13
+	var surface := _surface_of(dish)
 	for i in count:
 		var splotch := Node3D.new()
 		splotch.name = "Grime%d" % i
 		var offset := Vector2.from_angle(TAU * i / count + rng.randf_range(-0.5, 0.5)) * width * rng.randf_range(0.12, 0.28)
-		splotch.position = Vector3(offset.x, width * 0.09, offset.y)
+		var y := _height_at(surface, offset.length() / width) * width
+		splotch.position = Vector3(offset.x, y, offset.y)
 		var color: Color = GRIME_COLORS[rng.randi() % GRIME_COLORS.size()]
 		_blob(splotch, Vector3.ZERO, big * rng.randf_range(0.85, 1.15), color)
 		for d in 3:
 			var drop := Vector2.from_angle(rng.randf() * TAU) * big * rng.randf_range(1.1, 1.6)
-			_blob(splotch, Vector3(drop.x, 0.0, drop.y), big * rng.randf_range(0.25, 0.45), color)
+			var drop_y := _height_at(surface, (offset + drop).length() / width) * width - y  # On the dish where it lands (up a bowl's side).
+			_blob(splotch, Vector3(drop.x, drop_y, drop.y), big * rng.randf_range(0.25, 0.45), color)
 		dish.add_child(splotch)
 		splotches.append(splotch)
 	return splotches
+
+
+const SURFACE_SAMPLES := 11      # Heights measured from the middle out to the rim...
+const SURFACE_STEP := 0.05       # ...this share of the dish's width apart.
+static var _surfaces := {}       # Model path -> those heights, as shares of its width.
+
+
+# How high a dish's top surface is (where food sits: a plate's face, a bowl's
+# inside) from its middle out, measured once per model from its own mesh, as
+# shares of its width. Without a model, a plate-ish guess.
+static func _surface_of(dish: Node3D) -> PackedFloat32Array:
+	var fit := dish as ModelFit
+	if fit == null or fit.model == null:
+		return PackedFloat32Array([0.09])
+	var path := fit.model.resource_path
+	if _surfaces.has(path):
+		return _surfaces[path]
+	var model := fit.model.instantiate() as Node3D
+	var faces := PackedVector3Array()
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var to_model := mesh.transform
+		var up := mesh.get_parent() as Node3D
+		while up != null and up != model:
+			to_model = up.transform * to_model
+			up = up.get_parent() as Node3D
+		for point in mesh.mesh.get_faces():
+			faces.append(to_model * point)
+	model.free()
+	var heights := PackedFloat32Array([0.09])
+	if not faces.is_empty():
+		var box := AABB(faces[0], Vector3.ZERO)
+		for point in faces:
+			box = box.expand(point)
+		var width := maxf(box.size.x, box.size.z)
+		var middle := box.get_center()
+		heights.clear()
+		for i in SURFACE_SAMPLES:
+			var total := 0.0
+			for turn in 4:  # Round the dish, evened out.
+				var along := Vector2.from_angle(TAU * turn / 4.0) * width * SURFACE_STEP * i
+				var top := box.position.y
+				for f in range(0, faces.size(), 3):
+					var hit: Variant = Geometry3D.ray_intersects_triangle(Vector3(middle.x + along.x, box.end.y + 1.0, middle.z + along.y), Vector3.DOWN, faces[f], faces[f + 1], faces[f + 2])
+					if hit != null:
+						top = maxf(top, (hit as Vector3).y)
+				total += top - box.position.y
+			heights.append(total / 4.0 / width + 0.008)  # A hair above it, so it shows.
+	_surfaces[path] = heights
+	return heights
+
+
+# The surface's height (a share of the width) this share of the width out from the middle.
+static func _height_at(surface: PackedFloat32Array, out: float) -> float:
+	if surface.size() == 1:
+		return surface[0]
+	var at := clampf(out / SURFACE_STEP, 0.0, surface.size() - 1.0)
+	var below := floori(at)
+	return lerpf(surface[below], surface[mini(below + 1, surface.size() - 1)], at - below)
 
 
 const GRIME_COLORS := [Color(0.45, 0.28, 0.14), Color(0.62, 0.22, 0.12), Color(0.7, 0.5, 0.18)]  # Gravy, tomato, syrup.

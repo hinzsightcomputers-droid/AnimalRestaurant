@@ -8,6 +8,8 @@
 class_name HeatAction
 extends CookAction
 
+const MARKER_ROOM := 0.25  # A ready marker keeps this far (m) from a pop-up word.
+
 @export var surface := "Griddle"
 @export var first_side_seconds := 10.0   # Seconds for the first side to be just right.
 @export var second_side_seconds := 6.0   # The second side is quicker (the piece is already hot).
@@ -66,7 +68,6 @@ func update(delta: float, input: CookInput) -> void:
 				piece.doneness[piece.down_side] += delta * pace * piece.cook_speed / seconds * GameState.difficulty_value("closeup_pace")  # Slower on Easy: more time to flip.
 				piece.refresh()
 			_update_steam(piece, _seen[piece])
-			_update_marker(piece)
 		elif _seen.has(piece) and not piece.scores.has("heat") and not piece.surface.is_empty():
 			# Off the heat and set down somewhere else: the side that was down is done.
 			var score := score(piece.doneness[piece.down_side])
@@ -77,6 +78,7 @@ func update(delta: float, input: CookInput) -> void:
 			_fat[piece].emitting = false
 		if piece.surface != surface and _markers.has(piece):
 			_markers[piece].visible = false
+	_update_markers()
 	if cooking > 0 and not _sizzle.playing:
 		_sizzle.play()
 	elif cooking == 0 and _sizzle.playing:
@@ -104,14 +106,37 @@ func end() -> void:
 
 # "Flip!" (whatever the current step wants) bobbing over a piece once the
 # side that's down is cooked enough, with a ding when it first shows. It turns
-# orange, "Hurry!", once that side's past golden.
-func _update_marker(piece: CookPiece) -> void:
+# orange, "Hurry!", once that side's past golden. Only the one furthest on says
+# the word; the others ready too get a "!", so the words never run into each
+# other. None shows where a pop-up word ("Golden!") is showing.
+func _update_markers() -> void:
+	var leader: CookPiece = null
+	for piece in session.pieces:
+		if piece.surface == surface and _wants_marker(piece) and (leader == null or piece.doneness[piece.down_side] > leader.doneness[leader.down_side]):
+			leader = piece
+	for piece in session.pieces:
+		if piece.surface == surface:
+			_update_marker(piece, piece == leader)
+
+
+# Its side down is done enough for the step's word ("Flip!")...
+func _is_ready(piece: CookPiece) -> bool:
+	var word := session.current.ready_word(piece) if session.current != null else ""
+	return not word.is_empty() and not piece.busy and piece.doneness[piece.down_side] >= perfect_from
+
+
+# ...and there's room to say it.
+func _wants_marker(piece: CookPiece) -> bool:
+	return _is_ready(piece) and not session.pop_near(piece.position, MARKER_ROOM)
+
+
+func _update_marker(piece: CookPiece, leader: bool) -> void:
 	var word := session.current.ready_word(piece) if session.current != null else ""
 	var amount: float = piece.doneness[piece.down_side]
-	var show := not word.is_empty() and not piece.busy and amount >= perfect_from
+	var show := _wants_marker(piece)
 	var marker: Label3D = _markers.get(piece)
-	if marker != null and not show:
-		marker.remove_meta("rang")
+	if marker != null and not _is_ready(piece):
+		marker.remove_meta("rang")  # Rings again next time (after a pop-up word, it doesn't).
 	if marker == null:
 		if not show:
 			return
@@ -131,16 +156,11 @@ func _update_marker(piece: CookPiece) -> void:
 		marker.set_meta("rang", true)
 		session.play_sound("ding", piece.position, -10.0, 1.6)
 		session.wobble(marker, 0.3)
-	# Side by side (bacon), only the one that's furthest on says so, or the words overlap.
-	var said := show
-	for other: CookPiece in _markers:
-		if show and other != piece and is_instance_valid(other) and _markers[other].visible and other.position.distance_to(piece.position) < 0.1 and other.doneness[other.down_side] > amount:
-			said = false
-	marker.visible = said
-	if not said:
+	marker.visible = show
+	if not show:
 		return
 	var late := amount > perfect_to
-	marker.text = "Hurry! %s" % word if late else word
+	marker.text = ("Hurry! %s" % word if late else word) if leader else "!"
 	marker.modulate = Color(1.0, 0.6, 0.3) if late else Color(0.6, 1.0, 0.55)
 	var bob := sin(Time.get_ticks_msec() * 0.008) * 0.008
 	marker.position = piece.position + Vector3(0.0, piece.thickness + 0.06 + bob, 0.0)

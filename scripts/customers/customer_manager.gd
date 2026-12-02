@@ -1998,7 +1998,11 @@ func _settle_bill(player: Player, customer: Customer) -> void:
 	# They leave their dirty dish behind; the seat isn't reused until the table is cleared and wiped.
 	_seat_owners.erase(customer.seat)
 	if customer.seat.table != null:
-		customer.seat.table.make_dirty(customer.seat.meal_position(), customer.dish, not wiped_table)
+		var wiper := ""
+		if wiped_table:  # "Stitches", or "The bear" before you know the name.
+			var introduced: bool = GameState.regulars.get(customer.regular_id, {}).get("introduced", false)
+			wiper = customer.display_name if introduced else "The " + customer.display_name.to_lower()
+		customer.seat.table.make_dirty(customer.seat.meal_position(), customer.dish, not wiped_table, wiper)
 
 	var approach := customer.seat.approach_point.global_position
 	var path: Array[Vector3] = [
