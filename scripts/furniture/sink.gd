@@ -13,6 +13,7 @@ const PLATE_SIZE := 0.2                   # A racked plate's across...
 const PLATE_THICK := 0.0162               # ...and how thick it is...
 const PLATE_LEAN := 0.07                  # ...leaning a little (radians), all the same way.
 const RESULT_SHOW_TIME := 0.5
+const BIN_NEST := 0.035                   # How much higher each stacked bin sits.
 
 @export var view_manager: ViewManager     # For the close-up's mouse aiming (found if not set).
 @export var start_plates := 10
@@ -44,7 +45,7 @@ func _ready() -> void:
 	bins_here = bins
 	for i in bins:
 		var model := DishBinModel.new()
-		model.position = bin_spot + Vector3(0.0, i * 0.035, 0.0)
+		model.position = bin_spot + Vector3(0.0, i * BIN_NEST, 0.0)
 		visual.add_child(model)
 		_bin_models.append(model)
 	var rack := KitchenProps.dish_rack(rack_slots, _rack_step(), PLATE_SIZE * 0.5)
@@ -140,6 +141,9 @@ func _open_closeup(player: Player, bin: DishBin) -> void:
 	add_child(session)
 	var model := DishBinModel.new()
 	model.name = "Bin"
+	# Set down on the spare bins' spot, nested on top of them (beside them it
+	# clipped through them).
+	session.surface("Bin").position = Vector3(bin_spot.x, bin_spot.y - COUNTER_TOP + bins_here * BIN_NEST, bin_spot.z)
 	session.surface("Bin").add_child(model)
 	model.set_dishes(bin.dishes)
 	session.context["rack_spot"] = next_rack_spot
@@ -215,3 +219,129 @@ func reel_cook(player: Player, _recipe: CookRecipe, _dish: Dictionary) -> void:
 	_open_closeup(player, bin)
 	session.input.scripted = true
 	session.big_hint()
+
+
+# --- Staff washing up (see Busser) -------------------------------------------
+# No close-up for them: the room's own sink shows it. The tap runs, the basin
+# fills with soapy water, then the tap goes off while they wash; when they're
+# done the water drains away. Each dish splashes in and clacks onto the rack.
+
+const TAP_AT := Vector3(0.0, 1.28, -0.19)   # The spout's end (measured off the sink model).
+const WATER_EMPTY := 0.89                   # The basin's floor...
+const WATER_FULL := 0.965                   # ...and half full (as in the close-up).
+const WATER_AT := Vector2(0.0, -0.012)      # The water's middle (x, z)...
+const WATER_SIZE := Vector2(0.68, 0.46)     # ...and how big.
+const FILL_SECONDS := 2.2
+const DRAIN_SECONDS := 1.6
+
+var _helper_washing := false
+var _fill := 0.0                            # 0 empty, 1 full.
+var _staff_water: MeshInstance3D
+var _staff_stream: MeshInstance3D
+var _tap_sound: AudioStreamPlayer3D
+var _drain_sound: AudioStreamPlayer3D
+
+
+# Staff start (or finish) washing up here.
+func helper_wash(on: bool) -> void:
+	if on and _staff_water == null:
+		_build_staff_water()
+	_helper_washing = on
+
+
+# The basin's full: they can start on the dishes.
+func helper_ready() -> bool:
+	return _fill >= 1.0
+
+
+# A dish goes into the water (a splash and a ring).
+func helper_dunk() -> void:
+	_staff_sound("plop", Vector3(randf_range(-0.12, 0.12), WATER_FULL, WATER_AT.y), -4.0, randf_range(0.7, 0.9))
+
+
+# A clean one goes on the rack.
+func helper_rack() -> void:
+	_staff_sound("clack", rack_spot + Vector3(0.0, 0.1, 0.0), -4.0, randf_range(1.8, 2.1))
+
+
+func _process(delta: float) -> void:
+	if _staff_water == null:
+		return
+	var filling := _helper_washing and _fill < 1.0
+	var draining := not _helper_washing and _fill > 0.0
+	if filling:
+		_fill = minf(_fill + delta / FILL_SECONDS, 1.0)
+	elif draining:
+		_fill = maxf(_fill - delta / DRAIN_SECONDS, 0.0)
+	var shown := session == null  # A chef's close-up has its own water.
+	var level := lerpf(WATER_EMPTY, WATER_FULL, _fill)
+	_staff_water.visible = shown and _fill > 0.02
+	_staff_water.position.y = level
+	_staff_stream.visible = shown and filling
+	var fall := TAP_AT.y - level
+	(_staff_stream.mesh as CylinderMesh).height = fall
+	_staff_stream.position = Vector3(TAP_AT.x, level + fall * 0.5, TAP_AT.z)
+	_loop(_tap_sound, shown and filling, -8.0)
+	_loop(_drain_sound, shown and draining, -12.0)
+
+
+func _loop(sound: AudioStreamPlayer3D, on: bool, volume_db: float) -> void:
+	if on and not sound.playing:
+		sound.volume_db = volume_db
+		sound.play()
+	elif not on and sound.playing:
+		sound.stop()
+
+
+func _build_staff_water() -> void:
+	_staff_water = MeshInstance3D.new()
+	var sheet := PlaneMesh.new()
+	sheet.size = WATER_SIZE
+	_staff_water.mesh = sheet
+	var look := ShaderMaterial.new()
+	look.shader = preload("res://assets/shaders/sink_water.gdshader")
+	look.set_shader_parameter("size", WATER_SIZE)
+	look.set_shader_parameter("stirred", 0.4)
+	_staff_water.material_override = look
+	_staff_water.position = Vector3(WATER_AT.x, WATER_EMPTY, WATER_AT.y)
+	_staff_water.visible = false
+	visual.add_child(_staff_water)
+	_staff_stream = MeshInstance3D.new()
+	var stream := CylinderMesh.new()
+	stream.top_radius = 0.006
+	stream.bottom_radius = 0.008
+	stream.radial_segments = 10
+	stream.rings = 1
+	var clear := StandardMaterial3D.new()
+	clear.albedo_color = Color(0.75, 0.88, 1.0, 0.55)
+	clear.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	clear.roughness = 0.05
+	clear.set_meta(ToonStyle.SKIP, true)
+	stream.material = clear
+	_staff_stream.mesh = stream
+	_staff_stream.visible = false
+	visual.add_child(_staff_stream)
+	_tap_sound = _looping("pour", 1.0)
+	_drain_sound = _looping("pour", 0.55)  # Lower: a gurgle down the drain.
+
+
+func _looping(sound: String, pitch: float) -> AudioStreamPlayer3D:
+	var player := AudioStreamPlayer3D.new()
+	player.stream = CookSounds.get_sound(sound)
+	player.pitch_scale = pitch
+	player.unit_size = 6.0
+	player.position = Vector3(0.0, WATER_FULL, 0.0)
+	visual.add_child(player)
+	return player
+
+
+func _staff_sound(sound: String, at: Vector3, volume_db: float, pitch: float) -> void:
+	var player := AudioStreamPlayer3D.new()
+	player.stream = CookSounds.get_sound(sound)
+	player.volume_db = volume_db
+	player.pitch_scale = pitch
+	player.unit_size = 6.0
+	player.position = at
+	visual.add_child(player)
+	player.play()
+	player.finished.connect(player.queue_free)

@@ -92,12 +92,22 @@ func _ready() -> void:
 	await _until(func(): return busser.job == Busser.Job.WASH, 40.0)
 	Engine.time_scale = 1.0
 	await get_tree().create_timer(0.4).timeout
+	_check("the tap runs and the sink starts filling", sink._staff_stream != null and sink._staff_stream.visible and sink._tap_sound.playing)
+	await _until(func(): return sink.helper_ready(), 10.0)
+	_check("the sink fills up before the dishes go in", sink.helper_ready() and sink._staff_water.visible and not sink._staff_stream.visible)
+	await get_tree().create_timer(0.6).timeout
+	_check("scrubbing sounds while washing", busser._scrub.playing)
 	await _shot_of(busser, "staff_washing.png")
 	_check("washing at the front of the sink (%.2f m off)" % _flat(busser.global_position - busser._at_sink(sink)), _flat(busser.global_position - busser._at_sink(sink)) < 0.6)
 	Engine.time_scale = SPEED
 	await _until(func(): return busser.bin == null, 60.0)
 	_check("washed up: %d plates back on the rack" % dirtied, sink.plates == plates_before + dirtied)
 	_check("bin back by the sink", sink.bins_here == bins_before)
+	Engine.time_scale = 1.0
+	_check("the plug's pulled: the water drains", sink._fill < 1.0 and sink._drain_sound.playing)
+	await get_tree().create_timer(2.0).timeout
+	_check("drained away", not sink._staff_water.visible)
+	Engine.time_scale = SPEED
 	var record: Dictionary = Staff.today.get("busser", {})
 	_check("today's count: 2 cleared, 2 wiped, %d washed (%s)" % [dirtied, record], int(record.get("cleared", 0)) == 2 and int(record.get("wiped", 0)) == 2 and int(record.get("washed", 0)) == dirtied)
 

@@ -43,6 +43,8 @@ var _animations: AnimationPlayer = null
 var _clips := {}
 var _bin_model := DishBinModel.new()
 var _work_time := 0.0
+var _scrub := AudioStreamPlayer3D.new()  # A cloth or sponge going (wiping, washing).
+var _dunked := false            # This dish is in the water already.
 
 
 func _ready() -> void:
@@ -51,10 +53,17 @@ func _ready() -> void:
 	_bin_model.position = HOLD_AT
 	_bin_model.visible = false
 	add_child(_bin_model)
+	_scrub.stream = CookSounds.get_sound("drizzle")
+	_scrub.unit_size = 6.0
+	_scrub.position = HOLD_AT
+	add_child(_scrub)
 
 
 func _exit_tree() -> void:
 	_let_go_of_table()
+	var sink := _sink() if is_inside_tree() else null
+	if sink != null:
+		sink.helper_wash(false)
 
 
 func _speed(key: String, fallback: float) -> float:
@@ -76,6 +85,8 @@ func go_home() -> void:
 	heading_home = true
 	_let_go_of_table()
 	var sink := _sink()
+	if sink != null:
+		sink.helper_wash(false)
 	if bin != null:
 		if sink != null:
 			for i in bin.dishes.size():
@@ -127,14 +138,23 @@ func _physics_process(delta: float) -> void:
 		Job.TO_SINK:
 			job = Job.WASH
 			_work_left = _speed("wash_seconds_per_dish", 2.2)
+			_dunked = false
+			var sink := _sink()
+			if sink != null:
+				sink.helper_wash(true)  # The tap on: the basin fills first.
 		Job.WASH:
 			var sink := _sink()
 			if sink == null or bin == null:
 				job = Job.NONE
-			elif sink.session == null:  # A chef washing up comes first.
+			elif sink.session == null and sink.helper_ready():  # A chef washing up comes first.
+				if not _dunked:
+					_dunked = true
+					sink.helper_dunk()
 				_work(delta, _washed_one)
 		Job.PUT_BIN:
 			var sink := _sink()
+			if sink != null:
+				sink.helper_wash(false)  # Pull the plug.
 			if sink != null and bin != null:
 				sink.return_bin()
 			bin = null
@@ -251,6 +271,7 @@ func _clear_one() -> void:
 		_let_go_of_table()
 		job = Job.NONE
 		return
+	_clink()
 	_show_bin()
 	if _table.dishes.is_empty():
 		Staff.note(staff_id, "cleared")
@@ -267,6 +288,7 @@ func _clear_one() -> void:
 func _wiped() -> void:
 	if _table != null and is_instance_valid(_table):
 		_table.helper_wipe()
+		_one_shot("ding", -14.0, 1.5)  # Clean.
 		Staff.note(staff_id, "wiped")
 	_let_go_of_table()
 	job = Job.NONE
@@ -279,6 +301,8 @@ func _washed_one() -> void:
 		return
 	bin.dishes.pop_back()
 	sink.add_clean_plate()
+	sink.helper_rack()
+	_dunked = false
 	Staff.note(staff_id, "washed")
 	_show_bin()
 	if bin.dishes.is_empty():
@@ -414,6 +438,14 @@ func _animate(what: String, delta: float) -> void:
 			_animations.play(clip, 0.25)
 	# At work: a little bob of the bin (clearing, washing) or of themselves (wiping).
 	var working := job in [Job.CLEAR, Job.WIPE, Job.WASH] and _path.is_empty()
+	var sink := _sink() if job == Job.WASH else null
+	var scrubbing := _path.is_empty() and (job == Job.WIPE or (sink != null and sink.session == null and sink.helper_ready()))
+	if scrubbing and not _scrub.playing:
+		_scrub.play()
+	elif not scrubbing and _scrub.playing:
+		_scrub.stop()
+	if scrubbing:  # Back and forth: louder on each stroke.
+		_scrub.volume_db = lerpf(-30.0, -12.0, absf(sin(_work_time * 7.0)))
 	_bin_model.position = HOLD_AT + (Vector3(0.0, absf(sin(_work_time * 7.0)) * 0.04, 0.0) if working else Vector3.ZERO)
 	if _model != null and _animations == null:
 		_model.rotation.z = sin(_work_time * 8.0) * 0.06 if working else move_toward(_model.rotation.z, 0.0, delta)
@@ -423,3 +455,22 @@ func _show_bin() -> void:
 	_bin_model.visible = bin != null
 	if bin != null:
 		_bin_model.set_dishes(bin.dishes)
+
+
+# --- How they sound ---------------------------------------------------------------
+
+# A dish picked up off the table into the bin.
+func _clink() -> void:
+	_one_shot("clack", -4.0, randf_range(1.6, 2.0))
+
+
+func _one_shot(sound: String, volume_db: float, pitch: float) -> void:
+	var player := AudioStreamPlayer3D.new()
+	player.stream = CookSounds.get_sound(sound)
+	player.volume_db = volume_db
+	player.pitch_scale = pitch
+	player.unit_size = 6.0
+	player.position = HOLD_AT
+	add_child(player)
+	player.play()
+	player.finished.connect(player.queue_free)

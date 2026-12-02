@@ -18,6 +18,8 @@ var _head: Node3D            # A "head" node, or null for a rigged model's bone.
 var _skeleton: Skeleton3D
 var _bone := -1
 var _rest := Basis()     # The head without an animation (for a model that has none).
+var _unturned := Basis() # The head as it was before this frame's turn...
+var _written := Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO)  # ...and as the turn left it (never matches until written).
 var _animated := false
 var _turn := Vector2.ZERO  # Yaw, pitch: where it's turned now.
 
@@ -90,13 +92,21 @@ func _goal() -> Vector2:
 # Turns the head (as the animation left it) by _turn, around the model's own up
 # and side, so it's the same whatever the bones in between are doing.
 func _apply() -> void:
+	if _head != null and _head.basis.is_equal_approx(_written):
+		_head.basis = _unturned  # The animation left it alone: start again from before the turn, not on top of it.
 	if _turn.length_squared() < 0.000001:
 		return
 	var frame := _model.global_basis.orthonormalized()
 	var turn := frame * Basis.from_euler(Vector3(_turn.y, _turn.x, 0.0)) * frame.inverse()
 	if _head != null:
-		var head := _head.global_transform
-		_head.global_transform = Transform3D(turn * head.basis, head.origin)
+		# Only its rotation changes, worked out in its parent's frame without
+		# that frame's scale: a body squashed by an emotion (a sad droop) used to
+		# leak into the head's own size every frame, and it grew and grew.
+		_unturned = _head.basis
+		var parent := (_head.get_parent() as Node3D).global_basis.orthonormalized()
+		var rotation := parent.inverse() * turn * parent * _unturned.orthonormalized()
+		_head.basis = Basis(rotation.get_rotation_quaternion()).scaled_local(_unturned.get_scale())
+		_written = _head.basis
 		return
 	# The bone: its turned rotation in the world, back into its parent's frame.
 	var to_world := _skeleton.global_basis.orthonormalized()

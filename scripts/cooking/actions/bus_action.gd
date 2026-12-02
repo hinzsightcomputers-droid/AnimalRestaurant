@@ -26,6 +26,7 @@ func _begin() -> void:
 		dish.rotation.y = randf() * TAU
 		_dishes.append(dish)
 		_homes[dish] = entry["at"]
+	_spread_out()
 
 
 func update(delta: float, input: CookInput) -> void:
@@ -88,3 +89,32 @@ func scripted_hold(delta: float, input: CookInput) -> bool:
 	if _dishes.is_empty():
 		return false
 	return input.move_to(_dishes[0].position, delta, 1.0) and not input.held
+
+
+# Where customers sat decides where their plates are, and the bin sits at the
+# front of the table: plates that would be under it (or on each other) move
+# over onto the table, toward its middle, so nothing clips into anything.
+func _spread_out() -> void:
+	var bin := session.surface(bin_surface)
+	var keep_out := Rect2(bin.position.x - bin.size.x * 0.5, bin.position.z - bin.size.y * 0.5, bin.size.x, bin.size.y).grow(dish_size * 0.5 + 0.02)
+	var table := session.surface("Table")
+	var reach := (table.size.x * 0.5 if table != null else 0.7) - dish_size * 0.5
+	for round in 60:
+		var moved := false
+		for dish in _dishes:
+			var at := Vector2(dish.position.x, dish.position.z)
+			var push := Vector2.ZERO
+			if keep_out.has_point(at):
+				push += (-at).normalized() if at.length() > 0.01 else Vector2(0.0, -1.0)
+			for other in _dishes:
+				var apart := at - Vector2(other.position.x, other.position.z)
+				if other != dish and apart.length() < dish_size * 0.85:
+					push += apart.normalized() if apart.length() > 0.001 else Vector2.from_angle(randf() * TAU)
+			if push != Vector2.ZERO:
+				at += push.normalized() * 0.015
+				moved = true
+			at = at.limit_length(reach)
+			dish.position = Vector3(at.x, dish.position.y, at.y)
+			_homes[dish] = dish.position
+		if not moved:
+			break
