@@ -17,8 +17,8 @@
 	},
 	"upgrades": [
 		{ "id": "sharp_knife", "name": "Sharp Knife", "price": 30,
-			"description": "Chopping takes 2 fewer chops.",
-			"bonus": { "chops": -2 } },
+			"description": "Perfect chops are much easier to hit.",
+			"bonus": { "chop_ease": 1 } },
 		{ "id": "ticket_rail", "name": "Ticket Rail", "price": 40,
 			"description": "Orders go straight up on the ticket wheel when you take them: no more clipping." },
 		{ "id": "food_tray", "name": "Food Tray", "price": 40,

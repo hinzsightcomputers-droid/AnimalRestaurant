@@ -13,7 +13,7 @@ extends CookAction
 
 @export var on_surface := "Board"
 @export_enum("carrot", "onion", "potato", "celery") var vegetable := "carrot"
-@export var cuts := 0                      # Cuts in all (a Sharp Knife takes fewer); 0 = the ingredients' own count ("chops" in data/dish_kitchen.json).
+@export var cuts := 0                      # Cuts in all; 0 = the ingredients' own count ("chops" in data/dish_kitchen.json).
 @export_group("Carrot")
 @export var piece_length := 0.34           # A fresh one, when nothing was peeled first.
 @export var piece_radius := 0.034
@@ -124,8 +124,7 @@ func _begin() -> void:
 	var total := cuts
 	if total <= 0:
 		total = session.ingredients.chops_needed() if session.ingredients != null else 8
-	elif session.ingredients != null:
-		total = maxi(1, total + int(GameState.upgrade_bonus("chops")))
+	_sharpen(GameState.upgrade_bonus("chop_ease"))
 	_board_y = session.surface(on_surface).position.y
 	var carrot: Dictionary = session.context.get(vegetable, {})
 	if carrot.is_empty():
@@ -169,6 +168,17 @@ func _begin() -> void:
 		slide.tween_property(node, "position", home, SLIDE_SECONDS)
 		slide.tween_property(node, "rotation:y", 0.0, SLIDE_SECONDS)
 		slide.chain().tween_callback(func(): _arriving = false)
+
+
+# The Sharp Knife: the same chops, but a perfect one is much easier to hit
+# (a wider window around the beat, and more give in keeping your own pace).
+func _sharpen(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	perfect_seconds *= 1.0 + 1.5 * amount  # 0.06 -> 0.15 s either side of the beat.
+	beat_tolerance *= 1.0 + 0.6 * amount   # 0.18 -> 0.29 s before a chop scores nothing.
+	pace_slack *= 1.0 + 1.0 * amount       # 25% -> 50% off your own pace is still perfect.
+	pace_worst *= 1.0 + 0.4 * amount
 
 
 func end() -> void:

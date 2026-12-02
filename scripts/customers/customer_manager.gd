@@ -62,7 +62,7 @@ const WAITING_STATES := [Customer.State.ARRIVING, Customer.State.WAITING_TO_BE_S
 @export var order_board: OrderBoard
 var reel_box: ConversationBox = null  # The box open in a reel, for ReelDirector.
 @export var spawn_point: Marker3D   # Outside the front door.
-@export var door_point: Marker3D    # Just inside the front door.
+@export var door_point: Marker3D    # Just inside the front door, far enough in that the walk along the front of the room clears the menu board.
 @export var view_manager: ViewManager  # To show dialogue boxes in the right player's view.
 @export var queue_spacing := 0.9    # Gap between customers waiting in line.
 @export_group("Order chat")
@@ -1840,7 +1840,7 @@ func walk_in(record: Dictionary, state_on_arrival: Customer.State) -> Customer:
 	customer.reset_physics_interpolation()
 	customer.interactable.interacted.connect(_on_customer_interacted.bind(customer))
 	customer.state_changed.connect(_on_customer_state_changed)
-	var inside := door_point.global_position + Vector3(0.0, 0.0, -0.8)
+	var inside := door_point.global_position + Vector3(0.0, 0.0, -0.15)
 	var path: Array[Vector3] = [door_point.global_position, inside]
 	customer.walk_to(path, state_on_arrival)
 	return customer

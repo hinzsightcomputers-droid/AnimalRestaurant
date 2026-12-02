@@ -20,7 +20,7 @@ const LEG_SECONDS := 25.0      # Still walking one route after this: they're stu
 const THINK_SECONDS := 0.4     # How often they look round for something to do.
 const HOLD_AT := Vector3(0.0, 0.52, 0.3)   # Where the bin's carried, in front of them.
 const REST_FROM_SINK := Vector3(-1.1, 0.0, 0.8)  # Where they wait, from the sink (in its own turn: +z is its front).
-const INSIDE_DOOR := Vector3(0.0, 0.0, -0.9)    # Just inside the front door, from it.
+const INSIDE_DOOR := Vector3(0.0, 0.0, -0.25)   # Just inside the front door, from the door spot (CustomerManager.door_point).
 
 var staff_id := "busser"
 var settings: Dictionary = {}

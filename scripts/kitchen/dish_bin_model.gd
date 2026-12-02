@@ -6,6 +6,7 @@ extends Node3D
 
 const DISH_SIZE := 0.24          # How wide a dish is in the bin.
 const DISH_STEP := 0.014         # How much higher each stacked dish sits.
+const GRIME_SPLOTCHES := 2       # Splotches of leftover food on each dirty dish (the washing close-up scrubs these).
 
 @export var size := Vector3(0.4, 0.13, 0.3)
 @export var color := Color(0.55, 0.6, 0.66)
@@ -30,10 +31,60 @@ func _ready() -> void:
 func set_dishes(models: Array) -> void:
 	for child in contents.get_children():
 		child.queue_free()
-	for model in models:
-		var dish := ModelFit.place(model, contents, Vector3.ZERO, Vector3(DISH_SIZE, 0.0, DISH_SIZE))
+	for i in models.size():
+		var dish := ModelFit.place(models[i], contents, Vector3.ZERO, Vector3(DISH_SIZE, 0.0, DISH_SIZE))
 		if dish != null:
+			dish.set_meta("grime", i)  # A WashAction scrubs the same mess off the clean dish.
+			add_grime(dish, DISH_SIZE, i, GRIME_SPLOTCHES)
 			_settle(dish, contents.get_child_count() - 1)
+
+
+# Leftover food smeared on a dirty dish, so it reads as dirty from above
+# (the dirty models alone only have faint crumbs). Splotches of sauce and
+# gravy, each a big one with smaller drops round it; the same dish number
+# always gets the same mess. Returns the splotches (a WashAction scrubs them).
+static func add_grime(dish: Node3D, width: float, number: int, count := 3, radius := 0.0) -> Array[Node3D]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(number) + 17
+	var splotches: Array[Node3D] = []
+	var big := radius if radius > 0.0 else width * 0.13
+	for i in count:
+		var splotch := Node3D.new()
+		splotch.name = "Grime%d" % i
+		var offset := Vector2.from_angle(TAU * i / count + rng.randf_range(-0.5, 0.5)) * width * rng.randf_range(0.12, 0.28)
+		splotch.position = Vector3(offset.x, width * 0.09, offset.y)
+		var color: Color = GRIME_COLORS[rng.randi() % GRIME_COLORS.size()]
+		_blob(splotch, Vector3.ZERO, big * rng.randf_range(0.85, 1.15), color)
+		for d in 3:
+			var drop := Vector2.from_angle(rng.randf() * TAU) * big * rng.randf_range(1.1, 1.6)
+			_blob(splotch, Vector3(drop.x, 0.0, drop.y), big * rng.randf_range(0.25, 0.45), color)
+		dish.add_child(splotch)
+		splotches.append(splotch)
+	return splotches
+
+
+const GRIME_COLORS := [Color(0.45, 0.28, 0.14), Color(0.62, 0.22, 0.12), Color(0.7, 0.5, 0.18)]  # Gravy, tomato, syrup.
+static var _grime_paint := {}
+
+
+static func _blob(parent: Node3D, at: Vector3, radius: float, color: Color) -> void:
+	if not _grime_paint.has(color):
+		var paint := StandardMaterial3D.new()
+		paint.albedo_color = color
+		paint.roughness = 0.35
+		paint.set_meta(ToonStyle.FOOD, "cooked")
+		_grime_paint[color] = paint
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 0.45
+	mesh.radial_segments = 12
+	mesh.rings = 4
+	mesh.material = _grime_paint[color]
+	var blob := MeshInstance3D.new()
+	blob.mesh = mesh
+	blob.position = at
+	blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(blob)
 
 
 # Where the next dish goes, in this bin's parent's coordinates.

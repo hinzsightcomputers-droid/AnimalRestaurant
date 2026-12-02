@@ -60,7 +60,10 @@ func _ready() -> void:
 		return
 	_check("hired staff counted for pacing", ArrivalPacing.staff_count() == 1)
 	Engine.time_scale = SPEED
-	await _until(func(): return busser.job in [Busser.Job.NONE, Busser.Job.TO_REST] and busser._path.is_empty(), 30.0)
+	# Settled at their resting spot (not the moment they're in the door, before
+	# they've looked round and set off for the sink).
+	await _until(func(): return busser.job in [Busser.Job.NONE, Busser.Job.TO_REST] and busser._path.is_empty() \
+		and _flat(busser.global_position - busser._rest_spot(sink)) < 0.7, 30.0)
 	_check("walked in through the door", busser.global_position.distance_to(customers.door_point.global_position) > 1.0)
 	await _shot_of(busser, "staff_waiting.png")
 	_check("waiting near the sink (%.2f m from its front)" % _flat(busser.global_position - busser._at_sink(sink)), _flat(busser.global_position - busser._at_sink(sink)) < 2.0)

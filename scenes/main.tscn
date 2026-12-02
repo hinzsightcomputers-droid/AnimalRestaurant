@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/world/restaurant_room.tscn" id="1_room"]
 [ext_resource type="Script" path="res://scripts/furniture/menu_board.gd" id="menu_board"]
+[ext_resource type="Script" path="res://scripts/furniture/trash_bin.gd" id="trash_bin"]
 [ext_resource type="Script" uid="uid://ciab0b3ktftp7" path="res://scripts/player/player_manager.gd" id="2_players"]
 [ext_resource type="Script" uid="uid://dpdxlprdngfik" path="res://scripts/camera/view_manager.gd" id="3_views"]
 [ext_resource type="PackedScene" path="res://scenes/furniture/table.tscn" id="4_table"]
@@ -236,6 +237,11 @@ transform = Transform3D(-0.8, 0, 0.6, 0, 1, 0, -0.6, 0, -0.8, 3.3, 0, 4.45)
 script = ExtResource("menu_board")
 view_manager = NodePath("../../Views")
 
+[node name="TrashBin" type="StaticBody3D" parent="Furniture" node_paths=PackedStringArray("order_board")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.93, 0, -7.85)
+script = ExtResource("trash_bin")
+order_board = NodePath("../../OrderBoard")
+
 [node name="ChefWardrobe" type="StaticBody3D" parent="Furniture"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, -4.7)
 script = ExtResource("35_wardrobe")
@@ -257,7 +263,7 @@ serve_zoom = SubResource("Zoom_serve")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 7.6)
 
 [node name="CustomerDoor" type="Marker3D" parent="CustomerManager" unique_id=76533005]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 3.65)
 
 [node name="DeliveryManager" type="Node3D" parent="." node_paths=PackedStringArray("order_board", "spawn_point", "door_point", "pickup_point", "view_manager")]
 script = ExtResource("20_delivery")

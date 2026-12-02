@@ -65,9 +65,9 @@ func chopped_with() -> Dictionary:
 	return _chop().get("with", {})
 
 
-# How many presses at the chopping board (a Sharp Knife takes fewer, but always at least 1).
+# How many presses at the chopping board (always at least 1).
 func chops_needed() -> int:
-	return maxi(1, int(_chop().get("chops", 5)) + int(GameState.upgrade_bonus("chops")))
+	return maxi(1, int(_chop().get("chops", 5)))
 
 
 func _ingredient() -> Dictionary:

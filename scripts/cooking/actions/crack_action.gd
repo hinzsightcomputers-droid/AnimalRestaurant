@@ -24,7 +24,7 @@ const STONE_INSIDE := Color(0.38, 0.36, 0.34)
 @export var squeeze_speed := 0.6          # Of a full squeeze a second, while held.
 @export var crack_at := Vector2(0.35, 0.68)  # Where a shell gives, picked for each acorn between these.
 @export var crack_width := Vector2(0.17, 0.22)  # How long (of the squeeze) it stays split before it's crushed...
-@export var split_speed := 0.5           # ...going this much slower once it's split (the shell giving): about 0.55-0.75 s to let go.
+@export var split_speed := 0.4           # ...going this much slower once it's split (the shell giving): about 0.7-0.9 s to let go.
 @export var crushed_score := 0.35
 @export var acorn_size := 0.022           # The nut's radius across.
 @export var cracker_at := Vector2(-0.14, 0.04)  # From the surface's middle (x, z).
@@ -42,6 +42,7 @@ var _squeeze := 0.0
 var _split := false                       # The one in the jaws has split.
 var _busy := false                        # Between acorns.
 var _creak_in := 0.0
+var _ring: MeshInstance3D                 # "Let go now!": a bright ring round the split acorn, shrinking to nothing as it nears crushed.
 var _rng := RandomNumberGenerator.new()
 
 
@@ -78,17 +79,22 @@ func _begin() -> void:
 		_acorns.append(acorn)
 		var from := _rng.randf_range(crack_at.x, crack_at.y)
 		_gives.append(Vector2(from, from + _rng.randf_range(crack_width.x, crack_width.y)))
+	_ring = _make_ring()
+	session.add_child(_ring)
 	_next_in()
 
 
 func end() -> void:
 	if is_instance_valid(_cracker):
 		_cracker.queue_free()
+	if is_instance_valid(_ring):
+		_ring.queue_free()
 
 
 func update(delta: float, input: CookInput) -> void:
-	session.set_status("Acorns cracked: %d of %d" % [_scores.size(), acorns])
+	session.set_status("Let go now!" if _split and not _busy else "Acorns cracked: %d of %d" % [_scores.size(), acorns])
 	if _busy or _acorns.is_empty():
+		_ring.visible = false
 		_squeeze = maxf(_squeeze - delta * 3.0, 0.0)
 		_pose_arm(delta)
 		return
@@ -113,13 +119,45 @@ func update(delta: float, input: CookInput) -> void:
 			_squeeze = 0.0
 	if not input.held and not _busy:
 		_squeeze = maxf(_squeeze - delta * 2.5, 0.0)
-	# Strain shows: it shakes and squashes more the harder it's squeezed.
+	# Strain shows: it shakes and squashes more the harder it's squeezed. Once
+	# it's split it goes still (the shell has given), and the ring says let go.
 	if not _busy:
 		var strain := clampf(_squeeze / gives.x, 0.0, 1.0)
-		var shake := (0.0015 + strain * 0.003) * strain if input.held else 0.0
+		var shake := (0.0015 + strain * 0.003) * strain if input.held and not _split else 0.0
 		acorn.position = _in_jaws() + Vector3(_rng.randf_range(-shake, shake), 0.0, _rng.randf_range(-shake, shake))
 		acorn.scale = Vector3(1.0 + strain * 0.08, 1.0 - strain * 0.12, 1.0 + strain * 0.08)
+	_show_ring(not _busy and _split, gives)
 	_pose_arm(delta)
+
+
+# The ring round a split acorn: full size the moment it splits, shrinking to
+# nothing as the squeeze nears crushing it, and pulsing so it can't be missed.
+func _show_ring(on: bool, gives: Vector2) -> void:
+	_ring.visible = on and not _acorns.is_empty()
+	if not _ring.visible:
+		return
+	var left := clampf((gives.y - _squeeze) / maxf(gives.y - gives.x, 0.001), 0.0, 1.0)
+	var pulse := 1.0 + 0.08 * sin(Time.get_ticks_msec() * 0.025)
+	_ring.position = _acorns[0].position + Vector3(0.0, acorn_size * 0.2, 0.0)
+	_ring.scale = Vector3.ONE * maxf(lerpf(0.55, 1.0, left) * pulse, 0.01)
+	var paint := _ring.material_override as StandardMaterial3D
+	paint.albedo_color = Color(1.0, 0.25, 0.15).lerp(Color(0.45, 1.0, 0.35), left)  # Green, turning red as time runs out.
+
+
+func _make_ring() -> MeshInstance3D:
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = acorn_size * 2.0
+	torus.outer_radius = acorn_size * 2.5
+	ring.mesh = torus
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.no_depth_test = true  # Seen through the nutcracker's jaws.
+	paint.render_priority = 2
+	ring.material_override = paint
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ring.visible = false
+	return ring
 
 
 # For a reel: hold till it's split, then let go in the middle of the moment.
@@ -131,7 +169,7 @@ func scripted_hold(_delta: float, _input: CookInput) -> bool:
 
 func _show_split(acorn: Node3D) -> void:
 	session.play_sound("crack", acorn.position, -2.0)
-	session.pop_text("Crack!", acorn.position + Vector3(0.0, 0.04, 0.0), 1)
+	session.pop_text("Crack! Let go!", acorn.position + Vector3(0.0, 0.04, 0.0), 1)
 	var line := acorn.get_node_or_null("Split") as Node3D
 	if line != null:
 		line.visible = true

@@ -23,9 +23,8 @@ enum Phase { PICK, SOAK, SCRUB, RACK }  # SOAK: the next dish is about to come u
 @export var soak_spacing := 0.1           # Between dishes in the water (closer when there are lots, to fit).
 @export var spots_per_dish := 2
 @export var big_load := 4                 # From this many dishes in a bin, each has one spot fewer (a big pile stays quick).
-@export var spot_radius := 0.035
+@export var spot_radius := 0.034
 @export var scrub_needed := 0.32           # Meters of rubbing over a spot to clean it.
-@export var grime_color := Color(0.45, 0.33, 0.2)
 
 var _phase := Phase.PICK
 var _bin: DishBinModel
@@ -153,7 +152,7 @@ func _update_scrub(delta: float, input: CookInput, spot: Vector3) -> void:
 			continue
 		var at: Vector3 = _dish.position + entry["offset"]
 		if moved > 0.0 and Vector2(_sponge.position.x - at.x, _sponge.position.z - at.z).length() <= spot_radius + 0.05:
-			entry["dirt"] = maxf(entry["dirt"] - moved / scrub_needed, 0.0)
+			entry["dirt"] = maxf(entry["dirt"] - moved / _scrub_needed(), 0.0)
 			entry["node"].scale = Vector3(1.0, 1.0, 1.0) * maxf(entry["dirt"], 0.01)
 			if entry["dirt"] <= 0.0:
 				session.burst(at + Vector3(0.0, 0.02, 0.0), Color(1.0, 1.0, 0.9), 8, 0.25)
@@ -209,10 +208,11 @@ func _into_sink() -> void:
 	session.play_sound("plop", _dish.position, -4.0, 0.8)
 	var model := _clean_model(_dish)
 	var at := _dish.position
+	var mess := int(_dish.get_meta("grime", randi() % 1000))
 	_dish.queue_free()
 	_dish = ModelFit.place(model, session, at, Vector3(dish_size, 0.0, dish_size))
 	_dish.set_meta("model", model)
-	_add_spots()
+	_add_spots(mess)
 	_sponge.position = at + Vector3(0.0, 0.1, dish_size)
 	_last = _sponge.position
 	_look_in()
@@ -433,30 +433,17 @@ func _clean_model(dish: Node3D) -> String:
 	return path.replace("_dirty", "")
 
 
-# Grime spots on each dish: one fewer in a big load, so 8 dishes isn't a chore.
-func _spot_count() -> int:
-	return maxi(1, spots_per_dish - (1 if _load >= big_load else 0))
+# Rubbing a spot needs: half as much in a big load, so 8 dishes isn't a chore
+# (every dish keeps its splotches, so none looks clean before it's washed).
+func _scrub_needed() -> float:
+	return scrub_needed * (0.5 if _load >= big_load else 1.0)
 
 
-func _add_spots() -> void:
+# The same splotches it had in the bin (DishBinModel.add_grime), to scrub off.
+func _add_spots(mess: int) -> void:
 	_spots.clear()
-	var material := StandardMaterial3D.new()
-	material.albedo_color = grime_color
-	material.roughness = 0.5
-	material.set_meta(ToonStyle.FOOD, "cooked")
-	var count := _spot_count()
-	for i in count:
-		var offset := Vector2.from_angle(TAU * i / count + randf_range(-0.4, 0.4)) * dish_size * randf_range(0.15, 0.3)
-		var blob := MeshInstance3D.new()
-		var mesh := SphereMesh.new()
-		mesh.radius = spot_radius
-		mesh.height = spot_radius * 0.5
-		mesh.material = material
-		blob.mesh = mesh
-		var place := Vector3(offset.x, 0.025, offset.y)
-		blob.position = place
-		_dish.add_child(blob)
-		_spots.append({ "node": blob, "dirt": 1.0, "offset": place })
+	for splotch in DishBinModel.add_grime(_dish, dish_size, mess, spots_per_dish, spot_radius):
+		_spots.append({ "node": splotch, "dirt": 1.0, "offset": splotch.position })
 
 
 # A soft yellow sponge with a green scrubby top.
