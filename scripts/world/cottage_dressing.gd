@@ -26,6 +26,7 @@ const PINK := Color("F2A0B8")
 const PEACH := Color("F2B58A")
 const BARREL := Color("9A6440")
 const BLACKBOARD := Color("2F3A33")
+const GOLD := Color("E8B83A")
 
 static var _paints := {}
 
@@ -93,6 +94,68 @@ static func paint_sign(board: Node3D, text: String, color := Color(0, 0, 0, 0), 
 	label.pixel_size = width / 800.0 * minf(1.0, 12.0 / maxi(1, text.length()))  # Long names shrink to fit the board.
 	label.modulate = CREAM if color.a == 0.0 else color.lightened(0.55)
 	label.outline_modulate = DARK_WOOD if color.a == 0.0 else color.darkened(0.6)
+
+
+# The star rating on a sign_board (see Rating): five carved stars in a row
+# under the name, the earned ones gold (the name moves up to make room). At
+# five stars the sign gets a gold trim round its rim too (the five-star
+# reward). Call again when the stars change; it rebuilds what it shows.
+static func sign_stars(board: Node3D, stars: int, width := 2.6) -> void:
+	var old := board.get_node_or_null("Stars")
+	if old != null:
+		board.remove_child(old)
+		old.queue_free()
+	var holder := _holder(board, "Stars", Vector3.ZERO)
+	var tall := width * 0.36
+	var label := board.get_node_or_null("Name") as Node3D
+	if label != null:
+		label.position.y = tall * 0.1
+	var row_y := -tall * 0.3
+	var size := tall * 0.085
+	var step := size * 2.4
+	for i in 5:
+		var star := MeshInstance3D.new()
+		star.mesh = _star_mesh(size, 0.03)
+		star.material_override = _paint(GOLD, true) if i < stars else _paint(DARK_WOOD)
+		star.position = Vector3((i - 2) * step, row_y, 0.08)
+		holder.add_child(star)
+	if stars >= 5:  # Gold trim: a thin gold frame just behind the rim.
+		_box(holder, Vector3(0, 0, -0.02), Vector3(width - tall + 0.02, tall + 0.2, 0.06), GOLD)
+		for side in [-1.0, 1.0]:
+			var end := _cyl(holder, Vector3(side * (width - tall) / 2.0, 0, -0.02), tall / 2.0 + 0.1, tall / 2.0 + 0.1, 0.06, GOLD)
+			end.rotation.x = PI / 2.0
+
+
+# A five-pointed star `radius` across its points, `thick` deep, facing +z.
+static func _star_mesh(radius: float, thick: float) -> ArrayMesh:
+	var points: Array[Vector2] = []
+	for i in 10:
+		var angle := PI / 2.0 + i * TAU / 10.0
+		var r := radius if i % 2 == 0 else radius * 0.45
+		points.append(Vector2(cos(angle), sin(angle)) * r)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var front := thick / 2.0
+	for i in 10:  # The face and the back: a fan from the middle (Godot's front faces wind clockwise).
+		var a := points[i]
+		var b := points[(i + 1) % 10]
+		st.set_normal(Vector3.BACK)
+		st.add_vertex(Vector3(0, 0, front))
+		st.add_vertex(Vector3(b.x, b.y, front))
+		st.add_vertex(Vector3(a.x, a.y, front))
+		st.set_normal(Vector3.FORWARD)
+		st.add_vertex(Vector3(0, 0, -front))
+		st.add_vertex(Vector3(a.x, a.y, -front))
+		st.add_vertex(Vector3(b.x, b.y, -front))
+		var out := Vector3(a.x + b.x, a.y + b.y, 0).normalized()  # The edge between them.
+		st.set_normal(out)
+		st.add_vertex(Vector3(a.x, a.y, front))
+		st.add_vertex(Vector3(b.x, b.y, front))
+		st.add_vertex(Vector3(a.x, a.y, -front))
+		st.add_vertex(Vector3(b.x, b.y, front))
+		st.add_vertex(Vector3(b.x, b.y, -front))
+		st.add_vertex(Vector3(a.x, a.y, -front))
+	return st.commit()
 
 
 # A wall lantern on a curly bracket, glowing warm.

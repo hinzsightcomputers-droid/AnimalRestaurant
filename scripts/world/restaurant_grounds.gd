@@ -35,6 +35,8 @@ var _barriers: Array[CollisionShape3D] = []  # One per door: solid during servic
 var _back_door_hinge: Node3D
 var _sign_board: Node3D
 var _sign_open := false
+var _name_board: Node3D          # The carved name sign over the front door, with the stars under it.
+var _shown_stars := -1
 var _doors_open := false
 
 
@@ -65,6 +67,10 @@ func _refresh(instant: bool) -> void:
 			barrier.disabled = doors_open
 		var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		tween.tween_property(_back_door_hinge, "rotation:y", deg_to_rad(DOOR_OPEN_DEGREES) if doors_open else 0.0, 0.01 if instant else 0.7)
+	if _name_board != null and GameState.stars != _shown_stars:  # A star just earned shows on the sign.
+		_shown_stars = GameState.stars
+		CottageDressing.sign_stars(_name_board, _shown_stars)
+		_put_on_layer(_name_board, TALL_FRONT_LAYER)  # Outdoor views only, like the rest of the cottage.
 	var sign_open := DayCycle.is_open()
 	if sign_open != _sign_open or instant:
 		_sign_open = sign_open
@@ -276,6 +282,7 @@ func _build_cottage() -> void:
 	var board := CottageDressing.sign_board(cottage, Vector3(FRONT_DOOR.x, 3.48, face + 0.42),
 		GameState.restaurant_name if not GameState.restaurant_name.is_empty() else "Dinner Time", 2.6, Color(GameState.restaurant_color))
 	board.rotation.x = -0.12
+	_name_board = board
 	for side in [-1.0, 1.0]:
 		CottageDressing.lantern(cottage, Vector3(FRONT_DOOR.x + side * (FRONT_DOOR_WIDTH / 2.0 + 0.35), 2.05, face))
 	CottageDressing.flower_barrel(cottage, Vector3(FRONT_DOOR.x + 1.55, 0.0, face + 0.5))

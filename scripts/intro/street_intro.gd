@@ -184,6 +184,7 @@ func _name_restaurant() -> void:
 func _paint_sign(restaurant_name: String, color: Color) -> void:
 	name_label.text = restaurant_name
 	CottageDressing.paint_sign(_sign, restaurant_name, color, SIGN_WIDTH)
+	CottageDressing.sign_stars(_sign, GameState.stars, SIGN_WIDTH)
 
 
 # The storefront as the woodland cottage (like the concept art, and the
@@ -231,6 +232,7 @@ func _build_cottage() -> void:
 	CottageDressing.roof(cottage, Vector3(0.0, 4.15, -2.8), Vector2(12.4, 6.0), 2.3)
 	CottageDressing.chimney(cottage, Vector3(3.6, 5.0, -3.4), 1.5)
 	_sign = CottageDressing.sign_board(cottage, Vector3(0.0, 3.42, 0.34), name_label.text, SIGN_WIDTH)
+	CottageDressing.sign_stars(_sign, GameState.stars, SIGN_WIDTH)
 	_sign.rotation.x = -0.08
 	for x in [-3.2, 3.2]:
 		CottageDressing.awning(cottage, Vector3(x, 2.95, 0.2), 3.0, 0.85, 0.5)
