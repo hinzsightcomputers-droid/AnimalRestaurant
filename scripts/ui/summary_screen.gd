@@ -162,7 +162,7 @@ func _staff_lines(summary: Dictionary) -> PackedStringArray:
 	for id in staff:
 		var record: Dictionary = staff[id]
 		var did: Array[String] = []
-		for part in [["cleared", "table", "cleared"], ["wiped", "table", "wiped"], ["washed", "dish", "washed"]]:
+		for part in [["cleared", "table", "cleared"], ["wiped", "table", "wiped"], ["washed", "dish", "washed"], ["prepped", "order", "prepped"]]:
 			var count := int(record.get(part[0], 0))
 			if count > 0:
 				did.append("%d %s %s" % [count, part[1] + ("" if count == 1 else ("es" if part[1] == "dish" else "s")), part[2]])

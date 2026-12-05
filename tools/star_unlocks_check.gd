@@ -13,6 +13,8 @@ func _ready() -> void:
 	ok = _check("tip jar waits for star 2", GameData.arrived("tip_jar") and not GameData.in_stock("tip_jar")) and ok
 	ok = _check("ungated items are in at 1 star", GameData.in_stock("sharp_knife") and GameData.in_stock("croissant")) and ok
 	GameState.money = 99999
+	GameState.upgrades.erase("tip_jar")  # The save may have them from an earlier run.
+	GameState.unlocks.erase("omurice")
 	ok = _check("can't buy a gated upgrade", not GameState.buy_upgrade("tip_jar")) and ok
 	ok = _check("can't buy a gated dish", not GameState.buy_dish("omurice")) and ok
 	ok = _check("the shop teases star 2: %s" % ", ".join(StarUnlocks.waiting_in_shop()), "Tip Jar" in StarUnlocks.waiting_in_shop()) and ok

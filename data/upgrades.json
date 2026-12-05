@@ -6,7 +6,7 @@
 		"comfy_cushions": 2, "choc_chip_pancakes": 2, "soft_pretzel": 2, "banana_milk": 2, "fawnta": 2,
 		"croissant": 3, "apple_cider": 3, "root_bear": 3,
 		"steady_stove": 4, "banana_pancakes": 4, "food_tray": 3, "big_drink_tray": 5, "pork_dumplings": 4, "mr_dibs": 4,
-		"hotteok": 5, "bubble_tea": 5, "gander_ale": 5, "busser": 5,
+		"hotteok": 5, "bubble_tea": 5, "gander_ale": 5, "busser": 5, "prep_cook": 6,
 		"tip_jar": 6, "berry_pancakes": 6, "omurice": 6, "moose_tain_dew": 6,
 		"mochi": 7, "matcha_latte": 7, "hamster_energy": 7,
 		"egg_tarts": 8, "red_gull": 8,
@@ -17,7 +17,7 @@
 	},
 	"_stars": "Star unlocks: anything listed here also needs the restaurant's star rating (Rating) before the shop has it, on top of its arrival day; anything not listed needs no stars. The star award, the Rating page and the shop all name what the next star brings (StarUnlocks). PLACEHOLDER picks: the nicer kitchen kit, the fancier dishes and drinks. Mind the menu goals in data/rating.json: the menu items still open before a star must be able to reach that star's menu target.",
 	"stars": {
-		"tip_jar": 2, "big_drink_tray": 2, "omurice": 2, "mochi": 2, "bubble_tea": 2,
+		"prep_cook": 2, "tip_jar": 2, "big_drink_tray": 2, "omurice": 2, "mochi": 2, "bubble_tea": 2,
 		"fourth_stove": 3, "fourth_board": 3, "egg_tarts": 3, "fire_noodles": 3, "matcha_latte": 3,
 		"apple_strudel": 4, "cloud_foam_salad": 4
 	},
@@ -56,6 +56,8 @@
 			"description": "Customers arrive 20% more often.",
 			"multiplier": { "arrival_interval": 0.8 } },
 		{ "id": "busser", "name": "Hire Juno", "price": 300,
-			"description": "She's been asking for weeks. Juno clears tables, wipes them and washes up: slower than you, but it all adds up. Paid $25 for each day she works." }
+			"description": "She's been asking for weeks. Juno clears tables, wipes them and washes up: slower than you, but it all adds up. Paid $25 for each day she works." },
+		{ "id": "prep_cook", "name": "Hire a Prep Cook", "price": 350,
+			"description": "Gets out and chops whatever needs chopping, then leaves it on the board for you to cook. Paid $30 for each day they work. (Placeholder: who they are is still to come.)" }
 	]
 }

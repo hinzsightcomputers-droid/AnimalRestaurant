@@ -1,25 +1,26 @@
 # Staff: the helpers you can hire in the end-of-day shop (data/staff.json, each
 # with an upgrade of its own in data/upgrades.json). Brings each hired one in
 # through the front door while the restaurant's open (and through closing, to
-# help clean up), and sends them home after. So far there's one: the Busser,
-# who clears, wipes and washes up. They're paid at the end of each day they
-# came in (DayManager asks pay_wages() for the summary), and each one on the
+# help clean up), and sends them home after. Each is a StaffHelper of the kind
+# their data/staff.json entry names ("kind"): a Busser clears, wipes and washes
+# up; a PrepCook gets ingredients out and chops them. They're paid at the end
+# of each day they came in (DayManager asks pay_wages() for the summary), and each one on the
 # payroll lets one more customer wait at a time (ArrivalPacing.staff_count()).
 class_name Staff
 extends Node3D
 
-const GROUP := "staff"            # Each helper in the room (a Busser).
+const GROUP := "staff"            # Each helper in the room (a StaffHelper).
 const CHECK_SECONDS := 1.0
 
 @export var guide: Guide                     # For the walking routes.
 @export var customer_manager: CustomerManager  # For the front door.
 
-# What each helper did today: id -> { came_in, cleared, wiped, washed }.
+# What each helper did today: id -> { came_in, cleared, wiped, washed, prepped }.
 # Reset when the wages are paid (see pay_wages()).
 static var today := {}
 
 var _check_left := 0.0
-var _helpers := {}  # id -> their Busser while they're about.
+var _helpers := {}  # id -> their StaffHelper while they're about.
 
 
 func _ready() -> void:
@@ -67,10 +68,14 @@ static func hired_townsfolk() -> Array[String]:
 	return ids
 
 
-# Whether a helper can be hired today and isn't yet: the shop has them on offer
-# (their upgrade has arrived). Juno's "You're HIRING now?" line waits for it.
+# Whether one of the townsfolk can be hired today and isn't yet: the shop has
+# them on offer (their upgrade is in stock). Juno's "You're HIRING now?" line
+# waits for it. Helpers who aren't anyone in town (the prep cook, for now)
+# don't count: nobody in town is after that job.
 static func hiring() -> bool:
 	for id in GameData.staff:
+		if String(info(id).get("townsfolk", "")).is_empty():
+			continue  # A note ("_about"), or nobody in town.
 		var upgrade := String(info(id).get("upgrade", id))
 		if not GameState.has_upgrade(upgrade) and GameData.in_stock(upgrade):
 			return true
@@ -107,7 +112,7 @@ static func note(id: String, what: String, count := 1) -> void:
 
 
 # The end of the day: each helper who came in today is paid their wage (taken
-# off the money). Puts { id: { name, wage, cleared, wiped, washed } } in the
+# off the money). Puts { id: { name, wage, cleared, wiped, washed, prepped } } in the
 # summary as "staff" for the summary screen, and starts tomorrow's count.
 static func pay_wages(summary: Dictionary) -> void:
 	var paid := {}
@@ -120,7 +125,7 @@ static func pay_wages(summary: Dictionary) -> void:
 			GameState.add_money(-wage)
 		paid[id] = {
 			"name": name_of(id, true), "wage": wage,
-			"cleared": int(record.get("cleared", 0)), "wiped": int(record.get("wiped", 0)), "washed": int(record.get("washed", 0)),
+			"cleared": int(record.get("cleared", 0)), "wiped": int(record.get("wiped", 0)), "washed": int(record.get("washed", 0)), "prepped": int(record.get("prepped", 0)),
 		}
 	if not paid.is_empty():
 		summary["staff"] = paid
@@ -135,7 +140,7 @@ func _check() -> void:
 	var working := working_hours()
 	for id in hired():
 		var found = _helpers.get(id)
-		var helper: Busser = null
+		var helper: StaffHelper = null
 		if is_instance_valid(found) and not found.is_queued_for_deletion():
 			helper = found
 		else:
@@ -151,7 +156,7 @@ func _check() -> void:
 
 
 func _bring_in(id: String) -> void:
-	var helper := Busser.new()
+	var helper: StaffHelper = PrepCook.new() if String(info(id).get("kind", "busser")) == "prep" else Busser.new()
 	helper.name = "Staff_" + id
 	helper.staff_id = id
 	helper.settings = info(id)

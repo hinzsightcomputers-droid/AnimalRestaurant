@@ -22,5 +22,26 @@
 			"first_day": "{Name} starts today! She'll clear tables, wipe them and wash up. A bit slower than you, but she's SO ready.",
 			"heads_home": "{Name} heads home. \"Same time tomorrow? Same time tomorrow!\""
 		}
+	},
+	"prep_cook": {
+		"_about": "The prep cook (PrepCook): takes an order that needs chopping off the ticket wheel once it's waited react_seconds with nobody getting it, gets its ingredients out of the freezer, chops them at a free board and leaves them there for a chef to take to the stove. Never cooks. ALL PLACEHOLDER: who they are (no townsfolk yet: Alex to pick or write one), the name, the model, the lines, the price and wage.",
+		"kind": "prep",
+		"upgrade": "prep_cook",
+		"townsfolk": "",
+		"name": "the prep cook",
+		"model": { "path": "res://design/characters/Extras/barney-the-songbird.glb", "height": 1.0 },
+		"_speeds": "walk_speed in m/s (a chef walks 4); react_seconds before they take an order on; chop_seconds for a 6-chop ingredient (more chops take longer). chop_quality is how well it's chopped, 0 to 1 (0.7: Good, never Perfect: chopping it yourself is still better).",
+		"walk_speed": 1.7,
+		"react_seconds": 4.0,
+		"chop_seconds": 9.0,
+		"chop_quality": 0.7,
+		"wage": 30,
+		"_lines": "Announced, drafts for Alex to rewrite. {Name}/{name}; in prepped also {what} ('Chopped Vegetables'), {for} (who it's for) and {dish}.",
+		"lines": {
+			"arrives": "{Name} is in, knife roll under one arm.",
+			"first_day": "{Name} starts today! They'll get out and chop whatever needs chopping and leave it on the board for you. Cooking's still yours.",
+			"prepped": "{what} for {for} are ready on the board.",
+			"heads_home": "{Name} wipes down the boards and heads home."
+		}
 	}
 }

@@ -184,6 +184,11 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 			"hint": _hint("app_order", { "button": InputSetup.phone_hint(index) }) }] if app_waiting else [])
 	var pass_counter := _first(PassCounter) as PassCounter
 	jobs.append([_job(pass_counter.interactable if pass_counter != null and pass_counter.has_items() else null, "pick_up", "pass")])
+	# What the prep cook chopped, waiting on a board for the stove (see PrepCook).
+	var prepped: Array = []
+	for board in _all(ChoppingBoard).filter(func(b): return is_instance_valid(b) and b.is_inside_tree() and b.prepped != null):
+		prepped.append(_job(board.interactable, "take_prep", "prep_%s" % board.name, { "what": board.prepped.display_name() }))
+	jobs.append(prepped)
 	# One chef per order waiting for its ingredients, up to one per freezer (a bigger kitchen has two).
 	var gathering: Array = []
 	var waiting_orders := order_board.orders.filter(func(o): return o.state == Order.State.WAITING and o.on_wheel).size()
@@ -439,8 +444,13 @@ func _nearest(player: Player, nodes: Array, hint: String, words := {}) -> Dictio
 # in use); all of them if every one is, to wait by.
 func _free(nodes: Array) -> Array:
 	nodes = nodes.filter(func(n): return is_instance_valid(n) and n.is_inside_tree())  # (One not bought yet is out of the kitchen.)
-	var free := nodes.filter(func(n): return n.session == null and (not "minigame" in n or n.minigame == null))
+	var free := nodes.filter(func(n): return n.session == null and (not "minigame" in n or n.minigame == null) and not _prep_cooks(n))
 	return free if not free.is_empty() else nodes
+
+
+# A board the prep cook is at, or has left something on (see PrepCook).
+func _prep_cooks(node: Node) -> bool:
+	return node is ChoppingBoard and (node.prepped != null or node.helper != null)
 
 
 func _hint(hint: String, words: Dictionary) -> String:

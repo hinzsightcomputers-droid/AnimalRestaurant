@@ -8,48 +8,30 @@
 # into). A table they're heading for or working at is theirs: the Guide sends
 # chefs elsewhere, and its prompts wait while they're at it (DiningTable.helper).
 # A chef at the sink comes first: the busser waits for them to finish washing.
-# Numbers, look and name in data/staff.json.
+# Walking, looks and coming and going are StaffHelper's. Numbers, look and
+# name in data/staff.json.
 class_name Busser
-extends Node3D
+extends StaffHelper
 
 enum Job { NONE, ENTER, GET_BIN, TO_TABLE, CLEAR, WIPE, TO_SINK, WASH, PUT_BIN, TO_REST, LEAVE }
 
-const ARRIVED := 0.06          # Closer than this to a point on the route counts as there.
-const TURN_SPEED := 9.0
-const LEG_SECONDS := 25.0      # Still walking one route after this: they're stuck, so they skip to its end.
-const THINK_SECONDS := 0.4     # How often they look round for something to do.
-const HOLD_AT := Vector3(0.0, 0.52, 0.3)   # Where the bin's carried, in front of them.
 const REST_FROM_SINK := Vector3(-1.1, 0.0, 0.8)  # Where they wait, from the sink (in its own turn: +z is its front).
-const INSIDE_DOOR := Vector3(0.0, 0.0, -0.25)   # Just inside the front door, from the door spot (CustomerManager.door_point).
 
-var staff_id := "busser"
-var settings: Dictionary = {}
-var guide: Guide
-var door := Vector3.ZERO       # The front door, and the street outside it.
-var outside := Vector3.ZERO
-var heading_home := false
 var bin: DishBin = null        # The one they're carrying, or null.
-var job := Job.NONE
 
-var _path: Array[Vector3] = []
-var _leg_time := 0.0
 var _table: DiningTable = null  # Theirs, while heading for it or working at it.
-var _work_left := 0.0
-var _think_left := 0.0
 var _dirty_for := {}           # DiningTable -> seconds it's been messy (they react after react_seconds).
-var _face: Vector3 = Vector3.INF  # Somewhere to turn to while working, or INF.
-var _model: Node3D = null
-var _animations: AnimationPlayer = null
-var _clips := {}
 var _bin_model := DishBinModel.new()
-var _work_time := 0.0
 var _scrub := AudioStreamPlayer3D.new()  # A cloth or sponge going (wiping, washing).
 var _dunked := false            # This dish is in the water already.
 
 
+func _init() -> void:
+	staff_id = "busser"
+
+
 func _ready() -> void:
-	add_to_group(Staff.GROUP)
-	_build_look()
+	super._ready()
 	_bin_model.position = HOLD_AT
 	_bin_model.visible = false
 	add_child(_bin_model)
@@ -66,23 +48,11 @@ func _exit_tree() -> void:
 		sink.helper_wash(false)
 
 
-func _speed(key: String, fallback: float) -> float:
-	return maxf(0.05, float(settings.get(key, fallback)))
-
-
-# --- Coming and going ---------------------------------------------------------
-
-# In off the street, through the front door.
-func walk_in() -> void:
-	global_position = outside
-	reset_physics_interpolation()
-	_walk([door, door + INSIDE_DOOR], Job.ENTER, false)
-
+# --- Going home ----------------------------------------------------------------
 
 # The day's done: a bin with dishes still in is washed up (they finish that
-# off), the bin goes back by the sink, and they walk out the front door.
-func go_home() -> void:
-	heading_home = true
+# off), and the bin goes back by the sink.
+func _finish_up() -> void:
 	_let_go_of_table()
 	var sink := _sink()
 	if sink != null:
@@ -95,31 +65,19 @@ func go_home() -> void:
 			sink.return_bin()
 		bin = null
 		_show_bin()
-	var said := Staff.line(staff_id, "heads_home")
-	if not said.is_empty():
-		GameEvents.announce(said)
-	_leave()
-
-
-func _leave() -> void:
-	var path := _route_to(door + INSIDE_DOOR)
-	path.append(door)
-	path.append(outside)
-	_walk(path, Job.LEAVE, false)
 
 
 # --- Every frame -------------------------------------------------------------
 
-func _physics_process(delta: float) -> void:
+func _every_frame(delta: float) -> void:
 	_count_mess(delta)
-	if not _path.is_empty():
-		_follow_path(delta)
-		_check_still_wanted()
-		_animate("walk", delta)
-		return
-	if _face != Vector3.INF:
-		_turn_to(_face - global_position, delta)
-	_animate("idle", delta)
+
+
+func _while_walking() -> void:
+	_check_still_wanted()
+
+
+func _at_work(delta: float) -> void:
 	match job:
 		Job.ENTER, Job.TO_REST:
 			job = Job.NONE
@@ -160,13 +118,8 @@ func _physics_process(delta: float) -> void:
 			bin = null
 			_show_bin()
 			job = Job.NONE
-		Job.LEAVE:
-			queue_free()
-		Job.NONE:
-			_think_left -= delta
-			if _think_left <= 0.0:
-				_think_left = THINK_SECONDS
-				_think()
+		_:
+			job = Job.NONE
 
 
 # How long each messy table's been messy (they give the chefs a moment first).
@@ -178,19 +131,9 @@ func _count_mess(delta: float) -> void:
 			_dirty_for[table] = float(_dirty_for.get(table, 0.0)) + delta
 
 
-func _work(delta: float, done: Callable) -> void:
-	_work_time += delta
-	_work_left -= delta
-	if _work_left <= 0.0:
-		done.call()
-
-
 # --- Deciding what to do -------------------------------------------------------
 
 func _think() -> void:
-	if heading_home:
-		_leave()
-		return
 	var sink := _sink()
 	var ready := _tables().filter(_can_take)
 	var with_dishes := ready.filter(func(t): return not t.dishes.is_empty())
@@ -318,46 +261,6 @@ func _let_go_of_table() -> void:
 	_table = null
 
 
-# --- Getting about -------------------------------------------------------------
-
-func _walk(path: Array[Vector3], then: Job, clear_face := true) -> void:
-	_path = path
-	_leg_time = 0.0
-	job = then
-	if clear_face:
-		_face = Vector3.INF
-
-
-func _route_to(point: Vector3) -> Array[Vector3]:
-	if guide != null:
-		return guide.walking_route(global_position, point)
-	var straight: Array[Vector3] = [Vector3(point.x, 0.0, point.z)]
-	return straight
-
-
-func _follow_path(delta: float) -> void:
-	_leg_time += delta
-	if _leg_time > LEG_SECONDS:  # Stuck somehow: there, at once.
-		global_position = _path.back()
-		reset_physics_interpolation()
-		_path.clear()
-		return
-	var offset := _path[0] - global_position
-	offset.y = 0.0
-	var step := _speed("walk_speed", 1.7) * delta
-	if offset.length() <= maxf(step, ARRIVED):
-		global_position = Vector3(_path[0].x, global_position.y, _path[0].z)
-		_path.pop_front()
-		return
-	global_position += offset.normalized() * step
-	_turn_to(offset, delta)
-
-
-func _turn_to(direction: Vector3, delta: float) -> void:
-	if Vector2(direction.x, direction.z).length() > 0.01:
-		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), 1.0 - exp(-TURN_SPEED * delta))
-
-
 # --- What's about ---------------------------------------------------------------
 
 func _sink() -> Sink:
@@ -403,39 +306,8 @@ static func dishes_held(tree: SceneTree) -> int:
 
 # --- How they look ---------------------------------------------------------------
 
-func _build_look() -> void:
-	var look := Staff.look_of(staff_id)
-	var path := String(look.get("path", ""))
-	if not path.is_empty() and ResourceLoader.exists(path):
-		_model = load(path).instantiate()
-		add_child(_model)
-		var height := CustomerDisplay.bounds(_model).size.y
-		if height > 0.0:
-			_model.scale = Vector3.ONE * (float(look.get("height", 1.0)) / height)
-		var players := _model.find_children("*", "AnimationPlayer", true, false)
-		_animations = players[0] if not players.is_empty() else null
-		_clips = look.get("animations", GameData.regular_settings.get("model_animations", {}))
-		HeadTurn.attach(_model)  # Looks at a chef nearby.
-	else:  # No model: a plain little figure.
-		var body := MeshInstance3D.new()
-		var capsule := CapsuleMesh.new()
-		capsule.radius = 0.22
-		capsule.height = 1.0
-		body.mesh = capsule
-		body.position.y = 0.5
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Color(0.85, 0.75, 0.6)
-		body.material_override = material
-		add_child(body)
-		_model = body
-
-
 func _animate(what: String, delta: float) -> void:
-	if _animations != null:
-		var clip := String(_clips.get(what, what))
-		if _animations.has_animation(clip) and _animations.assigned_animation != clip:
-			_animations.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-			_animations.play(clip, 0.25)
+	super._animate(what, delta)
 	# At work: a little bob of the bin (clearing, washing) or of themselves (wiping).
 	var working := job in [Job.CLEAR, Job.WIPE, Job.WASH] and _path.is_empty()
 	var sink := _sink() if job == Job.WASH else null
@@ -447,8 +319,10 @@ func _animate(what: String, delta: float) -> void:
 	if scrubbing:  # Back and forth: louder on each stroke.
 		_scrub.volume_db = lerpf(-30.0, -12.0, absf(sin(_work_time * 7.0)))
 	_bin_model.position = HOLD_AT + (Vector3(0.0, absf(sin(_work_time * 7.0)) * 0.04, 0.0) if working else Vector3.ZERO)
-	if _model != null and _animations == null:
-		_model.rotation.z = sin(_work_time * 8.0) * 0.06 if working else move_toward(_model.rotation.z, 0.0, delta)
+
+
+func _working() -> bool:
+	return job in [Job.CLEAR, Job.WIPE, Job.WASH] and _path.is_empty()
 
 
 func _show_bin() -> void:
@@ -462,15 +336,3 @@ func _show_bin() -> void:
 # A dish picked up off the table into the bin.
 func _clink() -> void:
 	_one_shot("clack", -4.0, randf_range(1.6, 2.0))
-
-
-func _one_shot(sound: String, volume_db: float, pitch: float) -> void:
-	var player := AudioStreamPlayer3D.new()
-	player.stream = CookSounds.get_sound(sound)
-	player.volume_db = volume_db
-	player.pitch_scale = pitch
-	player.unit_size = 6.0
-	player.position = HOLD_AT
-	add_child(player)
-	player.play()
-	player.finished.connect(player.queue_free)

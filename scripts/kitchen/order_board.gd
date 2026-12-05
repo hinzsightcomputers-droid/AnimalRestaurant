@@ -7,8 +7,14 @@ extends Node
 
 signal changed
 
+const GROUP := "order_board"  # The one in the main scene (a prep cook's bowl on a board checks it's still wanted).
+
 var orders: Array[Order] = []
 var _next_number := 1
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
 
 
 func add_order(customer: Customer) -> Order:

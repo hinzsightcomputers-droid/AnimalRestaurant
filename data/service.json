@@ -72,6 +72,7 @@
 			"cook": "Cook the {dish} at the {station}",
 			"serve": "Serve it to {name}",
 			"pick_up": "Pick up what's waiting on the pass",
+			"take_prep": "{what} are ready on the chopping board: take them to the stove",
 			"bag": "Bag it to go at the takeout counter",
 			"courier": "Hand the bag to the courier",
 			"phone": "The phone's ringing: answer it",

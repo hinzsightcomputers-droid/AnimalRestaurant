@@ -4,6 +4,9 @@
 # on the board and zooms that player in on a close-up (a CookSession running
 # the chopping recipe, see ChopAction). When they're chopped the player picks
 # them back up, and how well they were chopped counts toward the dish.
+# A prep cook (see PrepCook) chops here too: while they're at it the board is
+# theirs (helper), and what they chopped waits on it (prepped) for any chef
+# with free hands to take to the stove.
 class_name ChoppingBoard
 extends Station
 
@@ -21,6 +24,9 @@ const COUNTER_TOP := 0.908
 var session: CookSession = null  # Not null while someone is chopping.
 var _chopper: Player = null
 var _ingredients: Ingredients = null
+var helper: Node = null                # A prep cook heading here or chopping here (see PrepCook).
+var prepped: Ingredients = null        # Chopped by them, waiting to be taken.
+var _prepped_look: Node3D = null
 
 @onready var knife: Array[Node3D] = [$Visual/Blade, $Visual/Handle]  # Picked up while chopping.
 
@@ -53,6 +59,10 @@ func _prompt_for(player_index: int) -> String:
 	var player := Player.find(get_tree(), player_index)
 	if player == null:
 		return ""
+	if prepped != null:
+		return "Take %s (%s)" % [prepped.display_name(), prepped.order.for_name()] if player.held_item == null else ""
+	if helper != null:
+		return ""  # The prep cook's, for now.
 	var ingredients := player.held_item as Ingredients
 	if ingredients != null and ingredients.needs_chopping():
 		return "%s %s" % [ingredients.prep_verb(), ingredients.display_name()]
@@ -64,6 +74,16 @@ func _on_interacted(player_index: int) -> void:
 		return  # The session reads the chopper's button itself.
 	var player := Player.find(get_tree(), player_index)
 	if player == null:
+		return
+	if prepped != null:
+		if player.held_item == null:
+			player.set_held_item(prepped)
+			GameEvents.announce("Got %s for %s." % [prepped.display_name(), prepped.order.dish.get("name", "Dish")])
+			set_prepped(null)
+			_play_bounce()
+			used.emit(self, player_index)
+		return
+	if helper != null:
 		return
 	var ingredients := player.held_item as Ingredients
 	if ingredients == null or not ingredients.needs_chopping():
@@ -143,3 +163,53 @@ func _on_chopped(quality: float) -> void:
 	_chopper.hide_from_own_view(false)
 	_chopper = null
 	_ingredients = null
+
+
+# --- The prep cook's ------------------------------------------------------------
+
+# Free for a prep cook to take on: nobody chopping, nothing waiting, not theirs already.
+func free_for_helper() -> bool:
+	return session == null and helper == null and prepped == null and is_inside_tree() and is_visible_in_tree()
+
+
+# Leave chopped ingredients on the board (null takes them away), shown as their
+# chopped look, or a tinted bowl when there's no model.
+func set_prepped(ingredients: Ingredients) -> void:
+	prepped = ingredients
+	if _prepped_look != null:
+		_prepped_look.queue_free()
+		_prepped_look = null
+	if ingredients == null:
+		return
+	var orders := get_tree().get_first_node_in_group(OrderBoard.GROUP) as OrderBoard
+	if orders != null and not orders.changed.is_connected(_check_prepped):
+		orders.changed.connect(_check_prepped)
+	var at := closeup_offset + Vector3(0.0, 0.0, 0.02)
+	_prepped_look = ModelFit.place(ingredients.model_path(), self, at, Vector3(0.32, 0.0, 0.24))
+	if _prepped_look == null:
+		var bowl := MeshInstance3D.new()
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = 0.13
+		mesh.bottom_radius = 0.09
+		mesh.height = 0.07
+		var tint := StandardMaterial3D.new()
+		tint.albedo_color = ingredients.color()
+		mesh.material = tint
+		bowl.mesh = mesh
+		bowl.position = at + Vector3(0.0, 0.035, 0.0)
+		add_child(bowl)
+		_prepped_look = bowl
+	_play_bounce()
+
+
+# Its order's gone (the customer left, the day ended): the bowl goes too.
+func _check_prepped() -> void:
+	var orders := get_tree().get_first_node_in_group(OrderBoard.GROUP) as OrderBoard
+	if prepped != null and orders != null and not prepped.order in orders.orders:
+		set_prepped(null)
+
+
+# The knife is in use (the prep cook chopping) or back resting.
+func show_knife(resting: bool) -> void:
+	for part in knife:
+		part.visible = resting

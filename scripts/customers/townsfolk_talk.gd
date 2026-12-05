@@ -693,7 +693,7 @@ static func after_visit(townsfolk_id: String, dish: Dictionary, quality: float) 
 
 
 # The staff keys a line (or ordering conversation) can have: "hiring": true
-# while the shop has a helper on offer you haven't hired (Juno's "You're HIRING
+# while the shop has a townsfolk helper on offer you haven't hired (Juno's "You're HIRING
 # now?"), false once there's nobody left to hire; "not_staff": a townsfolk id
 # who doesn't work here (Rush's "Juno asked if you're hiring again").
 static func _staff_ok(line: Dictionary) -> bool:

@@ -47,8 +47,9 @@ func _ready() -> void:
 	player.global_position = sink.global_position + Vector3(4.0, 0.0, 3.0)  # Out of the way.
 	player.reset_physics_interpolation()
 	# Not hired to start with (the save may have them from an earlier run):
-	# otherwise they're already in, never "come in", and aren't paid.
-	GameState.upgrades.erase("busser")
+	# otherwise they're already in, never "come in", and aren't paid. Nor anyone else.
+	for id in GameData.staff:
+		GameState.upgrades.erase(id)
 	GameState.upgrades_changed.emit()
 	for helper in get_tree().get_nodes_in_group(Staff.GROUP):
 		helper.free()
