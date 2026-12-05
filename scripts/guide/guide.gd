@@ -650,6 +650,15 @@ func is_lesson_table(table: DiningTable) -> bool:
 	return false
 
 
+# Whether a new chef's lesson is about this order (their first customer's):
+# the prep cook leaves it to them, so they learn the freezer and the board.
+func is_lesson_order(order: Order) -> bool:
+	for lesson in _lessons.values():
+		if not lesson.get("done", false) and order.customer != null and lesson.get("customer") == order.customer:
+			return true
+	return false
+
+
 # A walking route for someone else (staff: see Busser), as floor points from
 # `from` round the furniture to the nearest spot they can stand by `to` (a
 # table, the sink); just `to` if there's no way. The grid's built now if

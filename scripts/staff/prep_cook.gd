@@ -124,7 +124,8 @@ func _think() -> void:
 
 
 # The oldest order on the wheel that needs chopping and has waited long enough
-# for a chef to have had a chance at it, or null.
+# for a chef to have had a chance at it, or null. Not a new chef's lesson order
+# (Guide.is_lesson_order): that one's theirs to learn on.
 func _next_order() -> Order:
 	var orders := _orders()
 	if orders == null:
@@ -132,7 +133,7 @@ func _next_order() -> Order:
 	var react := _speed("react_seconds", 4.0)
 	for order in orders.orders:
 		if order.state == Order.State.WAITING and order.on_wheel and float(_waiting_for.get(order, 0.0)) >= react \
-				and Ingredients.new(order).needs_chopping():
+				and Ingredients.new(order).needs_chopping() and (guide == null or not guide.is_lesson_order(order)):
 			return order
 	return null
 
