@@ -337,10 +337,13 @@ func _buy_stage() -> void:
 func _coming_tomorrow() -> void:
 	var names: Array[String] = []
 	for item in GameData.upgrades + GameData.shop_dishes() + GameData.shop_drinks():
-		if GameData.arrival_day(item["id"]) == GameState.day_number + 1:
+		if GameData.arrival_day(item["id"]) == GameState.day_number + 1 and GameData.stars_needed(item["id"]) <= GameState.stars:
 			names.append(item["name"])
 	if not names.is_empty():
 		_shop_heading("Arriving tomorrow: " + ", ".join(names))
+	var waiting := StarUnlocks.waiting_in_shop()
+	if not waiting.is_empty():
+		_shop_heading("With %d stars: %s" % [GameState.stars + 1, ", ".join(waiting)])
 
 
 func _shop_heading(text: String) -> void:

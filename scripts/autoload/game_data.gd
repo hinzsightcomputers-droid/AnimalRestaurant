@@ -87,6 +87,8 @@ var staff: Dictionary = {}
 var decor: Dictionary = {}
 # The day each shop item arrives in stock, by id (see in_stock()).
 var shop_arrivals: Dictionary = {}
+# The stars a shop item needs, by id (data/upgrades.json "stars"; not listed: none). See StarUnlocks.
+var shop_stars: Dictionary = {}
 # Phone tuning: ring and gap timings, how many app orders can wait, who calls, the courier.
 var phone_settings: Dictionary = {}
 # The named townsfolk who walk in and come and go, one file each in
@@ -145,6 +147,7 @@ func _ready() -> void:
 	_load_characters()
 	upgrades = _load_list(UPGRADES_PATH, "upgrades")
 	shop_arrivals = _load_dictionary(UPGRADES_PATH).get("arrives", {})
+	shop_stars = _load_dictionary(UPGRADES_PATH).get("stars", {})
 	difficulty = _load_dictionary(DIFFICULTY_PATH)
 	rating = _load_dictionary(RATING_PATH)
 	staff = _load_dictionary(STAFF_PATH)
@@ -213,9 +216,20 @@ func arrival_day(item_id: String) -> int:
 	return int(shop_arrivals.get(item_id, 1))
 
 
-# Whether the shop has it today: it arrives a few at a time (data/upgrades.json "arrives").
-func in_stock(item_id: String) -> bool:
+# The star rating a shop item needs (1: none).
+func stars_needed(item_id: String) -> int:
+	return int(shop_stars.get(item_id, 1))
+
+
+# Whether it has turned up by now (its arrival day), stars or not.
+func arrived(item_id: String) -> bool:
 	return arrival_day(item_id) <= GameState.day_number
+
+
+# Whether the shop has it today: it arrives a few at a time (data/upgrades.json
+# "arrives"), and some wait for a star too ("stars").
+func in_stock(item_id: String) -> bool:
+	return arrived(item_id) and stars_needed(item_id) <= GameState.stars
 
 
 func get_upgrade(upgrade_id: String) -> Dictionary:

@@ -25,5 +25,11 @@
 	],
 	"awarded": "{restaurant} earned star number {stars}!",
 	"ready_hint": "Everything's ready for the next star. The critic could come in any day now.",
+	"_brings": "What each star brings, on top of what StarUnlocks finds by itself (shop items with data/upgrades.json stars, the decor tier, the renovation): extra phrases by star, e.g. seating once it's built. PLACEHOLDER wording, like brings_line (the Rating page) and unlocked_line (added to the award box; {list}, {stars}, {restaurant}).",
+	"brings": {
+		"5": ["a framed five-star review for your wall"]
+	},
+	"brings_line": "Star {star} brings: {list}.",
+	"unlocked_line": "(New with {stars} stars: {list}.)",
 	"top_hint": "Five stars! There's nothing left to earn."
 }

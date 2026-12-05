@@ -121,7 +121,8 @@ static func critic_left(satisfaction: float) -> String:
 # What the award box says: [speaker, text] each. The named critic says their
 # "passed" line (talk "critic") in place of the first of award_lines; at five
 # stars, their "five_stars" line too, and their framed review (five_stars_gift)
-# goes into your decor storage. Call after award().
+# goes into your decor storage. Then what the new star opened (StarUnlocks).
+# Call after award().
 static func award_lines(chef_id: String) -> Array:
 	var lines := []
 	for line in settings().get("award_lines", []):
@@ -129,7 +130,7 @@ static func award_lines(chef_id: String) -> Array:
 	var person := critic_person()
 	var critic: Dictionary = person.get("talk", {}).get("critic", {})
 	if critic.is_empty():
-		return lines
+		return lines + StarUnlocks.award_lines(GameState.stars)
 	var words := TownsfolkTalk.context(person["id"], chef_id)
 	if critic.has("passed"):
 		lines[0] = [person["name"], TownsfolkTalk.fill(critic["passed"], words)]
@@ -137,7 +138,7 @@ static func award_lines(chef_id: String) -> Array:
 		lines.append([person["name"], TownsfolkTalk.fill(critic["five_stars"], words)])
 		if critic.has("five_stars_gift"):
 			TownsfolkSpecials.give(person["id"], critic["five_stars_gift"])
-	return lines
+	return lines + StarUnlocks.award_lines(GameState.stars)
 
 
 # The star goes up (at closing). Returns the news.
@@ -168,6 +169,10 @@ static func page_text() -> String:
 	if ready_for_critic():
 		lines.append("")
 		lines.append(String(settings().get("ready_hint", "")))
+	var brings := StarUnlocks.line(GameState.stars + 1)
+	if not brings.is_empty():
+		lines.append("")
+		lines.append(brings)
 	return "\n".join(lines)
 
 

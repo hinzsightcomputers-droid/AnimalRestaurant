@@ -15,6 +15,12 @@
 		"fire_noodles": 11,
 		"cloud_foam_salad": 12
 	},
+	"_stars": "Star unlocks: anything listed here also needs the restaurant's star rating (Rating) before the shop has it, on top of its arrival day; anything not listed needs no stars. The star award, the Rating page and the shop all name what the next star brings (StarUnlocks). PLACEHOLDER picks: the nicer kitchen kit, the fancier dishes and drinks. Mind the menu goals in data/rating.json: the menu items still open before a star must be able to reach that star's menu target.",
+	"stars": {
+		"tip_jar": 2, "big_drink_tray": 2, "omurice": 2, "mochi": 2, "bubble_tea": 2,
+		"fourth_stove": 3, "fourth_board": 3, "egg_tarts": 3, "fire_noodles": 3, "matcha_latte": 3,
+		"apple_strudel": 4, "cloud_foam_salad": 4
+	},
 	"upgrades": [
 		{ "id": "sharp_knife", "name": "Sharp Knife", "price": 30,
 			"description": "Perfect chops are much easier to hit.",
