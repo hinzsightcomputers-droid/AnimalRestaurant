@@ -1,0 +1,12 @@
+{
+	"id": "shoes_girl",
+	"name": "Boots & Socks",
+	"slot": "shoes",
+	"mesh": {
+		"scene": "res://assets/wardrobe/shoes/shoes_girl.glb"
+	},
+	"hides": [
+		"feet"
+	],
+	"made_from": "design/chef/look_girl.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

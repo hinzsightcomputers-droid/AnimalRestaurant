@@ -1,18 +1,48 @@
 {
 	"_about": "The chef's look apart from what they wear (that's data/wardrobe/). See Wardrobe, CharacterAppearance, ChefBuilder, ChefFace and docs/character_asset_spec.md. Positions are in the character's own unscaled space (KayKit Rig_Medium, about 2.3 tall, facing +z).",
 	"base_body": {
-		"_about": "One body for everyone, skin colored. Each region is meshes in `scene`, hidden by clothes that list it in `hides`. `drop` are meshes in the scene that aren't part of the body. `head`: a stand-in head shape (until a real one has a `Face` surface, see the spec), and the face plate drawn over its front.",
-		"placeholder": true,
-		"scene": "res://design/assets/KayKit_Adventurers_2.0_FREE/Characters/gltf/Barbarian.glb",
+		"_about": "One body for everyone, skin colored. Each region is meshes in `scene`, hidden by clothes that list it in `hides`. `drop` are meshes in the scene that aren't part of the body. `head`: a stand-in head shape (until a real one has a `Face` surface, see the spec), and the face plate drawn over its front. The body (2026-12-05) is the character sheet's base model, made with Meshy and fitted by tools/blender/fit_chef.py. hand_left/hand_right are only the hands: nothing hides them, so long sleeves keep them.",
+		"scene": "res://assets/chef/base_body.glb",
 		"regions": {
-			"torso": ["Barbarian_Body"],
-			"arm_left": ["Barbarian_ArmLeft"],
-			"arm_right": ["Barbarian_ArmRight"],
-			"leg_left": ["Barbarian_LegLeft"],
-			"leg_right": ["Barbarian_LegRight"]
+			"torso": [
+				"Body_Torso"
+			],
+			"arm_left": [
+				"Body_ArmLeft"
+			],
+			"arm_right": [
+				"Body_ArmRight"
+			],
+			"leg_left": [
+				"Body_LegLeft"
+			],
+			"leg_right": [
+				"Body_LegRight"
+			],
+			"feet": [
+				"Body_Feet"
+			],
+			"hand_left": [
+				"Body_HandLeft"
+			],
+			"hand_right": [
+				"Body_HandRight"
+			]
 		},
-		"drop": ["Barbarian_Head", "Barbarian_BearHat"],
-		"head": { "center": [0, 1.7, 0.02], "radii": [0.55, 0.53, 0.5] }
+		"drop": [],
+		"head": {
+			"mesh": "Body_Head",
+			"center": [
+				0,
+				1.7,
+				0.02
+			],
+			"radii": [
+				0.55,
+				0.53,
+				0.5
+			]
+		}
 	},
 	"body_shapes": [
 		{ "id": "standard", "name": "Standard", "scale": [1, 1, 1] },
@@ -89,7 +119,7 @@
 	"default": {
 		"body": "standard",
 		"skin": "#f1c7a0",
-		"hair": "hair_short",
+		"hair": "hair_boy",
 		"hair_color": "#5a3a22",
 		"eye_color": "#3b2a20",
 		"eyes": { "id": "round", "offset": [0, 0], "scale": 1 },
@@ -97,10 +127,10 @@
 		"nose": { "id": "dot", "offset": [0, 0], "scale": 1 },
 		"mouth": { "id": "smile", "offset": [0, 0], "scale": 1 },
 		"face_paint": [],
-		"top": "ranger_tunic",
-		"bottom": "ranger_trousers",
+		"top": "top_boy",
+		"bottom": "bottom_boy",
 		"dress": "",
-		"shoes": "",
+		"shoes": "shoes_boy",
 		"accessories": []
 	}
 }

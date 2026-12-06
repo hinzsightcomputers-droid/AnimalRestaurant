@@ -1,0 +1,10 @@
+{
+	"id": "hat_beanie",
+	"name": "Red Beanie",
+	"slot": "hat",
+	"mesh": {
+		"scene": "res://assets/wardrobe/hats/hat_beanie.glb"
+	},
+	"hides": [],
+	"made_from": "design/chef/acc_beanie.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

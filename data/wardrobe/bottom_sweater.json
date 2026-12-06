@@ -1,0 +1,14 @@
+{
+	"id": "bottom_sweater",
+	"name": "Plain Trousers",
+	"slot": "bottom",
+	"mesh": {
+		"scene": "res://assets/wardrobe/bottoms/bottom_sweater.glb"
+	},
+	"hides": [
+		"hips",
+		"leg_left",
+		"leg_right"
+	],
+	"made_from": "design/chef/look_sweater.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

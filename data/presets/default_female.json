@@ -1,23 +1,53 @@
 {
 	"id": "default_female",
-	"name": "Default Female",
+	"name": "Girl Chef",
 	"order": 2,
-	"placeholder": true,
+	"_about": "A starting look from the character sheet (design/concept/Main Character/).",
 	"look": {
 		"body": "standard",
 		"skin": "#f1c7a0",
-		"hair": "hair_bob",
-		"hair_color": "#5a3a22",
+		"hair": "hair_girl",
+		"hair_color": "#8a3b22",
 		"eye_color": "#3b2a20",
-		"eyes": { "id": "sparkle", "offset": [0, 0], "scale": 1 },
-		"brows": { "id": "soft", "offset": [0, 0], "scale": 1 },
-		"nose": { "id": "dot", "offset": [0, 0], "scale": 0.9 },
-		"mouth": { "id": "smile", "offset": [0, 0], "scale": 1 },
-		"face_paint": ["blush"],
-		"top": "rogue_tunic",
-		"bottom": "ranger_trousers",
+		"eyes": {
+			"id": "sparkle",
+			"offset": [
+				0,
+				0
+			],
+			"scale": 1
+		},
+		"brows": {
+			"id": "soft",
+			"offset": [
+				0,
+				0
+			],
+			"scale": 1
+		},
+		"nose": {
+			"id": "dot",
+			"offset": [
+				0,
+				0
+			],
+			"scale": 0.9
+		},
+		"mouth": {
+			"id": "smile",
+			"offset": [
+				0,
+				0
+			],
+			"scale": 1
+		},
+		"face_paint": [
+			"blush"
+		],
+		"top": "top_girl",
+		"bottom": "bottom_girl",
 		"dress": "",
-		"shoes": "",
+		"shoes": "shoes_girl",
 		"accessories": []
 	}
 }

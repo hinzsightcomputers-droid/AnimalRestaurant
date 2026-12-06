@@ -1,7 +1,8 @@
 {
-	"id": "hair_short", "name": "Short", "slot": "hair", "placeholder": true, "hat_variant": "hair_short_hat",
-	"parts": [
-		{ "sphere": 1, "at": [0, 1.95, -0.06], "scale": [0.6, 0.4, 0.56] },
-		{ "sphere": 1, "at": [0, 1.75, -0.18], "scale": [0.57, 0.46, 0.4] }
-	]
+	"_about": "Retired 2026-12-05: a KayKit/shape stand-in from before the character sheet's chef. Anyone still wearing it wears hair_hoodie instead (Wardrobe.get_item).",
+	"id": "hair_short",
+	"name": "Short",
+	"slot": "hair",
+	"replaced_by": "hair_hoodie",
+	"hidden": true
 }

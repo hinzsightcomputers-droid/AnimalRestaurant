@@ -1,0 +1,14 @@
+{
+	"id": "bottom_overalls",
+	"name": "Overall Legs",
+	"slot": "bottom",
+	"mesh": {
+		"scene": "res://assets/wardrobe/bottoms/bottom_overalls.glb"
+	},
+	"hides": [
+		"hips",
+		"leg_left",
+		"leg_right"
+	],
+	"made_from": "design/chef/look_overalls.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

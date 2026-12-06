@@ -1,0 +1,43 @@
+[
+ {
+  "id": "shoes_shearling",
+  "slot": "shoes",
+  "hides": [
+   "feet"
+  ],
+  "file": "assets/wardrobe/shoes/shoes_shearling.glb"
+ },
+ {
+  "id": "bottom_shearling",
+  "slot": "bottom",
+  "hides": [
+   "hips",
+   "leg_left",
+   "leg_right"
+  ],
+  "file": "assets/wardrobe/bottoms/bottom_shearling.glb"
+ },
+ {
+  "id": "top_shearling",
+  "slot": "top",
+  "hides": [
+   "arm_left",
+   "arm_right",
+   "torso"
+  ],
+  "file": "assets/wardrobe/tops/top_shearling.glb"
+ },
+ {
+  "id": "hair_shearling",
+  "slot": "hair",
+  "hides": [],
+  "file": "assets/wardrobe/hair/hair_shearling.glb"
+ },
+ {
+  "id": "hair_shearling_hat",
+  "slot": "hair",
+  "hides": [],
+  "file": "assets/wardrobe/hair/hair_shearling_hat.glb",
+  "hat_of": "hair_shearling"
+ }
+]

@@ -1,0 +1,81 @@
+{
+	"base_body": {
+		"picture_task": "01a24936-c1f5-767e-a052-bc2b7aefdf9d",
+		"model_task": "01a24937-f3b8-72b2-a678-5bb5d5310dba"
+	},
+	"look_boy": {
+		"picture_task": "01a24938-4daa-7328-a700-942312a977ef",
+		"model_task": "01a2493a-9c2c-74e8-a20a-702949542b81",
+		"credits": 30
+	},
+	"look_girl": {
+		"picture_task": "01a24938-4d0d-7542-a609-bc832129dda0",
+		"model_task": "01a2493a-9be7-727e-917b-9c876f4188ff",
+		"credits": 30
+	},
+	"look_chef": {
+		"picture_task": "01a24938-4d45-744c-b0fc-0129718919a0",
+		"model_task": "01a2493a-9c07-71a8-bedc-811de1de69df",
+		"credits": 30
+	},
+	"look_sweater": {
+		"picture_task": "01a24938-4d27-70c4-903b-b8c9806f3077",
+		"model_task": "01a2493a-9bfd-7676-9d7c-34d0df50a7b5",
+		"credits": 30
+	},
+	"look_green": {
+		"picture_task": "01a24938-d531-779e-aa87-2d9c008db239",
+		"model_task": "01a2493b-8342-721e-93ad-dcdc3451a030",
+		"credits": 30
+	},
+	"look_hoodie": {
+		"picture_task": "01a24938-f55b-7269-9a5c-ac988bbd9614",
+		"model_task": "01a2493b-8351-7354-b305-4dea74662cd6",
+		"credits": 30
+	},
+	"look_overalls": {
+		"picture_task": "01a24938-f655-71fd-b9fb-f910a4a33a96",
+		"model_task": "01a2493b-c2ab-71d8-8ea1-93e8effefea9",
+		"credits": 30
+	},
+	"look_shearling": {
+		"picture_task": "01a24939-14b5-7630-90de-cb1f233c9600",
+		"model_task": "01a2493b-c2b4-736c-ad52-5ba8102318dd",
+		"credits": 30
+	},
+	"acc_beanie": {
+		"picture_task": "01a24959-8ca7-77b1-b5c0-8f3bd09d115c",
+		"model_task": "01a2495b-7082-76cb-b56b-62e54a2ef29e",
+		"credits": 30
+	},
+	"acc_cap": {
+		"picture_task": "01a24959-8cff-72d3-b0d1-634796b4a738",
+		"model_task": "01a2495b-7039-77d8-ba96-bc7f6d9b3f12",
+		"credits": 30
+	},
+	"acc_straw": {
+		"picture_task": "01a24959-8cac-7153-98ee-4b70169d0e6a",
+		"model_task": "01a2495b-706d-77e9-88ed-ce8fd9efaea0",
+		"credits": 30
+	},
+	"acc_chef_hat": {
+		"picture_task": "01a24959-8ccd-7194-a8b1-c3d24dd6f700",
+		"model_task": "01a2495b-7053-773d-8753-1c672ece863f",
+		"credits": 30
+	},
+	"acc_square_glasses": {
+		"picture_task": "01a24959-f690-7572-95a6-95b566cd9f24",
+		"model_task": "01a2495c-97d3-726a-a99e-2b5b0eeb7afb",
+		"credits": 30
+	},
+	"acc_goggles": {
+		"picture_task": "01a2495a-16a8-720d-87fd-84c2dd901ee1",
+		"model_task": "01a2495c-b785-7172-af68-9d8a6f0216a8",
+		"credits": 30
+	},
+	"acc_headphones": {
+		"picture_task": "01a2495a-5660-72e5-9629-d8d666e6a585",
+		"model_task": "01a2495c-b78c-76f9-8c07-615e89d380ad",
+		"credits": 30
+	}
+}

@@ -7,3 +7,4 @@
 
 # Exported game builds (export_presets.cfg)
 /build/
+__pycache__/

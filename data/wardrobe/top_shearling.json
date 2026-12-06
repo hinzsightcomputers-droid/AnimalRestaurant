@@ -1,0 +1,14 @@
+{
+	"id": "top_shearling",
+	"name": "Shearling Jacket",
+	"slot": "top",
+	"mesh": {
+		"scene": "res://assets/wardrobe/tops/top_shearling.glb"
+	},
+	"hides": [
+		"arm_left",
+		"arm_right",
+		"torso"
+	],
+	"made_from": "design/chef/look_shearling.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

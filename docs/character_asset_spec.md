@@ -44,18 +44,20 @@ The base body is split into regions. An item lists the regions it covers in its 
 
 | Region | Covers |
 |---|---|
-| `torso` | chest, belly, back, hips |
+| `torso` | chest, belly, back (down to the waist) |
+| `hips` | waist to the top of the legs |
 | `arm_left` | left upper arm to hand |
 | `arm_right` | right upper arm to hand |
 | `leg_left` | left thigh to ankle |
 | `leg_right` | right thigh to ankle |
 | `feet` | both feet |
+| `hand_left`, `hand_right` | the hands from the wrist: nothing hides them, so long sleeves keep their hands |
 
 The head is never hidden. Hats and hair sit on it.
 
 **A real base body** should be one mesh object per region, named so `data/appearance.json` → `base_body.regions` can list them, e.g. `Body_Torso`, `Body_ArmLeft`, `Body_ArmRight`, `Body_LegLeft`, `Body_LegRight`, `Body_Feet`, plus `Body_Head`. Split along clothing lines (at the neck, shoulders, wrists, waist and ankles) so a hidden region leaves no gaps under the clothes that cover it.
 
-The current base body is a placeholder: KayKit's Barbarian body, skin colored, with an ellipsoid stand-in head.
+The base body (2026-12-05) is the character sheet's base model (`design/concept/Main Character/`), made with Meshy and fitted by `tools/blender/fit_chef.py`: `assets/chef/base_body.glb`, with `Body_Torso`, `Body_Hips`, `Body_ArmLeft`, `Body_ArmRight`, `Body_HandLeft`, `Body_HandRight`, `Body_LegLeft`, `Body_LegRight`, `Body_Feet` and `Body_Head` (with its `Face` surface). Its proportions: shoulders/arm line at 1.107, waist at 0.70, crotch at 0.40, chin at 1.22, top of the head at 2.135, eyes at about 1.59, the face's front at z 0.35. The chest's front is at about z 0.15 (0.20 over a top).
 
 ---
 
@@ -201,7 +203,21 @@ Meshy gives you a mesh with its own (or no) rig. Here's how to put it on ours:
 
 ---
 
-## 7. Checklist before handing an item over
+## 7. The Meshy pipeline (how the sheet's chef was made)
+
+Everything on the character sheet was made this way, and more pieces can be:
+
+1. **A picture.** Add an entry to `design/chef/parts.json`: an `id` (`look_<name>`), `pose: "t-pose"`, `from` (the base body picture and the sheet), and a `picture` prompt: the same base body in a T-pose with a blank face, wearing the hair and outfit. Run `node tools/meshy/make_chef.js --pictures <id>` and look at `design/chef/<id>.png`.
+2. **A model.** `node tools/meshy/make_chef.js <id>` (about 30 credits) makes `design/chef/raw/<id>.glb`.
+3. **Fit it.** `blender -b --python tools/blender/fit_chef.py -- look <id>` lines it up on the base body (the same landmarks every time), cuts the skin away by the texture's colour, splits the rest into hair (everything above the chin, and long hair traced down by colour), top (above the waist), bottom and shoes (below the ankle), pushes each piece just outside the skin, copies the body's weights onto it and measures which regions it covers (`hides`). Hair also gets a `_hat` version. The pieces go to `assets/wardrobe/<slot>s/<slot>_<name>.glb`.
+4. **Name it.** Add `names` (slot -> wardrobe name, or `false` to drop a piece, like the same boots again) and, if a measured `hides` is wrong, `hides` (slot -> regions) to its entry, then `node tools/meshy/chef_wardrobe.js` writes `data/wardrobe/*.json`.
+5. **Look at it.** `SHOTS=<folder> LOOKS=<preset>,<preset> godot --resolution 1800x700 res://tools/chef_shot.tscn` (`LOOK=<preset>` for one chef from four sides and walking; `BARE=1` just the body; `NO_BODY=1` just the clothes; `EXTRA=<ids>` accessories on top).
+
+The base body itself: `make_chef.js base_body`, then `fit_chef.py -- base` (automatic weights from its own shape, the face canvas laid over the front of the head). Refit every look after changing it.
+
+Retired items keep their file with `"replaced_by": "<new id>"`, so a saved chef still wearing one wears its replacement.
+
+## 8. Checklist before handing an item over
 
 - [ ] Rigged to `Rig_Medium` with the locked bone names, rest pose T-pose facing +Z
 - [ ] KayKit scale (about 2.27 units tall), feet at 0, transforms applied

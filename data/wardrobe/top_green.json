@@ -1,0 +1,14 @@
+{
+	"id": "top_green",
+	"name": "Field Jacket",
+	"slot": "top",
+	"mesh": {
+		"scene": "res://assets/wardrobe/tops/top_green.glb"
+	},
+	"hides": [
+		"arm_left",
+		"arm_right",
+		"torso"
+	],
+	"made_from": "design/chef/look_green.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

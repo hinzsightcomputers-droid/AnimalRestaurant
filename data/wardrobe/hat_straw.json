@@ -1,0 +1,10 @@
+{
+	"id": "hat_straw",
+	"name": "Straw Hat",
+	"slot": "hat",
+	"mesh": {
+		"scene": "res://assets/wardrobe/hats/hat_straw.glb"
+	},
+	"hides": [],
+	"made_from": "design/chef/acc_straw.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

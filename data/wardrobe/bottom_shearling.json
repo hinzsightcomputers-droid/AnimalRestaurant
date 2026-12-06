@@ -1,0 +1,14 @@
+{
+	"id": "bottom_shearling",
+	"name": "Dark Trousers",
+	"slot": "bottom",
+	"mesh": {
+		"scene": "res://assets/wardrobe/bottoms/bottom_shearling.glb"
+	},
+	"hides": [
+		"hips",
+		"leg_left",
+		"leg_right"
+	],
+	"made_from": "design/chef/look_shearling.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

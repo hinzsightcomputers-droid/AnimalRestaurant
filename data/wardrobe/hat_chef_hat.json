@@ -1,0 +1,10 @@
+{
+	"id": "hat_chef_hat",
+	"name": "Chef's Hat",
+	"slot": "hat",
+	"mesh": {
+		"scene": "res://assets/wardrobe/hats/hat_chef_hat.glb"
+	},
+	"hides": [],
+	"made_from": "design/chef/acc_chef_hat.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

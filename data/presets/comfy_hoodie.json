@@ -1,0 +1,51 @@
+{
+	"id": "comfy_hoodie",
+	"name": "Comfy Hoodie",
+	"order": 6,
+	"_about": "A starting look from the character sheet (design/concept/Main Character/).",
+	"look": {
+		"body": "standard",
+		"skin": "#f1c7a0",
+		"hair": "hair_hoodie",
+		"hair_color": "#3e2a1c",
+		"eye_color": "#3b2a20",
+		"eyes": {
+			"id": "round",
+			"offset": [
+				0,
+				0
+			],
+			"scale": 1
+		},
+		"brows": {
+			"id": "bold",
+			"offset": [
+				0,
+				0
+			],
+			"scale": 1
+		},
+		"nose": {
+			"id": "dot",
+			"offset": [
+				0,
+				0
+			],
+			"scale": 1
+		},
+		"mouth": {
+			"id": "smile",
+			"offset": [
+				0,
+				0
+			],
+			"scale": 1
+		},
+		"face_paint": [],
+		"top": "top_hoodie",
+		"bottom": "bottom_hoodie",
+		"dress": "",
+		"shoes": "shoes_boy",
+		"accessories": []
+	}
+}

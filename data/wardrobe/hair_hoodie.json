@@ -1,0 +1,11 @@
+{
+	"id": "hair_hoodie",
+	"name": "Side Sweep",
+	"slot": "hair",
+	"hat_variant": "hair_hoodie_hat",
+	"mesh": {
+		"scene": "res://assets/wardrobe/hair/hair_hoodie.glb"
+	},
+	"hides": [],
+	"made_from": "design/chef/look_hoodie.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

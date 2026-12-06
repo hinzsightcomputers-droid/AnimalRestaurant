@@ -1,5 +1,8 @@
 {
-	"id": "ranger_trousers", "name": "Brown Trousers", "slot": "bottom", "placeholder": true,
-	"mesh": { "scene": "res://design/assets/KayKit_Adventurers_2.0_FREE/Characters/gltf/Ranger.glb", "nodes": ["Ranger_LegLeft", "Ranger_LegRight"] },
-	"hides": ["leg_left", "leg_right", "feet"]
+	"_about": "Retired 2026-12-05: a KayKit/shape stand-in from before the character sheet's chef. Anyone still wearing it wears bottom_boy instead (Wardrobe.get_item).",
+	"id": "ranger_trousers",
+	"name": "Brown Trousers",
+	"slot": "bottom",
+	"replaced_by": "bottom_boy",
+	"hidden": true
 }

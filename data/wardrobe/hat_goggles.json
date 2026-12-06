@@ -1,0 +1,11 @@
+{
+	"id": "hat_goggles",
+	"name": "Goggles",
+	"slot": "hat",
+	"mesh": {
+		"scene": "res://assets/wardrobe/hats/hat_goggles.glb"
+	},
+	"hides": [],
+	"over_hair": true,
+	"made_from": "design/chef/acc_goggles.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

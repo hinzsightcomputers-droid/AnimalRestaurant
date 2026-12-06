@@ -1,0 +1,14 @@
+{
+	"id": "top_sweater",
+	"name": "Argyle Sweater",
+	"slot": "top",
+	"mesh": {
+		"scene": "res://assets/wardrobe/tops/top_sweater.glb"
+	},
+	"hides": [
+		"arm_left",
+		"arm_right",
+		"torso"
+	],
+	"made_from": "design/chef/look_sweater.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

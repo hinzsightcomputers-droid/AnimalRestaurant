@@ -1,0 +1,12 @@
+{
+	"id": "top_boy",
+	"name": "Fork & Spoon Apron",
+	"slot": "top",
+	"mesh": {
+		"scene": "res://assets/wardrobe/tops/top_boy.glb"
+	},
+	"hides": [
+		"torso"
+	],
+	"made_from": "design/chef/look_boy.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

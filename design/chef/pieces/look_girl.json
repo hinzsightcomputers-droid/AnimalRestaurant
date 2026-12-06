@@ -1,0 +1,40 @@
+[
+ {
+  "id": "shoes_girl",
+  "slot": "shoes",
+  "hides": [
+   "feet"
+  ],
+  "file": "assets/wardrobe/shoes/shoes_girl.glb"
+ },
+ {
+  "id": "bottom_girl",
+  "slot": "bottom",
+  "hides": [
+   "hips",
+   "leg_right"
+  ],
+  "file": "assets/wardrobe/bottoms/bottom_girl.glb"
+ },
+ {
+  "id": "top_girl",
+  "slot": "top",
+  "hides": [
+   "torso"
+  ],
+  "file": "assets/wardrobe/tops/top_girl.glb"
+ },
+ {
+  "id": "hair_girl",
+  "slot": "hair",
+  "hides": [],
+  "file": "assets/wardrobe/hair/hair_girl.glb"
+ },
+ {
+  "id": "hair_girl_hat",
+  "slot": "hair",
+  "hides": [],
+  "file": "assets/wardrobe/hair/hair_girl_hat.glb",
+  "hat_of": "hair_girl"
+ }
+]

@@ -1,0 +1,43 @@
+[
+ {
+  "id": "shoes_sweater",
+  "slot": "shoes",
+  "hides": [
+   "feet"
+  ],
+  "file": "assets/wardrobe/shoes/shoes_sweater.glb"
+ },
+ {
+  "id": "bottom_sweater",
+  "slot": "bottom",
+  "hides": [
+   "hips",
+   "leg_left",
+   "leg_right"
+  ],
+  "file": "assets/wardrobe/bottoms/bottom_sweater.glb"
+ },
+ {
+  "id": "top_sweater",
+  "slot": "top",
+  "hides": [
+   "arm_left",
+   "arm_right",
+   "torso"
+  ],
+  "file": "assets/wardrobe/tops/top_sweater.glb"
+ },
+ {
+  "id": "hair_sweater",
+  "slot": "hair",
+  "hides": [],
+  "file": "assets/wardrobe/hair/hair_sweater.glb"
+ },
+ {
+  "id": "hair_sweater_hat",
+  "slot": "hair",
+  "hides": [],
+  "file": "assets/wardrobe/hair/hair_sweater_hat.glb",
+  "hat_of": "hair_sweater"
+ }
+]

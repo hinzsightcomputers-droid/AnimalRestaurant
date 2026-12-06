@@ -1,0 +1,43 @@
+[
+ {
+  "id": "shoes_hoodie",
+  "slot": "shoes",
+  "hides": [
+   "feet"
+  ],
+  "file": "assets/wardrobe/shoes/shoes_hoodie.glb"
+ },
+ {
+  "id": "bottom_hoodie",
+  "slot": "bottom",
+  "hides": [
+   "hips",
+   "leg_left",
+   "leg_right"
+  ],
+  "file": "assets/wardrobe/bottoms/bottom_hoodie.glb"
+ },
+ {
+  "id": "top_hoodie",
+  "slot": "top",
+  "hides": [
+   "arm_left",
+   "arm_right",
+   "torso"
+  ],
+  "file": "assets/wardrobe/tops/top_hoodie.glb"
+ },
+ {
+  "id": "hair_hoodie",
+  "slot": "hair",
+  "hides": [],
+  "file": "assets/wardrobe/hair/hair_hoodie.glb"
+ },
+ {
+  "id": "hair_hoodie_hat",
+  "slot": "hair",
+  "hides": [],
+  "file": "assets/wardrobe/hair/hair_hoodie_hat.glb",
+  "hat_of": "hair_hoodie"
+ }
+]

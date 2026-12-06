@@ -1,0 +1,14 @@
+{
+	"id": "bottom_boy",
+	"name": "Cuffed Trousers",
+	"slot": "bottom",
+	"mesh": {
+		"scene": "res://assets/wardrobe/bottoms/bottom_boy.glb"
+	},
+	"hides": [
+		"hips",
+		"leg_left",
+		"leg_right"
+	],
+	"made_from": "design/chef/look_boy.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

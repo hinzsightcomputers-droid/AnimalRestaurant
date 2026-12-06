@@ -1,0 +1,10 @@
+{
+	"id": "glasses_square_glasses",
+	"name": "Square Glasses",
+	"slot": "glasses",
+	"mesh": {
+		"scene": "res://assets/wardrobe/glasses/glasses_square_glasses.glb"
+	},
+	"hides": [],
+	"made_from": "design/chef/acc_square_glasses.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

@@ -1,0 +1,14 @@
+{
+	"id": "top_hoodie",
+	"name": "Cream Hoodie",
+	"slot": "top",
+	"mesh": {
+		"scene": "res://assets/wardrobe/tops/top_hoodie.glb"
+	},
+	"hides": [
+		"arm_left",
+		"arm_right",
+		"torso"
+	],
+	"made_from": "design/chef/look_hoodie.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

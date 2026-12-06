@@ -1,0 +1,10 @@
+{
+	"id": "face_accessory_headphones",
+	"name": "Headphones",
+	"slot": "face_accessory",
+	"mesh": {
+		"scene": "res://assets/wardrobe/accessories/face_accessory_headphones.glb"
+	},
+	"hides": [],
+	"made_from": "design/chef/acc_headphones.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

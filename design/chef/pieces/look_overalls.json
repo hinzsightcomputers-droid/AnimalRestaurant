@@ -1,0 +1,28 @@
+[
+ {
+  "id": "shoes_overalls",
+  "slot": "shoes",
+  "hides": [
+   "feet"
+  ],
+  "file": "assets/wardrobe/shoes/shoes_overalls.glb"
+ },
+ {
+  "id": "bottom_overalls",
+  "slot": "bottom",
+  "hides": [
+   "hips",
+   "leg_left",
+   "leg_right"
+  ],
+  "file": "assets/wardrobe/bottoms/bottom_overalls.glb"
+ },
+ {
+  "id": "top_overalls",
+  "slot": "top",
+  "hides": [
+   "torso"
+  ],
+  "file": "assets/wardrobe/tops/top_overalls.glb"
+ }
+]

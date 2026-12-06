@@ -1,0 +1,41 @@
+[
+ {
+  "id": "shoes_boy",
+  "slot": "shoes",
+  "hides": [
+   "feet"
+  ],
+  "file": "assets/wardrobe/shoes/shoes_boy.glb"
+ },
+ {
+  "id": "bottom_boy",
+  "slot": "bottom",
+  "hides": [
+   "hips",
+   "leg_left",
+   "leg_right"
+  ],
+  "file": "assets/wardrobe/bottoms/bottom_boy.glb"
+ },
+ {
+  "id": "top_boy",
+  "slot": "top",
+  "hides": [
+   "torso"
+  ],
+  "file": "assets/wardrobe/tops/top_boy.glb"
+ },
+ {
+  "id": "hair_boy",
+  "slot": "hair",
+  "hides": [],
+  "file": "assets/wardrobe/hair/hair_boy.glb"
+ },
+ {
+  "id": "hair_boy_hat",
+  "slot": "hair",
+  "hides": [],
+  "file": "assets/wardrobe/hair/hair_boy_hat.glb",
+  "hat_of": "hair_boy"
+ }
+]

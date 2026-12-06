@@ -1,0 +1,11 @@
+{
+	"id": "hair_sweater",
+	"name": "Top Bun",
+	"slot": "hair",
+	"hat_variant": "hair_sweater_hat",
+	"mesh": {
+		"scene": "res://assets/wardrobe/hair/hair_sweater.glb"
+	},
+	"hides": [],
+	"made_from": "design/chef/look_sweater.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

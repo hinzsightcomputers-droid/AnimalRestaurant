@@ -1,0 +1,11 @@
+{
+	"id": "hair_green",
+	"name": "Shoulder Waves",
+	"slot": "hair",
+	"hat_variant": "hair_green_hat",
+	"mesh": {
+		"scene": "res://assets/wardrobe/hair/hair_green.glb"
+	},
+	"hides": [],
+	"made_from": "design/chef/look_green.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

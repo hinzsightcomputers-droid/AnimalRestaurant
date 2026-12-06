@@ -1,0 +1,266 @@
+{
+	"_about": "The player chef's pieces, made by tools/meshy/make_chef.js from the character sheet, then fitted to the shared skeleton by tools/blender/fit_chef.py. picture: the image-to-image prompt. pose: Meshy's pose_mode for the model. names: what each piece is called in the wardrobe (false: not kept, e.g. the same boots again). hides: per slot, overrides the regions fit_chef.py measured (the skirt leaves her knees bare). head_slot: the piece above the chin is this slot instead of hair (hats, glasses), with no _hat version.",
+	"parts": [
+		{
+			"id": "base_body",
+			"pose": "t-pose",
+			"polycount": 10000,
+			"picture": "Using the 'Base Model (Shared Skeleton)' character from this reference sheet: draw ONE single full-body FRONT view of that chibi base body, standing in a strict T-pose with both arms held straight out to the sides, horizontal, palms down, fingers together, legs straight and slightly apart. Completely BALD smooth round head with no hair at all. The face is completely BLANK and smooth: no eyes, no eyebrows, no nose, no mouth, nothing drawn on it. Small simple ears. Plain warm peach skin, simple plain cream shorts as underwear, bare feet. Same chunky cute proportions as the sheet (big head, short body, stubby limbs), same soft low-poly 3D game style. Centered, whole body visible with margin, on a solid plain light grey background, no text, no shadow, no other objects."
+		},
+		{
+			"id": "look_boy",
+			"pose": "t-pose",
+			"polycount": 16000,
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with both arms straight out horizontally, same chunky proportions, same size and framing, bare hands, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). Now dressed like the sheet: chunky spiky dark brown hair (the boy on the left of the sheet); a cream shirt with sleeves rolled up to the elbow, a small red neckerchief, a dark brown bib apron with straps and a cream crossed fork-and-spoon emblem on the chest, dark olive-brown trousers with cream rolled cuffs, chunky brown leather boots. Clothes fit snugly over the body with no loose floating parts. Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects.",
+			"names": {
+				"hair": "Spiky",
+				"top": "Fork & Spoon Apron",
+				"bottom": "Cuffed Trousers",
+				"shoes": "Brown Boots"
+			}
+		},
+		{
+			"id": "look_girl",
+			"pose": "t-pose",
+			"polycount": 16000,
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with both arms straight out horizontally, same chunky proportions, same size and framing, bare hands, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). Now dressed like the sheet: long wavy auburn red-brown hair past the shoulders with a cream bow headband (the girl on the right of the sheet); a green blouse with short puffed sleeves, brown suspenders, a cream half apron with a small green leaf patch over a short brown skirt, bare knees, chunky brown leather boots. Clothes fit snugly over the body with no loose floating parts. Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects.",
+			"names": {
+				"hair": "Long Waves & Bow",
+				"top": "Green Blouse & Apron",
+				"bottom": "Brown Skirt",
+				"shoes": "Boots & Socks"
+			},
+			"hides": {
+				"bottom": [
+					"hips"
+				]
+			}
+		},
+		{
+			"id": "look_chef",
+			"pose": "t-pose",
+			"polycount": 16000,
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with both arms straight out horizontally, same chunky proportions, same size and framing, bare hands, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). Now dressed like the sheet: short spiky blonde hair; a white double-breasted chef jacket with long sleeves and a red neckerchief, brown trousers, chunky brown leather boots. Clothes fit snugly over the body with no loose floating parts. Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects.",
+			"names": {
+				"hair": "Spiky Fringe",
+				"top": "Chef Jacket",
+				"bottom": "Brown Trousers",
+				"shoes": false
+			}
+		},
+		{
+			"id": "look_sweater",
+			"pose": "t-pose",
+			"polycount": 16000,
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with both arms straight out horizontally, same chunky proportions, same size and framing, bare hands, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). Now dressed like the sheet: brown hair pulled up into a round bun on top with a few loose strands; a brown argyle-pattern knitted sweater with long sleeves, brown trousers, chunky brown leather boots. Clothes fit snugly over the body with no loose floating parts. Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects.",
+			"names": {
+				"hair": "Top Bun",
+				"top": "Argyle Sweater",
+				"bottom": "Plain Trousers",
+				"shoes": false
+			}
+		},
+		{
+			"id": "look_green",
+			"pose": "t-pose",
+			"polycount": 16000,
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with both arms straight out horizontally, same chunky proportions, same size and framing, bare hands, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). Now dressed like the sheet: wavy shoulder-length brown hair; a sage green field jacket with long sleeves and a brown leather satchel strap across the chest with the satchel at the hip, brown trousers, chunky brown leather boots. Clothes fit snugly over the body with no loose floating parts. Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects.",
+			"names": {
+				"hair": "Shoulder Waves",
+				"top": "Field Jacket",
+				"bottom": "Field Trousers",
+				"shoes": false
+			}
+		},
+		{
+			"id": "look_hoodie",
+			"pose": "t-pose",
+			"polycount": 16000,
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with both arms straight out horizontally, same chunky proportions, same size and framing, bare hands, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). Now dressed like the sheet: short side-swept brown hair with a fringe; a cream hoodie with a red hood lining and long sleeves, dark navy trousers, chunky brown leather boots. Clothes fit snugly over the body with no loose floating parts. Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects.",
+			"names": {
+				"hair": "Side Sweep",
+				"top": "Cream Hoodie",
+				"bottom": "Navy Trousers",
+				"shoes": false
+			}
+		},
+		{
+			"id": "look_overalls",
+			"pose": "t-pose",
+			"polycount": 16000,
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with both arms straight out horizontally, same chunky proportions, same size and framing, bare hands, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). Now dressed like the sheet: completely bald head (no hair); a cream long-sleeve shirt under navy blue denim overalls with brass buttons, chunky brown leather boots. Clothes fit snugly over the body with no loose floating parts. Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects.",
+			"names": {
+				"top": "Overalls",
+				"bottom": "Overall Legs",
+				"shoes": false,
+				"hair": false
+			}
+		},
+		{
+			"id": "look_shearling",
+			"pose": "t-pose",
+			"polycount": 16000,
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with both arms straight out horizontally, same chunky proportions, same size and framing, bare hands, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). Now dressed like the sheet: completely bald head (no hair); a brown suede shearling jacket with cream fleece collar and cuffs, long sleeves, dark brown trousers, chunky brown leather boots. Clothes fit snugly over the body with no loose floating parts. Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects.",
+			"names": {
+				"top": "Shearling Jacket",
+				"bottom": "Dark Trousers",
+				"shoes": false,
+				"hair": false
+			}
+		},
+		{
+			"id": "acc_beanie",
+			"pose": "t-pose",
+			"polycount": 12000,
+			"head_slot": "hat",
+			"names": {
+				"hair": "Red Beanie",
+				"top": false,
+				"bottom": false,
+				"shoes": false
+			},
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with arms straight out horizontally, same proportions, same size and framing, completely BALD head, plain cream shorts, bare feet, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). The ONLY thing added: a chunky knitted red beanie hat pulled snugly over the top of the head down to just above the ears (like the sheet's beanie). Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects."
+		},
+		{
+			"id": "acc_cap",
+			"pose": "t-pose",
+			"polycount": 12000,
+			"head_slot": "hat",
+			"names": {
+				"hair": "Red Cap",
+				"top": false,
+				"bottom": false,
+				"shoes": false
+			},
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with arms straight out horizontally, same proportions, same size and framing, completely BALD head, plain cream shorts, bare feet, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). The ONLY thing added: a red and cream baseball cap sitting snugly on the head with the brim facing forward (like the sheet's cap). Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects."
+		},
+		{
+			"id": "acc_straw",
+			"pose": "t-pose",
+			"polycount": 12000,
+			"head_slot": "hat",
+			"names": {
+				"hair": "Straw Hat",
+				"top": false,
+				"bottom": false,
+				"shoes": false
+			},
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with arms straight out horizontally, same proportions, same size and framing, completely BALD head, plain cream shorts, bare feet, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). The ONLY thing added: a golden woven straw sun hat with a wide round brim and a brown band, sitting on the head (like the sheet's straw hat). Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects."
+		},
+		{
+			"id": "acc_chef_hat",
+			"pose": "t-pose",
+			"polycount": 12000,
+			"head_slot": "hat",
+			"names": {
+				"hair": "Chef's Hat",
+				"top": false,
+				"bottom": false,
+				"shoes": false
+			},
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with arms straight out horizontally, same proportions, same size and framing, completely BALD head, plain cream shorts, bare feet, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). The ONLY thing added: a tall puffy white chef's toque hat with a pleated band, sitting snugly on the head. Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects."
+		},
+		{
+			"id": "acc_square_glasses",
+			"pose": "t-pose",
+			"polycount": 12000,
+			"head_slot": "glasses",
+			"names": {
+				"hair": "Square Glasses",
+				"top": false,
+				"bottom": false,
+				"shoes": false
+			},
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with arms straight out horizontally, same proportions, same size and framing, completely BALD head, plain cream shorts, bare feet, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). The ONLY thing added: a pair of dark brown square-framed glasses with clear lenses, on the face at eye level, with arms going back over the ears. Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects."
+		},
+		{
+			"id": "acc_goggles",
+			"pose": "t-pose",
+			"polycount": 12000,
+			"head_slot": "hat",
+			"names": {
+				"hair": "Goggles",
+				"top": false,
+				"bottom": false,
+				"shoes": false
+			},
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with arms straight out horizontally, same proportions, same size and framing, completely BALD head, plain cream shorts, bare feet, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). The ONLY thing added: a pair of brown leather aviator goggles with round brass-rimmed lenses, worn pushed up on the forehead with the strap around the head (like the sheet's goggles). Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects.",
+			"extra": {
+				"over_hair": true
+			}
+		},
+		{
+			"id": "acc_headphones",
+			"pose": "t-pose",
+			"polycount": 12000,
+			"head_slot": "face_accessory",
+			"names": {
+				"hair": "Headphones",
+				"top": false,
+				"bottom": false,
+				"shoes": false
+			},
+			"from": [
+				"design/chef/base_body.png",
+				"design/concept/Main Character/Dinner time character sheet.png"
+			],
+			"picture": "Image 1 is our chibi base body, image 2 is the character sheet. Draw the EXACT same base body as image 1: same strict T-pose with arms straight out horizontally, same proportions, same size and framing, completely BALD head, plain cream shorts, bare feet, and the face left completely BLANK and smooth (no eyes, no eyebrows, no nose, no mouth). The ONLY thing added: a pair of chunky brown over-ear headphones over the ears with the band over the top of the head (like the sheet's headphones). Same soft low-poly 3D game style as the sheet. Single front view, centered, whole body visible, solid plain light grey background, no text, no shadow, no other objects."
+		}
+	]
+}

@@ -1,0 +1,14 @@
+{
+	"id": "bottom_green",
+	"name": "Field Trousers",
+	"slot": "bottom",
+	"mesh": {
+		"scene": "res://assets/wardrobe/bottoms/bottom_green.glb"
+	},
+	"hides": [
+		"hips",
+		"leg_left",
+		"leg_right"
+	],
+	"made_from": "design/chef/look_green.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

@@ -1,0 +1,12 @@
+{
+	"id": "top_overalls",
+	"name": "Overalls",
+	"slot": "top",
+	"mesh": {
+		"scene": "res://assets/wardrobe/tops/top_overalls.glb"
+	},
+	"hides": [
+		"torso"
+	],
+	"made_from": "design/chef/look_overalls.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

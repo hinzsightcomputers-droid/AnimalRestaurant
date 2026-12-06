@@ -1,0 +1,10 @@
+{
+	"id": "hat_cap",
+	"name": "Red Cap",
+	"slot": "hat",
+	"mesh": {
+		"scene": "res://assets/wardrobe/hats/hat_cap.glb"
+	},
+	"hides": [],
+	"made_from": "design/chef/acc_cap.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

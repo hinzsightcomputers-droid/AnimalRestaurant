@@ -16,6 +16,7 @@ var face := ChefFace.new()
 var skin := ShaderMaterial.new()
 var hair := ShaderMaterial.new()
 var regions := {}  # region -> [MeshInstance3D] of the base body.
+var _face_skins: Array[ShaderMaterial] = []  # Skin under a real head's face (tinted with `skin`).
 
 var _chef: ChefModel
 var _worn: Array[Node] = []  # Everything dress() added, freed on the next dress().
@@ -81,6 +82,7 @@ func _put_face_on(head: MeshInstance3D) -> bool:
 		if head.mesh is ArrayMesh and (head.mesh as ArrayMesh).surface_get_name(surface) == "Face" or material != null and material.resource_name == "Face":
 			var skin_under := skin.duplicate() as ShaderMaterial
 			skin_under.next_pass = face.material
+			_face_skins.append(skin_under)
 			head.set_surface_override_material(surface, skin_under)
 			found = true
 		else:
@@ -95,9 +97,12 @@ func dress(look: CharacterAppearance) -> void:
 			node.queue_free()
 	_worn.clear()
 	skin.set_shader_parameter("tint", look.skin_color)
+	for under in _face_skins:
+		under.set_shader_parameter("tint", look.skin_color)
 	hair.set_shader_parameter("tint", look.hair_color)
 	var hidden := {}
-	var hat_on := not look.worn("hat").is_empty()
+	var hat := look.worn("hat")
+	var hat_on: bool = not hat.is_empty() and not Wardrobe.get_item(hat).get("over_hair", false)  # Goggles sit on top of full hair.
 	for id in look.worn_items():
 		var item := Wardrobe.get_item(id)
 		if item.is_empty():

@@ -1,0 +1,12 @@
+{
+	"id": "bottom_girl",
+	"name": "Brown Skirt",
+	"slot": "bottom",
+	"mesh": {
+		"scene": "res://assets/wardrobe/bottoms/bottom_girl.glb"
+	},
+	"hides": [
+		"hips"
+	],
+	"made_from": "design/chef/look_girl.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

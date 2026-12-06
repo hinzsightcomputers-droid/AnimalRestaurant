@@ -1,0 +1,11 @@
+{
+	"id": "hair_girl",
+	"name": "Long Waves & Bow",
+	"slot": "hair",
+	"hat_variant": "hair_girl_hat",
+	"mesh": {
+		"scene": "res://assets/wardrobe/hair/hair_girl.glb"
+	},
+	"hides": [],
+	"made_from": "design/chef/look_girl.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

@@ -16,11 +16,13 @@
 #   hides        base body regions it covers (torso, arm_left, arm_right,
 #                leg_left, leg_right, feet), so they don't poke through
 #   hat_variant  hair only: the hair id to wear under a hat instead
+#   over_hair    a hat only: worn over the full hair (goggles), no hat_variant swap
 #   unlock       only wearable once GameState.unlocks has it
 #   auto_wear    with unlock: put on every chef the first time it's unlocked
 #                (see Accounts.give_unlocked_items); they can take it off
 #   hidden       not offered in the customizer (e.g. hat variants)
 #   placeholder  stand-in art, to replace with the real thing
+#   replaced_by  a retired item: whoever still wears it wears this one instead
 class_name Wardrobe
 extends RefCounted
 
@@ -29,7 +31,7 @@ const LOOKS_PATH := "res://data/appearance.json"
 const PRESETS_DIR := "res://data/presets"
 const SLOTS := ["hair", "top", "bottom", "dress", "shoes", "apron", "hat", "glasses", "face_accessory"]
 const ACCESSORY_SLOTS := ["hat", "glasses", "face_accessory"]
-const REGIONS := ["torso", "arm_left", "arm_right", "leg_left", "leg_right", "feet"]
+const REGIONS := ["torso", "hips", "arm_left", "arm_right", "leg_left", "leg_right", "feet"]
 
 static var _items := {}
 static var _looks := {}
@@ -50,14 +52,19 @@ static func items() -> Dictionary:
 
 
 static func get_item(id: String) -> Dictionary:
-	return items().get(id, {})
+	var item: Dictionary = items().get(id, {})
+	for i in 4:  # A retired item stands for its replacement (a short chain at most).
+		if not item.has("replaced_by"):
+			break
+		item = items().get(String(item["replaced_by"]), {})
+	return item
 
 
 # The items for `slot` someone can pick, by name.
 static func of_slot(slot: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for item in items().values():
-		if item["slot"] == slot and not item.get("hidden", false) and is_unlocked(item):
+		if item["slot"] == slot and not item.get("hidden", false) and not item.has("replaced_by") and is_unlocked(item):
 			result.append(item)
 	result.sort_custom(func(a, b): return String(a.get("name", a["id"])) < String(b.get("name", b["id"])))
 	return result

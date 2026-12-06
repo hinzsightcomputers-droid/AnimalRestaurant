@@ -1,0 +1,11 @@
+{
+	"id": "hair_boy_hat",
+	"name": "Spiky (under a hat)",
+	"slot": "hair",
+	"hidden": true,
+	"mesh": {
+		"scene": "res://assets/wardrobe/hair/hair_boy_hat.glb"
+	},
+	"hides": [],
+	"made_from": "design/chef/look_boy.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

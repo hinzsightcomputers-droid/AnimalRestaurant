@@ -1,5 +1,8 @@
 {
-	"id": "mage_robe", "name": "Purple Robe", "slot": "dress", "placeholder": true,
-	"mesh": { "scene": "res://design/assets/KayKit_Adventurers_2.0_FREE/Characters/gltf/Mage.glb", "nodes": ["Mage_Body", "Mage_ArmLeft", "Mage_ArmRight", "Mage_LegLeft", "Mage_LegRight"] },
-	"hides": ["torso", "arm_left", "arm_right", "leg_left", "leg_right", "feet"]
+	"_about": "Retired 2026-12-05: a KayKit/shape stand-in from before the character sheet's chef. Anyone still wearing it wears top_chef instead (Wardrobe.get_item).",
+	"id": "mage_robe",
+	"name": "Purple Robe",
+	"slot": "dress",
+	"replaced_by": "top_chef",
+	"hidden": true
 }

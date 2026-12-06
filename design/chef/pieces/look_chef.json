@@ -1,0 +1,43 @@
+[
+ {
+  "id": "shoes_chef",
+  "slot": "shoes",
+  "hides": [
+   "feet"
+  ],
+  "file": "assets/wardrobe/shoes/shoes_chef.glb"
+ },
+ {
+  "id": "bottom_chef",
+  "slot": "bottom",
+  "hides": [
+   "hips",
+   "leg_left",
+   "leg_right"
+  ],
+  "file": "assets/wardrobe/bottoms/bottom_chef.glb"
+ },
+ {
+  "id": "top_chef",
+  "slot": "top",
+  "hides": [
+   "arm_left",
+   "arm_right",
+   "torso"
+  ],
+  "file": "assets/wardrobe/tops/top_chef.glb"
+ },
+ {
+  "id": "hair_chef",
+  "slot": "hair",
+  "hides": [],
+  "file": "assets/wardrobe/hair/hair_chef.glb"
+ },
+ {
+  "id": "hair_chef_hat",
+  "slot": "hair",
+  "hides": [],
+  "file": "assets/wardrobe/hair/hair_chef_hat.glb",
+  "hat_of": "hair_chef"
+ }
+]

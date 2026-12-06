@@ -1,0 +1,11 @@
+{
+	"id": "hair_chef",
+	"name": "Spiky Fringe",
+	"slot": "hair",
+	"hat_variant": "hair_chef_hat",
+	"mesh": {
+		"scene": "res://assets/wardrobe/hair/hair_chef.glb"
+	},
+	"hides": [],
+	"made_from": "design/chef/look_chef.png (Meshy, fitted by tools/blender/fit_chef.py)"
+}

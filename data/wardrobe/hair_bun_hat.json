@@ -1,7 +1,8 @@
 {
-	"id": "hair_bun_hat", "name": "Bun (under a hat)", "slot": "hair", "placeholder": true, "hidden": true,
-	"parts": [
-		{ "sphere": 1, "at": [0, 1.72, -0.18], "scale": [0.57, 0.42, 0.4] },
-		{ "sphere": 1, "at": [0, 1.6, -0.5], "scale": [0.2, 0.18, 0.18] }
-	]
+	"_about": "Retired 2026-12-05: a KayKit/shape stand-in from before the character sheet's chef. Anyone still wearing it wears hair_sweater_hat instead (Wardrobe.get_item).",
+	"id": "hair_bun_hat",
+	"name": "Bun (under a hat)",
+	"slot": "hair",
+	"replaced_by": "hair_sweater_hat",
+	"hidden": true
 }
