@@ -39,14 +39,28 @@ static func shop_items(star: int) -> Array[String]:
 
 
 # Shop items waiting for the next star that have otherwise arrived: the shop
-# shows them greyed, so you know what you're working toward.
-static func waiting_in_shop() -> Array[String]:
-	var names: Array[String] = []
+# shows them as greyed entries ("Needs 2 stars") with price and description,
+# so you know what you're working toward. Upgrades and staff, then dishes, drinks.
+static func waiting_items() -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
 	for item in GameData.upgrades + GameData.shop_dishes() + GameData.shop_drinks():
 		var id: String = item["id"]
 		if GameData.stars_needed(id) == GameState.stars + 1 and GameData.arrived(id):
-			names.append(String(item["name"]))
+			items.append(item)
+	return items
+
+
+# The names of waiting_items().
+static func waiting_in_shop() -> Array[String]:
+	var names: Array[String] = []
+	for item in waiting_items():
+		names.append(String(item["name"]))
 	return names
+
+
+# What a shop item costs: upgrades and staff have a "price", dishes and drinks an "unlock_cost".
+static func price_of(item: Dictionary) -> int:
+	return int(item.get("price", item.get("unlock_cost", 0)))
 
 
 # How many decor pieces open at star n (gifts come from people, not the shop).

@@ -259,7 +259,8 @@ func _shop_button_text() -> String:
 
 # One button per upgrade, then per dish and per drink to add to the menu:
 # buyable, too pricey, or already owned. Only what's arrived in the shop
-# (GameData.in_stock) or was bought already, with what's coming tomorrow named at the bottom.
+# (GameData.in_stock) or was bought already, with what's coming tomorrow named at the
+# bottom and the next star's items greyed under their own heading.
 func _build_upgrade_list() -> void:
 	for child in upgrade_list.get_children():
 		upgrade_list.remove_child(child)
@@ -341,9 +342,21 @@ func _coming_tomorrow() -> void:
 			names.append(item["name"])
 	if not names.is_empty():
 		_shop_heading("Arriving tomorrow: " + ", ".join(names))
-	var waiting := StarUnlocks.waiting_in_shop()
-	if not waiting.is_empty():
-		_shop_heading("With %d stars: %s" % [GameState.stars + 1, ", ".join(waiting)])
+	_next_star_entries()
+
+
+# Items waiting for the next star, greyed like owned ones but with their price
+# and description, so players see what the next star is worth to them.
+func _next_star_entries() -> void:
+	var waiting := StarUnlocks.waiting_items()
+	if waiting.is_empty():
+		return
+	var stars := GameState.stars + 1
+	_shop_heading("With %d stars" % stars)
+	for item in waiting:
+		var price := StarUnlocks.price_of(item)
+		var button := _shop_button(item["name"], item.get("description", ""), price, true, "Needs %d stars  ($%d)" % [stars, price])
+		button.set_meta(&"needs_star", stars)  # (tools/star_unlocks_check finds them by this.)
 
 
 func _shop_heading(text: String) -> void:
