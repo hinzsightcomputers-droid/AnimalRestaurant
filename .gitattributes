@@ -10,3 +10,8 @@ design/textures/*.png filter=lfs diff=lfs merge=lfs -text
 design/restaurant/**/*.glb filter=lfs diff=lfs merge=lfs -text
 design/restaurant/**/*.png filter=lfs diff=lfs merge=lfs -text
 design/restaurant/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+design/woodland/*.glb filter=lfs diff=lfs merge=lfs -text
+design/chef/**/*.glb filter=lfs diff=lfs merge=lfs -text
+assets/chef/*.glb filter=lfs diff=lfs merge=lfs -text
+assets/wardrobe/**/*.glb filter=lfs diff=lfs merge=lfs -text
+design/woodland/*.jpg filter=lfs diff=lfs merge=lfs -text

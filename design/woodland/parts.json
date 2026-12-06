@@ -1,5 +1,5 @@
 {
-	"_comment": "The woodland exterior's Meshy pieces (docs/art/woodland_exterior_prompts.md): id, size [width, depth] and height in meters, used by tools/meshy/make_decor.js --woodland for the polycount. Concept pictures are <id>.png next to this file.",
+	"_comment": "The woodland exterior's Meshy pieces (docs/art/woodland_exterior_prompts.md): id, size [width, depth] and height in meters, used by tools/meshy/make_decor.js --woodland for the polycount. Concept pictures are <id>.png next to this file. model_turn: degrees the Meshy model is turned so its front faces +z.",
 	"items": [
 		{
 			"id": "wood_tree_oak",
@@ -175,7 +175,8 @@
 				2.5,
 				1.5
 			],
-			"height": 1.8
+			"height": 1.8,
+			"model_turn": 90
 		},
 		{
 			"id": "wood_house_mabel",

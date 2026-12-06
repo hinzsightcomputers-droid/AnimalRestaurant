@@ -60,6 +60,7 @@ const WHITE := Color("FFF6E8")
 		_rebuild()
 
 static var _parts := {}
+static var _model_turns := {}
 static var _paints := {}
 static var _fades := {}  # A material -> its twin that fades near the camera (fade_near_camera).
 
@@ -105,7 +106,14 @@ static func size_of(id: String) -> Vector3:
 			for item: Dictionary in parsed.get("items", []):
 				var footprint: Array = item.get("size", [1, 1])
 				_parts[String(item["id"])] = Vector3(float(footprint[0]), float(footprint[1]), float(item.get("height", 1.0)))
+				_model_turns[String(item["id"])] = float(item.get("model_turn", 0.0))
 	return _parts.get(id, Vector3(1.0, 1.0, 1.0))
+
+
+# Degrees the Meshy model is turned so its front faces +z (parts.json "model_turn").
+static func model_turn(id: String) -> float:
+	size_of(id)
+	return float(_model_turns.get(id, 0.0))
 
 
 # Whether the real (Meshy) model is in yet.
@@ -133,6 +141,7 @@ func _rebuild() -> void:
 	if has_model(piece):
 		var fit := ModelFit.new()
 		fit.size = Vector3(0.0, tall, 0.0)
+		fit.rotation_degrees.y = model_turn(piece)  # A Meshy model that came out facing sideways.
 		holder.add_child(fit)
 		fit.model = load(DIR + piece + ".glb")
 		if not Engine.is_editor_hint():
