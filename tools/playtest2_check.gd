@@ -55,6 +55,7 @@ func _ready() -> void:
 	await _badge()
 	await _chalkboard()
 	await _critic()
+	await _through_wall()
 	await _leaderboard()
 	print("P2 %s" % ("PASS" if fails == 0 else "FAIL %d" % fails))
 	get_tree().quit()
@@ -272,6 +273,28 @@ func _sponge_on_bowls() -> void:
 			shots += 1
 			await _shot("p2_sponge_%d.png" % shots)
 	_check(lowest > -0.001, "the sponge never sank into the bowl (lowest gap %.3f m)" % lowest)
+
+
+# The sink from in front, then from just behind it, past the kitchen wall.
+func _through_wall() -> void:
+	var sink: Sink = _find(main, func(n): return n is Sink)[0]
+	var chef: Player = Player.find(get_tree(), 0)
+	chef.set_held_item(null)
+	chef.interactor.unlock()  # (Left on a stove by an earlier step.)
+	chef.global_position = sink.global_position + sink.global_transform.basis.z * 0.9
+	for i in 4:
+		await get_tree().physics_frame
+	print("CHECK front: focus %s, sink prompt '%s', wall %s" % [chef.interactor.focused.get_parent().name if chef.interactor.focused != null else "none", sink.interactable.prompt_for(0), chef.interactor._wall_between(sink.interactable.global_position)])
+	_check(chef.interactor.focused == sink.interactable, "in front of the sink: the sink")
+	chef.global_position = sink.global_position - sink.global_transform.basis.z * 0.75
+	for i in 4:
+		await get_tree().physics_frame
+	var wall := chef.interactor._wall_between(sink.interactable.global_position)
+	print("CHECK behind the sink a wall is between: %s (focus %s)" % [wall, chef.interactor.focused.get_parent().name if chef.interactor.focused != null else "none"])
+	_check(wall and chef.interactor.focused != sink.interactable, "behind the kitchen wall: not the sink")
+	if chef.interactor.focused != null:
+		var f := chef.interactor.focused
+		print("CHECK behind: %s at %s, chef at %s, sink at %s, wall to it %s" % [f.get_parent().name, f.global_position, chef.global_position, sink.global_position, chef.interactor._wall_between(f.global_position)])
 
 
 # The day ends: the summary has a Leaderboard page, and the medals are kept.

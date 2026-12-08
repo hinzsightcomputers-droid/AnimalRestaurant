@@ -44,6 +44,8 @@ func _physics_process(_delta: float) -> void:
 		var distance := _flat_distance(global_position, interactable.global_position)
 		if distance > interactable.radius:
 			continue  # (Checked before the prompt: working that out is the costly part, and most are out of reach.)
+		if _wall_between(interactable.global_position):
+			continue  # (E.g. outside the kitchen's back wall, next to the sink on the other side.)
 		if interactable.prompt_for(_player_index()).is_empty():
 			continue  # Nothing this player can do there right now.
 		var better_priority := best == null or interactable.priority > best.priority
@@ -65,6 +67,42 @@ func _player_index() -> int:
 func try_interact(player_index: int) -> void:
 	if focused != null:
 		focused.interact(player_index)
+
+
+# A room wall between us and there? Looked for along a line at waist height;
+# only walls count (a counter or a customer in the way doesn't).
+const WALL_CHECK_HEIGHT := 0.7
+const WALL_SHORT_OF := 0.3
+
+func _wall_between(to: Vector3) -> bool:
+	var from := Vector3(global_position.x, global_position.y + WALL_CHECK_HEIGHT, global_position.z)
+	var end := Vector3(to.x, from.y, to.z)
+	if from.distance_to(end) <= WALL_SHORT_OF:
+		return false
+	end = end.move_toward(from, WALL_SHORT_OF)  # Something on a wall (a door, a shelf) isn't behind its own wall.
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(from, end)
+	var player := get_parent() as CollisionObject3D
+	if player != null:
+		query.exclude = [player.get_rid()]
+	for i in 4:  # Past what isn't a wall, up to a few things.
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			return false
+		if _is_wall(hit["collider"]):
+			return true
+		query.exclude = query.exclude + [hit["rid"]]
+	return false
+
+
+static func _is_wall(body: Object) -> bool:
+	var node := body as Node
+	if node == null:
+		return false
+	for child in node.get_children():
+		if child is RoomPanel and (child as RoomPanel).kind == RoomPanel.Kind.WALL:
+			return true
+	return false
 
 
 # Distance on the floor plane, so height differences don't matter.
