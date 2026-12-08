@@ -47,6 +47,7 @@ var mode: Mode = Mode.INTRO
 var player: Player = null                 # The player who owns this rig.
 var follow_targets: Array[Node3D] = []    # Who FOLLOW keeps in view.
 var focus_point := Vector3.ZERO           # What FOCUS looks at.
+var _own_left_out := false                # Their own chef is out of this view (see _place_camera).
 var zoom: CameraZoomSettings = null       # Settings of the current (or last) zoom-in.
 var focus_requested := false              # The player asked for a zoom-in and hasn't released it.
 var view_zoom := 1.0                      # Follow distance times this (closer in a small split view).
@@ -249,7 +250,13 @@ func _place_camera() -> void:
 	camera.set_cull_mask_value(RestaurantGrounds.SIDE_WALL_LAYER, outside or VIEW_YAW == 0.0)  # The wall the camera looks in over.
 	if player != null:
 		# Zoomed in on a close-up their own chef would block: leave them out of this view.
-		camera.set_cull_mask_value(player.own_view_layer(), not (player.hidden_from_own_view and mode == Mode.FOCUS))
+		# (Still left out while the camera pulls back, until it's half way: else
+		# the back of their head fills the close-up for a moment as it ends.)
+		if mode == Mode.FOCUS:
+			_own_left_out = player.hidden_from_own_view
+		elif _blend >= 0.5:
+			_own_left_out = false
+		camera.set_cull_mask_value(player.own_view_layer(), not _own_left_out)
 		# In a minigame (any zoom-in that isn't a chat): no table badges over customers.
 		camera.set_cull_mask_value(CustomerDisplay.TEXT_LAYER, not (mode == Mode.FOCUS and focus_requested and not player.in_conversation()))
 		_leave_out_chefs_in_the_way()
