@@ -74,7 +74,9 @@ func add_piece(record: Dictionary) -> Node3D:
 # [x, y, z] in the room, moved out with the left wall if it stands against it.
 func _spot(at: Array) -> Vector3:
 	var spot := Vector3(float(at[0]), float(at[1]), float(at[2])) if at.size() >= 3 else Vector3(float(at[0]), 0.0, float(at[1]))
-	if spot.x < StageLayout.AGAINST_LEFT_WALL:
+	# On the back wall, which stays (like the wreath over the fireplace), only the old corner moves.
+	var on_back_wall := spot.z < StageLayout.DINING_BACK + 0.6
+	if spot.x < (StageLayout.DINING_LEFT + 0.5 if on_back_wall else StageLayout.AGAINST_LEFT_WALL):
 		spot.x -= Stages.grown_left()
 	return spot
 

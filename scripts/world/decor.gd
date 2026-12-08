@@ -9,17 +9,25 @@ extends RefCounted
 
 # data/decor.json, with the floor grow by what stages knocked through
 # (Stages.grown_left): the grid and the paths along the room reach the new
-# left wall, and the new tables are kept clear.
+# left wall, and the new tables are kept clear. The stages' own wall spots
+# ("stage_wall_spots", each with the stage that builds its wall) go on the end
+# of wall_spots, so the spot numbers saved with placed decor never change.
 static var _staged: Dictionary = {}
-static var _staged_for := -1.0
+static var _staged_for := ""
 
 static func settings() -> Dictionary:
 	var grown := Stages.grown_left()
-	if grown <= 0.0:
+	if grown <= 0.0 and not _has_stage_spots():
 		return GameData.decor
-	if _staged_for != grown or _staged.is_empty():
-		_staged_for = grown
+	var key := "%s/%d" % [grown, GameState.stage]
+	if _staged_for != key or _staged.is_empty():
+		_staged_for = key
 		_staged = GameData.decor.duplicate(true)
+		var spots: Array = _staged.get("wall_spots", [])
+		for spot in _staged.get("stage_wall_spots", []):
+			if int(spot.get("stage", 99)) <= GameState.stage:
+				spots.append(spot)
+		_staged["wall_spots"] = spots
 		_staged["grid"]["min"][0] = float(_staged["grid"]["min"][0]) - grown
 		var clear: Array = _staged.get("keep_clear", [])
 		for rect in clear:
@@ -31,6 +39,10 @@ static func settings() -> Dictionary:
 				clear.append([float(at[0]) - 1.6, float(at[1]) - 0.9, float(at[0]) + 1.6, float(at[1]) + 0.9])
 		_staged["keep_clear"] = clear
 	return _staged
+
+
+static func _has_stage_spots() -> bool:
+	return GameData.decor.get("stage_wall_spots", []).any(func(spot): return int(spot.get("stage", 99)) <= GameState.stage)
 
 
 static func items() -> Array:
@@ -206,15 +218,26 @@ static func spot_taken(spot: int) -> bool:
 	return GameState.decor_placed.any(func(placed): return int(placed.get("spot", -1)) == spot)
 
 
-# Spots on the dining room's left wall move out with it when a stage knocks it through (Stages.grown_left).
+# Spots on the dining room's left wall move out with it when a stage knocks it
+# through (Stages.grown_left), and spots on the kitchen's left wall with that
+# (Stages.kitchen_grown_left). A stage's own spots are where its wall is already.
 const LEFT_WALL_X := -6.5
 
 static func spot_position(spot: int) -> Vector3:
-	var at: Array = settings().get("wall_spots", [])[spot]["at"]
+	var info: Dictionary = settings().get("wall_spots", [])[spot]
+	var at: Array = info["at"]
 	var x := float(at[0])
-	if x < LEFT_WALL_X:
-		x -= Stages.grown_left()
-	return Vector3(x, at[1], at[2])
+	var z := float(at[2])
+	if not info.has("stage"):
+		if x < LEFT_WALL_X:
+			x -= Stages.grown_left()
+		elif _on_kitchen_left_wall(x, z):
+			x -= Stages.kitchen_grown_left()
+	return Vector3(x, at[1], z)
+
+
+static func _on_kitchen_left_wall(x: float, z: float) -> bool:
+	return x > StageLayout.KITCHEN_LEFT - 0.2 and x < StageLayout.AGAINST_KITCHEN_WALL.y and z < StageLayout.KITCHEN_FRONT and z > StageLayout.KITCHEN_BACK
 
 
 static func spot_turn(spot: int) -> int:

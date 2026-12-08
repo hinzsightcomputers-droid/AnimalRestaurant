@@ -21,6 +21,7 @@ const DINING_BACK := -5.15   # ...and its back and front walls.
 const DINING_FRONT := 5.15
 const WALL_THICK := 0.3
 const CHAIR_FROM_TABLE := 1.1  # Chairs either side of a table, as in the main scene.
+const TREE_REACH := 3.3  # How far a yard tree's branches spread from its trunk (the oaks are about 6 m across).
 const AGAINST_LEFT_WALL := -6.0  # Furniture and plants left of this stand against the left wall, and move out with it.
 const KITCHEN_LEFT := 0.85   # The kitchen's left wall before any stage...
 const KITCHEN_BACK := -11.45  # ...its back wall...
@@ -223,6 +224,8 @@ static func _clear_yard(outside: Node, left: float) -> void:
 				plant.process_mode = Node.PROCESS_MODE_DISABLED
 			else:
 				plant.position.x -= grow
+		elif String(plant.name).begins_with("Tree") and at.x < DINING_LEFT + 0.2 and at.x > left - TREE_REACH and at.z > DINING_BACK - TREE_REACH and at.z < DINING_FRONT + TREE_REACH:
+			plant.position.x -= grow  # Its branches would reach in over the new walls: it steps back with them.
 
 
 # A pendant lamp over a new table, like the ones over the first four.

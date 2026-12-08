@@ -1,7 +1,10 @@
 extends Node
 
 # The restaurant at a stage (STAGE=2 by default): the room from above and
-# from the play camera, plus checks on the new tables and walls. STAGE=3 also
+# from the play camera, plus checks on the new tables and walls, that every
+# wall spot hangs on a wall (stage 2 adds two on its new back wall), that the
+# Christmas wreath stays over the fireplace and that no yard tree reaches in
+# over the new walls (its picture stage_new_wall.png). STAGE=3 also
 # checks the bigger kitchen (its strip indoors, two freezers, the counters
 # along the old wall stepped out, its new wall solid) and pictures it from
 # above, in play and from outside. Run (not
@@ -32,6 +35,25 @@ func _ready() -> void:
 	var lamps := get_tree().get_nodes_in_group("pendant_lamps").filter(func(l): return String(l.name).begins_with("PendantLampStage")).size()
 	ok = _check("%d pendant lamps over the new tables" % lamps, lamps == (2 if stage >= 2 else 0)) and ok
 	ok = _check("the old left wall's spot moved", Decor.spot_position(3).x < -9.0 == (stage >= 2)) and ok
+	var spots: int = Decor.settings().get("wall_spots", []).size()
+	ok = _check("%d wall spots" % spots, spots == (10 if stage >= 2 else 8)) and ok
+	await get_tree().physics_frame
+	for spot in spots:  # Each against a room wall, just behind it (but 2, on the fireplace's chimney breast).
+		var at := Decor.spot_position(spot)
+		var back := Vector3(0, 0, -1).rotated(Vector3.UP, deg_to_rad(Decor.spot_turn(spot)))
+		var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at - back * 0.1, at + back * 0.4))
+		var on_wall: bool = spot == 2 or (not hit.is_empty() and Interactor._is_wall(hit["collider"]))
+		ok = _check("wall spot %d at (%.2f, %.2f, %.2f) is on a wall%s" % [spot, at.x, at.y, at.z, "" if on_wall else " (hit %s)" % (hit.get("collider", null))], on_wall) and ok
+	var dining := AABB(Vector3(StageLayout.DINING_LEFT - Stages.grown_left() + 0.2, 0.3, StageLayout.DINING_BACK + 0.2), Vector3(0.0, 2.6, 0.0)).expand(Vector3(6.8, 2.9, StageLayout.DINING_FRONT - 0.2))
+	for tree in main.get_node("RestaurantRoom/Outside").get_children().filter(func(n): return n is Node3D and n.is_visible_in_tree() and String(n.name).begins_with("Tree")):
+		var reach := AABB(tree.global_position, Vector3.ZERO)
+		for mesh in tree.find_children("*", "GeometryInstance3D", true, false):
+			reach = reach.merge(mesh.global_transform * mesh.get_aabb())
+		if reach.intersects(dining):
+			ok = _check("yard tree %s reaches into the dining room (%s)" % [tree.name, reach], false) and ok
+	var fireplace: Node3D = main.get_node_or_null("RestaurantRoom/Fireplace")
+	for wreath in _find(main, func(n): return n is Node3D and String(n.name).begins_with("Wreath") and n.get_parent() is HolidayDecor and n.global_position.z < -4.0):
+		ok = _check("the Christmas wreath stays over the fireplace (x %.2f)" % wreath.global_position.x, absf(wreath.global_position.x - fireplace.global_position.x) < 0.3) and ok
 	var player: Node3D = Player.find(get_tree(), 0)
 	if player != null:
 		player.global_position = Vector3(-6.0, 0.0, 0.5)
@@ -91,6 +113,17 @@ func _ready() -> void:
 		await get_tree().create_timer(0.5).timeout
 		await _shot("stage_kitchen_outside.png")
 		camera.cull_mask &= ~(1 << (RestaurantGrounds.TALL_FRONT_LAYER - 1))
+	if stage >= 2:  # The new strip's back wall, its two spots hung with frames.
+		for spot in range(8, 10):
+			if not Decor.spot_taken(spot):
+				GameState.decor_placed.append({ "id": "small_frame", "x": 0.0, "z": 0.0, "turn": 0, "spot": spot })
+		var room := _find(main, func(n): return n is DecorRoom)
+		if not room.is_empty():
+			room[0].refresh()
+		camera.global_position = Vector3(-2.0, 4.5, -1.0)  # From the right, as the play camera looks in.
+		camera.look_at(Vector3(-8.6, 1.5, -5.0))
+		await get_tree().create_timer(0.5).timeout
+		await _shot("stage_new_wall.png")
 	camera.global_position = Vector3(-2.0, 22.0, 0.5)
 	camera.look_at(Vector3(-2.0, 0.0, 0.0), Vector3(0, 0, -1))
 	await get_tree().create_timer(0.5).timeout
