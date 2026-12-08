@@ -6,7 +6,7 @@ extends CharacterBody3D
 const GROUP := "players"
 const OWN_VIEW_LAYER := 11  # Render layers 11-14: each player's own, see hide_from_own_view().
 const HAND_OFF_REACH := 1.1    # Chefs this close (and facing) can hand each other what they're holding.
-const HAND_OFF_FACING := 0.45  # How squarely the giver has to face us (dot of their facing and the way to us).
+const HAND_OFF_FACING := 0.75  # How squarely the giver has to face us (dot of their facing and the way to us).
 
 signal held_item_changed(item: RefCounted)
 signal tickets_changed
