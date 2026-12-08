@@ -31,7 +31,7 @@ const LAYOUTS := {
 	4: [Rect2(0, 0, 0.5, 0.5), Rect2(0.5, 0, 0.5, 0.5), Rect2(0, 0.5, 0.5, 0.5), Rect2(0.5, 0.5, 0.5, 0.5)],
 }
 const FOLLOW_ZOOM := { 1: 1.0, 2: 0.95, 4: 0.8 }  # Camera follow distance for each layout (the solo view is already close).
-const FOCUS_ZOOM := { 1: 1.0, 2: 0.9, 4: 0.74 }    # Close-up (minigame) distance for each layout.
+const FOCUS_ZOOM := { 1: 1.0, 2: 0.9, 4: 1.12 }    # Close-up (minigame) distance for each layout.
 const OVERVIEW_LOOK_AT := Vector3(0.0, 0.0, -2.0)  # The overview's camera: the dining room and kitchen.
 const OVERVIEW_OFFSET := Vector3(0.0, 10.0, 6.0)  # As the screen sees it: turned to the side the room is seen from (CameraRig.VIEW_YAW).
 const OVERVIEW_EVERY := 3  # Frames per redraw of the overview: it shows the whole grounds, trees and all, which costs more than a player's view.
@@ -270,14 +270,15 @@ func _show_overview(layout: Array, owners: Array) -> void:
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE  # Then again every OVERVIEW_EVERY frames (_process).
 
 
-# Where on screen views are zoomed in on something (a minigame, a chat), in
-# split screen only: the HUD keeps clear of them.
+# Where on screen views are zoomed in on something (a minigame, a chat) or
+# have a menu of their own up (PlayerScreen, e.g. the wardrobe), in split
+# screen only: the HUD keeps clear of them.
 func close_up_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	if _groups.size() <= 1:
 		return rects
 	for view in _views.values():
-		if view.visible and view.rig.focus_requested:
+		if view.visible and (view.rig.focus_requested or view.get_children().any(func(c): return c is PlayerScreen and not c.is_queued_for_deletion())):
 			rects.append(view.get_global_rect())
 	return rects
 

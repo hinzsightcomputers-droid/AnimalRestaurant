@@ -24,6 +24,7 @@ enum Mode { INTRO, FOLLOW, FOCUS }
 # is hidden from inside views (RestaurantGrounds.SIDE_WALL_LAYER) and the stick
 # turns with it (Player). Close-ups keep their own angles.
 const VIEW_YAW := 90.0
+const FIT_ASPECT := 1.5  # Close-ups in views narrower than this back off to fit (narrow_fit).
 
 
 # Turns a direction from how the screen sees it (up the screen is -Z) to the world.
@@ -180,8 +181,19 @@ func _change_mode(new_mode: Mode, duration: float, delay := 0.0) -> void:
 # Where the current mode wants the camera: [point to look at, camera offset].
 func _goal() -> Array:
 	if mode == Mode.FOCUS:
-		return [focus_point, zoom.offset() * focus_zoom]
+		return [focus_point, zoom.offset() * focus_zoom * narrow_fit()]
 	return _follow_goal()
+
+
+# A close-up is framed for a wide screen. In a view narrower than FIT_ASPECT
+# (the tall half of a two-player split) the camera keeps the screen's height,
+# so the sides and anything at the bottom (a meter, the pan's edge) would be
+# cut off: it backs off until as much fits across as a FIT_ASPECT view shows.
+func narrow_fit() -> float:
+	var size := get_viewport().get_visible_rect().size
+	if size.y <= 0.0:
+		return 1.0
+	return maxf(FIT_ASPECT / (size.x / size.y), 1.0)
 
 
 # [center of the follow targets, camera offset pulled back to fit them].

@@ -103,6 +103,22 @@ static func holding_back() -> String:
 	return worst
 
 
+# The critic comes in disguise (data/rating.json "incognito"): nobody's told who.
+static func critic_incognito() -> bool:
+	return bool(critic_settings().get("incognito", false))
+
+
+# Whether the critic's in today's plan and hasn't been yet (the morning banner).
+static func critic_coming_today() -> bool:
+	if GameState.critic_last_day == GameState.day_number:
+		return false
+	for meal in GameState.todays_plan():
+		for entry in meal:
+			if entry.has("critic"):
+				return true
+	return false
+
+
 # The named townsfolk playing the critic, or {} for the unnamed one.
 static func critic_person() -> Dictionary:
 	var id := String(critic_settings().get("townsfolk", ""))

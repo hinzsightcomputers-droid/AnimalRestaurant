@@ -2,7 +2,7 @@
 # MyFone, a cute take on a smartphone),
 # through the Moober Treats app, instead of ringing the wall phone. An order
 # pings and a badge in the corner says how many are waiting; any chef presses
-# their phone button (InputSetup "phone": Tab, ], or View on a gamepad) to pull
+# their phone button (InputSetup "phone": Tab, ], or LB or View on a gamepad) to pull
 # their phone out and see who ordered what, then presses interact to accept:
 # it's written on a ticket (TicketPopup) and a courier comes for it (see
 # DeliveryManager), the same as a phoned-in order was.
@@ -31,6 +31,9 @@ const INK := Color(0.22, 0.16, 0.12)
 const WIDTH := 300.0
 const PHONE_CAMERA_DISTANCE := 2.3        # The camera close in front of the chef on their phone...
 const PHONE_CAMERA_PITCH := 14.0          # ...and only a little above.
+const BADGE_MARGIN := 18.0                # The corner badge: this far in from the left of its view...
+const BADGE_BELOW_MIDDLE := 40.0          # ...and its top this far below the middle of the screen.
+const BADGE_SOLO_CLOSE_UP := 0.78         # Playing alone in a close-up: its top this far down the screen.
 
 var delivery_manager: DeliveryManager
 var view_manager: ViewManager
@@ -475,9 +478,7 @@ func _build_badge() -> void:
 	_badge.add_theme_stylebox_override("panel", style)
 	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_badge)
-	_badge.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
-	_badge.offset_left = 18.0
-	_badge.offset_top = 40.0
+	_badge.set_anchors_preset(Control.PRESET_TOP_LEFT)  # Placed each frame (_badge_spot).
 	_badge_label.add_theme_font_size_override("font_size", 22)
 	_badge_label.add_theme_color_override("font_color", Color.WHITE)
 	UiStyle.title(_badge_label)
@@ -491,7 +492,42 @@ func _show_badge() -> void:
 	if not _badge.visible:
 		return
 	_badge_label.text = "%s: %d order%s (%s)" % [app_name(), waiting, "" if waiting == 1 else "s", _phone_buttons()]
-	_badge.scale = Vector2.ONE * (1.0 + 0.04 * maxf(sin(_time * 5.0), 0.0))
+	var ui_scale := view_manager.ui_scale if view_manager != null else 1.0  # Smaller in split screen, like the rest of the UI.
+	_badge.reset_size()
+	_badge.scale = Vector2.ONE * ui_scale * (1.0 + 0.04 * maxf(sin(_time * 5.0), 0.0))
+	var spot := _badge_spot(_badge.size * ui_scale)
+	_badge.visible = spot.x >= 0.0
+	_badge.position = spot
+
+
+# Where the badge goes: the left middle of the screen, unless that would cover
+# someone's close-up (a minigame, a chat) in split screen; then the middle of
+# the first half or quarter where nobody is zoomed in. (-1, -1): every view is
+# a close-up, so it waits (the ping and the message still say an order came).
+func _badge_spot(badge_size: Vector2) -> Vector2:
+	var screen := _badge.get_viewport_rect().size
+	var close_ups := view_manager.close_up_rects() if view_manager != null else ([] as Array[Rect2])
+	var spots: Array[Vector2] = [Vector2(BADGE_MARGIN, screen.y * 0.5 + BADGE_BELOW_MIDDLE)]
+	if close_ups.is_empty() and _solo_close_up():
+		return Vector2(BADGE_MARGIN, screen.y * BADGE_SOLO_CLOSE_UP)  # Low on the left, under what a close-up shows (the sink's bin, a pan).
+	if not close_ups.is_empty():
+		spots.append(Vector2(screen.x * 0.5 + BADGE_MARGIN, screen.y * 0.5 + BADGE_BELOW_MIDDLE))
+		for row in [0.25, 0.75]:
+			for column in [0.0, 0.5]:
+				spots.append(Vector2(screen.x * column + BADGE_MARGIN, screen.y * row - badge_size.y * 0.5))
+	for spot in spots:
+		var rect := Rect2(spot, badge_size)
+		if not close_ups.any(func(r: Rect2): return r.intersects(rect)):
+			return spot
+	return Vector2(-1.0, -1.0)
+
+
+# One view on screen, zoomed in on a minigame (not a chat or the phone itself).
+func _solo_close_up() -> bool:
+	if view_manager == null or view_manager.groups().size() != 1:
+		return false
+	var rig := view_manager.rig_for(view_manager.groups()[0][0])
+	return rig != null and rig.focus_requested and rig.player != null and not rig.player.in_conversation()
 
 
 # The phone button for everyone playing, e.g. "Tab" or "Tab / View".

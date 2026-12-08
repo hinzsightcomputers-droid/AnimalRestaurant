@@ -25,7 +25,7 @@ const KEYBOARD_DECOR_HINTS := {"keys_left": "E place or pick up (hold to drag), 
 const PAD_DECOR_HINT := "A place or pick up (hold to drag), X rotate, RB next item, Y store, B done"
 const KEYBOARD_UP_HINTS := {"keys_left": "W", "keys_right": "Up"}
 const KEYBOARD_PHONE_HINTS := {"keys_left": "Tab", "keys_right": "]"}
-const PAD_PHONE_HINT := "View"
+const PAD_PHONE_HINT := "LB"
 const KEYBOARD_DASH_HINTS := {"keys_left": "Space", "keys_right": "' (apostrophe)"}
 const PAD_DASH_HINT := "X"
 const KEYBOARD_ORDERS_HINTS := {"keys_left": "R", "keys_right": "."}
@@ -54,7 +54,13 @@ const PAD_BUTTONS := {
 	"decor_done": JOY_BUTTON_B,
 	"dash": JOY_BUTTON_X,  # (Rotates a piece while decorating.)
 	"orders": JOY_BUTTON_RIGHT_SHOULDER,  # (The next piece while decorating.)
-	"phone": JOY_BUTTON_BACK,  # View / Select / Share: the chef's phone (Moober Treats).
+	"phone": JOY_BUTTON_LEFT_SHOULDER,  # The chef's phone (Moober Treats). LB: free while playing (menus use it for tabs).
+}
+# Second buttons for an action. View / Select / Share opens the phone too: it was
+# the only phone button once, but players couldn't find it (playtest 2), and
+# some pads call it Share, Create, Select or minus.
+const PAD_EXTRA_BUTTONS := {
+	"phone": JOY_BUTTON_BACK,
 }
 
 const TAB_PREV := "ui_tab_prev"  # LB: the tab before, on screens with tabs (chef looks, collections, the summary's pages).
@@ -137,13 +143,32 @@ func device_of_interact_press(event: InputEvent) -> String:
 	return ""
 
 
+# Whether `event` came from player `player_index`'s device: their gamepad, or
+# the keyboard and mouse for a keyboard player (both halves when they're the
+# only one on it; just their half's keys when two share it).
+func event_is_from(player_index: int, event: InputEvent) -> bool:
+	var device: String = _devices.get(player_index, "")
+	if device.begins_with("pad_"):
+		return (event is InputEventJoypadButton or event is InputEventJoypadMotion) and event.device == int(device.trim_prefix("pad_"))
+	if not KEYBOARD_LAYOUTS.has(device):
+		return false
+	if event is InputEventMouse:
+		return device == "keys_left" or not is_device_used("keys_left")
+	if event is InputEventKey:
+		if not is_device_used("keys_left") or not is_device_used("keys_right"):
+			return true  # The keyboard is all theirs.
+		var other: Dictionary = KEYBOARD_LAYOUTS["keys_right" if device == "keys_left" else "keys_left"]
+		return not (event as InputEventKey).physical_keycode in other.values()
+	return false
+
+
 # Text for the interact button in prompts, e.g. "E", "Enter" or "A".
 func interact_hint(player_index: int) -> String:
 	var device: String = _devices.get(player_index, "")
 	return KEYBOARD_HINTS.get(device, PAD_HINT)
 
 
-# Text for the phone button in prompts, e.g. "Tab" or "View".
+# Text for the phone button in prompts, e.g. "Tab" or "LB".
 func phone_hint(player_index: int) -> String:
 	var device: String = _devices.get(player_index, "")
 	return KEYBOARD_PHONE_HINTS.get(device, PAD_PHONE_HINT)
@@ -221,6 +246,11 @@ func _events_for(device: String, action: String) -> Array[InputEvent]:
 		button.device = pad
 		button.button_index = PAD_BUTTONS[action]
 		events.append(button)
+		if PAD_EXTRA_BUTTONS.has(action):
+			var extra := InputEventJoypadButton.new()
+			extra.device = pad
+			extra.button_index = PAD_EXTRA_BUTTONS[action]
+			events.append(extra)
 	return events
 
 

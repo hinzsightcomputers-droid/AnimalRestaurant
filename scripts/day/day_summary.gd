@@ -4,9 +4,14 @@ class_name DaySummary
 extends RefCounted
 
 
-# `chef_actions`: account id -> { chopped, cooked, served, cleaned } (from GameState).
+# `chef_actions`: account id -> { chopped, cooked, served, cleaned... } (from GameState).
 static func build(services: Array[Dictionary], chef_actions: Dictionary = {}) -> Dictionary:
+	var everyone := chef_actions.duplicate(true)  # Chefs playing who did nothing are on the leaderboard too.
+	for account_id in Accounts.ids_in_play():
+		everyone.get_or_add(account_id, {})
 	var summary := {
+		"medals": Medals.winners(everyone),        # Co-op only: [{ id, winners, count }] (see Medals).
+		"leaderboard": Medals.ranking(everyone),   # Co-op only: [{ account, points }], best first.
 		"chefs": chef_actions.duplicate(true),
 		"top_server": _top_server(chef_actions),  # Account id of who served most, or "".
 		"customers_served": services.size(),

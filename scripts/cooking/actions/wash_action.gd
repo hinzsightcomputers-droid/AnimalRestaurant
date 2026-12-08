@@ -25,6 +25,9 @@ enum Phase { PICK, SOAK, SCRUB, RACK }  # SOAK: the next dish is about to come u
 @export var big_load := 4                 # From this many dishes in a bin, each has one spot fewer (a big pile stays quick).
 @export var spot_radius := 0.034
 @export var scrub_needed := 0.32           # Meters of rubbing over a spot to clean it.
+@export var sponge_reach := 0.035          # The sponge rests on the highest bit of dish this far round its middle.
+
+const PROFILE_RINGS := 20                  # How finely the dish's shape is measured (_measure_dish).
 
 var _phase := Phase.PICK
 var _bin: DishBinModel
@@ -51,6 +54,7 @@ var _rubbed := 0.0                         # How far the sponge's gone since its
 var _time := 0.0
 var _near := false                         # The view's down at the sink.
 var _suds: Node3D                          # The water and its foam.
+var _profile := PackedFloat32Array()       # The top of the dish being washed at each distance from its middle (its bottom at 0).
 
 
 func _begin() -> void:
@@ -130,8 +134,11 @@ func _update_pick(delta: float, input: CookInput, spot: Vector3) -> void:
 
 func _update_scrub(delta: float, input: CookInput, spot: Vector3) -> void:
 	var sink := session.surface(sink_surface).position
-	var goal := Vector3(spot.x, sink.y + _scrub_height() + (0.03 if input.held else 0.07), spot.z)
+	var rest := maxf(0.03, _dish_top_under(spot) + 0.006)  # On the dish: down in a bowl, up over its rim, never through it.
+	var goal := Vector3(spot.x, sink.y + _scrub_height() + rest + (0.0 if input.held else 0.04), spot.z)
 	_sponge.position = _sponge.position.lerp(goal, 1.0 - exp(-22.0 * delta))
+	# Gliding there, it still never dips into the dish where it is now (it would lag up a bowl's wall).
+	_sponge.position.y = maxf(_sponge.position.y, sink.y + _scrub_height() + maxf(0.03, _dish_top_under(_sponge.position) + 0.006))
 	var moved := Vector2(_sponge.position.x - _last.x, _sponge.position.z - _last.z).length() if input.held else 0.0
 	_last = _sponge.position
 	_sponge.rotation.y += moved * 5.0
@@ -213,6 +220,7 @@ func _into_sink() -> void:
 	_dish = ModelFit.place(model, session, at, Vector3(dish_size, 0.0, dish_size))
 	_dish.set_meta("model", model)
 	_add_spots(mess)
+	_measure_dish()
 	_sponge.position = at + Vector3(0.0, 0.1, dish_size)
 	_last = _sponge.position
 	_look_in()
@@ -314,6 +322,72 @@ func _scrub_height() -> float:
 	# Clear of the rims peeking out of the water: their top edges come up to
 	# water_level - 0.03 + half a dish times sin(soak_tilt).
 	return water_level - 0.03 + dish_size * 0.5 * sin(soak_tilt) + 0.025
+
+
+# The dish's shape, for the sponge to ride on: the highest point of the model in
+# each ring out from its middle. On a bowl that's the inside, rising up the walls
+# to the rim (the outside is always lower than the inside at the same distance).
+# A ring with no points in it takes its neighbours' height.
+func _measure_dish() -> void:
+	_profile.resize(PROFILE_RINGS)
+	_profile.fill(-1.0)
+	if _dish == null:
+		return
+	var reach := dish_size * 0.5
+	var to_dish := _dish.global_transform.affine_inverse()
+	var stack: Array[Node] = [_dish]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		stack.append_array(node.get_children(true))  # The model sits in an internal child (ModelFit).
+		var mesh := node as MeshInstance3D
+		if mesh == null or mesh.mesh == null:
+			continue
+		var xform := to_dish * mesh.global_transform
+		for surface in mesh.mesh.get_surface_count():
+			var points: PackedVector3Array = mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			for point in points:
+				var p := xform * point
+				var ring := mini(int(Vector2(p.x, p.z).length() / reach * PROFILE_RINGS), PROFILE_RINGS - 1)
+				_profile[ring] = maxf(_profile[ring], p.y)
+	var known: Array[int] = []
+	for ring in PROFILE_RINGS:
+		if _profile[ring] >= 0.0:
+			known.append(ring)
+	if known.is_empty():
+		_profile.fill(0.0)
+		return
+	for ring in PROFILE_RINGS:
+		if _profile[ring] >= 0.0:
+			continue
+		var before := -1
+		var after := -1
+		for k in known:
+			if k < ring:
+				before = k
+			elif after == -1:
+				after = k
+		if before == -1:
+			_profile[ring] = _profile[after]
+		elif after == -1:
+			_profile[ring] = _profile[before]
+		else:
+			_profile[ring] = lerpf(_profile[before], _profile[after], float(ring - before) / (after - before))
+
+
+# How high the dish comes under the sponge at `spot` (above the dish's bottom):
+# the highest of it within sponge_reach, so the sponge never sinks into a wall.
+func _dish_top_under(spot: Vector3) -> float:
+	if _dish == null or _profile.is_empty():
+		return 0.0
+	var reach := dish_size * 0.5
+	var from_middle := Vector2(spot.x - _dish.position.x, spot.z - _dish.position.z).length()
+	var top := 0.0
+	for ring in PROFILE_RINGS:
+		var inner := float(ring) / PROFILE_RINGS * reach
+		var outer := float(ring + 1) / PROFILE_RINGS * reach
+		if outer >= from_middle - sponge_reach and inner <= from_middle + sponge_reach:
+			top = maxf(top, _profile[ring])
+	return top
 
 
 # Something moves in the water: a ring runs out from it.

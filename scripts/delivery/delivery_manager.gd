@@ -109,6 +109,7 @@ func _on_courier_interacted(player_index: int, courier: Courier) -> void:
 func pay(player_index: int, plate: CookedDish, tip_share := 0.0, goodbye := false) -> int:
 	order_board.remove_order(plate.order)
 	GameState.record_chef_action(player_index, "served")
+	GameState.record_chef_action(player_index, "delivered")
 	var caller := plate.order.caller
 	var satisfaction := Satisfaction.calculate(plate.quality, 0.0)
 	var reaction := Satisfaction.reaction_for(satisfaction)

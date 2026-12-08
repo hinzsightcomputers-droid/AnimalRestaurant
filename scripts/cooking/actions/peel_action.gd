@@ -166,6 +166,10 @@ func end() -> void:
 		sweep.tween_callback(peeling.queue_free)
 
 
+func uses_cursor() -> bool:
+	return false  # The peeler shows the spot; the big dot sat right on the vegetable (playtest 2).
+
+
 func cursor_area() -> Rect2:
 	return Rect2(_left, _z, length, 0.0).grow_individual(0.04, radius + 0.04, 0.04, radius + 0.04)
 

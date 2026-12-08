@@ -13,6 +13,8 @@ static func show_today(host: Node) -> void:
 	if ReelSandbox.active():
 		return
 	var lines: Array = EventCalendar.events_on(GameClock.calendar_date()).map(func(e): return e["banner"])
+	if Rating.critic_incognito() and Rating.critic_coming_today():
+		lines.append(String(Rating.critic_settings().get("coming_today", "A food critic is coming today!")))
 	if not lines.is_empty():
 		show_text(host, "\n".join(PackedStringArray(lines)))
 

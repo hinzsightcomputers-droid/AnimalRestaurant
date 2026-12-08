@@ -228,6 +228,7 @@ func mark_guided(account_id: String) -> void:
 # The day's over: on to the summary (built from today's services, and kept by
 # DayCycle to reopen after hours). Saves, so quitting from the summary keeps it.
 func close_day(summary: Dictionary) -> void:
+	Medals.award(summary)
 	for account_id in chef_actions_today:
 		mark_guided(account_id)
 	if int(summary.get("customers_served", 0)) > 0:

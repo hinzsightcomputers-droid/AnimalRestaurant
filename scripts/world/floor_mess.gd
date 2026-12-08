@@ -2,12 +2,14 @@
 # by a chopping board, crumbs round a table (see FloorCare). Any chef with free
 # hands stands by it and holds interact: out comes a mop (a broom for crumbs)
 # and it shrinks away. Two chefs at it are twice as quick; letting go keeps
-# what's been done. It never slows anyone down or upsets a customer.
+# what's been done. It never upsets a customer, but a chef who walks over a
+# spill slips on it (Player.slip; playtest 2).
 class_name FloorMess
 extends Node3D
 
 const GROUP := "floor_mess"
 const REACH := 1.6            # A chef further off than this has stopped.
+const SLIP_RADIUS := 0.38     # A chef this close to a spill's middle walks on it.
 const KINDS := {              # The prompt, its colors, and how many bits are in it.
 	"spill": { "prompt": "Mop up (hold)", "colors": ["#FFF8E8", "#9CCBE8", "#6E3F22"], "bits": 0 },
 	"peelings": { "prompt": "Sweep up (hold)", "colors": ["#E07228", "#8DBE3E", "#C98A4E"], "bits": 16 },
@@ -25,6 +27,7 @@ var _look := Node3D.new()
 var _interactable := Interactable.new()
 var _time := 0.0
 var _swish: AudioStreamPlayer3D
+var _under := {}              # Chefs it appeared under: they don't slip till they've stepped off it.
 
 
 func _ready() -> void:
@@ -84,6 +87,8 @@ func _process(delta: float) -> void:
 	if _left <= 0.0:
 		return
 	_time += delta
+	if kind == "spill":
+		_trip_walkers()
 	for player in _moppers.keys():
 		if not is_instance_valid(player) or not player.input.is_interact_pressed() or player.global_position.distance_to(global_position) > REACH:
 			_stop(player)
@@ -99,6 +104,23 @@ func _process(delta: float) -> void:
 	_look.scale = Vector3(maxf(_left, 0.02), 1.0, maxf(_left, 0.02))
 	if _left <= 0.0:
 		_finish(last)
+
+
+# Any chef walking over the spill slips on it (half mopped, it's smaller).
+func _trip_walkers() -> void:
+	var reach := SLIP_RADIUS * maxf(_left, 0.0)
+	for node in get_tree().get_nodes_in_group(Player.GROUP):
+		var player := node as Player
+		if player == null or player in _moppers:
+			continue
+		var gap := Vector2(player.global_position.x - global_position.x, player.global_position.z - global_position.z)
+		var on_it := gap.length() <= reach
+		if _time <= 0.05 and on_it:
+			_under[player] = true
+		elif not on_it:
+			_under.erase(player)
+		elif not _under.has(player):
+			player.slip()
 
 
 # The mop's head goes to and fro over the mess, its handle leaning to the chef.

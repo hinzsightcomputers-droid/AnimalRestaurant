@@ -404,7 +404,7 @@ func _spawn(next: Dictionary, paced: bool) -> void:
 	customer.line_place = _queue.size() - 1
 	var path: Array[Vector3] = [door_point.global_position, _on_front_lane(_queue_spot(0)), _queue_spot(_queue.size() - 1)]
 	customer.walk_to(path, Customer.State.WAITING_TO_BE_SEATED)
-	if customer.is_critic:
+	if customer.is_critic and not Rating.critic_incognito():
 		GameEvents.announce(String(Rating.critic_settings().get("arrives", "")))
 	elif customer.is_townsfolk() or (customer.is_regular() and GameState.regulars[customer.regular_id]["introduced"]):
 		GameEvents.announce("%s the %s walked in." % [customer.display_name, customer.species.get("name", "?")])
@@ -483,7 +483,9 @@ func _setup_townsfolk(customer: Customer, person: Dictionary) -> void:
 # data/rating.json. Served like anyone else; see Rating.critic_left.
 func _setup_critic(customer: Customer) -> void:
 	var person := Rating.critic_person()
-	if not person.is_empty():
+	if Rating.critic_incognito():  # In disguise: just another customer, till they pay.
+		customer.setup(GameData.random_species(), GameData.random_dish(), null)
+	elif not person.is_empty():
 		_setup_townsfolk(customer, person)
 	else:
 		var settings := Rating.critic_settings()
@@ -1977,6 +1979,10 @@ func _settle_bill(player: Player, customer: Customer) -> void:
 	else:
 		GameEvents.announce("%s paid $%d." % [_who(customer).capitalize(), amount])
 	if customer.is_critic:
+		if Rating.critic_incognito():
+			GameEvents.announce(String(Rating.critic_settings().get("revealed", "That was the food critic!")).format({
+				"species": String(customer.species.get("name", "customer")).to_lower(), "dish": String(customer.dish.get("name", "food")) }))
+			FloatText.pop(customer.get_parent(), customer.global_position + Vector3.UP * 2.4, "Food critic!", Color(1.0, 0.85, 0.3), 48)
 		GameEvents.announce(Rating.critic_left(satisfaction))
 		var critic: Dictionary = TownsfolkTalk.talk_of(customer.townsfolk_id).get("critic", {}) if customer.is_townsfolk() else {}
 		if not GameState.star_earned and critic.has("not_yet"):

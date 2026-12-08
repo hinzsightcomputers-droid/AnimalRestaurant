@@ -4,8 +4,10 @@
 # switch on Spin to have them turn slowly) and changing as you pick. Done saves the look on the
 # account (Accounts.set_appearance), which redresses that player's chef.
 # Opened by the AccountPicker for a new chef, by the ChefWardrobe in the
-# restaurant, and from the debug panel. Pauses the game while it's up. Works
-# with mouse, keyboard or gamepad (focus moves between the buttons).
+# restaurant, and from the debug panel. Pauses the game while it's up, except
+# in co-op from the wardrobe (open_for_player): then it opens in that chef's own
+# view, just for them, and everyone else carries on. Works with mouse, keyboard
+# or gamepad (focus moves between the buttons).
 class_name ChefCustomizer
 extends CanvasLayer
 
@@ -24,6 +26,7 @@ const INK := Color("#502312")
 
 var account_id := ""
 var can_cancel := true
+var pause_game := true  # Off in co-op from the wardrobe: only that chef stops.
 var look: CharacterAppearance
 var spinning := false  # The Spin toggle under the preview: off to start with.
 var preset_id := ""  # The preset picked on the Start page (new chefs only).
@@ -52,6 +55,27 @@ static func open(parent: Node, for_account: String, cancel_allowed := true) -> C
 	return customizer
 
 
+# From the wardrobe: alone, the same as open (the game pauses). In co-op it opens
+# in `player`'s own view, worked by their controller (or keyboard and mouse)
+# only, and the game carries on for everyone else; that chef stands still till
+# they press Done or Cancel.
+static func open_for_player(view_manager: ViewManager, player: Player, for_account: String) -> ChefCustomizer:
+	if view_manager == null or InputSetup.active_players().size() <= 1:
+		return open(player.get_tree().root, for_account)
+	var screen := PlayerScreen.open(view_manager, player.player_index, player)
+	var customizer := ChefCustomizer.new()
+	customizer.account_id = for_account
+	customizer.pause_game = false
+	screen.viewport.add_child(customizer)
+	player.movement_locked = true
+	customizer.finished.connect(func(_saved: bool):
+		screen.queue_free()
+		if is_instance_valid(player):
+			player.movement_locked = false
+			player.ignore_interact_until_released())
+	return customizer
+
+
 func _ready() -> void:
 	layer = 30
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -59,8 +83,9 @@ func _ready() -> void:
 	if not Accounts.has_appearance(account_id) and not Wardrobe.presets().is_empty():
 		_pages.push_front(START_PAGE)  # A new chef: pick where to start from.
 		use_preset(Wardrobe.presets()[0])
-	_was_paused = get_tree().paused
-	get_tree().paused = true
+	if pause_game:
+		_was_paused = get_tree().paused
+		get_tree().paused = true
 	_build()
 	_aim(BODY_VIEW, 1.0)
 	get_viewport().size_changed.connect(_fit)
@@ -91,7 +116,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func close(save: bool) -> void:
 	if save:
 		Accounts.set_appearance(account_id, look)
-	get_tree().paused = _was_paused
+	if pause_game:
+		get_tree().paused = _was_paused
 	finished.emit(save)
 	queue_free()
 

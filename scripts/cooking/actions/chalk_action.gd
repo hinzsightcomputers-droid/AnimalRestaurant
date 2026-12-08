@@ -26,6 +26,9 @@ static var _data := {}
 @export var worst_offset := 0.03
 @export var slip_offset := 0.045
 @export var grab_reach := 0.035
+@export var pad_leeway := 1.5               # On a gamepad, slip_offset and grab_reach are this much bigger...
+# ...and the chalk jumps to the green ring at each new line and after a slip, so
+# it's just hold A and follow (steering a stick onto the ring first was fiddly; playtest 2).
 
 var _slots: Array[Dictionary] = []
 var _dish := 0                               # Which of the traced dishes.
@@ -235,7 +238,7 @@ func update(delta: float, input: CookInput) -> void:
 	_ring.visible = not _tracing
 	session.set_status("%s: line %d of %d" % [String(dishes[_dish].get("name", "")), _stroke + 1, _strokes.size()])
 	if not _tracing:
-		if input.just_pressed and spot.distance_to(_point(_t)) <= grab_reach:
+		if input.just_pressed and spot.distance_to(_point(_t)) <= grab_reach * _leeway():
 			_tracing = true
 			session.play_sound("tick", _point3(_t), -10.0, 1.6)
 		return
@@ -244,9 +247,10 @@ func update(delta: float, input: CookInput) -> void:
 		return
 	var along := _nearest_t(spot)
 	var off := spot.distance_to(_point(along))
-	if off > slip_offset:
+	if off > slip_offset * _leeway():
 		_tracing = false
 		session.pop_text("Slipped!", _point3(_t), -1)
+		_to_ring()
 		return
 	if along > _t and along - _t < 0.2:
 		_t = along
@@ -283,6 +287,7 @@ func _start_stroke(index: int) -> void:
 	for i in _path.size() - 1:
 		length += _path[i].distance_to(_path[i + 1])
 	_dots = clampi(roundi(length * dots_per_meter), 3, 16)
+	_to_ring()
 	var dot_mesh := SphereMesh.new()
 	dot_mesh.radius = 0.0028
 	dot_mesh.height = 0.0056
@@ -293,6 +298,20 @@ func _start_stroke(index: int) -> void:
 		dot.position = _point3(float(i) / maxf(_dots - 1, 1))
 		session.add_child(dot)
 		_dot_nodes.append(dot)
+
+
+func _on_pad() -> bool:
+	return session.player != null and InputSetup.pad_of(session.player.player_index) >= 0 and not session.input.scripted
+
+
+func _leeway() -> float:
+	return pad_leeway if _on_pad() else 1.0
+
+
+# A gamepad's chalk goes to where the line carries on from.
+func _to_ring() -> void:
+	if _on_pad() and not _path.is_empty():
+		session.input.cursor = Vector3(_point(_t).x, session.input.cursor.y, _point(_t).y)
 
 
 func _finish_stroke() -> void:

@@ -1,7 +1,8 @@
 # ChefWardrobe: the wardrobe at the back of the dining room, by the kitchen. Use
 # it to change your chef's look: it opens the full ChefCustomizer (body, face,
 # hair, clothes) for the account of whoever used it, so each co-op player
-# changes their own chef. Free, any time. Clothes you unlock show up in it
+# changes their own chef. Free, any time. In co-op it opens in that chef's own
+# view and the game carries on, so several can change at once (playtest 2). Clothes you unlock show up in it
 # (Wardrobe "unlock"), and bought ones will later too. Built in code from
 # simple shapes (placeholder art: a tall two-door wardrobe).
 class_name ChefWardrobe
@@ -11,7 +12,7 @@ const SIZE := Vector3(1.0, 2.0, 0.6)  # Width, height, depth (it faces +z).
 
 var interactable := Interactable.new()
 var _visual := Node3D.new()
-var _open: ChefCustomizer = null
+var _open := {}  # player_index -> their ChefCustomizer, while it's up.
 
 
 func _ready() -> void:
@@ -72,17 +73,24 @@ func _material(color: Color) -> StandardMaterial3D:
 	return material
 
 
-# "" (not offered) until they've picked a chef, or while it's open.
+# "" (not offered) until they've picked a chef, or while theirs is open.
 func _prompt_for(player_index: int) -> String:
-	if _open != null or not Accounts.has_account(player_index):
+	if _open.has(player_index) or not Accounts.has_account(player_index):
 		return ""
 	return interactable.prompt
 
 
 # Opens the customizer for player `player_index`'s chef.
 func open_for(player_index: int) -> ChefCustomizer:
-	if _open != null or not Accounts.has_account(player_index):
+	if _open.has(player_index) or not Accounts.has_account(player_index):
 		return null
-	_open = ChefCustomizer.open(get_tree().root, Accounts.id_of(player_index))
-	_open.finished.connect(func(_saved: bool): _open = null)
-	return _open
+	var player := Player.find(get_tree(), player_index)
+	var customizer: ChefCustomizer
+	if player == null:
+		customizer = ChefCustomizer.open(get_tree().root, Accounts.id_of(player_index))
+	else:
+		var views := get_tree().root.find_children("*", "ViewManager", true, false)
+		customizer = ChefCustomizer.open_for_player(views.front() if not views.is_empty() else null, player, Accounts.id_of(player_index))
+	_open[player_index] = customizer
+	customizer.finished.connect(func(_saved: bool): _open.erase(player_index))
+	return customizer

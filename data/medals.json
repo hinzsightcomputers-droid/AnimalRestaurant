@@ -1,0 +1,32 @@
+{
+	"_about": "Co-op medals and the leaderboard (see Medals), on the end-of-day summary's Leaderboard page when two or more chefs played that day. Each medal goes to whoever did the most of its stat that day (at least 1; a tie shares it), and every chef's medals are kept on their account for the Hall of Fame. Stats: served, cooked, perfect (dishes cooked Perfect), chopped, cleared (tables), cleaned (tables wiped), washed (dishes), mopped (floor messes), delivered (Moober Treats bags handed to a courier), menus (chalkboard menus written), handed (things handed to another chef), slipped (on spills). The leaderboard ranks the day's chefs by points: each stat counts this many points each time. PLACEHOLDER: every medal name except the dishwasher's is a stand-in for the user to name; 'line' says what it was for, with the count: {s}, {es} and {ies} are s, es and ies (y for deliveries) unless the count is 1.",
+	"title": "Leaderboard",
+	"hall_of_fame": "Hall of Fame",
+	"points": {
+		"served": 3,
+		"cooked": 3,
+		"perfect": 2,
+		"chopped": 1,
+		"cleared": 1,
+		"cleaned": 1,
+		"washed": 1,
+		"mopped": 2,
+		"delivered": 2,
+		"menus": 2,
+		"handed": 1
+	},
+	"medals": [
+		{ "id": "server", "stat": "served", "name": "Top Server", "line": "{count} customer{s} served" },
+		{ "id": "cook", "stat": "cooked", "name": "Head Cook", "line": "{count} dish{es} cooked" },
+		{ "id": "perfect", "stat": "perfect", "name": "Perfectionist", "line": "{count} perfect dish{es}" },
+		{ "id": "chopper", "stat": "chopped", "name": "Chop Champ", "line": "{count} thing{s} chopped" },
+		{ "id": "busser", "stat": "cleared", "name": "Table Clearer", "line": "{count} table{s} cleared" },
+		{ "id": "wiper", "stat": "cleaned", "name": "Table Wiper", "line": "{count} table{s} wiped" },
+		{ "id": "dishwasher", "stat": "washed", "name": "Hall of Fame Dishwasher", "line": "{count} dish{es} washed" },
+		{ "id": "mopper", "stat": "mopped", "name": "Mop Master", "line": "{count} floor mess{es} cleaned" },
+		{ "id": "courier", "stat": "delivered", "name": "Delivery Star", "line": "{count} deliver{ies} sent off" },
+		{ "id": "chalk", "stat": "menus", "name": "Chalk Artist", "line": "{count} menu{s} written" },
+		{ "id": "team", "stat": "handed", "name": "Team Player", "line": "{count} thing{s} handed to a friend" },
+		{ "id": "slippy", "stat": "slipped", "name": "Butterfingers", "line": "slipped {count} time{s}" }
+	]
+}

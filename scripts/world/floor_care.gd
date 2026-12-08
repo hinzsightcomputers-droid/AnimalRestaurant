@@ -89,6 +89,8 @@ func add_mess(kind: String, near: Vector3) -> bool:
 			continue
 		var room := INF
 		for other in get_tree().get_nodes_in_group(Interactable.GROUP):
+			if other.get_parent() is Player:
+				continue  # (Every chef has one, for handing things over: they move.)
 			room = minf(room, Vector2(other.global_position.x - at.x, other.global_position.z - at.z).length())
 		if room > best_room:
 			best_room = room

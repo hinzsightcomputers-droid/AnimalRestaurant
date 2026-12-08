@@ -277,6 +277,8 @@ func _on_minigame_finished(quality: float) -> void:
 			cooked.bonus_pieces = int(session.context.get("bonus_pieces", 0))
 		_cook.set_held_item(cooked)
 		GameState.record_chef_action(_cook.player_index, "cooked")
+		if quality >= 0.9:  # (CookingMinigame.quality_label's "Perfect".)
+			GameState.record_chef_action(_cook.player_index, "perfect")
 		FloorCare.cooked(self, quality)
 	if session != null:
 		session.queue_free()

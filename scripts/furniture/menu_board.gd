@@ -57,7 +57,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _nudge != null and _nudge.visible:  # "Write the menu!" bobs till someone does.
+	if _nudge != null:  # "Write the menu!" bobs till someone does, out of the way of anyone's prompt for it.
+		_nudge.visible = is_waiting() and session == null and not _anyone_at_board()
+	if _nudge != null and _nudge.visible:
 		_nudge_time += delta
 		_nudge.position.y = FACE_MIDDLE + FACE.y * 0.5 + 0.18 + sin(_nudge_time * 3.0) * 0.03
 
@@ -143,6 +145,7 @@ func _on_session_finished(quality: float) -> void:
 		_writer.interactor.unlock()
 		_writer.release_camera_focus()
 		_writer.hide_from_own_view(false)
+		GameState.record_chef_action(_writer.player_index, "menus")
 		GameEvents.announce("%s wrote up the %s menu%s" % [Accounts.name_of(_writer.player_index), meal_name, "." if quality >= 0.7 else " (a bit wobbly)."])
 	_writer = null
 	_written()
@@ -172,6 +175,15 @@ func show_menu() -> void:
 	if shown:
 		ChalkAction.draw_menu(_display, String(GameState.phase_info(DayCycle.meal).get("name", "Menu")), GameData.meal_menu(), 0.0)
 	_nudge.visible = is_waiting()
+
+
+# A chef's prompt is up over the board ("[E] Write the breakfast menu"): the
+# nudge would sit on top of it.
+func _anyone_at_board() -> bool:
+	for node in get_tree().get_nodes_in_group(Player.GROUP):
+		if (node as Player).interactor.focused == interactable:
+			return true
+	return false
 
 
 func _build_stand() -> void:

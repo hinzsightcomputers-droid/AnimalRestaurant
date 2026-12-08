@@ -6,11 +6,12 @@
 # day once 5 AM has been. The Friends button flips to a page of which chefs
 # each regular knows, the Shop button to the upgrades you can buy, Rating to
 # how close the next star is (see Rating), and
-# Collections opens the Fish and Forage Logs (CollectionsScreen) on top.
+# Collections opens the Fish and Forage Logs (CollectionsScreen) on top. With
+# two or more chefs, Leaderboard shows the day's points and medals (Medals).
 # Runs while the game is paused.
 extends CanvasLayer
 
-enum Page { SUMMARY, FRIENDS, SHOP, RATING }
+enum Page { SUMMARY, FRIENDS, SHOP, RATING, LEADERBOARD }
 
 const INPUT_DELAY := 1.0  # Ignore input briefly so a held E doesn't skip the screen.
 # The panel keeps this far inside the window: on a small window (or a long day)
@@ -27,6 +28,8 @@ const ACTION_WORDS := [
 	["cleaned", "tables wiped"],
 	["washed", "dishes washed"],
 	["mopped", "floors cleaned"],
+	["delivered", "delivered"],
+	["handed", "handed to a friend"],
 ]
 
 @export var day_manager: DayManager
@@ -46,6 +49,7 @@ var _page := Page.SUMMARY
 var _from_host_stand := false  # Reopened after hours, rather than the day just ending.
 var _collections_button: Button
 var _rating_button: Button
+var _leaderboard_button: Button
 
 
 func _ready() -> void:
@@ -67,6 +71,10 @@ func _ready() -> void:
 	_rating_button.name = "RatingButton"
 	friends_button.add_sibling(_rating_button)
 	_rating_button.pressed.connect(_toggle_page.bind(Page.RATING))
+	_leaderboard_button = friends_button.duplicate(0) as Button
+	_leaderboard_button.name = "LeaderboardButton"
+	friends_button.add_sibling(_leaderboard_button)
+	_leaderboard_button.pressed.connect(_toggle_page.bind(Page.LEADERBOARD))
 
 
 func _process(delta: float) -> void:
@@ -85,7 +93,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):  # Back (Escape, B): out of a page, or closed if it's only being looked at again.
 		if _page != Page.SUMMARY:
 			get_viewport().set_input_as_handled()
-			var opener: Button = {Page.FRIENDS: friends_button, Page.SHOP: shop_button, Page.RATING: _rating_button}[_page]
+			var opener: Button = {Page.FRIENDS: friends_button, Page.SHOP: shop_button, Page.RATING: _rating_button, Page.LEADERBOARD: _leaderboard_button}[_page]
 			_toggle_page(_page)
 			opener.grab_focus()
 		elif _from_host_stand and not next_button.disabled and not DayCycle.is_new_day_waiting():
@@ -96,9 +104,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed(step[0]):
 			get_viewport().set_input_as_handled()
 			var pages := [Page.SUMMARY, Page.FRIENDS, Page.SHOP, Page.RATING]
+			if _has_leaderboard():
+				pages.insert(1, Page.LEADERBOARD)
 			_page = pages[wrapi(pages.find(_page) + step[1], 0, pages.size())]
 			_refresh_page()
-			var button: Button = {Page.SUMMARY: next_button, Page.FRIENDS: friends_button, Page.SHOP: shop_button, Page.RATING: _rating_button}[_page]
+			var button: Button = {Page.SUMMARY: next_button, Page.FRIENDS: friends_button, Page.SHOP: shop_button, Page.RATING: _rating_button, Page.LEADERBOARD: _leaderboard_button}[_page]
 			if _page != Page.SHOP and not button.disabled:  # (The shop puts focus on what's to buy.)
 				button.grab_focus()
 			return
@@ -189,6 +199,8 @@ func _refresh_page() -> void:
 	friends_button.text = "Back to summary" if _page == Page.FRIENDS else "Friends"
 	shop_button.text = "Back to summary" if _page == Page.SHOP else _shop_button_text()
 	_rating_button.text = "Back to summary" if _page == Page.RATING else "Rating"
+	_leaderboard_button.visible = _has_leaderboard()
+	_leaderboard_button.text = "Back to summary" if _page == Page.LEADERBOARD else String(Medals.data().get("title", "Leaderboard"))
 	match _page:
 		Page.FRIENDS:
 			title_label.text = "Friends"
@@ -196,6 +208,9 @@ func _refresh_page() -> void:
 		Page.RATING:
 			title_label.text = "Rating"
 			body_label.text = Rating.page_text()
+		Page.LEADERBOARD:
+			title_label.text = String(Medals.data().get("title", "Leaderboard"))
+			body_label.text = Medals.page_text(_summary)
 		Page.SHOP:
 			title_label.text = "Shop"
 			body_label.text = "You have $%d. Treat the restaurant to something nice!" % GameState.money
@@ -417,6 +432,11 @@ func _buy_drink(drink_id: String) -> void:
 		_refresh_page()
 
 
+# Two or more chefs today: the Leaderboard page is there.
+func _has_leaderboard() -> bool:
+	return not _summary.get("leaderboard", []).is_empty()
+
+
 # One line per chef playing (and anyone who did something today), e.g.
 # "Alex: 2 chopped, 3 cooked, 4 served  (1h 05m played)", plus who served most.
 func _chef_lines(summary: Dictionary) -> PackedStringArray:
@@ -442,6 +462,10 @@ func _chef_lines(summary: Dictionary) -> PackedStringArray:
 	var top: String = summary.get("top_server", "")
 	if not top.is_empty() and ids.size() > 1:
 		lines.append("Star server: %s!" % Accounts.get_account(top).get("name", "?"))
+	var ranked: Array = summary.get("leaderboard", [])
+	if not ranked.is_empty():
+		lines.append("Top chef today: %s, with %d medal%s (see %s)" % [Accounts.get_account(ranked[0]["account"]).get("name", "?"),
+			Medals.won_today(summary, ranked[0]["account"]), "" if Medals.won_today(summary, ranked[0]["account"]) == 1 else "s", Medals.data().get("title", "Leaderboard")])
 	return lines
 
 

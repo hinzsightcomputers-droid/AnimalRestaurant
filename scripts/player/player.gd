@@ -5,6 +5,8 @@ extends CharacterBody3D
 
 const GROUP := "players"
 const OWN_VIEW_LAYER := 11  # Render layers 11-14: each player's own, see hide_from_own_view().
+const HAND_OFF_REACH := 1.1    # Chefs this close (and facing) can hand each other what they're holding.
+const HAND_OFF_FACING := 0.45  # How squarely the giver has to face us (dot of their facing and the way to us).
 
 signal held_item_changed(item: RefCounted)
 signal tickets_changed
@@ -32,6 +34,9 @@ var scripted_move := Vector2.ZERO # A reel steering the chef instead of a player
 var well_fed := false             # Had the staff meal in the last break: a bit quicker (see MealBreak).
 var _dash_left := 0.0
 var _dash_wait_left := 0.0
+var _slip_left := 0.0             # Skidding on a spill (slip): no steering till it's over.
+var _slip_safe_left := 0.0        # Just slipped: not again till this runs out.
+var _slip_velocity := Vector3.ZERO
 var on_phone := false              # Looking at an app order (MooberOrders): interact is for that.
 var decorating := false           # In Decorate mode: interact belongs to that, not the room.
 var hidden_from_own_view := false  # In a close-up: their own camera leaves them out.
@@ -41,6 +46,7 @@ var tray: Array[RefCounted] = []  # More drinks or plates on a tray behind held_
 var tickets: Array[Order] = []    # Order tickets in their pocket, for the TicketWheel (hands stay free).
 var _interact_blocked := false    # See ignore_interact_until_released().
 var decor_carry := DecorCarry.new()  # Hold interact by placed decor to move it.
+var hand_off := Interactable.new()   # Another chef facing us with something in hand gives it to us here.
 
 @onready var input: PlayerInput = $PlayerInput
 @onready var visual: Node3D = $Visual
@@ -61,6 +67,13 @@ func _ready() -> void:
 	set_collision_mask_value(Customer.BODY_LAYER, true)  # Bump into customers, not through them.
 	decor_carry.chef = self
 	add_child(decor_carry)
+	hand_off.name = "HandOff"
+	hand_off.radius = HAND_OFF_REACH
+	hand_off.prompt_height = 2.3
+	hand_off.priority = 1  # Over the counter they're both standing at: they have to be facing us anyway.
+	hand_off.prompt_for_player = _hand_off_prompt
+	hand_off.interacted.connect(_handed_by)
+	add_child(hand_off)
 
 
 # `settings` = how close / what angle / how fast (null = the camera's default zoom).
@@ -201,7 +214,7 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	# "Up" on the stick is up the screen, whichever side the camera sees the room
 	# from (CameraRig.VIEW_YAW). A reel's scripted move is already in the world.
-	var input_vector := Vector2.ZERO if movement_locked else input.get_move_vector()
+	var input_vector := Vector2.ZERO if movement_locked or _slip_left > 0.0 else input.get_move_vector()
 	var direction := CameraRig.screen_to_world(Vector3(input_vector.x, 0.0, input_vector.y))
 	if scripted_move != Vector2.ZERO:
 		input_vector = scripted_move
@@ -217,6 +230,7 @@ func _physics_process(delta: float) -> void:
 			_dash(direction)
 	_dash_left -= delta
 	_dash_wait_left -= delta
+	_slip_safe_left -= delta
 	if movement_locked:
 		_dash_left = 0.0
 
@@ -226,6 +240,11 @@ func _physics_process(delta: float) -> void:
 	if _dash_left > 0.0 and direction.length() > 0.1:
 		velocity.x = direction.normalized().x * dash_speed
 		velocity.z = direction.normalized().z * dash_speed
+	if _slip_left > 0.0:
+		_slip_left -= delta
+		var slide := clampf(_slip_left / float(FloorCare.settings().get("slip_seconds", 0.75)), 0.0, 1.0)
+		velocity.x = _slip_velocity.x * slide
+		velocity.z = _slip_velocity.z * slide
 
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -235,7 +254,7 @@ func _physics_process(delta: float) -> void:
 		_bump_friends(direction.normalized())
 
 	# Turn the visible body (not the collision shape) to face where we are walking.
-	if direction.length() > 0.1:
+	if direction.length() > 0.1 and _slip_left <= 0.0:
 		var target_yaw := atan2(direction.x, direction.z)
 		visual.rotation.y = lerp_angle(visual.rotation.y, target_yaw, turn_speed * delta)
 
@@ -278,6 +297,78 @@ func _dash(direction: Vector3) -> void:
 	get_parent().add_child(puff)
 	puff.global_position = global_position + Vector3.UP * 0.1
 	puff.emitting = true
+
+
+# Handing things over (playtest 2): a chef holding something who walks up to
+# another and faces them sees "Hand Pancakes to Sam"; interact puts it in our
+# hands, or on our tray with the same kind of thing. One at a time: the next on
+# the giver's tray comes up to their hands for the next press.
+func _hand_off_prompt(giver_index: int) -> String:
+	var giver := Player.find(get_tree(), giver_index)
+	if giver == null or giver == self or giver.held_item == null or not _can_be_handed(giver):
+		return ""
+	return "Hand %s to %s" % [item_name(giver.held_item), Accounts.name_of(player_index)]
+
+
+func _can_be_handed(giver: Player) -> bool:
+	if giver.movement_locked or giver.decorating or movement_locked or decorating or on_phone or not can_take(giver.held_item):
+		return false
+	var to_us := Vector3(global_position.x - giver.global_position.x, 0.0, global_position.z - giver.global_position.z)
+	var facing := Vector3(sin(giver.visual.rotation.y), 0.0, cos(giver.visual.rotation.y))
+	return to_us.length() < 0.05 or facing.dot(to_us.normalized()) >= HAND_OFF_FACING
+
+
+func _handed_by(giver_index: int) -> void:
+	var giver := Player.find(get_tree(), giver_index)
+	if giver == null or giver == self or giver.held_item == null or not _can_be_handed(giver):
+		return
+	var item := giver.held_item
+	giver.set_held_item(null)
+	take(item)
+	GameState.record_chef_action(giver_index, "handed")
+	_sound("plop", -10.0, 1.4)
+	var bob := create_tween()  # A little hop as it lands in our hands.
+	bob.tween_property(visual, "scale", Vector3(0.94, 1.08, 0.94), 0.08)
+	bob.tween_property(visual, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# What to call something carried, e.g. "Pancakes" or "a dish bin".
+static func item_name(item: RefCounted) -> String:
+	if item is CookedDish:
+		return (item as CookedDish).dish_name()
+	if item != null and item.has_method("display_name"):
+		return String(item.display_name())
+	return "it"
+
+
+# Walking over a spill (FloorMess): whoops! They skid on the way they were going,
+# spinning round with their arms out, and can't steer till they've stopped.
+# Nothing in their hands is dropped. Someone standing still, busy, or who has
+# just slipped doesn't; false if they didn't.
+func slip() -> bool:
+	var settings := FloorCare.settings()
+	var going := Vector3(velocity.x, 0.0, velocity.z)
+	if not settings.get("slips", true) or movement_locked or decorating or _slip_left > 0.0 or _slip_safe_left > 0.0 or going.length() < move_speed * 0.4:
+		return false
+	_slip_left = float(settings.get("slip_seconds", 0.75))
+	_slip_safe_left = _slip_left + float(settings.get("slip_safe_seconds", 2.0))
+	_slip_velocity = going.normalized() * maxf(going.length(), float(settings.get("slip_speed", 5.0)))
+	_dash_left = 0.0
+	_sound("whoosh", -10.0, 0.8)
+	ChefReactions.react(get_tree(), "slipped", player_index)
+	GameState.record_chef_action(player_index, "slipped")
+	FloatText.pop(get_parent(), global_position + Vector3.UP * 2.0, String(settings.get("slip_text", "Whoops!")), Color(0.55, 0.8, 1.0), 40)
+	var spin := create_tween()  # Round once, leaning back, and a wobble as they find their feet.
+	spin.tween_property(visual, "rotation:y", visual.rotation.y + TAU, _slip_left).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var lean := create_tween()
+	lean.tween_property(visual, "rotation:x", -0.35, _slip_left * 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	lean.tween_property(visual, "rotation:x", 0.12, _slip_left * 0.4).set_trans(Tween.TRANS_SINE)
+	lean.tween_property(visual, "rotation:x", 0.0, _slip_left * 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return true
+
+
+func is_slipping() -> bool:
+	return _slip_left > 0.0
 
 
 # Walking into another chef nudges them along; dashing into them bumps them

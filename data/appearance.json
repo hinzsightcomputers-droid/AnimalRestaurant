@@ -109,6 +109,7 @@
 		"warm_reply_liked": { "expression": "happy", "seconds": 1.5 },
 		"star_earned": { "expression": "happy", "seconds": 2.0 },
 		"dish_burning": { "expression": "surprised", "seconds": 1.2 },
+		"slipped": { "expression": "surprised", "seconds": 1.2 },
 		"fire": { "expression": "surprised", "seconds": 1.5 },
 		"outburst": { "expression": "surprised", "seconds": 1.5 },
 		"gasp": { "expression": "surprised", "seconds": 1.2 },

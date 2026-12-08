@@ -6,6 +6,10 @@ const STACK_GAP := 0.28  # Meters between stacked prompts (a line of text is abo
 const CLEAR_OF_LABEL := 0.32  # Over the player's own held-item label...
 const NEAR := 1.2  # ...when the prompt's this close to them (meters across the floor).
 const LIFT_SPEED := 3.0  # Meters a second, so it doesn't jump.
+# The same size on screen however near the camera it is (it was huge right in
+# front of a camera, e.g. by the chalkboard, and ran off a small split view):
+# as big as it used to be from a following camera, about this far off.
+const SCREEN_SIZE := 0.005 / 4.4
 
 @export var interactor: Interactor
 
@@ -19,6 +23,8 @@ var _lift := 0.0
 
 func _ready() -> void:
 	top_level = true  # Don't move or rotate with the player.
+	fixed_size = true
+	pixel_size = SCREEN_SIZE
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	visible = false
 	UiStyle.chalk_3d(self)
