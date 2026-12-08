@@ -253,6 +253,19 @@ func _sponge_on_bowls() -> void:
 			continue
 		if wash._profile.size() > 0 and lowest == INF:
 			print("CHECK bowl shape (top at each ring out): ", Array(wash._profile).map(func(v): return snappedf(v, 0.001)))
+		var friend: Player = Player.find(get_tree(), 1)
+		if friend != null and lowest == INF:  # A friend steps in front of the close-up camera: left out of that view.
+			var vm: ViewManager = _find(main, func(n): return n is ViewManager)[0]
+			var rig := vm.rig_for(0)
+			await get_tree().create_timer(1.0).timeout
+			var spot := rig.camera.global_position.lerp(rig.focus_point, 0.45)
+			friend.global_position = Vector3(spot.x, washer.global_position.y, spot.z)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			_check(not rig.camera.get_cull_mask_value(friend.own_view_layer()), "a chef in front of the close-up camera is left out of it")
+			var friends_rig := vm.rig_for(1)
+			_check(friends_rig == null or friends_rig.camera.get_cull_mask_value(friend.own_view_layer()), "but still seen in their own view")
+			await _shot("p2_in_the_way.png")
 		var under := wash._dish_top_under(wash._sponge.position)
 		lowest = minf(lowest, wash._sponge.position.y - wash._dish.position.y - under)
 		if i % 40 == 0 and shots < 4:

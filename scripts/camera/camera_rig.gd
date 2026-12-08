@@ -216,6 +216,28 @@ func _follow_goal() -> Array:
 	return [center, follow_offset * pull_back * view_zoom]
 
 
+# In a minigame close-up, another chef standing between this camera and what
+# it's looking at (in view and nearer than it) is left out of this view only
+# (playtest 2: a friend's head filled half the sink).
+func _leave_out_chefs_in_the_way() -> void:
+	var in_minigame := mode == Mode.FOCUS and focus_requested and not player.in_conversation()
+	var target_distance := camera.global_position.distance_to(focus_point)
+	for node in get_tree().get_nodes_in_group(Player.GROUP):
+		var other := node as Player
+		if other == null or other == player:
+			continue
+		var in_the_way := false
+		if in_minigame:
+			for height in [0.2, 0.8, 1.4]:
+				var point: Vector3 = other.global_position + Vector3.UP * height
+				if camera.is_position_in_frustum(point) and camera.global_position.distance_to(point) < target_distance:
+					in_the_way = true
+					break
+		if in_the_way:
+			other.use_own_layer()
+		camera.set_cull_mask_value(other.own_view_layer(), not in_the_way)
+
+
 func _place_camera() -> void:
 	camera.global_position = global_position + _offset
 	camera.look_at(global_position, Vector3.UP)
@@ -230,3 +252,4 @@ func _place_camera() -> void:
 		camera.set_cull_mask_value(player.own_view_layer(), not (player.hidden_from_own_view and mode == Mode.FOCUS))
 		# In a minigame (any zoom-in that isn't a chat): no table badges over customers.
 		camera.set_cull_mask_value(CustomerDisplay.TEXT_LAYER, not (mode == Mode.FOCUS and focus_requested and not player.in_conversation()))
+		_leave_out_chefs_in_the_way()

@@ -40,6 +40,7 @@ var _slip_velocity := Vector3.ZERO
 var on_phone := false              # Looking at an app order (MooberOrders): interact is for that.
 var decorating := false           # In Decorate mode: interact belongs to that, not the room.
 var hidden_from_own_view := false  # In a close-up: their own camera leaves them out.
+var _own_layer_at := -1000        # When use_own_layer last went over their meshes (msec).
 var has_acted := false            # Becomes true the first time this player moves or interacts.
 var held_item: RefCounted = null  # What the player is carrying, e.g. a CookedDish.
 var tray: Array[RefCounted] = []  # More drinks or plates on a tray behind held_item (see tray_room).
@@ -97,6 +98,20 @@ func hide_from_own_view(hidden: bool) -> void:
 			mesh.set_layer_mask_value(1, false)
 			mesh.set_layer_mask_value(own_view_layer(), true)
 	hidden_from_own_view = hidden
+
+
+# Their meshes onto their own layer only (as hide_from_own_view), so another
+# chef's close-up camera can leave them out when they stand in its way. Done
+# again now and then: what they wear or carry can change.
+func use_own_layer() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _own_layer_at < 300:
+		return
+	_own_layer_at = now
+	for node in visual.find_children("*", "VisualInstance3D", true, false):
+		var mesh := node as VisualInstance3D
+		mesh.set_layer_mask_value(1, false)
+		mesh.set_layer_mask_value(own_view_layer(), true)
 
 
 func own_view_layer() -> int:
