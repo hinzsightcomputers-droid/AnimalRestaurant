@@ -96,9 +96,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			var opener: Button = {Page.FRIENDS: friends_button, Page.SHOP: shop_button, Page.RATING: _rating_button, Page.LEADERBOARD: _leaderboard_button}[_page]
 			_toggle_page(_page)
 			opener.grab_focus()
-		elif _from_host_stand and not next_button.disabled and not DayCycle.is_new_day_waiting():
-			get_viewport().set_input_as_handled()
-			_on_next_pressed()
+		else:
+			get_viewport().set_input_as_handled()  # (Never on through to Settings, even in the first second.)
+			if _from_host_stand and not next_button.disabled and not DayCycle.is_new_day_waiting():
+				_on_next_pressed()
 		return
 	for step in [[InputSetup.TAB_PREV, -1], [InputSetup.TAB_NEXT, 1]]:  # LB / RB: the page before or after (summary, friends, shop, rating).
 		if event.is_action_pressed(step[0]):

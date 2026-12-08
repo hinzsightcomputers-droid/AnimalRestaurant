@@ -396,6 +396,8 @@ func play_step(p := 0) -> void:
 		await tick(1.0)
 		await press(p)
 		return
+	if p != 0 and k == "evening_shop":
+		return  # The shop and summary are the first chef's (they shop in do_summary); others would reopen it.
 	if step.has("button") and not me.movement_locked:  # E.g. the phone button for an app order.
 		await press(p, step["button"])
 		await tick(0.5)
@@ -511,6 +513,7 @@ func do_summary() -> void:
 	note("SUMMARY " + String(screen.title_label.text) + " / " + String(screen.body_label.text).replace("\n", " / "))
 	await shot("summary")
 	note("RATING " + Rating.page_text().replace("\n", " / "))
+	GameEvents.done("shop")  # As if the Shop page were opened (it teaches the evening walk-through, for everyone).
 	note("SHOP money $%d" % GameState.money)
 	var bought := PackedStringArray()
 	if GameData.in_stock("ticket_rail") and GameState.buy_upgrade("ticket_rail"):
