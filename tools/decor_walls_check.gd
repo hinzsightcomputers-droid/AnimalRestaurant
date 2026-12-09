@@ -174,9 +174,52 @@ func _ready() -> void:
 		carry._drop()
 		var dropped: Dictionary = GameState.decor_placed[-1] if not GameState.decor_placed.is_empty() else {}
 		_check("carry: let go on the left wall (%s)" % dropped, dropped.get("wall", "") == "dining_left" and absf(float(dropped.get("z", 0.0)) - 2.6) < 0.6)
+	await _solid_floor_decor(room)
 	GameState.decor_placed = []  # (Not saved.)
 	print("WALLS ", "ALL OK" if ok else "FAILED")
 	get_tree().quit(0 if ok else 1)
+
+
+# Floor decor is solid to a chef walking into it; a rug isn't.
+func _solid_floor_decor(room: DecorRoom) -> void:
+	var chef: Player = Player.find(get_tree(), 0)
+	for case in [["potted_fern", true], ["cafe_gingham_rug", false]]:
+		var item := Decor.get_item(case[0])
+		if item.is_empty():
+			print("WALLS   (no %s here)" % case[0])
+			continue
+		GameState.decor_placed = []
+		room.refresh()
+		room.collect_stations()
+		chef.global_position = Vector3(3.0, 0.0, -8.0)  # Out of the way (decor can't go down on a chef).
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var at := Vector2.INF
+		for z in range(-6, 7):  # A free place in the dining room with room to walk up to it from the right.
+			for x in range(-8, 8):
+				var point := Decor.snap(item, Vector2(x * 0.5, z * 0.5), 0)
+				if at == Vector2.INF and room.can_go(item, point, 0) and not Decor.kept_clear(point + Vector2(1.6, 0.0)) and point.x + 2.0 < 6.5:
+					at = point
+		if at == Vector2.INF:
+			_check("found a free place for %s" % case[0], false)
+			continue
+		GameState.decor_placed.append({ "id": case[0], "x": at.x, "z": at.y, "turn": 0, "spot": -1 })
+		room.refresh()
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		chef.global_position = Vector3(at.x + 1.6, 0.0, at.y)
+		for i in 50:
+			chef.velocity = Vector3(-3.0, 0.0, 0.0)
+			chef.move_and_slide()
+			await get_tree().physics_frame
+		var half := float(item["size"][0]) / 2.0
+		var stopped := chef.global_position.x > at.x + half - 0.05
+		if case[1]:
+			_check("a chef walking into the %s stops at it (x %.2f, its edge %.2f)" % [case[0], chef.global_position.x, at.x + half], stopped)
+		else:
+			_check("a chef walks over the %s (x %.2f, its edge %.2f)" % [case[0], chef.global_position.x, at.x + half], not stopped)
+	GameState.decor_placed = []
+	room.refresh()
 
 
 func _count(walls: DecorWalls, wall: Dictionary, id: String, y: float) -> int:
