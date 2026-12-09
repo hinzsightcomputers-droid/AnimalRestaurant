@@ -6,6 +6,7 @@ extends Node3D
 const GROUP := "decor_room"
 
 var _stations: Array[Node3D] = []
+var walls := DecorWalls.new(self)  # Where wall decor can hang.
 
 
 func _ready() -> void:
@@ -15,6 +16,7 @@ func _ready() -> void:
 
 # Finds the stations for can_go(): call before moving anything.
 func collect_stations() -> void:
+	walls.invalidate()
 	_stations.clear()
 	_add_stations(get_tree().current_scene)
 
@@ -57,9 +59,14 @@ func refresh() -> void:
 		var node := Decor.build(item)
 		add_child(node)
 		var spot := int(placed.get("spot", -1))
-		if spot >= 0:
+		if DecorWalls.is_on_wall(placed):
+			node.position = DecorWalls.placed_position(placed)
+			node.rotation_degrees.y = DecorWalls.placed_turn(placed)
+			node.set_meta("wall_decor", true)
+		elif spot >= 0:
 			node.position = Decor.spot_position(spot)
 			node.rotation_degrees.y = Decor.spot_turn(spot)
+			node.set_meta("wall_decor", true)
 		else:
 			node.position = Vector3(float(placed["x"]), 0.0, float(placed["z"]))
 			node.rotation_degrees.y = int(placed.get("turn", 0))

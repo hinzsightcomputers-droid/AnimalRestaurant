@@ -3,7 +3,9 @@
 # lifts it; it then sits on the squares in front of the chef as they walk, slowly
 # so it's easy to aim, green where it can go and red where it can't. Letting go drops it there, or back where it was.
 # While carrying, a flick of the right stick or a sideways swipe of the mouse
-# turns it a quarter turn. Wall decor goes to the free wall spot nearest the chef.
+# turns it a quarter turn. Wall decor hangs on the wall nearest the chef, as
+# near them as there's room (DecorWalls), and the flick or swipe moves it up
+# (right) or down (left) the wall instead.
 # The store button puts what's carried, or the decor beside the chef, in storage.
 class_name DecorCarry
 extends Node
@@ -27,7 +29,9 @@ var _can_lift := false        # This press started empty-handed.
 var _by_mouse := false        # This press is left click, not interact.
 var _held_for := 0.0
 var _point := Vector2.ZERO    # Where it would go.
-var _spot := -1               # The wall spot it would go to.
+var _wall: Dictionary = {}    # Wall decor: the wall it would hang on...
+var _height := DecorWalls.START_HEIGHT  # ...and at which of DecorWalls.HEIGHTS.
+var _hang := Vector3.ZERO     # ...and where exactly.
 var _fits := false
 var _mouse_x := 0.0
 var _stick_out := false
@@ -100,9 +104,17 @@ func stick_turn(stick: Vector2) -> void:
 		_turn_toward(stick.x)
 
 
-# Clockwise for a push to the right, as seen from above.
+# Clockwise for a push to the right, as seen from above. Wall decor: up the
+# wall for a push to the right, down for the left.
 func _turn_toward(side: float) -> void:
+	if _is_wall_decor():
+		_height = clampi(_height + (1 if side >= 0.0 else -1), 0, DecorWalls.HEIGHTS.size() - 1)
+		return
 	turn = posmod(turn + (-90 if side >= 0.0 else 90), 360)
+
+
+func _is_wall_decor() -> bool:
+	return not carried.is_empty() and Decor.get_item(String(carried["id"])).get("kind", "floor") == "wall"
 
 
 func _watch(delta: float) -> void:
@@ -136,8 +148,8 @@ func nearest() -> int:
 			continue
 		var gap := INF
 		var spot := int(placed.get("spot", -1))
-		if spot >= 0:
-			var wall := Decor.spot_position(spot)
+		if DecorWalls.is_on_wall(placed) or spot >= 0:
+			var wall := DecorWalls.placed_position(placed) if DecorWalls.is_on_wall(placed) else Decor.spot_position(spot)
 			gap = at.distance_to(Vector2(wall.x, wall.z))
 			if gap > WALL_REACH:
 				continue
@@ -159,6 +171,8 @@ func _lift(index: int) -> void:
 		return
 	carried = GameState.decor_placed[index].duplicate()
 	turn = int(carried.get("turn", 0))
+	if DecorWalls.is_on_wall(carried):
+		_height = DecorateMode._nearest_height(float(carried.get("y", 1.7)))
 	GameState.decor_take_back(index)
 	_room.refresh()
 	_room.collect_stations()
@@ -183,13 +197,17 @@ func _follow() -> void:
 	var item := Decor.get_item(String(carried["id"]))
 	var size := Decor.footprint(item, turn)
 	if item.get("kind", "floor") == "wall":
-		_spot = _nearest_free_spot()
-		_fits = _spot >= 0
-		if _fits:
-			var wall := Decor.spot_position(_spot)
-			_point = Vector2(wall.x, wall.z)
-			_ghost.position = wall
-			_ghost.rotation_degrees.y = Decor.spot_turn(_spot)
+		_wall = DecorWalls.nearest(_chef_at())
+		var y: float = DecorWalls.HEIGHTS[_height]
+		var aimed := DecorWalls.along_of(_wall, _chef_at()) if not _wall.is_empty() else 0.0
+		var along := _room.walls.find_fit(String(carried["id"]), _wall, aimed, y) if not _wall.is_empty() else NAN
+		_fits = not is_nan(along)
+		if not _wall.is_empty():
+			_hang = DecorWalls.point(_wall, along if _fits else aimed, y)
+			_point = Vector2(_hang.x, _hang.z)
+			_ghost.position = _hang
+			_ghost.rotation_degrees.y = int(_wall.get("turn", 0))
+			size = Decor.footprint(item, int(_wall.get("turn", 0)))
 	else:
 		var yaw := chef.visual.rotation.y
 		var ahead := Vector2(sin(yaw), cos(yaw)) * (CARRY_GAP + maxf(size.x, size.y) * 0.5)
@@ -200,18 +218,6 @@ func _follow() -> void:
 	_marker.position = Vector3(_point.x, 0.05, _point.y)
 	(_marker.mesh as PlaneMesh).size = size + Vector2.ONE * MARKER_BORDER  # Bigger than the item, so it shows around it.
 	_marker_material.albedo_color = DecorateMode.OK_COLOR if _fits else DecorateMode.NO_COLOR
-
-
-func _nearest_free_spot() -> int:
-	var best := -1
-	var best_distance := INF
-	for spot in Decor.settings().get("wall_spots", []).size():
-		var at := Decor.spot_position(spot)
-		var distance := Vector2(at.x, at.z).distance_to(_chef_at())
-		if distance < best_distance and not Decor.spot_taken(spot):
-			best = spot
-			best_distance = distance
-	return best
 
 
 func _store_nearest() -> void:
@@ -231,8 +237,10 @@ func _announce_stored(id: String) -> void:
 
 
 func _drop() -> void:
-	if _fits:
-		GameState.decor_place(String(carried["id"]), _point.x, _point.y, turn, _spot if _spot >= 0 else -1)
+	if _fits and _is_wall_decor():
+		GameState.decor_place(String(carried["id"]), _hang.x, _hang.z, int(_wall.get("turn", 0)), -1, String(_wall["name"]), _hang.y)
+	elif _fits:
+		GameState.decor_place(String(carried["id"]), _point.x, _point.y, turn, -1)
 	else:
 		_put_back()
 	_end_carry()
@@ -240,7 +248,7 @@ func _drop() -> void:
 
 func _end_carry() -> void:
 	carried = {}
-	_spot = -1
+	_wall = {}
 	_ghost.queue_free()
 	_marker.queue_free()
 	chef.decorating = false
@@ -249,7 +257,7 @@ func _end_carry() -> void:
 
 
 func _put_back() -> void:
-	GameState.decor_place(String(carried["id"]), float(carried["x"]), float(carried["z"]), int(carried.get("turn", 0)), int(carried.get("spot", -1)))
+	GameState.decor_place(String(carried["id"]), float(carried["x"]), float(carried["z"]), int(carried.get("turn", 0)), int(carried.get("spot", -1)), String(carried.get("wall", "")), float(carried.get("y", 0.0)))
 
 
 # The restaurant reloaded mid-carry: it goes back where it was.

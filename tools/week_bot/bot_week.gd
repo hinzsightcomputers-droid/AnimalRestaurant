@@ -574,11 +574,18 @@ func _place_decor() -> void:
 			var item := Decor.get_item(id)
 			var placed := false
 			if item.get("kind", "floor") == "wall":
-				for spot in Decor.settings().get("wall_spots", []).size():
-					if not Decor.spot_taken(spot):
-						var at := Decor.spot_position(spot)
-						GameState.decor_place(id, at.x, at.z, Decor.spot_turn(spot), spot)
-						placed = true
+				var room := get_tree().get_first_node_in_group(DecorRoom.GROUP) as DecorRoom
+				var y: float = DecorWalls.HEIGHTS[DecorWalls.START_HEIGHT]
+				for wall in (DecorWalls.walls() if room != null else []):
+					var along: float = wall["lo"]
+					while along <= float(wall["hi"]) and not placed:
+						if room.walls.fits(id, wall, along, y):
+							var at := DecorWalls.point(wall, along, y)
+							GameState.decor_place(id, at.x, at.z, int(wall["turn"]), -1, String(wall["name"]), y)
+							room.refresh()
+							placed = true
+						along += 0.25
+					if placed:
 						break
 			else:
 				var cells := Decor.grid_cells()

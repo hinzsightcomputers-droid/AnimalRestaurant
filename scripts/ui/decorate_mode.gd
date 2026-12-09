@@ -7,7 +7,8 @@
 # takes something out of storage, rotate turns it, store puts it back, done
 # finishes. With the mouse: left click, right click to rotate, wheel for next.
 # The square under the cursor is green where it can go and red where it can't.
-# Wall decor goes to the nearest free wall spot.
+# Wall decor hangs on the wall nearest the cursor, as near it as there's room
+# (DecorWalls), and rotate moves it up or down the wall instead of turning it.
 class_name DecorateMode
 extends CanvasLayer
 
@@ -27,6 +28,7 @@ var view_manager: ViewManager
 
 var held := ""            # The item id in hand, "" for none.
 var turn := 0
+var height := DecorWalls.START_HEIGHT  # Wall decor: which of DecorWalls.HEIGHTS it hangs at.
 var cursor := Vector2.ZERO
 
 var _move_left := 0.0
@@ -206,8 +208,15 @@ func _show_ghost() -> void:
 
 
 func rotate_item() -> void:
-	turn = posmod(turn + 90, 360)
+	if _holding_wall_decor():
+		height = posmod(height + 1, DecorWalls.HEIGHTS.size())
+	else:
+		turn = posmod(turn + 90, 360)
 	_refresh()
+
+
+func _holding_wall_decor() -> bool:
+	return item_held().get("kind", "floor") == "wall"
 
 
 # Where what's held goes on the floor: on the squares, nearest the cursor.
@@ -215,17 +224,14 @@ func drop_point() -> Vector2:
 	return Decor.snap(item_held(), cursor, turn)
 
 
-# The free wall spot nearest the cursor, or -1.
-func nearest_spot() -> int:
-	var best := -1
-	var best_distance := INF
-	for spot in Decor.settings().get("wall_spots", []).size():
-		var at := Decor.spot_position(spot)
-		var distance := Vector2(at.x, at.z).distance_to(cursor)
-		if distance < best_distance and not Decor.spot_taken(spot):
-			best = spot
-			best_distance = distance
-	return best
+# Where what's held would hang: { wall, along, y }, along NAN if there's no
+# room near the cursor on the nearest wall (then aimed is where it was aimed).
+func wall_target() -> Dictionary:
+	var wall := DecorWalls.nearest(cursor)
+	var y: float = DecorWalls.HEIGHTS[height]
+	var aimed := DecorWalls.along_of(wall, cursor) if not wall.is_empty() else 0.0
+	var along := room.walls.find_fit(held, wall, aimed, y) if not wall.is_empty() else NAN
+	return { "wall": wall, "along": along, "aimed": aimed, "y": y }
 
 
 # Whether what's held can go down here.
@@ -234,7 +240,7 @@ func can_place() -> bool:
 	if item.is_empty():
 		return false
 	if item.get("kind", "floor") == "wall":
-		return nearest_spot() >= 0
+		return not is_nan(float(wall_target()["along"]))
 	return room.can_go(item, drop_point(), turn)
 
 
@@ -247,8 +253,8 @@ func hovered() -> int:
 		var spot := int(placed.get("spot", -1))
 		var at := Vector2(float(placed.get("x", 0.0)), float(placed.get("z", 0.0)))
 		var under := false
-		if spot >= 0:
-			var wall := Decor.spot_position(spot)
+		if DecorWalls.is_on_wall(placed) or spot >= 0:
+			var wall := DecorWalls.placed_position(placed) if DecorWalls.is_on_wall(placed) else Decor.spot_position(spot)
 			at = Vector2(wall.x, wall.z)
 			under = at.distance_to(cursor) <= HOVER_RANGE
 		else:
@@ -286,7 +292,9 @@ func _lift() -> void:
 	turn = int(placed.get("turn", 0))
 	_drag = placed.duplicate()
 	_drag_time = 0.0
-	if int(placed.get("spot", -1)) < 0:
+	if DecorWalls.is_on_wall(placed):
+		height = _nearest_height(float(placed.get("y", 1.7)))
+	elif int(placed.get("spot", -1)) < 0:
 		cursor = Decor.cursor_on(item_held(), Vector2(float(placed["x"]), float(placed["z"])), turn)
 	_show_ghost()
 	room.refresh()
@@ -294,10 +302,22 @@ func _lift() -> void:
 
 
 func _put_down() -> void:
-	var wall: bool = item_held().get("kind", "floor") == "wall"
-	var point := drop_point()
-	GameState.decor_place(held, point.x, point.y, turn, nearest_spot() if wall else -1)
+	if _holding_wall_decor():
+		var target := wall_target()
+		var at := DecorWalls.point(target["wall"], float(target["along"]), float(target["y"]))
+		GameState.decor_place(held, at.x, at.z, int(target["wall"].get("turn", 0)), -1, String(target["wall"]["name"]), at.y)
+	else:
+		var point := drop_point()
+		GameState.decor_place(held, point.x, point.y, turn, -1)
 	room.refresh()
+
+
+static func _nearest_height(y: float) -> int:
+	var best := DecorWalls.START_HEIGHT
+	for i in DecorWalls.HEIGHTS.size():
+		if absf(float(DecorWalls.HEIGHTS[i]) - y) < absf(float(DecorWalls.HEIGHTS[best]) - y):
+			best = i
+	return best
 
 
 # The button came up: a quick tap leaves it in hand, a drag drops it here, or
@@ -319,7 +339,7 @@ func release() -> void:
 
 
 func _put_back(from: Dictionary) -> void:
-	GameState.decor_place(String(from["id"]), float(from["x"]), float(from["z"]), int(from.get("turn", 0)), int(from.get("spot", -1)))
+	GameState.decor_place(String(from["id"]), float(from["x"]), float(from["z"]), int(from.get("turn", 0)), int(from.get("spot", -1)), String(from.get("wall", "")), float(from.get("y", 0.0)))
 	room.refresh()
 
 
@@ -363,13 +383,15 @@ func _refresh() -> void:
 	var at := Vector3(point.x, 0.05, point.y)
 	var size := Decor.footprint(item, turn) if not item.is_empty() else Vector2(0.5, 0.5)
 	var color := HOVER_COLOR if item.is_empty() and hovered() >= 0 else (Color(1, 1, 1, 0.3) if item.is_empty() else (OK_COLOR if can_place() else NO_COLOR))
-	if wall and nearest_spot() >= 0:
-		var spot := nearest_spot()
-		var wall_at := Decor.spot_position(spot)
+	if wall:
+		var target := wall_target()
+		var along := float(target["along"]) if not is_nan(float(target["along"])) else float(target["aimed"])
+		var wall_at := DecorWalls.point(target["wall"], along, float(target["y"])) if not target["wall"].is_empty() else Vector3(cursor.x, 1.7, cursor.y)
 		at = Vector3(wall_at.x, 0.05, wall_at.z)
+		size = Decor.footprint(item, int(target["wall"].get("turn", 0)))
 		if _ghost != null:
 			_ghost.position = wall_at
-			_ghost.rotation_degrees.y = Decor.spot_turn(spot)
+			_ghost.rotation_degrees.y = int(target["wall"].get("turn", 0))
 	elif _ghost != null:
 		_ghost.position = Vector3(point.x, 0.0, point.y)
 		_ghost.rotation_degrees.y = turn
@@ -382,5 +404,7 @@ func _refresh() -> void:
 		lines.append("In hand: nothing")
 	else:
 		lines.append("In hand: %s (%d in storage)" % [item.get("name", "?"), int(GameState.decor_stored.get(held, 0))])
+		if wall:
+			lines.append("On the wall, height %d of %d (rotate to move it up or down)" % [height + 1, DecorWalls.HEIGHTS.size()])
 	lines.append(InputSetup.decor_hint(player.player_index))
 	_label.text = "\n".join(lines)

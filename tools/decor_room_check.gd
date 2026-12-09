@@ -2,7 +2,7 @@ extends Node
 
 # The Meshy decor (design/decor/) in the real dining room: every catalogue item
 # with a model placed where Decorate mode would let it go (floor items on free
-# squares, wall items on the wall spots), then pictures from the game camera,
+# squares, wall items wherever there's room on a wall), then pictures from the game camera,
 # with one chef and with four in split screen. Run (not headless) with APPDATA
 # pointing at a copy of a save with an account and SHOTS=<folder>:
 #   godot --resolution 1920x1080 res://tools/decor_room_check.tscn
@@ -24,20 +24,22 @@ func _ready() -> void:
 	GameState.decor_placed.clear()
 	var only := OS.get_environment("DECOR_SET")  # e.g. garden: just that set.
 	var items := Decor.items().filter(func(i): return i.get("meshy", false) and (only.is_empty() or i.get("set", "") == only))
-	var spot := 0
 	var origin := Decor.grid_origin()
 	var cells := Decor.grid_cells()
 	var cell := float(Decor.settings()["grid"]["cell"])
 	for item in items:
-		if item["kind"] == "wall":
-			while spot < Decor.settings()["wall_spots"].size() and Decor.spot_taken(spot):
-				spot += 1
-			if spot < Decor.settings()["wall_spots"].size():
-				GameState.decor_placed.append({ "id": item["id"], "x": 0.0, "z": 0.0, "turn": 0, "spot": spot })
-				print("ROOM %s on wall spot %d" % [item["id"], spot])
-				spot += 1
-			else:
-				print("ROOM %s: no wall spot left" % item["id"])
+		if item["kind"] == "wall":  # The first place on a wall it fits, at any height.
+			var hung := ""
+			for y in DecorWalls.HEIGHTS:
+				for wall in DecorWalls.walls():
+					var along := float(wall["lo"])
+					while hung.is_empty() and along <= float(wall["hi"]):
+						if room.walls.fits(item["id"], wall, along, y):
+							var at := DecorWalls.point(wall, along, y)
+							GameState.decor_placed.append({ "id": item["id"], "x": at.x, "z": at.z, "turn": int(wall["turn"]), "spot": -1, "wall": wall["name"], "y": y })
+							hung = "%s at %.2f, %.1f up" % [wall["name"], along, y]
+						along += 0.1
+			print("ROOM %s on %s" % [item["id"], hung] if not hung.is_empty() else "ROOM %s: no room on the walls" % item["id"])
 			continue
 		var placed := false
 		for zi in cells.y:

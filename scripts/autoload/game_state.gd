@@ -338,9 +338,14 @@ func buy_decor(item_id: String) -> bool:
 
 
 # One out of storage and into the room (spot -1: on the floor at x, z).
-func decor_place(item_id: String, x: float, z: float, turn: int, spot: int) -> void:
+# Wall decor also says which wall (DecorWalls) and how high its middle is.
+func decor_place(item_id: String, x: float, z: float, turn: int, spot: int, wall := "", y := 0.0) -> void:
 	decor_stored[item_id] = int(decor_stored.get(item_id, 0)) - 1
-	decor_placed.append({ "id": item_id, "x": x, "z": z, "turn": turn, "spot": spot })
+	var placed := { "id": item_id, "x": x, "z": z, "turn": turn, "spot": spot }
+	if not wall.is_empty():
+		placed["wall"] = wall
+		placed["y"] = y
+	decor_placed.append(placed)
 
 
 # Placed decor `index` back into storage.

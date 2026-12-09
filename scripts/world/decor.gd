@@ -148,14 +148,17 @@ static func cursor_on(item: Dictionary, at: Vector2, turn: int) -> Vector2:
 
 
 # Puts loaded floor decor onto the squares. Anything that no longer fits tries
-# the squares beside it, then goes back into storage.
+# the squares beside it, then goes back into storage. Wall decor from before
+# it could go anywhere (on a numbered spot) goes onto that spot's wall.
 static func settle_on_grid() -> void:
 	var cell := float(settings()["grid"]["cell"])
 	var loaded: Array = GameState.decor_placed
 	GameState.decor_placed = []
 	for placed in loaded:
 		var item := get_item(String(placed.get("id", "")))
-		if item.is_empty() or int(placed.get("spot", -1)) >= 0:
+		if int(placed.get("spot", -1)) >= 0:
+			DecorWalls.from_spot(placed)
+		if item.is_empty() or int(placed.get("spot", -1)) >= 0 or DecorWalls.is_on_wall(placed):
 			GameState.decor_placed.append(placed)
 			continue
 		var turn := int(placed.get("turn", 0))
