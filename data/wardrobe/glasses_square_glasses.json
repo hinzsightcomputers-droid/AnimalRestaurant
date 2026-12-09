@@ -1,7 +1,7 @@
 {
 	"id": "glasses_square_glasses",
 	"name": "Square Glasses",
-	"slot": "glasses",
+	"slot": "glasses", "price": 50,
 	"mesh": {
 		"scene": "res://assets/wardrobe/glasses/glasses_square_glasses.glb"
 	},

@@ -1,7 +1,7 @@
 {
 	"id": "hat_straw",
 	"name": "Straw Hat",
-	"slot": "hat",
+	"slot": "hat", "price": 60,
 	"mesh": {
 		"scene": "res://assets/wardrobe/hats/hat_straw.glb"
 	},

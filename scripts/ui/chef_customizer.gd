@@ -44,6 +44,10 @@ var _page := ""
 var _pages: Array = PAGES.duplicate()
 var _dragging := false
 var _was_paused := false
+var _had: Array[String] = []        # What they had on when it opened (theirs, even if it has a price now).
+var _sale_bar := HBoxContainer.new()  # Trying on something for sale: its price and Buy.
+var _sale_label := Label.new()
+var _buy_button: Button
 
 
 # Opens it for `account_id`'s chef; `finished` says whether they saved.
@@ -80,6 +84,7 @@ func _ready() -> void:
 	layer = 30
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	look = Accounts.appearance_of_account(account_id).copy()
+	_had = look.worn_items()
 	if not Accounts.has_appearance(account_id) and not Wardrobe.presets().is_empty():
 		_pages.push_front(START_PAGE)  # A new chef: pick where to start from.
 		use_preset(Wardrobe.presets()[0])
@@ -115,6 +120,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func close(save: bool) -> void:
 	if save:
+		for id in trying_on():  # Not bought: back to what they had on.
+			_put_back(String(Wardrobe.get_item(id)["slot"]))
 		Accounts.set_appearance(account_id, look)
 	if pause_game:
 		get_tree().paused = _was_paused
@@ -201,6 +208,49 @@ func randomize_look() -> void:
 func _changed() -> void:
 	_chef.apply_appearance(look)
 	_refresh()
+	_refresh_sale()
+
+
+# What they're trying on that's for sale and not bought.
+func trying_on() -> Array[String]:
+	var ids: Array[String] = []
+	for id in look.worn_items():
+		var item := Wardrobe.get_item(id)
+		if not Wardrobe.is_owned(item) and not id in _had:
+			ids.append(String(item["id"]))
+	return ids
+
+
+# Buys what they're trying on, if there's the money.
+func buy_trying_on() -> void:
+	for id in trying_on():
+		Wardrobe.buy(id)
+	_changed()
+
+
+# Back to what they had on in that slot when it opened.
+func _put_back(slot: String) -> void:
+	look.take_off(slot)
+	for id in _had:
+		if Wardrobe.get_item(id).get("slot", "") == slot:
+			look.wear(id)
+
+
+func _refresh_sale() -> void:
+	var ids := trying_on()
+	_sale_bar.visible = not ids.is_empty()
+	if ids.is_empty():
+		return
+	var total := 0
+	var names: Array[String] = []
+	for id in ids:
+		var item := Wardrobe.get_item(id)
+		total += Wardrobe.price_of(item)
+		names.append(String(item.get("name", id)))
+	var short := GameState.money < total
+	_sale_label.text = "Trying on %s: $%d%s" % [", ".join(names), total, " (not enough money yet)" if short else ""]
+	_buy_button.text = "Buy for $%d" % total
+	_buy_button.disabled = short
 
 
 func _refresh() -> void:
@@ -297,9 +347,12 @@ func _face_paint_page() -> void:
 func _slot_options(slot: String, none_text: String) -> void:
 	var row := _row()
 	_option(row, none_text, func(): look.take_off(slot), func(): return look.worn(slot).is_empty())
-	for item in Wardrobe.of_slot(slot):
+	for item in Wardrobe.of_slot(slot, true):
 		var id: String = item["id"]
-		_option(row, item.get("name", id), func(): look.wear(id), func(): return look.worn(slot) == id)
+		var button := _option(row, item.get("name", id), func(): look.wear(id), func(): return look.worn(slot) == id)
+		if not Wardrobe.is_owned(item) and not id in _had:
+			var name: String = item.get("name", id)
+			_refreshers.append(func(): button.text = name if Wardrobe.is_owned(item) else "%s  $%d" % [name, Wardrobe.price_of(item)])
 
 
 # --- Building blocks ---
@@ -452,6 +505,15 @@ func _build() -> void:
 	_page_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_page_box.add_theme_constant_override("separation", 10)
 	_scroll.add_child(_page_box)
+	_sale_bar.add_theme_constant_override("separation", 10)
+	_sale_bar.visible = false
+	side.add_child(_sale_bar)
+	_sale_label.add_theme_font_size_override("font_size", 18)
+	_sale_label.add_theme_color_override("font_color", INK)
+	_sale_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sale_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_sale_bar.add_child(_sale_label)
+	_buy_button = _button(_sale_bar, "Buy", buy_trying_on)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 10)
 	bottom.alignment = BoxContainer.ALIGNMENT_END

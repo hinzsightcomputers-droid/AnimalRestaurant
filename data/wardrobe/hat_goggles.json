@@ -1,7 +1,7 @@
 {
 	"id": "hat_goggles",
 	"name": "Goggles",
-	"slot": "hat",
+	"slot": "hat", "price": 90,
 	"mesh": {
 		"scene": "res://assets/wardrobe/hats/hat_goggles.glb"
 	},

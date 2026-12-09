@@ -1,7 +1,7 @@
 {
 	"id": "hat_beanie",
 	"name": "Red Beanie",
-	"slot": "hat",
+	"slot": "hat", "price": 45,
 	"mesh": {
 		"scene": "res://assets/wardrobe/hats/hat_beanie.glb"
 	},

@@ -1,7 +1,7 @@
 {
 	"id": "face_accessory_headphones",
 	"name": "Headphones",
-	"slot": "face_accessory",
+	"slot": "face_accessory", "price": 80,
 	"mesh": {
 		"scene": "res://assets/wardrobe/accessories/face_accessory_headphones.glb"
 	},

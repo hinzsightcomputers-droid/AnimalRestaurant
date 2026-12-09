@@ -1,5 +1,5 @@
 {
-	"id": "round_glasses", "name": "Round Glasses", "slot": "glasses", "placeholder": true,
+	"id": "round_glasses", "name": "Round Glasses", "slot": "glasses", "price": 50, "placeholder": true,
 	"parts": [
 		{ "torus": [0.095, 0.115], "at": [0.165, 1.59, 0.38], "rotation": [90, 0, 0], "color": "#2a2a2a" },
 		{ "torus": [0.095, 0.115], "at": [-0.165, 1.59, 0.38], "rotation": [90, 0, 0], "color": "#2a2a2a" },

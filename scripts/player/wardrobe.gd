@@ -17,6 +17,9 @@
 #                leg_left, leg_right, feet), so they don't poke through
 #   hat_variant  hair only: the hair id to wear under a hat instead
 #   over_hair    a hat only: worn over the full hair (goggles), no hat_variant swap
+#   price        for sale: shown with its price in the customizer, to try on,
+#                and bought there with the restaurant's money (once, for every
+#                chef: "wardrobe_<id>" in GameState.unlocks); no price: free
 #   unlock       only wearable once GameState.unlocks has it
 #   auto_wear    with unlock: put on every chef the first time it's unlocked
 #                (see Accounts.give_unlocked_items); they can take it off
@@ -60,14 +63,46 @@ static func get_item(id: String) -> Dictionary:
 	return item
 
 
-# The items for `slot` someone can pick, by name.
-static func of_slot(slot: String) -> Array[Dictionary]:
+# The items for `slot` someone can pick, by name: the ones owned, and with
+# `for_sale` the ones that are for sale too.
+static func of_slot(slot: String, for_sale := false) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for item in items().values():
-		if item["slot"] == slot and not item.get("hidden", false) and not item.has("replaced_by") and is_unlocked(item):
+		if item["slot"] == slot and not item.get("hidden", false) and not item.has("replaced_by") and is_unlocked(item) and (for_sale or is_owned(item)):
 			result.append(item)
 	result.sort_custom(func(a, b): return String(a.get("name", a["id"])) < String(b.get("name", b["id"])))
 	return result
+
+
+static func price_of(item: Dictionary) -> int:
+	return int(item.get("price", 0))
+
+
+# Free, or bought.
+static func is_owned(item: Dictionary) -> bool:
+	return price_of(item) <= 0 or "wardrobe_" + String(item.get("id", "")) in GameState.unlocks
+
+
+# Buys it with the restaurant's money, for every chef, and saves. False if
+# it's owned already or there isn't enough.
+static func buy(item_id: String) -> bool:
+	var item := get_item(item_id)
+	if item.is_empty() or is_owned(item) or GameState.money < price_of(item):
+		return false
+	GameState.unlocks.append("wardrobe_" + item_id)
+	GameState.add_money(-price_of(item))
+	SaveGame.save_game()
+	return true
+
+
+# Everything chefs are wearing that costs something counts as theirs (worn
+# before it had a price): called once the accounts are loaded.
+static func keep_worn(looks: Array) -> void:
+	for look: CharacterAppearance in looks:
+		for id in look.worn_items():
+			var item := get_item(id)
+			if not item.is_empty() and not is_owned(item):
+				GameState.unlocks.append("wardrobe_" + String(item["id"]))
 
 
 static func is_unlocked(item: Dictionary) -> bool:

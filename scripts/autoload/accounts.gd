@@ -147,12 +147,15 @@ func set_appearance(id: String, appearance: CharacterAppearance) -> void:
 # Items that go on every chef the first time they're unlocked (Wardrobe "auto_wear",
 # e.g. Stitches' apron): put on this chef once, remembered in "given_items" so
 # taking it off sticks. Chefs without a look yet get them in their default look.
+# Also, whatever this chef has on that costs something counts as bought
+# (Wardrobe.keep_worn: they had it before it had a price).
 func give_unlocked_items(id: String) -> void:
 	var account := get_account(id)
 	if not account.has("appearance"):
 		return
 	var given: Array = account.get_or_add("given_items", [])
 	var look := appearance_of_account(id)
+	Wardrobe.keep_worn([look])  # Anything they wear that has a price since stays theirs.
 	var changed := false
 	for item_id in Wardrobe.auto_wear_ids():
 		if not item_id in given:
