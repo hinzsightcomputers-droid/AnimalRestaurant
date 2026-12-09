@@ -427,6 +427,6 @@ func _refresh() -> void:
 	else:
 		lines.append("In hand: %s (%d in storage)" % [item.get("name", "?"), int(GameState.decor_stored.get(held, 0))])
 		if wall:
-			lines.append("On the wall, height %d of %d (rotate to move it up or down)" % [height + 1, DecorWalls.HEIGHTS.size()])
-	lines.append(InputSetup.decor_hint(player.player_index))
+			lines.append("On the wall, height %d of %d" % [height + 1, DecorWalls.HEIGHTS.size()])
+	lines.append(InputSetup.decor_hint(player.player_index, wall))
 	_label.text = "\n".join(lines)
