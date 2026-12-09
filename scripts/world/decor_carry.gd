@@ -180,6 +180,7 @@ func _lift(index: int) -> void:
 	_mouse_x = 0.0
 	_stick_out = false
 	_ghost = Decor.build(Decor.get_item(String(carried["id"])))
+	_ghost.set_meta("decor_preview", true)
 	_room.add_sibling(_ghost)
 	var plane := PlaneMesh.new()
 	_marker_material = StandardMaterial3D.new()

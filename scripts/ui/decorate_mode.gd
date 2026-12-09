@@ -9,6 +9,9 @@
 # The square under the cursor is green where it can go and red where it can't.
 # Wall decor hangs on the wall nearest the cursor, as near it as there's room
 # (DecorWalls), and rotate moves it up or down the wall instead of turning it.
+# Floor decor can go outside too: the cursor moves on out of the room onto the
+# yards round it (Decor.areas: the front lawn, the side lawn, the back garden),
+# and the camera follows it to whichever it's on.
 class_name DecorateMode
 extends CanvasLayer
 
@@ -40,6 +43,7 @@ var _ghost: Node3D
 var _marker := MeshInstance3D.new()
 var _marker_material := StandardMaterial3D.new()
 var _label := Label.new()
+var _area_id := ""        # The area the camera's looking at.
 
 
 func setup(chef: Player, decor_room: DecorRoom, views: ViewManager) -> void:
@@ -50,16 +54,9 @@ func setup(chef: Player, decor_room: DecorRoom, views: ViewManager) -> void:
 
 func _ready() -> void:
 	layer = 20
-	var look: Dictionary = Decor.settings().get("camera", {})
-	var zoom := CameraZoomSettings.new()
-	zoom.distance = float(look.get("distance", 15.0))
-	zoom.pitch_degrees = float(look.get("pitch", 62.0))
-	zoom.duration = 0.5
-	zoom.yaw_degrees = CameraRig.VIEW_YAW  # From the side the room's seen from.
-	var center: Array = look.get("center", [0, 0, 0])
 	player.decorating = true
 	player.movement_locked = true
-	player.request_camera_focus(Vector3(center[0], center[1], center[2]), zoom)
+	_look_at(Decor.areas()[0])
 	room.collect_stations()
 
 	var plane := PlaneMesh.new()
@@ -82,19 +79,33 @@ func _ready() -> void:
 	_refresh()
 
 
-# The squares, drawn on the floor.
+# The camera on `area` (Decor.areas): from the side the room's seen from.
+func _look_at(area: Dictionary) -> void:
+	_area_id = String(area.get("id", ""))
+	var look: Dictionary = area.get("camera", {})
+	var zoom := CameraZoomSettings.new()
+	zoom.distance = float(look.get("distance", 15.0))
+	zoom.pitch_degrees = float(look.get("pitch", 62.0))
+	zoom.duration = 0.5
+	zoom.yaw_degrees = CameraRig.VIEW_YAW
+	var center: Array = look.get("center", [0, 0, 0])
+	player.request_camera_focus(Vector3(center[0], center[1], center[2]), zoom)
+
+
+# The squares of every area, drawn on the floor (and the lawns).
 func _build_grid() -> void:
 	var cell := float(Decor.settings()["grid"]["cell"])
-	var origin := Decor.grid_origin()
-	var cells := Decor.grid_cells()
-	var size := Vector2(cells) * cell
 	var points := PackedVector3Array()
-	for x in cells.x + 1:
-		points.append(Vector3(origin.x + x * cell, 0.04, origin.y))
-		points.append(Vector3(origin.x + x * cell, 0.04, origin.y + size.y))
-	for z in cells.y + 1:
-		points.append(Vector3(origin.x, 0.04, origin.y + z * cell))
-		points.append(Vector3(origin.x + size.x, 0.04, origin.y + z * cell))
+	for area: Dictionary in Decor.areas():
+		var origin := Decor.grid_origin(area)
+		var cells := Decor.grid_cells(area)
+		var size := Vector2(cells) * cell
+		for x in cells.x + 1:
+			points.append(Vector3(origin.x + x * cell, 0.04, origin.y))
+			points.append(Vector3(origin.x + x * cell, 0.04, origin.y + size.y))
+		for z in cells.y + 1:
+			points.append(Vector3(origin.x, 0.04, origin.y + z * cell))
+			points.append(Vector3(origin.x + size.x, 0.04, origin.y + z * cell))
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points
@@ -126,11 +137,20 @@ func _process(delta: float) -> void:
 		_move_cursor(cursor + Vector2(roundf(turned.x), roundf(turned.z)) * cell)
 
 
+# Moves the cursor (on the squares, anywhere over the room and the yards),
+# and the camera after it onto another area.
 func _move_cursor(to: Vector2) -> void:
-	var grid: Dictionary = Decor.settings()["grid"]
-	var cell := float(grid["cell"])
+	var cell := float(Decor.settings()["grid"]["cell"])
 	var snapped_to := Vector2(snappedf(to.x - 0.25, cell) + 0.25, snappedf(to.y - 0.25, cell) + 0.25)
-	cursor = snapped_to.clamp(Vector2(grid["min"][0], grid["min"][1]), Vector2(grid["max"][0], grid["max"][1]))
+	var low := Vector2.INF
+	var high := -Vector2.INF
+	for area: Dictionary in Decor.areas():
+		low = low.min(area["min"])
+		high = high.max(area["max"])
+	cursor = snapped_to.clamp(low, high)
+	var area := Decor.area_at(cursor)
+	if not area.is_empty() and String(area["id"]) != _area_id:
+		_look_at(area)
 	_refresh()
 
 
@@ -204,6 +224,7 @@ func _show_ghost() -> void:
 		_ghost = null
 	if not held.is_empty():
 		_ghost = Decor.build(item_held())
+		_ghost.set_meta("decor_preview", true)
 		room.add_sibling(_ghost)
 
 
@@ -399,7 +420,8 @@ func _refresh() -> void:
 	(_marker.mesh as PlaneMesh).size = size
 	_marker_material.albedo_color = color
 	var lines := PackedStringArray()
-	lines.append("Decorating  (decor score %d)" % Decor.score())
+	var where := Decor.area_at(cursor)
+	lines.append("Decorating%s  (decor score %d)" % [("  -  " + String(where["name"])) if not where.is_empty() and where["id"] != "inside" else "", Decor.score()])
 	if item.is_empty():
 		lines.append("In hand: nothing")
 	else:

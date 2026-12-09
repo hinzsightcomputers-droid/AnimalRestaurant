@@ -3,6 +3,8 @@
 # What's owned is in GameState: decor_stored (id -> how many are in storage) and
 # decor_placed ({ id, x, z, turn, spot }; spot is a wall_spots index, or -1 on
 # the floor). DecorRoom shows what's placed; DecorateMode places it.
+# Floor decor goes on the room's grid or out in the yards round the
+# restaurant (data/decor.json "yards"; areas()), each its own grid of squares.
 class_name Decor
 extends RefCounted
 
@@ -110,26 +112,84 @@ static func _set_names() -> Array:
 	return names
 
 
-# The grid's squares: its top-left corner and how many there are each way.
-static func grid_origin() -> Vector2:
+# Where floor decor can go: the room's grid first ("inside"), then each yard
+# outside that's there at this stage (data/decor.json "yards": from_stage; a
+# yard that "grows": "kitchen" gets narrower as a stage knocks the kitchen
+# through to the left). Each is { id, name, min, max, camera, keep_clear,
+# paths }: min and max are the middles of its corner squares (on the same
+# half-meter squares as the grid), camera where Decorate mode looks from
+# while the cursor's there, and keep_clear (rectangles) and paths ([x1, z1,
+# x2, z2, width] strips) are kept free like the room's keep_clear.
+static var _areas: Array = []
+static var _areas_for := ""
+
+static func areas() -> Array:
+	var key := "%s/%s/%d/%d" % [Stages.grown_left(), Stages.kitchen_grown_left(), GameState.stage, GameData.decor.get("yards", []).size()]
+	if _areas_for == key and not _areas.is_empty():
+		return _areas
+	_areas_for = key
 	var grid: Dictionary = settings()["grid"]
-	var cell := float(grid["cell"])
-	return Vector2(grid["min"][0], grid["min"][1]) - Vector2.ONE * cell * 0.5
+	_areas = [{ "id": "inside", "name": "Inside", "min": Vector2(grid["min"][0], grid["min"][1]), "max": Vector2(grid["max"][0], grid["max"][1]),
+		"camera": settings().get("camera", {}), "keep_clear": [], "paths": [] }]
+	for yard: Dictionary in GameData.decor.get("yards", []):
+		if int(yard.get("from_stage", 1)) > GameState.stage:
+			continue
+		var low := Vector2(yard["min"][0], yard["min"][1])
+		var high := Vector2(yard["max"][0], yard["max"][1])
+		if String(yard.get("grows", "")) == "kitchen":
+			high.x -= Stages.kitchen_grown_left()
+		if high.x < low.x or high.y < low.y:
+			continue
+		_areas.append({ "id": String(yard["id"]), "name": String(yard.get("name", yard["id"])), "min": low, "max": high,
+			"camera": yard.get("camera", {}), "keep_clear": yard.get("keep_clear", []), "paths": yard.get("paths", []) })
+	return _areas
 
 
-static func grid_cells() -> Vector2i:
-	var grid: Dictionary = settings()["grid"]
-	var cell := float(grid["cell"])
-	return Vector2i(roundi((grid["max"][0] - grid["min"][0]) / cell) + 1, roundi((grid["max"][1] - grid["min"][1]) / cell) + 1)
+# The area `point` is in (its squares, out to their edges, plus `margin`), or {}.
+static func area_at(point: Vector2, margin := 0.0) -> Dictionary:
+	var half := float(settings()["grid"]["cell"]) * 0.5 + margin
+	for area: Dictionary in areas():
+		if point.x >= area["min"].x - half and point.x <= area["max"].x + half and point.y >= area["min"].y - half and point.y <= area["max"].y + half:
+			return area
+	return {}
 
 
-# The middle of where `item` goes nearest `point`: it always fills whole
-# squares, so a two-square item sits on a line and a one-square item in a square.
+# The area nearest `point` (the one it's in, if any).
+static func nearest_area(point: Vector2) -> Dictionary:
+	var best: Dictionary = {}
+	var best_distance := INF
+	for area: Dictionary in areas():
+		var distance := point.distance_to(point.clamp(area["min"], area["max"]))
+		if distance < best_distance:
+			best = area
+			best_distance = distance
+	return best
+
+
+# An area's squares: its top-left corner and how many there are each way
+# (the room's grid unless another area is given).
+static func grid_origin(area: Dictionary = {}) -> Vector2:
+	if area.is_empty():
+		area = areas()[0]
+	return Vector2(area["min"]) - Vector2.ONE * float(settings()["grid"]["cell"]) * 0.5
+
+
+static func grid_cells(area: Dictionary = {}) -> Vector2i:
+	if area.is_empty():
+		area = areas()[0]
+	var cell := float(settings()["grid"]["cell"])
+	return Vector2i(roundi((area["max"].x - area["min"].x) / cell) + 1, roundi((area["max"].y - area["min"].y) / cell) + 1)
+
+
+# The middle of where `item` goes nearest `point`, in the area it's nearest:
+# it always fills whole squares, so a two-square item sits on a line and a
+# one-square item in a square.
 static func snap(item: Dictionary, point: Vector2, turn: int) -> Vector2:
 	var cell := float(settings()["grid"]["cell"])
 	var size := footprint(item, turn)
-	var origin := grid_origin()
-	var cells := grid_cells()
+	var area := nearest_area(point)
+	var origin := grid_origin(area)
+	var cells := grid_cells(area)
 	var wide := maxi(roundi(size.x / cell), 1)
 	var deep := maxi(roundi(size.y / cell), 1)
 	var left := clampi(roundi((point.x - size.x * 0.5 - origin.x) / cell), 0, cells.x - wide)
@@ -176,11 +236,20 @@ static func settle_on_grid() -> void:
 			GameState.decor_stored[item["id"]] = int(GameState.decor_stored.get(item["id"], 0)) + 1
 
 
-# Whether `point` is in a keep_clear rectangle.
+# Whether `point` is in a keep_clear rectangle (the room's or a yard's), or on a yard's path.
 static func kept_clear(point: Vector2) -> bool:
 	for rect in settings().get("keep_clear", []):
 		if point.x >= rect[0] and point.x <= rect[2] and point.y >= rect[1] and point.y <= rect[3]:
 			return true
+	for area: Dictionary in areas():
+		for rect in area["keep_clear"]:
+			if point.x >= rect[0] and point.x <= rect[2] and point.y >= rect[1] and point.y <= rect[3]:
+				return true
+		for path in area["paths"]:
+			var from := Vector2(path[0], path[1])
+			var to := Vector2(path[2], path[3])
+			if point.distance_to(Geometry2D.get_closest_point_to_segment(point, from, to)) <= float(path[4]) * 0.5:
+				return true
 	return false
 
 
@@ -194,11 +263,14 @@ static func footprint(item: Dictionary, turn: int) -> Vector2:
 # rectangles and off the decor already placed.
 static func fits(item: Dictionary, point: Vector2, turn: int) -> bool:
 	var size := footprint(item, turn)
-	var grid: Dictionary = settings().get("grid", {})
-	var low := Vector2(grid["min"][0], grid["min"][1])
-	var high := Vector2(grid["max"][0], grid["max"][1])
+	var area := area_at(point)
+	if area.is_empty():
+		return false
+	var low: Vector2 = area["min"]
+	var high: Vector2 = area["max"]
+	var edge := float(settings()["grid"]["cell"]) * 0.5
 	var half := size * 0.5
-	if point.x - half.x < low.x - 0.25 or point.y - half.y < low.y - 0.25 or point.x + half.x > high.x + 0.25 or point.y + half.y > high.y + 0.25:
+	if point.x - half.x < low.x - edge - 0.01 or point.y - half.y < low.y - edge - 0.01 or point.x + half.x > high.x + edge + 0.01 or point.y + half.y > high.y + edge + 0.01:
 		return false
 	for corner in [Vector2(-half.x, -half.y), Vector2(half.x, -half.y), Vector2(-half.x, half.y), Vector2(half.x, half.y), Vector2.ZERO]:
 		if kept_clear(point + corner * 0.98):

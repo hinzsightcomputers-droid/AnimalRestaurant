@@ -10,7 +10,13 @@ const GROUP := "decor_room"
 const SOLID_FROM := 0.25   # Floor decor this tall or more is solid.
 const SOLID_INSET := 0.05  # The solid box is this much in from the footprint each side, so chefs can brush past.
 
+const TRUNK := 0.8           # Out in a yard, a tree keeps this square round its trunk clear (a bench can go under its branches).
+const FORAGE_CLEAR := 1.0    # ...and a forage spot this square.
+const SCENERY_FLAT := 0.12   # Scenery lower than this (stepping stones, paths, the lawn) doesn't get in the way.
+const SCENERY_BIG := 7.0     # ...nor anything this wide (the ground, a forest chunk, a house, which is solid anyway).
+
 static var _heights := {}  # Item id -> how tall it's built.
+var _scenery: Array[Rect2] = []  # Out in the yards: footprints of what's growing or standing there (collect_stations).
 
 var _stations: Array[Node3D] = []
 var walls := DecorWalls.new(self)  # Where wall decor can hang.
@@ -26,6 +32,7 @@ func collect_stations() -> void:
 	walls.invalidate()
 	_stations.clear()
 	_add_stations(get_tree().current_scene)
+	_collect_scenery()
 
 
 func _add_stations(node: Node) -> void:
@@ -40,6 +47,11 @@ func _add_stations(node: Node) -> void:
 func can_go(item: Dictionary, point: Vector2, turn: int) -> bool:
 	if not Decor.fits(item, point, turn):
 		return false
+	var size_here := Decor.footprint(item, turn)
+	if Decor.area_at(point).get("id", "inside") != "inside":
+		var mine := Rect2(point - size_here * 0.5, size_here).grow(-0.02)
+		if _scenery.any(func(rect: Rect2) -> bool: return rect.intersects(mine)):
+			return false
 	for station in _stations:
 		if Vector2(station.global_position.x, station.global_position.z).distance_to(point) < float(Decor.settings().get("station_gap", 1.1)):
 			return false
@@ -53,6 +65,69 @@ func can_go(item: Dictionary, point: Vector2, turn: int) -> bool:
 		if not hit["collider"] is CharacterBody3D or hit["collider"] is Player:  # (Not on a chef: it's solid, they'd be stuck in it.)
 			return false
 	return true
+
+
+# The footprints of what stands in the yards (Decor.areas past the first):
+# trees by their trunks, forage spots, and every other bit of scenery that
+# isn't flat, huge, a character or decor itself.
+func _collect_scenery() -> void:
+	_scenery.clear()
+	var yards: Array[Rect2] = []
+	var cell := float(Decor.settings()["grid"]["cell"])
+	for area: Dictionary in Decor.areas().slice(1):
+		yards.append(Rect2(area["min"], area["max"] - area["min"]).grow(cell))
+	if yards.is_empty():
+		return
+	var in_a_yard := func(rect: Rect2) -> bool: return yards.any(func(yard: Rect2) -> bool: return yard.intersects(rect))
+	var scene := get_tree().current_scene
+	for node in scene.find_children("*", "ForageSpot", true, false):
+		var at := Vector2((node as Node3D).global_position.x, (node as Node3D).global_position.z)
+		var rect := Rect2(at - Vector2.ONE * FORAGE_CLEAR * 0.5, Vector2.ONE * FORAGE_CLEAR)
+		if in_a_yard.call(rect):
+			_scenery.append(rect)
+	for node in scene.find_children("*", "GeometryInstance3D", true, false):
+		if not (node as GeometryInstance3D).visible or _is_decor_or_moving(node):
+			continue
+		var tree := _tree_of(node)
+		if tree != null:
+			var at := Vector2(tree.global_position.x, tree.global_position.z)
+			var trunk := Rect2(at - Vector2.ONE * TRUNK * 0.5, Vector2.ONE * TRUNK)
+			if in_a_yard.call(trunk) and not _scenery.has(trunk):
+				_scenery.append(trunk)
+			continue
+		var box: AABB = (node as GeometryInstance3D).global_transform * (node as GeometryInstance3D).get_aabb()
+		if box.size.y < SCENERY_FLAT or box.end.y < SCENERY_FLAT or box.size.x > SCENERY_BIG or box.size.z > SCENERY_BIG:
+			continue
+		var rect := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+		if in_a_yard.call(rect):
+			_scenery.append(rect)
+
+
+# Whether `node` is placed decor, something being placed, or on a character (they move about).
+func _is_decor_or_moving(node: Node) -> bool:
+	var up := node
+	while up != null:
+		if up == self or up is CharacterBody3D or up.has_meta("decor_preview") or up is CanvasLayer:
+			return true
+		up = up.get_parent()
+	return false
+
+
+# The tree (a wood_tree WoodPiece) `node` is part of, or null.
+static func _tree_of(node: Node) -> WoodPiece:
+	var up := node.get_parent()
+	for i in 5:
+		if up == null:
+			return null
+		if up is WoodPiece:
+			return up if String((up as WoodPiece).piece).begins_with("wood_tree") else null
+		up = up.get_parent()
+	return null
+
+
+# The yards' scenery footprints (for checks).
+func scenery() -> Array[Rect2]:
+	return _scenery
 
 
 func refresh() -> void:

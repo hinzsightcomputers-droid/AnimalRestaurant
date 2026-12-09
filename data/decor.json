@@ -16,6 +16,18 @@
 		[3.7, -5.0, 6.3, -3.7],
 		[-7.0, -5.0, -4.9, -4.0]
 	],
+	"_yards": "Yards: floor decor can go outside too, in these lawns round the restaurant (Decor.areas), each its own grid of squares (min and max are the middles of its corner squares, on the grid's half-meter squares), from from_stage on (1 if not given), with a camera for Decorate mode while the cursor is there, keep_clear rectangles [x1, z1, x2, z2] and paths [x1, z1, x2, z2, width] kept free (the customers' path to the front door, the path to Stitches, the cart, the stepping stones, the way to Mabel's and the pond trail). grows: kitchen narrows a yard as a stage knocks the kitchen through to the left. A walkway is left along the restaurant's walls, and the yards stop at the sidewalk. Trees (their trunks), bushes, rocks, lanterns and forage spots are kept clear by DecorRoom, which looks at what's there.",
+	"yards": [
+		{ "id": "front", "name": "Front lawn", "min": [-6.75, 6.25], "max": [7.75, 7.75],
+			"camera": { "distance": 13, "pitch": 62, "center": [0.5, 0, 7.1] },
+			"keep_clear": [[3.9, 5.0, 6.1, 8.3]], "paths": [] },
+		{ "id": "east", "name": "Side lawn", "min": [8.25, -4.75], "max": [13.75, 7.75],
+			"camera": { "distance": 15, "pitch": 74, "center": [10.8, 0, 1.5] },
+			"keep_clear": [[9.0, -8.0, 10.2, 8.3], [9.2, 6.6, 12.2, 9.6]], "paths": [] },
+		{ "id": "back", "name": "Back garden", "min": [-9.75, -16.75], "max": [0.25, -6.25], "grows": "kitchen",
+			"camera": { "distance": 15, "pitch": 62, "center": [-4.5, 0, -11.3] },
+			"keep_clear": [], "paths": [[-3.3, -5.4, -10.0, -18.6, 1.4], [-3.3, -5.9, -9.6, -8.6, 1.4], [-10.0, -18.6, -10.0, -21.0, 1.6]] }
+	],
 	"wall_spots": [
 		{ "at": [-1.8, 1.7, -4.97], "turn": 0 },
 		{ "at": [-0.9, 1.7, -4.97], "turn": 0 },
