@@ -27,6 +27,7 @@ const FISH_PATH := "res://data/fish.json"
 const FORAGE_PATH := "res://data/forage.json"
 const TRIPS_PATH := "res://data/trips.json"
 const HOUSES_PATH := "res://data/houses.json"
+const OUTINGS_PATH := "res://data/outings.json"
 const DIFFICULTY_PATH := "res://data/difficulty.json"
 const RATING_PATH := "res://data/rating.json"
 const STAFF_PATH := "res://data/staff.json"
@@ -125,6 +126,8 @@ var forage_settings: Dictionary = {}
 var trips: Dictionary = {}
 # The regulars' houses across the street (data/houses.json): where, how they look, visits and gifts.
 var houses: Dictionary = {}
+# Regulars out and about after hours (data/outings.json): who, where, doing what, when.
+var outings: Dictionary = {}
 
 
 func _ready() -> void:
@@ -170,6 +173,7 @@ func _ready() -> void:
 	forage_settings = _load_dictionary(FORAGE_PATH).get("settings", {})
 	trips = _load_dictionary(TRIPS_PATH)
 	houses = _load_dictionary(HOUSES_PATH)
+	outings = _load_dictionary(OUTINGS_PATH)
 
 
 # A forage item from data/forage.json, or {}.

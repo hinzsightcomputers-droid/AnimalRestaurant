@@ -2,7 +2,8 @@
 # restaurant with their fronts to the street. Any street scenery standing
 # where a house goes (a tree, a bush) is hidden. Also keeps today's visits
 # (GameState.house_day): one knock per house per restaurant day, and how much
-# friendship gifts have added today.
+# friendship gifts have added today. Builds the regulars' outings too
+# (data/outings.json: Outing), out and about after hours.
 class_name Town
 extends Node3D
 
@@ -10,6 +11,7 @@ const KEEP := ["Grass", "Sidewalk", "Road", "FarSidewalk"]  # Ground, not scener
 const CLEARANCE := 1.2  # Scenery this close to a house's walls goes.
 
 var houses: Array[House] = []
+var outings: Array[Outing] = []
 
 
 func _ready() -> void:
@@ -19,6 +21,12 @@ func _ready() -> void:
 		house.data = entry
 		add_child(house)
 		houses.append(house)
+	for entry: Dictionary in Outings.all():
+		var outing := Outing.new()
+		outing.name = "Outing_" + String(entry.get("id", ""))
+		outing.data = entry
+		add_child(outing)
+		outings.append(outing)
 	var outside := get_node_or_null("../RestaurantRoom/Outside")
 	if outside == null:
 		return

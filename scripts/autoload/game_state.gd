@@ -141,6 +141,7 @@ var decor_placed: Array = []
 # outdoors (for fishing), and the fish that bites on the next cast. Not saved.
 var debug_season := ""
 var debug_hour_block := ""
+var debug_outings := {}  # Debug (not saved): outing id -> true/false, forcing whether it happens today (Outings).
 var forced_fish := ""
 
 

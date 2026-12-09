@@ -7,6 +7,7 @@
 #
 # After hours any chef can knock (once a restaurant day per house, see Town):
 #   Locked (not invited yet): it's locked, nobody's expecting you.
+#   Out (on an outing, see Outing): nobody answers, they're out.
 #   Dark (at dark_stage or lower, or gone): nobody answers.
 #   Below porch_stage: a polite "not tonight" through the door (house_not_tonight).
 #   Already visited today: a line through the door (house_again).
@@ -25,7 +26,7 @@
 class_name House
 extends Node3D
 
-enum Door { LOCKED, DARK, NOT_TONIGHT, AGAIN, OPEN, BUSY }
+enum Door { LOCKED, DARK, NOT_TONIGHT, AGAIN, OPEN, BUSY, OUT }
 
 const FADE_NAME := "HouseFade"
 const DOOR_SIZE := Vector2(0.95, 1.85)
@@ -143,6 +144,8 @@ func door_state() -> Door:
 		return Door.LOCKED
 	if _visiting or _knocking:
 		return Door.BUSY
+	if not Outings.out_now(regular_id).is_empty():
+		return Door.OUT  # Out and about (Outing).
 	if stage < int(settings.get("porch_stage", 2)):
 		return Door.NOT_TONIGHT
 	if Town.visited_today(regular_id):
@@ -201,6 +204,8 @@ func _on_door(player_index: int) -> void:
 			await _answer_through_door(player, { "speaker": "", "text": _text("locked", "(It's locked.)"), "emotion": &"" })
 		Door.DARK:
 			await _answer_through_door(player, { "speaker": "", "text": _text("dark", "(Nobody answers.)"), "emotion": &"" })
+		Door.OUT:
+			await _answer_through_door(player, { "speaker": "", "text": _text("out", "(Nobody answers. {name} must be out.)").format({ "name": regular_name() }), "emotion": &"" })
 		Door.NOT_TONIGHT:
 			await _answer_through_door(player, _say("house_not_tonight", player_index))
 		Door.AGAIN:

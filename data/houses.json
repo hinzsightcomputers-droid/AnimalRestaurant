@@ -26,6 +26,7 @@
 			"knock_named": "Knock on {names} door",
 			"locked": "(The door's locked, and there's no name on it. Whoever lives here isn't expecting you.)",
 			"dark": "(The windows are dark. You knock and wait, but nobody comes.)",
+			"out": "(You knock and wait, but nobody comes. {name} must be out.)",
 			"talk": "Talk to {name}",
 			"look": "Look at {item}",
 			"leave": "Say goodbye",

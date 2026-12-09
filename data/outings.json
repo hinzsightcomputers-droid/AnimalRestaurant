@@ -1,0 +1,41 @@
+{
+	"_about": "Regulars out and about after hours (Outings, Outing; built by Town). On a restaurant day each outing happens or not (chance, rolled from the date, the same all day), and only while the hour is one of its hours (the real hour, like the lanterns), once the restaurant's doors are open after hours, and once the regular's stage is from_stage or more (and they're not gone). While they're out their house door goes unanswered (houses.json text 'out'). activity: 'fishing' stands at 'at' facing 'facing' (degrees) with a rod and a bobber in the water, and reacts when a chef nearby catches something; 'walk' walks 'route' ([x, z] points) slowly back and forth at 'speed', pausing 'pause' seconds at each end, and a chef can walk along with them to the far end. Any chef can talk to them (settings.menu): Chat, Walk together (a walk), Say goodbye. Friendship: talk_points the first time anyone talks to them in a day, together_points the first time a day anyone walks with them or catches a fish beside them. THEIR LINES are the regular's own (data/characters/<id>.json 'lines', like house_greeting), events: outing_greeting (first thing when you talk to them), outing_chat (Chat), outing_farewell (Say goodbye), outing_walk_start (you said Walk together), outing_walk (said along the way, every walk_line_seconds; none written: the walk is quiet), outing_walk_end (at the far end), outing_catch (a chef caught a fish beside them: {fish} is its name). Lines can use the condition 'activity' (fishing or walk) and the usual ones (stage, hour_block...). With no line written they say '...'. WHO GOES OUT WHERE IS A PLACEHOLDER from the GDD's examples (fishing with Zakk, a walk with Mabel): add or change outings here.",
+	"settings": {
+		"check_seconds": 1.0,
+		"talk_radius": 1.6,
+		"catch_radius": 12.0,
+		"talk_points": 1,
+		"together_points": 1,
+		"walk_line_seconds": 9.0,
+		"walk_side": 0.8,
+		"menu": { "chat": "Chat", "walk": "Walk together", "goodbye": "Say goodbye" },
+		"text": {
+			"talk": "Talk to {name}",
+			"points": "+{points} friendship"
+		}
+	},
+	"outings": [
+		{
+			"id": "zakk_fishing",
+			"regular": "zakk",
+			"activity": "fishing",
+			"at": [-17.0, -39.3],
+			"facing": 25,
+			"water_y": -0.03,
+			"hours": ["evening", "late_night", "early_morning"],
+			"chance": 0.5,
+			"from_stage": 2
+		},
+		{
+			"id": "mabel_walk",
+			"regular": "mabel",
+			"activity": "walk",
+			"route": [[-16.2, -6.1], [-9.6, -8.6], [-7.3, -13.5], [-10.0, -18.6], [-10.4, -24.6], [-12.6, -28.0], [-13.8, -29.6]],
+			"speed": 0.7,
+			"pause": 6.0,
+			"hours": ["morning", "midday", "afternoon", "evening"],
+			"chance": 0.5,
+			"from_stage": 2
+		}
+	]
+}
