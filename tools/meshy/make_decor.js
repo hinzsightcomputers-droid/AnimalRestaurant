@@ -5,6 +5,7 @@
 //   node tools/meshy/make_decor.js --redo cafe_bookcase            again, even if it has a model
 //   node tools/meshy/make_decor.js --restaurant                    the restaurant pieces (see below)
 //   node tools/meshy/make_decor.js --woodland                      the woodland exterior (see below)
+//   node tools/meshy/make_decor.js --interiors                     the regulars' house interiors
 //
 // The API key is read from %USERPROFILE%\.meshy_api_key (one line, never in the
 // repo). Each item uses <id>.png as the front view, plus <id>_back.png and/or
@@ -22,9 +23,12 @@ const ROOT = path.resolve(__dirname, "..", "..");
 // from design/restaurant/ instead, sized by design/restaurant/parts.json.
 // --woodland: the same for the outdoor world (trees, cottages, street things)
 // from design/woodland/, sized by design/woodland/parts.json.
+// --interiors: the regulars' house interiors (home_*) from design/interiors/,
+// sized by design/interiors/parts.json.
 const WOODLAND = process.argv.includes("--woodland");
-const RESTAURANT = process.argv.includes("--restaurant") || WOODLAND;  // Both use a parts.json.
-const FOLDER = WOODLAND ? "woodland" : (RESTAURANT ? "restaurant" : "decor");
+const INTERIORS = process.argv.includes("--interiors");
+const RESTAURANT = process.argv.includes("--restaurant") || WOODLAND || INTERIORS;  // All use a parts.json.
+const FOLDER = INTERIORS ? "interiors" : (WOODLAND ? "woodland" : (RESTAURANT ? "restaurant" : "decor"));
 const DECOR = path.join(ROOT, "design", FOLDER);
 const CATALOGUE = path.join(ROOT, "data", "decor_catalogue");
 const PARTS = path.join(DECOR, "parts.json");

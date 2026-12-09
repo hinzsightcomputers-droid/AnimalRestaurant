@@ -1,0 +1,205 @@
+{
+	"_comment": "The regulars' house interiors' Meshy pieces (docs/art/woodland_exterior_prompts.md, section 6): id, size [width, depth] and height in meters, used by tools/meshy/make_decor.js --interiors for the polycount and by WoodPiece for placeholders. Concept pictures are <id>.png next to this file. Front faces +z. model_turn: degrees the Meshy model is turned so its front faces +z.",
+	"items": [
+		{
+			"id": "home_rug_round",
+			"size": [
+				2.6,
+				1.8
+			],
+			"height": 0.03
+		},
+		{
+			"id": "home_rug_patchwork",
+			"size": [
+				2.4,
+				1.6
+			],
+			"height": 0.03
+		},
+		{
+			"id": "home_rug_star",
+			"size": [
+				2.6,
+				1.8
+			],
+			"height": 0.03
+		},
+		{
+			"id": "home_armchair_floral",
+			"size": [
+				1,
+				0.95
+			],
+			"height": 1.05
+		},
+		{
+			"id": "home_armchair_velvet",
+			"size": [
+				1,
+				0.95
+			],
+			"height": 1.05
+		},
+		{
+			"id": "home_sofa_patchwork",
+			"size": [
+				2,
+				0.9
+			],
+			"height": 0.9
+		},
+		{
+			"id": "home_sofa_velvet",
+			"size": [
+				2,
+				0.9
+			],
+			"height": 0.9
+		},
+		{
+			"id": "home_tea_table",
+			"size": [
+				1,
+				0.6
+			],
+			"height": 0.42
+		},
+		{
+			"id": "home_floor_lamp",
+			"size": [
+				0.5,
+				0.5
+			],
+			"height": 1.6
+		},
+		{
+			"id": "home_dresser",
+			"size": [
+				1.4,
+				0.5
+			],
+			"height": 1.6
+		},
+		{
+			"id": "home_fabric_shelf",
+			"size": [
+				0.9,
+				0.35
+			],
+			"height": 0.9
+		},
+		{
+			"id": "home_trophy_shelf",
+			"size": [
+				1.1,
+				0.4
+			],
+			"height": 1.15
+		},
+		{
+			"id": "home_sewing_desk",
+			"size": [
+				1.3,
+				0.6
+			],
+			"height": 0.75
+		},
+		{
+			"id": "home_desk_lamp",
+			"size": [
+				0.3,
+				0.3
+			],
+			"height": 0.45
+		},
+		{
+			"id": "home_wood_chair",
+			"size": [
+				0.55,
+				0.55
+			],
+			"height": 0.9
+		},
+		{
+			"id": "home_quilt_bed",
+			"size": [
+				1,
+				2
+			],
+			"height": 0.75
+		},
+		{
+			"id": "home_plant_pot",
+			"size": [
+				0.4,
+				0.4
+			],
+			"height": 0.6
+		},
+		{
+			"id": "home_mug",
+			"size": [
+				0.1,
+				0.1
+			],
+			"height": 0.1
+		},
+		{
+			"id": "home_wall_painting",
+			"size": [
+				0.9,
+				0.06
+			],
+			"height": 0.7
+		},
+		{
+			"id": "home_photo_frame",
+			"size": [
+				0.25,
+				0.08
+			],
+			"height": 0.3
+		},
+		{
+			"id": "home_handheld",
+			"size": [
+				0.18,
+				0.1
+			],
+			"height": 0.03
+		},
+		{
+			"id": "home_window",
+			"size": [
+				1.1,
+				0.15
+			],
+			"height": 1.2
+		},
+		{
+			"id": "home_hearth",
+			"size": [
+				1.3,
+				0.55
+			],
+			"height": 1.5
+		},
+		{
+			"id": "home_dress_form",
+			"size": [
+				0.5,
+				0.5
+			],
+			"height": 1.5
+		},
+		{
+			"id": "home_costume_rack",
+			"size": [
+				1,
+				0.5
+			],
+			"height": 1.6
+		}
+	]
+}

@@ -4,7 +4,7 @@ Replaces the free-pack outside: KayKit City Builder street (buildings, road,
 streetlight, hydrant, car) and Forest Nature Pack trees, bushes, rocks and
 grass, used by the street outside the restaurant, the intro, the back garden,
 the beach and the car-trip view. 22 models + 2 tileable textures. Townsfolk
-house interiors are a later, separate batch.
+house interiors are a later, separate batch (section 6).
 
 Pictures go in Desktop/Asset photos/ named `<id>.png`.
 
@@ -120,6 +120,58 @@ camera, which looks in over the front.
 Tileable texture (ChatGPT, section 3's prompt): `timber_plaster`, with the
 brackets as "cream plaster wall with chunky dark timber beams in a simple
 cottage frame pattern", to replace the brick outside walls.
+
+## 6. The regulars' house interiors (added 2026-12-08)
+
+The furniture inside Mabel's, Stitches' and Cheddar's houses (House, data/houses.json
+"room"), replacing the free-pack KayKit furniture. 25 pieces. They're already
+in the game as placeholders (WoodPiece home_* pieces, HomePieces), each the
+size given here: a model shows by itself once `design/interiors/<id>.glb` is
+in. Put the pictures in `design/interiors/<id>.png`, then
+`node tools/meshy/make_decor.js --interiors` (about 30 credits each, ~750 in
+all; it skips any without a picture). Check them with
+`res://tools/house_rooms_check.tscn` and SHOTS=<folder>.
+
+Use the same style sheet as section 1, but start the chat with this line
+instead of its last paragraph: "This batch is furniture for the inside of
+the villagers' homes. First, make one style sheet showing 9 pieces in this
+style (an armchair, a sofa, a little table, a floor lamp, a bookshelf, a bed
+with a quilt, a stone fireplace, a window with curtains, a potted plant) on a
+plain off-white background." Every piece faces us (its front toward the
+camera), three-quarter view from the front and slightly above, on plain white.
+
+### Mabel (lavender, rose and cream; a mossy stone cottage)
+- `home_rug_round`: "Now just one item: an oval braided rag rug in rings of sage green, cream and soft lavender, lying flat. About 2.6 m long and 1.8 m wide, seen from above at an angle."
+- `home_armchair_floral`: "Now just one item: a plump old-fashioned wingback armchair in soft lavender fabric with a cream cushion and short turned wooden legs. About 1 m wide and 1.05 m tall."
+- `home_dresser`: "Now just one item: a tall wooden kitchen dresser, cupboard doors below, two open plate rails above with rose, lavender and cream plates standing on them. Warm wood. About 1.4 m wide, 0.5 m deep and 1.6 m tall."
+- `home_hearth`: "Now just one item: a cozy fireplace of big rounded grey stones with a dark wooden mantel, a small glowing log fire in its opening, a stone hearth in front, a little plum kettle and a tuft of moss on the mantel. About 1.3 m wide, 0.55 m deep and 1.5 m tall."
+- `home_plant_pot`: "Now just one item: a round leafy plant with chunky pink flowers in a rust-red clay pot. About 0.4 m wide and 0.6 m tall."
+- `home_mug`: "Now just one item: a chunky rose-pink tea mug with a thick handle. About 10 cm tall."
+- `home_wall_painting`: "Now just one item: a framed painting in a chunky warm wooden frame, of green hills under a pale blue sky with a little yellow sun, hung flat (seen from the front). About 0.9 m wide and 0.7 m tall."
+- `home_photo_frame`: "Now just one item: a small standing photo frame in old gold with an old sepia photo in it (no faces needed), a stand at the back. About 25 cm wide and 30 cm tall."
+
+### Stitches (patchwork; sky blue, mustard, mint, blush, a log cabin)
+- `home_rug_patchwork`: "Now just one item: a rectangular patchwork rug of chunky squares in sky blue, mustard, mint, blush pink, lavender and cream, lying flat. About 2.4 m long and 1.6 m wide, seen from above at an angle."
+- `home_sofa_patchwork`: "Now just one item: a comfy three-seat sofa in sky-blue fabric with seat cushions in mustard, mint and blush, matching pillows, and a few sewn-on patches. About 2 m wide, 0.9 m deep and 0.9 m tall."
+- `home_sewing_desk`: "Now just one item: a wooden sewing table with a bank of drawers on one side and an old foot treadle underneath, nothing on top. Light warm wood. About 1.3 m wide, 0.6 m deep and 0.75 m tall."
+- `home_desk_lamp`: "Now just one item: a small denim-blue desk lamp with a round base, a short bent arm and a cream glowing shade. About 0.45 m tall."
+- `home_wood_chair`: "Now just one item: a simple wooden kitchen chair with a slatted back and a mint-green tie-on seat cushion. About 0.55 m wide and 0.9 m tall."
+- `home_quilt_bed`: "Now just one item: a single wooden bed with a tall headboard, a white pillow and a patchwork quilt of big colourful squares. Seen from the foot end at an angle, the headboard at the back. About 1 m wide, 2 m long and 0.75 m tall."
+- `home_fabric_shelf`: "Now just one item: a low open wooden shelf with two shelves holding chunky folded bolts of fabric in sky blue, mustard, mint, blush, lavender and denim. About 0.9 m wide and 0.9 m tall."
+- `home_dress_form`: "Now just one item: a tailor's dress form, a cream fabric torso on a dark wooden pole and round foot, with a blush-pink patch pinned to its front. About 1.5 m tall."
+
+### Cheddar (velvet red, gold and purple; a showbiz caravan)
+- `home_rug_star`: "Now just one item: a rectangular deep red rug with a darker border and a big gold star in the middle, lying flat. About 2.6 m long and 1.8 m wide, seen from above at an angle."
+- `home_sofa_velvet`: "Now just one item: a plush red velvet three-seat sofa with gold buttons, gold feet and three gold cushions, like a theatre's. About 2 m wide, 0.9 m deep and 0.9 m tall."
+- `home_armchair_velvet`: "Now just one item: a plush red velvet armchair with gold piping and little gold feet, like a theatre box seat. About 1 m wide and 1.05 m tall."
+- `home_trophy_shelf`: "Now just one item: a low dark wooden display cabinet with gold trim, two shelves of old show programmes in red, purple and blue, and a flat top to stand a trophy on (nothing on top). About 1.1 m wide, 0.4 m deep and 1.15 m tall."
+- `home_costume_rack`: "Now just one item: a gold clothes rail on two feet, hung with four chunky stage costumes (a purple cape, a red waistcoat, a blue sequin jacket, a gold one) and a black top hat on top. About 1 m wide and 1.6 m tall."
+- `home_handheld`: "Now just one item: a chunky purple handheld games console lying flat, a mint screen in the middle and round buttons. About 18 cm wide, seen from above at an angle."
+
+### Shared
+- `home_tea_table`: "Now just one item: a low rectangular wooden coffee table with four short turned legs, light warm wood, nothing on it. About 1 m wide, 0.6 m deep and 0.42 m tall." (Mabel and Cheddar)
+- `home_floor_lamp`: "Now just one item: a standing floor lamp, a round dark wooden base, a thin wooden pole and a big cream fabric shade glowing warm. About 1.6 m tall." (Mabel and Cheddar)
+- `home_window`: "Now just one item: a cottage window seen from inside, a chunky light wooden frame with a cross of glazing bars, dark night-blue glass, cream curtains tied back at each side, a wooden curtain rail and a deep sill. Flat, seen from the front. About 1.1 m wide and 1.2 m tall." (one in each house)
 
 ## Status (2026-11-21)
 All 22 pictures and both textures are in design/woodland/. Meshy ran out of

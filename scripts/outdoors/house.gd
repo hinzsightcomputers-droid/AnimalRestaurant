@@ -816,11 +816,14 @@ func _build_room() -> void:
 	light.position = Vector3(0.0, height - 0.3, 0.3)
 	_room.add_child(light)
 
+	_woodland_shell(height, low, walls)
 	for thing: Dictionary in room_data.get("furniture", []):
 		var at := _at(thing.get("at", [0.0, 0.0])) + Vector3(0.0, float(thing.get("height", 0.0)), 0.0)
-		var fit := ModelFit.place(_model_path(String(thing.get("model", ""))), _room, at, Vector3(float(thing.get("size", 1.0)), 0.0, 0.0))
+		var fit := _place_model(String(thing.get("model", "")), _room, at, float(thing.get("size", 1.0)))
 		if fit != null:
 			fit.rotation_degrees.y = float(thing.get("turn", 0.0))
+			if thing.has("glow"):
+				_glow(fit, _color(thing["glow"], Color(1.0, 0.85, 0.6)))
 
 	_room_figure = RegularFigure.make(regular_id)
 	_room_figure.position = _at(room_data.get("regular_at", [0.0, -1.0]))
@@ -906,10 +909,59 @@ func _build_item(item: Dictionary) -> Node3D:
 			_box(node, Vector3(size * 0.08, size * 0.38, size * 0.3), Vector3(size * 0.2, size * 0.18, 0.02), Color(0.43, 0.63, 0.78))  # Patches.
 			_box(node, Vector3(-size * 0.12, size * 0.98, size * 0.2), Vector3(size * 0.12, size * 0.1, 0.02), Color(0.9, 0.76, 0.36))
 		_:
-			var fit := ModelFit.place(_model_path(String(item.get("model", ""))), node, Vector3.ZERO, Vector3(size, 0.0, 0.0))
+			var fit := _place_model(String(item.get("model", "")), node, Vector3.ZERO, size)
 			if fit == null:
 				_box(node, Vector3(0.0, size * 0.5, 0.0), Vector3.ONE * size, color)
 	return node
+
+
+# A model by its name in data, `size` wide: a home_ piece (WoodPiece) or a '<dir>/<name>' file.
+func _place_model(model: String, parent: Node3D, at: Vector3, size: float) -> Node3D:
+	if model.begins_with("home_"):
+		return WoodPiece.place(model, parent, at, Vector3(size, 0.0, 0.0))
+	return ModelFit.place(_model_path(model), parent, at, Vector3(size, 0.0, 0.0))
+
+
+# A warm light in a lamp's shade or a hearth: two thirds of the way up `piece`.
+func _glow(piece: Node3D, color: Color) -> void:
+	var tall := WoodPiece.size_of(String(piece.get("piece"))).z if piece is WoodPiece else 1.0
+	var light := OmniLight3D.new()
+	light.light_color = color
+	light.light_energy = 0.9
+	light.omni_range = 2.6
+	light.position = Vector3(0.0, tall * 0.66 if tall > 1.2 else tall + 0.1, 0.25)
+	piece.add_child(light)
+
+
+# Timber and wainscot over the plain walls, like a woodland cottage inside:
+# planks in the floor, a wooden band round the bottom of the tall walls with
+# a rail on top, posts in the back corners and a beam along the top.
+func _woodland_shell(height: float, low: float, walls: Color) -> void:
+	var half := _room_size / 2.0
+	var wood := WoodPiece.WARM_WOOD
+	var dark := WoodPiece.DARK_WOOD
+	var band := 0.85
+	var floor_color := _color(data.get("room", {}).get("floor"), Color(0.6, 0.45, 0.3))
+	for i in range(1, int(_room_size.x / 0.5)):  # Plank seams.
+		_box(_room, Vector3(-half.x + i * 0.5, 0.002, 0.0), Vector3(0.025, 0.004, _room_size.y), floor_color.darkened(0.25))
+	_box(_room, Vector3(0.0, band / 2.0, -half.y + 0.01), Vector3(_room_size.x, band, 0.05), wood)  # Back wall.
+	_box(_room, Vector3(0.0, band + 0.03, -half.y + 0.03), Vector3(_room_size.x, 0.06, 0.09), dark)
+	var tall_side := -1.0 if CameraRig.VIEW_YAW > 45.0 else 0.0  # The left wall's tall; the right one's low for the camera.
+	for side in ([tall_side] if tall_side != 0.0 else [-1.0, 1.0]):
+		_box(_room, Vector3(side * (half.x - 0.01), band / 2.0, 0.0), Vector3(0.05, band, _room_size.y), wood)
+		_box(_room, Vector3(side * (half.x - 0.03), band + 0.03, 0.0), Vector3(0.09, 0.06, _room_size.y), dark)
+		_box(_room, Vector3(side * (half.x - 0.06), height - 0.09, 0.0), Vector3(0.14, 0.18, _room_size.y), dark)  # Top beam.
+	_box(_room, Vector3(0.0, height - 0.09, -half.y + 0.06), Vector3(_room_size.x, 0.18, 0.14), dark)
+	for side in [-1.0, 1.0]:
+		var tall := height if side == tall_side or tall_side == 0.0 else low
+		_box(_room, Vector3(side * (half.x - 0.07), tall / 2.0, -half.y + 0.07), Vector3(0.16, tall, 0.16), dark)  # Corner posts.
+	for x in [-half.x / 3.0, half.x / 3.0]:  # Posts along the back wall, between the corners.
+		_box(_room, Vector3(x, height / 2.0, -half.y + 0.04), Vector3(0.12, height, 0.08), dark)
+	for side in [-1.0, 1.0]:  # The low walls get a cap rail.
+		var piece := (_room_size.x - float(Town.settings().get("room", {}).get("door_width", 1.3))) / 2.0
+		_box(_room, Vector3(side * (_room_size.x / 2.0 - piece / 2.0), low + 0.02, half.y + 0.075), Vector3(piece + 0.2, 0.05, 0.22), dark)
+	if tall_side != 0.0:
+		_box(_room, Vector3(half.x + 0.075, low + 0.02, 0.0), Vector3(0.22, 0.05, _room_size.y + 0.2), dark)
 
 
 func _collider(body: StaticBody3D, at: Vector3, size: Vector3) -> void:

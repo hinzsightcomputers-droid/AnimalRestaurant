@@ -6,11 +6,16 @@
 # (design/woodland/parts.json), so the outdoors can be laid out now and the
 # real models drop in by themselves later. Bottom at this node, centered on it,
 # front (a door, a lantern's arm) toward +z. Shows in the editor too.
+# The regulars' house interiors are pieces too, by home_ id (home_sofa_velvet,
+# home_hearth): from design/interiors/ (its own parts.json), their
+# placeholders built by HomePieces.
 class_name WoodPiece
 extends Node3D
 
 const DIR := "res://design/woodland/"
 const PARTS := "res://design/woodland/parts.json"
+const HOME_DIR := "res://design/interiors/"
+const HOME_PARTS := "res://design/interiors/parts.json"
 const IDS := ["wood_tree_oak", "wood_tree_pine", "wood_tree_birch", "wood_tree_fruit",
 	"wood_bush_round", "wood_bush_berry", "wood_bush_flower", "wood_rock_big", "wood_rock_flat",
 	"wood_rock_pile", "wood_fern", "wood_flower_patch", "wood_cottage_thatch", "wood_cottage_mushroom",
@@ -86,7 +91,7 @@ static func make(id: String, parent: Node, at: Vector3, tall := 0.0, turn := 0.0
 # wood_ id, sized to `fit` (its height, or else its length or width), or else
 # a ModelFit of that file. Null if there's no such model.
 static func place(model: String, parent: Node3D, at: Vector3, fit: Vector3) -> Node3D:
-	if not model.begins_with("wood_"):
+	if not model.begins_with("wood_") and not model.begins_with("home_"):
 		return ModelFit.place(model, parent, at, fit)
 	var usual := size_of(model)
 	var tall := fit.y
@@ -100,13 +105,14 @@ static func place(model: String, parent: Node3D, at: Vector3, fit: Vector3) -> N
 # [width, depth, height] in meters from parts.json, or a guess.
 static func size_of(id: String) -> Vector3:
 	if _parts.is_empty():
-		var text := FileAccess.get_file_as_string(PARTS)
-		var parsed: Variant = JSON.parse_string(text) if not text.is_empty() else null
-		if parsed is Dictionary:
-			for item: Dictionary in parsed.get("items", []):
-				var footprint: Array = item.get("size", [1, 1])
-				_parts[String(item["id"])] = Vector3(float(footprint[0]), float(footprint[1]), float(item.get("height", 1.0)))
-				_model_turns[String(item["id"])] = float(item.get("model_turn", 0.0))
+		for file in [PARTS, HOME_PARTS]:
+			var text := FileAccess.get_file_as_string(file)
+			var parsed: Variant = JSON.parse_string(text) if not text.is_empty() else null
+			if parsed is Dictionary:
+				for item: Dictionary in parsed.get("items", []):
+					var footprint: Array = item.get("size", [1, 1])
+					_parts[String(item["id"])] = Vector3(float(footprint[0]), float(footprint[1]), float(item.get("height", 1.0)))
+					_model_turns[String(item["id"])] = float(item.get("model_turn", 0.0))
 	return _parts.get(id, Vector3(1.0, 1.0, 1.0))
 
 
@@ -118,7 +124,12 @@ static func model_turn(id: String) -> float:
 
 # Whether the real (Meshy) model is in yet.
 static func has_model(id: String) -> bool:
-	return ResourceLoader.exists(DIR + id + ".glb")
+	return ResourceLoader.exists(dir_of(id) + id + ".glb")
+
+
+# Where a piece's model lives: the interiors' folder for home_ pieces.
+static func dir_of(id: String) -> String:
+	return HOME_DIR if id.begins_with("home_") else DIR
 
 
 func _ready() -> void:
@@ -143,7 +154,7 @@ func _rebuild() -> void:
 		fit.size = Vector3(0.0, tall, 0.0)
 		fit.rotation_degrees.y = model_turn(piece)  # A Meshy model that came out facing sideways.
 		holder.add_child(fit)
-		fit.model = load(DIR + piece + ".glb")
+		fit.model = load(dir_of(piece) + piece + ".glb")
 		if not Engine.is_editor_hint():
 			ToonStyle.apply_bare(fit)
 			if piece.begins_with("wood_tree"):
@@ -195,6 +206,9 @@ static func _faded(material: Material) -> Material:
 # --- The placeholders --------------------------------------------------------
 
 func _build(at: Node3D, id: String) -> void:
+	if id.begins_with("home_"):
+		HomePieces.build(self, at, id)
+		return
 	match id:
 		"wood_tree_oak":
 			_trunk(at, 0.32, 0.42, 2.0, WOOD)
