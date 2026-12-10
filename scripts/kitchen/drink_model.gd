@@ -7,7 +7,9 @@
 # rippling. A round glass's liquid really does rock in a few set ways (side to
 # side, a saddle, the middle up and down); each is a damped spring here, pushed
 # by how the glass itself is speeding up, and drink_liquid.gdshader draws them
-# added together. Ice and marshmallows float on that surface: they bob on it,
+# added together. A chef stops and starts at once, so the arm carrying it takes
+# up most of the jolt (ARM): it tips back about 15 degrees setting off, not half
+# over. The sloshing stays where it is in the room when the glass turns. Ice and marshmallows float on that surface: they bob on it,
 # slide down it, and bump the glass and each other.
 #
 # data/drink_kitchen.json says what else is in one: "fizz", "foam" (its color),
@@ -24,11 +26,12 @@ const GLASS := preload("res://assets/shaders/drink_glass.gdshader")
 const ROCK_HZ := 2.7           # Side to side...
 const SADDLE_HZ := 4.0         # ...the saddle...
 const HEAVE_HZ := 4.6          # ...and the middle.
-const ROCK_DAMPING := 0.075    # How soon each settles (1: no swing at all).
-const SADDLE_DAMPING := 0.06
-const HEAVE_DAMPING := 0.1
-const PUSH := 0.75             # How much of the glass's own speeding up it feels.
-const MOST_PUSH := 16.0        # Meters a second a second: a bump is no harder than this.
+const ROCK_DAMPING := 0.12     # How soon each settles (1: no swing at all).
+const SADDLE_DAMPING := 0.1
+const HEAVE_DAMPING := 0.12
+const PUSH := 0.3              # How much of the glass's own speeding up it feels.
+const MOST_PUSH := 5.0         # Meters a second a second: a bump is no harder than this.
+const ARM := 0.12              # Seconds: how the arm eases the glass into a chef's sudden starts, stops and turns.
 const CALM := 0.00012          # Below this much movement (m) it's still.
 const TELEPORT := 1.5          # A glass that moved this far at once was put there, not carried.
 const MARSHMALLOWS := 12
@@ -50,7 +53,8 @@ var _heave := 0.0
 var _heave_speed := 0.0
 var _ripple := 0.0
 var _last := Vector3.INF       # Where it was, and how fast it was going, a tick ago.
-var _velocity := Vector3.ZERO
+var _velocity := Vector3.ZERO  # Eased by the arm (ARM).
+var _yaw := INF                # Which way the glass faced a tick ago (radians about up).
 var _floaters: Array[Dictionary] = []  # { node, at (x, z), drift, y, rise (its speed up), size, dropped, kind }
 var _still := false
 
@@ -165,7 +169,7 @@ func level() -> float:
 func pour_in(delta: float) -> void:
 	_ripple = move_toward(_ripple, 0.0022, delta * 0.02)
 	_heave_speed += randf_range(-1.0, 1.0) * 2.2 * delta
-	_rock_speed += Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 1.8 * delta
+	_rock_speed += Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 0.6 * delta
 	_still = false
 
 
@@ -185,13 +189,23 @@ func _physics_process(delta: float) -> void:
 		return
 	var here := global_position
 	var push := Vector3.ZERO
+	var facing := global_basis.z
+	var yaw := atan2(facing.x, facing.z)
 	if _last == Vector3.INF or _last.distance_to(here) > TELEPORT:
 		_velocity = Vector3.ZERO
 	else:
-		var velocity := (here - _last) / delta
-		push = ((velocity - _velocity) / delta).limit_length(MOST_PUSH)
-		_velocity = velocity
+		var eased := _velocity.lerp((here - _last) / delta, 1.0 - exp(-delta / ARM))
+		push = ((eased - _velocity) / delta).limit_length(MOST_PUSH)
+		_velocity = eased
+		if _yaw != INF:  # Turned: the drink doesn't turn with it, so its sloshing turns back the other way in the glass.
+			var turned := wrapf(yaw - _yaw, -PI, PI)
+			if absf(turned) > 0.0001 and absf(turned) < 1.0:
+				_rock = _rock.rotated(turned)
+				_rock_speed = _rock_speed.rotated(turned)
+				_saddle = _saddle.rotated(turned * 2.0)
+				_saddle_speed = _saddle_speed.rotated(turned * 2.0)
 	_last = here
+	_yaw = yaw
 	if _still and push.length() < 0.05 and _floaters.is_empty():
 		return
 	var local := global_basis.orthonormalized().inverse() * push
@@ -209,7 +223,10 @@ func _physics_process(delta: float) -> void:
 	_heave += _heave_speed * delta
 	_ripple = move_toward(_ripple, 0.0, delta * 0.004)
 	var most := minf(_level, HEIGHT - _level) * 0.85 + 0.002  # Never over the rim, or through the bottom.
-	_rock = _rock.limit_length(most)
+	if _rock.length() > most:  # Up against the most it can: it stops there instead of pushing on and flinging back.
+		var out := _rock.normalized()
+		_rock = out * most
+		_rock_speed -= out * maxf(_rock_speed.dot(out), 0.0)
 	_saddle = _saddle.limit_length(most * 0.4)
 	_heave = clampf(_heave, -most * 0.5, most * 0.5)
 	_still = push.length() < 0.05 and _rock.length() + _saddle.length() + absf(_heave) + _ripple < CALM and _rock_speed.length() < 0.004
