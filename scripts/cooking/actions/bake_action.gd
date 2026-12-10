@@ -1,10 +1,12 @@
 # BakeAction: bake the tray in the oven. The camera comes down to look straight
-# in through the oven door as the tray slides in; the oven glows, the cookies
+# at the oven door, which swings down open (OvenDoor); the tray slides in onto
+# the rack and the door shuts behind it. The oven glows, the cookies
 # brown through the window, and a meter under it fills: pale, then golden (the
 # marked band), then burnt. Press the button to take the tray out: it comes out
 # of the door and up onto the top of the oven, the camera rising with it to
-# look down on how they came out. Leave them too long and they come out burnt
-# on their own.
+# look down on how they came out (the door opening for it and shutting after).
+# Leave them too long and they come out burnt on their own. With no oven model
+# to open (a close-up somewhere else), the tray goes in at the front as before.
 # With leave_in, once the tray's in it carries on baking while the next steps
 # go (a dip made while the pretzels bake), and a TakeOutAction later brings
 # the camera back to take it out. Meanwhile it only bakes up to ready_seconds
@@ -41,6 +43,9 @@ var _meter := Node3D.new()
 var _fill: MeshInstance3D
 var _hum: AudioStreamPlayer3D
 var _burning := false  # Past golden: the cook looks up, startled, once.
+var _door: OvenDoor                        # The oven's door, opening for the tray (null: no oven model here).
+var _rack := Vector3.ZERO                  # Where the tray bakes, on the rack (session space).
+var _outside := Vector3.ZERO               # Just out in front of the open door.
 
 
 func _init() -> void:
@@ -66,25 +71,47 @@ func _begin() -> void:
 		_raw[material] = material.albedo_color
 		_rise[cookie] = [cookie.scale, cookie.position.y, CookSession.top_of(cookie)]
 	_build_meter()
+	var fit := session.get_parent().get_node_or_null("Visual/OvenModel") as ModelFit if session.get_parent() != null else null
+	if fit != null:
+		_door = OvenDoor.make(fit)
+		_rack = session.to_local(_door.rack_point())
+		_outside = session.to_local(_door.outside_point())
+	else:
+		_rack = oven_front + inside
+		_outside = oven_front + Vector3(0.0, inside.y, 0.22)
 	_glow.light_color = Color(1.0, 0.55, 0.2)
 	_glow.light_energy = 0.0
 	_glow.omni_range = 0.6
-	_glow.position = oven_front + Vector3(0.0, 0.0, 0.15)
+	_glow.position = _rack + Vector3(0.0, 0.14, 0.0) if _door != null else oven_front + Vector3(0.0, 0.0, 0.15)
 	session.add_child(_glow)
 	_hum = session.loop_sound("sizzle", -40.0)
 	_hum.position = oven_front
 	_hum.play()
 	var slide := _tray.create_tween()
-	slide.tween_property(_tray, "position", oven_front + Vector3(0.0, 0.05, 0.25), 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	slide.tween_property(_tray, "position", oven_front + inside, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if _door != null:  # Once the camera's there: the door swings down, the tray goes in over it onto the rack, and the door shuts.
+		slide.tween_interval(view_seconds * 0.75)
+		slide.tween_callback(func():
+			session.play_sound("creak", oven_front, -12.0, 1.3)
+			_door.swing(1.0, 0.4))
+		slide.tween_property(_tray, "position", _outside + Vector3(0.0, 0.06, 0.0), 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		slide.tween_property(_tray, "position", _rack, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		slide.tween_callback(func(): session.play_sound("clack", _rack, -8.0, 0.8))
+		slide.tween_callback(func(): _door.swing(0.0, 0.3))
+		slide.tween_interval(0.3)
+	else:
+		slide.tween_property(_tray, "position", oven_front + Vector3(0.0, 0.05, 0.25), 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		slide.tween_property(_tray, "position", _rack, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	slide.tween_callback(func():
-		session.play_sound("clack", oven_front, -2.0, 0.7)
+		session.play_sound("clack", oven_front, -2.0, 0.7)  # The door shut.
+		_meter.visible = true
 		_phase = 1
 		if leave_in:
 			to_background = true)
 
 
 func end() -> void:
+	if _door != null and is_instance_valid(_door):
+		_door.remove()
 	_glow.queue_free()
 	_meter.queue_free()
 	_hum.queue_free()
@@ -107,6 +134,8 @@ func update(delta: float, input: CookInput) -> void:
 			_done = maxf(_done, ready)
 		_done = minf(_done + delta * rate, 1.0)
 	_glow.light_energy = lerpf(_glow.light_energy, 1.6, 1.0 - exp(-3.0 * delta))
+	if _door != null:
+		_door.hot = _glow.light_energy / 1.6
 	_hum.volume_db = lerpf(_hum.volume_db, -22.0, 1.0 - exp(-2.0 * delta))
 	_fill.scale.x = maxf(_done, 0.001)
 	_fill.position.x = (_done - 1.0) * meter_length * 0.5
@@ -128,18 +157,28 @@ func update(delta: float, input: CookInput) -> void:
 
 func _take_out() -> void:
 	_phase = 2
+	_meter.visible = _door == null  # It'd sit over the open door.
 	var score := _score()
 	for material: StandardMaterial3D in _raw:
 		material.albedo_color = _color_for(_raw[material])
-	session.play_sound("clack", oven_front, -2.0, 0.8)
-	# Out of the door towards the camera, then up and over onto the top of the
-	# oven, the camera rising with it to look down on how they came out.
-	var out := oven_front + Vector3(0.0, inside.y, 0.22)  # Clear of the door.
-	session.frame(out, view_distance * 1.1, 28.0, 0.5)  # Back a little as it comes at you...
+	session.play_sound("creak", oven_front, -12.0, 1.3)
+	# The door swings open, and the tray comes out over it toward the camera,
+	# then up and over onto the top of the oven (the door shutting behind it),
+	# the camera rising with it to look down on how they came out.
+	var out := _outside  # Clear of the door.
 	var slide := _tray.create_tween()
-	slide.tween_property(_tray, "position", out, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if _door != null:
+		_door.swing(1.0, 0.3)
+		slide.tween_interval(0.25)
+	slide.tween_callback(func(): session.frame(out, view_distance * 1.1, 28.0, 0.5))  # Back a little as it comes at you...
+	slide.tween_property(_tray, "position", out + (Vector3(0.0, 0.06, 0.0) if _door != null else Vector3.ZERO), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	slide.tween_callback(func(): session.frame(_home, out_view.x, out_view.y, 1.0))  # ...then up with it.
 	slide.tween_property(_tray, "position", Vector3(out.x, _home.y + 0.1, out.z), 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if _door != null:
+		slide.tween_callback(func():  # Up clear of it: the door shuts, cooling down.
+			_door.swing(0.0, 0.35).finished.connect(func(): session.play_sound("clack", oven_front, -4.0, 0.8))
+			var heat := _door.create_tween()
+			heat.tween_property(_door, "hot", 0.0, 1.0))
 	slide.tween_property(_tray, "position", _home, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	var cool := _glow.create_tween()
 	cool.tween_property(_glow, "light_energy", 0.0, 1.0)
@@ -194,6 +233,7 @@ func _color_for(raw: Color) -> Color:
 func _build_meter() -> void:
 	_meter.position = oven_front + meter_offset
 	_meter.rotation.x = PI * 0.5  # Standing up, facing the camera at the door.
+	_meter.visible = false  # Once the tray's in.
 	session.add_child(_meter)
 	_bar(Vector3(meter_length, 0.002, 0.04), 0.0, Color(0.2, 0.15, 0.1, 0.75), 0.0)
 	var length := (band.y - band.x) * meter_length
