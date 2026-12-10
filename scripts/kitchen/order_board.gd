@@ -19,7 +19,9 @@ func _ready() -> void:
 
 func add_order(customer: Customer) -> Order:
 	var order := Order.new(customer, customer.dish)
-	order.pantry_items = Pantry.take_for(order.dish)
+	order.pantry_items = Pantry.take_for(order.dish, customer.rare_item)
+	if not customer.rare_item in order.pantry_items:
+		customer.rare_item = ""  # Gone already (or another dish): no extra tip.
 	_number(order)
 	orders.append(order)
 	changed.emit()

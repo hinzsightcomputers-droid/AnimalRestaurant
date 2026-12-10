@@ -14,6 +14,15 @@
 	"delivery_question": "Do you deliver? I'd order every night if you did.",
 	"phone_installed": "A phone was put up on the wall last night. Customers can call in delivery orders now, and once the dinner rush is over, the night shift takes calls.",
 	"_townsfolk": "What townsfolk (not regulars) say at each step, one picked at random. served_<tier> fits how the dish came out (perfect, great, okay, burnt), falling back to served; eating is their bubble while they eat, by the same tiers.",
+	"rare_finds": {
+		"_about": "Something rare in the pantry (rarity in rarities) that a dish on the menu uses: when a meal starts it's announced, and arrive_after_seconds into the meal someone from town comes in for it (RareFinds). They order that dish, it's made with that very find, and they tip tip_percent more. Each find draws someone at most once a day. Who comes: the find's drawn_by (townsfolk ids in data/fish.json or data/forage.json; none set yet) if one is free, else anyone from town. What they say ordering: their own 'rare_find' line in data/townsfolk/<id>.json lines ({item}, {dish}), else one of order_lines. PLACEHOLDER WORDING.",
+		"rarities": ["rare"],
+		"arrive_after_seconds": 25,
+		"tip_percent": 30,
+		"announce": "Word's got round about the {item} in the pantry!",
+		"arrives": "{name} came in for the {item}.",
+		"order_lines": ["I heard you've got {item}! The {dish}, please.", "Is it true about the {item}? I'll have the {dish}."]
+	},
 	"townsfolk": {
 		"host_stand": ["Table for one, please!", "Just me today!", "Hi! Got a free table?", "One, please. Somewhere cozy."],
 		"seated": ["Ooh, nice spot.", "Thank you!", "This'll do nicely.", "Cozy!"],

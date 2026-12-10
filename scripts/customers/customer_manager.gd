@@ -97,6 +97,8 @@ var _surprise_in := -1.0  # Seconds till a rush's surprise extra customer (-1: n
 var _companion_in := -1.0 # Seconds till a friend walks in behind someone (-1: none).
 var _passing_left := 0.0   # Seconds till the next look for chefs walking past tables.
 var _companion: Dictionary = {}     # A semi-regular walking in right behind their friend (TownsfolkFriends.pair_for).
+var _fan: Dictionary = {}           # Someone coming in for a rare find in the pantry (RareFinds.pick): { item, dish }.
+var _fan_in := -1.0                 # Seconds till they walk in (-1: nobody coming).
 var bell := ServiceBell.new()     # On the host stand: rung to start the next meal.
 
 
@@ -149,6 +151,12 @@ func start_phase(entries: Array, done: Array) -> void:
 	_companion = {}
 	_meal_running = true
 	accepting_customers = true
+	_fan = RareFinds.pick() if random_arrivals() else {}
+	_fan_in = -1.0
+	if not _fan.is_empty():
+		_fan_in = float(RareFinds.settings().get("arrive_after_seconds", 25))
+		RareFinds.mark_came(_fan["item"])
+		GameEvents.announce(RareFinds.announcement(_fan["item"]))
 
 
 # The meal's clock, phase and arrivals, every frame while it's open.
@@ -177,11 +185,34 @@ func _pace(delta: float) -> void:
 				_companion = {}
 			else:
 				_companion_in = float(ArrivalPacing.settings().get("retry_seconds", 1.5))
+	if _fan_in >= 0.0:
+		_fan_in -= delta
+		if _fan_in < 0.0:
+			if _has_seat() and waiting_count() <= cap():
+				_fan_walks_in()
+			else:
+				_fan_in = float(ArrivalPacing.settings().get("retry_seconds", 1.5))
 	if _surprise_in >= 0.0:
 		_surprise_in -= delta
 		if _surprise_in < 0.0 and waiting_count() <= cap() and _has_seat():  # At most one over the cap.
 			_spawn_next()
 	_count_down(delta)
+
+
+# Someone from town walks in for the rare find (_fan), to order the dish made with it.
+func _fan_walks_in() -> void:
+	var fan := _fan
+	_fan = {}
+	if fan.is_empty():
+		return
+	var person := RareFinds.fan_for(fan["item"], clampf(meal_clock / maxf(ArrivalPacing.arrivals_close_at(_meal), 1.0), 0.0, 1.0))
+	if person.is_empty() or int(GameState.pantry.get(fan["item"], 0)) <= 0:
+		return
+	_spawn({ "index": -1, "regular": {}, "townsfolk": person }, true)
+	var customer: Customer = _queue.back()
+	customer.dish = fan["dish"]
+	customer.rare_item = fan["item"]
+	GameEvents.announce(String(RareFinds.settings().get("arrives", "{name} came in for the {item}.")).format({ "name": customer.display_name, "item": Pantry.item_name(fan["item"]) }))
 
 
 # The next arrival's countdown: it runs while there's room under the cap (short
@@ -1116,7 +1147,7 @@ func _take_food_order(player: Player, customer: Customer) -> void:
 	var conversed := false
 	if customer.is_regular():
 		await _regular_orders(player, customer)  # May change what they order.
-	elif _has_talk(customer):
+	elif _has_talk(customer) and customer.rare_item.is_empty():  # (One here for a rare find orders it.)
 		conversed = await _townsfolk_orders(player, customer)  # So may this.
 	customer.place_order()
 	var order := order_board.add_order(customer)
@@ -1124,9 +1155,19 @@ func _take_food_order(player: Player, customer: Customer) -> void:
 		Accounts.name_of(player.player_index), customer.display_name, customer.dish.get("name", "?")])
 	if not customer.is_regular() and not conversed:
 		customer.last_chef = Accounts.id_of(player.player_index)
-		await _talk(player, customer, _townsfolk_line(customer, "food_order", { "dish": customer.dish.get("name", "special") }), &"")
+		await _talk(player, customer, _fan_line(customer) if not customer.rare_item.is_empty() else _townsfolk_line(customer, "food_order", { "dish": customer.dish.get("name", "special") }), &"")
 	await TicketPopup.write(view_manager, player, order)
 	_busy.erase(customer)
+
+
+# What someone in for a rare find says ordering: their own rare_find line, or a placeholder.
+func _fan_line(customer: Customer) -> String:
+	var context := { "item": Pantry.item_name(customer.rare_item), "dish": customer.dish.get("name", "special") }
+	var own := Townsfolk.line(customer.townsfolk_id, "rare_find", context, customer.last_chef) if customer.is_townsfolk() else ""
+	if not own.is_empty():
+		return own
+	var lines: Array = RareFinds.settings().get("order_lines", [])
+	return String(LineBag.pick("rare_find", lines)).format(context) if not lines.is_empty() else ""
 
 
 # Whether this walk-in speaks through TownsfolkTalk.
@@ -1929,6 +1970,8 @@ func _settle_bill(player: Player, customer: Customer) -> void:
 	var save_percent := float(ServiceStreak.settings().get("just_in_time_tip_percent", 10)) if customer.just_in_time else 0.0
 	var bonus_pieces := customer.served_dish.bonus_pieces if customer.served_dish != null else 0
 	var bonus_percent := bonus_pieces * float(GameData.service.get("bonus_piece_tip_percent", 5))  # Bonus cookies: part of the tip.
+	if not customer.rare_item.is_empty():
+		bonus_percent += RareFinds.tip_percent()  # They came for the rare find, and got it.
 	var amount := Satisfaction.bill_for(customer.dish, customer.served_drink, reaction, streak_percent + save_percent + bonus_percent)
 	var lines: Array = reaction.get("lines", ["Thank you!"])
 	var line: String = LineBag.pick("reaction:" + String(reaction.get("id", "")), lines)

@@ -54,6 +54,7 @@ var leader: Player = null     # The player leading them to a table.
 var display_name := ""        # "Mabel" for a regular who's told you their name, "Frog" for anyone else.
 var regular_id := ""          # Empty unless this is a regular (data/characters/).
 var townsfolk_id := ""        # A named walk-in (data/townsfolk/), else empty.
+var rare_item := ""           # Came in for a rare find in the pantry (RareFinds), e.g. "golden_koi".
 var is_critic := false        # Here for the next star (see Rating).
 var quiet := false            # An extra in a reel: no talking icon over their head.
 var last_chef := ""           # The account of the chef who last dealt with them (for {chef} in townsfolk lines).

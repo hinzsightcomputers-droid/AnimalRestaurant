@@ -48,12 +48,17 @@ static func can_make(dish: Dictionary) -> bool:
 
 
 # Takes what a dish needs; returns the item ids taken (fewer if it ran out).
-static func take_for(dish: Dictionary) -> Array[String]:
+# `prefer`: that item first, if it's there and the right kind (someone came
+# in for it: RareFinds).
+static func take_for(dish: Dictionary, prefer := "") -> Array[String]:
 	var taken: Array[String] = []
 	var needs := needs_of(dish)
 	for kind in needs:
 		for i in int(needs[kind]):
 			var item := _commonest(kind)
+			if not prefer.is_empty() and kind_of(prefer) == kind and int(GameState.pantry.get(prefer, 0)) > 0:
+				item = prefer
+				prefer = ""
 			if item.is_empty():
 				break
 			GameState.pantry[item] = int(GameState.pantry[item]) - 1
