@@ -40,6 +40,7 @@ const FACT_SECONDS := 20.0                 # On a long step, the card moves on t
 @export var bounds := Rect2(-0.64, -0.32, 1.28, 0.64)  # Where the cursor can go (x, z).
 @export var work_height := 0.04            # Cursor height when a step doesn't ask for another.
 @export var worktop := false               # A butcher-block top under the whole work area while cooking (a close-up spread over loud counters).
+@export var worktop_front := 0.4           # ...stopping at the counter's front edge (z), not jutting out over the oven door like a shelf.
 @export_group("Feedback")
 @export var text_size := 0.0017            # Pop-up text size.
 @export var hint_top := 110.0              # Pixels from the top of the cook's view to the instructions.
@@ -1429,8 +1430,10 @@ static func _sparkle_texture() -> Texture2D:
 func _build_worktop() -> void:
 	var slab := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(bounds.size.x + 0.9, 0.03, bounds.size.y + 0.9)
+	var back := bounds.position.y - 0.45
+	var front := minf(bounds.end.y + 0.45, worktop_front)
+	mesh.size = Vector3(bounds.size.x + 0.1, 0.03, front - back)  # Only just wider than the work area: not into the fridge beside it.
 	mesh.material = KitchenProps.counter_wood()
 	slab.mesh = mesh
-	slab.position = Vector3(bounds.get_center().x, 0.0015 - 0.015, bounds.get_center().y)
+	slab.position = Vector3(bounds.get_center().x, 0.0015 - 0.015, (back + front) * 0.5)
 	add_child(slab)
