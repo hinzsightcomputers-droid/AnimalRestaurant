@@ -405,6 +405,19 @@ func play_step(p := 0) -> void:
 	var target: Interactable = step.get("target")
 	if target == null or not is_instance_valid(target) or me.movement_locked:
 		return
+	if _busy_for(target, me):
+		# Every stove (or the oven) is in use, so the guide points at one to wait
+		# by (Guide._free). It shows nobody else a prompt until it's free, which
+		# isn't being stuck: just stand by.
+		if s.get("waiting", "") != target.get_parent().name:
+			s["waiting"] = target.get_parent().name
+			s["waited_from"] = t
+			note("%swaits for %s (in use)" % [who, s["waiting"]])
+		s["stuck"] = 0.0
+		return
+	if not String(s.get("waiting", "")).is_empty():
+		note("%s   waited %.1fs for %s" % [who, t - s["waited_from"], s["waiting"]])
+		s["waiting"] = ""
 	var to := target.global_position
 	var from := me.global_position
 	var away := Vector3(from.x - to.x, 0.0, from.z - to.z)
@@ -438,6 +451,14 @@ func play_step(p := 0) -> void:
 			note("%scan't reach %s (focused %s)" % [who, target.get_parent().name, me.interactor.focused.get_parent().name if me.interactor.focused else "nothing"])
 			s["stuck"] = -6.0
 			me.global_position = Vector3(to.x, from.y, to.z) - away.normalized() * 0.8
+
+
+# A stove or oven someone else is cooking at (a close-up or the stir game).
+static func _busy_for(target: Interactable, me: Player) -> bool:
+	var station := target.get_parent() as CookingStation
+	if station == null:
+		return false
+	return station.session != null or (station.minigame != null and station._cook != me)
 
 
 # At a drink machine: along to the right tap, hold interact until the fill line,
