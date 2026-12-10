@@ -47,6 +47,7 @@ ul{margin:0;padding-left:1.2em}li{margin:6px 0;max-width:62ch}
 <li><b>Four booths along the window wall</b>, one under each window (the extension adds a fourth window). Each is a table running out from the wall with a bench either side, two seats, room to make them four-seaters later.</li>
 <li><b>A bar with four stools</b> along the new far wall. The drink fountain and brewer move behind it, so chefs pour drinks behind the bar, and a TV hangs on the wall above.</li>
 <li><b>The middle tables come off the grid:</b> one round four-seater and four two-seaters, each at its own small angle and spacing, on the rug.</li>
+<li><b>The host stand moves to the front door</b>, so customers are greeted the moment they walk in and wait in a line by the door (out of it on busy days) instead of walking past every table first. You lead them from there to the seat you pick.</li>
 <li><b>The takeout counter</b> moves to the bar's kitchen end, where couriers pick up.</li>
 <li><b>Kept clear:</b> the lane from the front door, the chefs' way from the pass to the tables, and the walk behind the bar.</li>
 </ul>
@@ -55,7 +56,7 @@ ul{margin:0;padding-left:1.2em}li{margin:6px 0;max-width:62ch}
 <h2>Still to decide</h2>
 <ul>
 <li>Is the bar on the far wall right, or would you rather it face the kitchen pass, like a diner counter?</li>
-<li>Seats go from 8 (12 after the renovation as it is today) to 24. More customers come to fill them, so the days get busier. Fewer booths or stools is easy.</li>
+<li><b>Settled:</b> 24 seats stays. Busy days give more choice of where to seat people, and customers who like certain seats still find one free.</li>
 <li>TVs: pricey wall decor worth extra decor points toward the next star (your pick). One spot over the bar to start; more can hang anywhere on the walls.</li>
 <li>Booths and the bar arrive with the extension; whether the middle tables loosen up right away, at 1 star, is your call.</li>
 </ul>
@@ -91,11 +92,11 @@ function plan(after){
   s+=`<ellipse cx="${P(1.6,0.7)[0]}" cy="${P(1.6,0.7)[1]}" rx="${S*(after?3.9:3.3)}" ry="${S*(after?3.4:2.5)}" fill="#c43a2e" opacity=".55" ${after?`transform="rotate(-8 ${P(1.6,0.7)[0]} ${P(1.6,0.7)[1]})"`:''}/>`;
   s+=R(left,5.26,7.3,-5.26,'none','stroke="#6b2f1c" stroke-width="6"');
   [-5.86,-2.96,-0.05,2.85].concat(after?[-8.7]:[]).forEach(x=>s+=windowAt(x));
-  const d1=P(4.3,5.26),d2=P(5.8,5.26); s+=`<line x1="${d1[0]}" y1="${d1[1]}" x2="${d2[0]}" y2="${d2[1]}" stroke="#fbe6b0" stroke-width="8"/>`+T(5.05,4.95,'front door',11,'start','#fff4dc');
+  const d1=P(4.3,5.26),d2=P(5.8,5.26); s+=`<line x1="${d1[0]}" y1="${d1[1]}" x2="${d2[0]}" y2="${d2[1]}" stroke="#fbe6b0" stroke-width="8"/>`+T(3.95,4.95,'front door',11,'start','#fff4dc');
   s+=T(0.5,5.62,'windows',11,'middle','#2a1a10').replace('<text','<text transform="rotate(-90 '+P(0.5,5.62).join(' ')+')"');
   s+=station(4.8,-5.0,5.4,-5.3,'pass','#e9d3a6');
   s+=station(-0.1,-4.45,0.6,-5.0,'wardrobe','#c9a679');
-  s+=station(-2.9,-2.7,-2.1,-3.3,'order','#e9d3a6');
+  if(!after) s+=station(-2.9,-2.7,-2.1,-3.3,'host','#e9d3a6');
   s+=station(3.0,4.2,3.6,4.8,'menu','#7c9c5a');
   if(!after){
     s+=station(-6.95,-1.75,-6.15,-2.65,'takeout','#d8b680');
@@ -114,6 +115,9 @@ function plan(after){
     s+=T(-8.0,1.75,'bar',13,'middle','#fff4dc');
     s+=round4(-4.3,0.4)+table2(-1.5,-1.3,74)+table2(-0.4,1.9,101)+table2(2.6,-0.2,82)+table2(2.8,2.7,97);
     s+=T(1.0,-2.55,'tables off the grid',12,'middle','#fff4dc');
+    s+=station(4.3,1.4,5.7,2.2,'host','#e9d3a6');
+    [2.75,3.6,4.45].forEach(z=>{const p=P(5.0,z);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#fff4dc" opacity=".8"/>`});
+    s+=T(6.55,3.0,'line waits by the door',11,'middle','#fff4dc');
   }
   return s+'</svg>';
 }
