@@ -8,7 +8,7 @@
 
 [node name="OmuriceCloseup" type="Node3D"]
 script = ExtResource("1_session")
-bounds = Rect2(-0.64, -0.32, 1.6, 1.0)
+bounds = Rect2(-0.64, -0.32, 1.34, 1.0)
 
 [node name="Griddle" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.02)
@@ -19,7 +19,7 @@ color = Color(0.17, 0.17, 0.19, 1)
 look = "griddle"
 
 [node name="Plate" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.74, 0.02, 0.52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.02, 0.52)
 script = ExtResource("2_surface")
 size = Vector2(0.34, 0.34)
 round = true
