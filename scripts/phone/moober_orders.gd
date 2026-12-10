@@ -507,6 +507,7 @@ func _show_badge() -> void:
 func _badge_spot(badge_size: Vector2) -> Vector2:
 	var screen := _badge.get_viewport_rect().size
 	var close_ups := view_manager.close_up_rects() if view_manager != null else ([] as Array[Rect2])
+	var talks := _conversation_rects()
 	var spots: Array[Vector2] = [Vector2(BADGE_MARGIN, screen.y * 0.5 + BADGE_BELOW_MIDDLE)]
 	if close_ups.is_empty() and _solo_close_up():
 		return Vector2(BADGE_MARGIN, screen.y * BADGE_SOLO_CLOSE_UP)  # Low on the left, under what a close-up shows (the sink's bin, a pan).
@@ -515,11 +516,28 @@ func _badge_spot(badge_size: Vector2) -> Vector2:
 		for row in [0.25, 0.75]:
 			for column in [0.0, 0.5]:
 				spots.append(Vector2(screen.x * column + BADGE_MARGIN, screen.y * row - badge_size.y * 0.5))
+	if not talks.is_empty():  # Anywhere a dialogue box isn't: above it, or in the other corners.
+		spots.append(Vector2(BADGE_MARGIN, BADGE_MARGIN + screen.y * 0.12))
+		spots.append(Vector2(screen.x - badge_size.x - BADGE_MARGIN, screen.y * 0.5 + BADGE_BELOW_MIDDLE))
+		spots.append(Vector2(screen.x - badge_size.x - BADGE_MARGIN, BADGE_MARGIN + screen.y * 0.12))
+	var blocked := close_ups + talks
 	for spot in spots:
 		var rect := Rect2(spot, badge_size)
-		if not close_ups.any(func(r: Rect2): return r.intersects(rect)):
+		if not blocked.any(func(r: Rect2): return r.intersects(rect)):
 			return spot
 	return Vector2(-1.0, -1.0)
+
+
+# Where on screen the open dialogue boxes are (the badge keeps off them).
+func _conversation_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for box in get_tree().get_nodes_in_group(ConversationBox.GROUP):
+		var control := box as Control
+		if control == null or not control.is_visible_in_tree():
+			continue
+		var panel: Control = control._panel if control._panel != null else control
+		rects.append((panel.get_screen_transform() * Rect2(Vector2.ZERO, panel.size)).grow(12.0))
+	return rects
 
 
 # One view on screen, zoomed in on a minigame (not a chat or the phone itself).
