@@ -480,8 +480,8 @@ func _blocked(direction: Vector3, delta: float) -> bool:
 		return false
 	direction = direction.normalized()
 	var by_player := false
-	for node in get_tree().get_nodes_in_group(Player.GROUP):
-		if node != leader and _is_ahead(node.global_position, direction):
+	for node in get_tree().get_nodes_in_group(Player.GROUP) + get_tree().get_nodes_in_group(WalkAround.ON_FOOT):  # Chefs, and the courier and staff.
+		if node != leader and node is Node3D and _is_ahead(node.global_position, direction):
 			by_player = true
 	_waiting_on_customer = false
 	if state != State.FOLLOWING:

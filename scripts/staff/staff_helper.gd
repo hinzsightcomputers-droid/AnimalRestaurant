@@ -38,6 +38,7 @@ var _work_left := 0.0
 
 func _ready() -> void:
 	add_to_group(Staff.GROUP)
+	add_to_group(WalkAround.ON_FOOT)
 	_build_look()
 
 
@@ -164,8 +165,9 @@ func _follow_path(delta: float) -> void:
 		global_position = Vector3(_path[0].x, global_position.y, _path[0].z)
 		_path.pop_front()
 		return
-	global_position += offset.normalized() * step
-	_turn_to(offset, delta)
+	var move := WalkAround.step(self, Vector3(_path[0].x, global_position.y, _path[0].z), _speed("walk_speed", 1.7), delta)  # Round anyone in the way.
+	global_position += move
+	_turn_to(move if move.length() > 0.0005 else offset, delta)
 
 
 func _turn_to(direction: Vector3, delta: float) -> void:

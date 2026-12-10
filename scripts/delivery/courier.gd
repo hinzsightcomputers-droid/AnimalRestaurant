@@ -38,6 +38,7 @@ func setup_letter(from_record: Dictionary, settings: Dictionary) -> void:
 
 
 func _ready() -> void:
+	add_to_group(WalkAround.ON_FOOT)
 	interactable.prompt = "Hand over"
 	interactable.radius = 1.3
 	interactable.prompt_height = 2.2  # Over its icon.
@@ -113,9 +114,10 @@ func _physics_process(delta: float) -> void:
 			else:
 				rotation.y = PI  # Face the counter.
 		return
-	global_position += offset.normalized() * step
-	if Vector2(offset.x, offset.z).length() > 0.01:
-		rotation.y = lerp_angle(rotation.y, atan2(offset.x, offset.z), 10.0 * delta)
+	var move := WalkAround.step(self, _path[0], walk_speed, delta)  # Round anyone in the way.
+	global_position += move
+	if Vector2(move.x, move.z).length() > 0.001:
+		rotation.y = lerp_angle(rotation.y, atan2(move.x, move.z), 10.0 * delta)
 
 
 # Placeholder look: a yellow capsule with a cap and a bag (the bag shows once it has the food).
