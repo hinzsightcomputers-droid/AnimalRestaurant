@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dining room plan</title>
+<meta name="claude:search" content="A to-scale floor plan of a cozy diner's dining room, drawn from above in two views: the room as it is now with four tables in a grid, and a proposed layout after an extension with window booths, a bar with stools and loosely placed tables. Warm wood floor, red and cream furniture, labels on the drawing. A restaurant floor plan or seating layout proposal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly architect's sheet for a small diner: plain, exact, warm.
+   IDEA: a blueprint pinned up in the kitchen: two plans of the same room, before and after.
+   PICTURE: the two to-scale plans themselves, side by side, labelled on the drawing.
+   COLOUR and TYPE: the game's honey wood, gingham red, cream and sage; Fredoka titles, Nunito text.
+   LAYOUT: title, the two plans in one band, then what changes and what to decide. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf3e2,#231710);--ink:light-dark(#3a2418,#f6e8d4);--soft:light-dark(#7a5a44,#cdb49a);
+--floor:#c9824e;--floor2:#b9713f;--wall:#6b2f1c;--red:#d2392c;--cream:#fff4dc;--sage:#8fa56a;--grass:light-dark(#9fbf6a,#4f6a32);--kit:#f1c27d;--line:light-dark(#e5d3b6,#4a3426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font:600 clamp(30px,4.4vw,48px)/1.05 Fredoka,sans-serif;margin:0 0 10px;text-wrap:balance}
+h2{font:600 22px/1.2 Fredoka,sans-serif;margin:0 0 8px}
+.lede{max-width:68ch;color:var(--soft);margin:0}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px;margin-top:22px}
+figure{margin:0;background:light-dark(#fffaf0,#2c1e15);border:1px solid var(--line);border-radius:14px;padding:14px}
+figcaption{font:600 18px/1.3 Fredoka,sans-serif;margin:0 0 8px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+figcaption span{font:600 14px Nunito,sans-serif;color:var(--soft)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Nunito,sans-serif;font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+ul{margin:0;padding-left:1.2em}li{margin:6px 0;max-width:62ch}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+<h1>Dining room plan: window booths, a bar, and loosely placed tables</h1>
+<p class="lede">Both plans are to scale (one square is a meter) and turned the way you see the room in the game: the window wall and the front door on the left, the kitchen on the right, the far wall at the top. The extension is the Cozy Bistro renovation at 2 stars, which already knocks the far wall out 3 meters.</p>
+</header>
+<main>
+<section class="band plans" id="plans"></section>
+<section class="band cols">
+<div>
+<h2>What changes with the extension</h2>
+<ul>
+<li><b>Four booths along the window wall</b>, one under each window (the extension adds a fourth window). Each is a table running out from the wall with a bench either side, two seats, room to make them four-seaters later.</li>
+<li><b>A bar with four stools</b> along the new far wall. The drink fountain and brewer move behind it, so chefs pour drinks behind the bar, and a TV hangs on the wall above.</li>
+<li><b>The middle tables come off the grid:</b> one round four-seater and four two-seaters, each at its own small angle and spacing, on the rug.</li>
+<li><b>The takeout counter</b> moves to the bar's kitchen end, where couriers pick up.</li>
+<li><b>Kept clear:</b> the lane from the front door, the chefs' way from the pass to the tables, and the walk behind the bar.</li>
+</ul>
+</div>
+<div>
+<h2>Still to decide</h2>
+<ul>
+<li>Is the bar on the far wall right, or would you rather it face the kitchen pass, like a diner counter?</li>
+<li>Seats go from 8 (12 after the renovation as it is today) to 24. More customers come to fill them, so the days get busier. Fewer booths or stools is easy.</li>
+<li>TVs: pricey wall decor worth extra decor points toward the next star (your pick). One spot over the bar to start; more can hang anywhere on the walls.</li>
+<li>Booths and the bar arrive with the extension; whether the middle tables loosen up right away, at 1 star, is your call.</li>
+</ul>
+<p class="note">Positions come from the game's own scene (the room is 14.6 by 10.5 meters at 1 star). Furniture sizes are close, not final.</p>
+</div>
+</section>
+</main>
+<script>
+{
+const S=34, M=18;                       // pixels a meter, margin
+const Z0=5.9, X0=-10.6;                 // plan's left edge (front) and top edge (far wall)
+const W=Math.round((Z0+11.4)*S+M*2), H=Math.round((7.8-X0)*S+M*2);
+const P=(x,z)=>[M+(Z0-z)*S, M+(x-X0)*S];               // world (x, z) to plan pixels
+const R=(x1,z1,x2,z2,fill,extra='')=>{const a=P(Math.min(x1,x2),Math.max(z1,z2)),b=P(Math.max(x1,x2),Math.min(z1,z2));return `<rect x="${a[0]}" y="${a[1]}" width="${b[0]-a[0]}" height="${b[1]-a[1]}" fill="${fill}" ${extra}/>`};
+const T=(x,z,s,size=11,anchor='middle',fill='#3a2418')=>{const p=P(x,z);return `<text x="${p[0]}" y="${p[1]}" font-size="${size}" text-anchor="${anchor}" fill="${fill}">${s}</text>`};
+const rot=(x,z,deg,body)=>{const p=P(x,z);return `<g transform="translate(${p[0]} ${p[1]}) rotate(${deg})">${body}</g>`};
+const chairPair=(w)=>`<rect x="${-w/2-14}" y="-8" width="11" height="16" rx="3" fill="#f3d9a8" stroke="#8a4b2b"/><rect x="${w/2+3}" y="-8" width="11" height="16" rx="3" fill="#f3d9a8" stroke="#8a4b2b"/>`;
+const table2=(x,z,deg)=>rot(x,z,deg,chairPair(S*0.8)+`<rect x="${-S*0.4}" y="${-S*0.4}" width="${S*0.8}" height="${S*0.8}" rx="5" fill="#e8574a" stroke="#fff4dc" stroke-width="2"/>`);
+const round4=(x,z)=>rot(x,z,0,[0,90,180,270].map(a=>`<rect x="-6" y="${-S*0.62-10}" width="12" height="11" rx="3" fill="#f3d9a8" stroke="#8a4b2b" transform="rotate(${a})"/>`).join('')+`<circle r="${S*0.55}" fill="#e8574a" stroke="#fff4dc" stroke-width="2"/>`);
+const booth=(x)=>R(x-0.95,4.0,x-0.55,5.2,'#9c3a2a','rx="4"')+R(x+0.55,4.0,x+0.95,5.2,'#9c3a2a','rx="4"')+R(x-0.38,4.1,x+0.38,5.15,'#e8574a','rx="4" stroke="#fff4dc" stroke-width="2"');
+const grid=(x1,x2,z1,z2)=>{let g='';for(let x=Math.ceil(x1);x<=x2;x++){const a=P(x,z1),b=P(x,z2);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}for(let z=Math.ceil(z2);z<=z1;z++){const a=P(x1,z),b=P(x2,z);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}return `<g stroke="#fff" stroke-opacity=".13">${g}</g>`};
+const windowAt=(x)=>R(x-0.85,5.18,x+0.85,5.42,'#bfe3f0','stroke="#fff4dc"');
+const station=(x1,z1,x2,z2,label,fill='#a9b88a')=>R(x1,z1,x2,z2,fill,'rx="3" stroke="#5a3a26"')+T((x1+x2)/2,(z1+z2)/2,label,10,'middle','#2a1a10');
+
+function plan(after){
+  const left=after?-10.15:-7.3;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${after?'Proposed layout after the extension: four booths along the window wall, a bar with four stools along the far wall, four loosely placed tables in the middle.':'The dining room now: four two-seat tables in a 2 by 2 grid on a rug, drink machines and the takeout counter along the far wall.'}">`;
+  s+=`<rect width="${W}" height="${H}" fill="var(--grass)"/>`;
+  s+=R(0.7,-5.26,7.3,-11.2,'#f6dcae')+grid(0.7,7.3,-5.26,-11.2)+R(0.7,-5.26,7.3,-11.2,'none','stroke="#6b2f1c" stroke-width="5"');
+  s+=T(4,-8.2,'Kitchen',15,'middle','#6b2f1c');
+  if(!after) s+=R(-10.15,5.26,-7.3,-5.26,'none','stroke="#6b2f1c" stroke-width="2" stroke-dasharray="7 6" opacity=".75"')+T(-8.7,0,'extension',13,'middle','#3d5a22')+T(-8.7,0,'(2 stars)',11,'middle','#3d5a22').replace('y="','dy="16" y="');
+  s+=R(left,5.26,7.3,-5.26,'var(--floor)')+grid(left,7.3,-5.26,5.26);
+  s+=`<ellipse cx="${P(1.6,0.7)[0]}" cy="${P(1.6,0.7)[1]}" rx="${S*(after?3.9:3.3)}" ry="${S*(after?3.4:2.5)}" fill="#c43a2e" opacity=".55" ${after?`transform="rotate(-8 ${P(1.6,0.7)[0]} ${P(1.6,0.7)[1]})"`:''}/>`;
+  s+=R(left,5.26,7.3,-5.26,'none','stroke="#6b2f1c" stroke-width="6"');
+  [-5.86,-2.96,-0.05,2.85].concat(after?[-8.7]:[]).forEach(x=>s+=windowAt(x));
+  const d1=P(4.3,5.26),d2=P(5.8,5.26); s+=`<line x1="${d1[0]}" y1="${d1[1]}" x2="${d2[0]}" y2="${d2[1]}" stroke="#fbe6b0" stroke-width="8"/>`+T(5.05,4.95,'front door',11,'start','#fff4dc');
+  s+=T(0.5,5.62,'windows',11,'middle','#2a1a10').replace('<text','<text transform="rotate(-90 '+P(0.5,5.62).join(' ')+')"');
+  s+=station(4.8,-5.0,5.4,-5.3,'pass','#e9d3a6');
+  s+=station(-0.1,-4.45,0.6,-5.0,'wardrobe','#c9a679');
+  s+=station(-2.9,-2.7,-2.1,-3.3,'order','#e9d3a6');
+  s+=station(3.0,4.2,3.6,4.8,'menu','#7c9c5a');
+  if(!after){
+    s+=station(-6.95,-1.75,-6.15,-2.65,'takeout','#d8b680');
+    s+=station(-6.95,0.45,-6.15,1.5,'fountain');
+    s+=station(-6.95,-0.6,-6.15,0.3,'brewer');
+    [[0.3,-0.8],[4.2,-0.8],[0.3,2.2],[4.2,2.2]].forEach(([x,z])=>s+=table2(x,z,90));
+    s+=T(2.25,0.7,'4 tables, 2 seats each, in a grid',12,'middle','#fff4dc');
+  } else {
+    [-8.7,-5.86,-2.96,-0.05].forEach(x=>s+=booth(x));
+    s+=T(-4.4,3.55,'booths',12,'middle','#fff4dc');
+    s+=R(-9.0,1.3,-8.45,-4.1,'#7a3b22','rx="6" stroke="#f3d9a8" stroke-width="2"');
+    [-3.4,-2.2,-1.0,0.2].forEach(z=>{const p=P(-7.95,z);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="#f3d9a8" stroke="#8a4b2b" stroke-width="2"/>`});
+    s+=station(-10.1,0.2,-9.6,1.2,'fountain')+station(-10.1,-1.0,-9.6,-0.05,'brewer');
+    s+=R(-10.2,-2.0,-10.05,-3.3,'#222','')+T(-9.75,-2.65,'TV',10,'middle','#2a1a10');
+    s+=station(-10.1,-3.9,-9.35,-4.9,'takeout','#d8b680');
+    s+=T(-8.0,1.75,'bar',13,'middle','#fff4dc');
+    s+=round4(-4.3,0.4)+table2(-1.5,-1.3,74)+table2(-0.4,1.9,101)+table2(2.6,-0.2,82)+table2(2.8,2.7,97);
+    s+=T(1.0,-2.55,'tables off the grid',12,'middle','#fff4dc');
+  }
+  return s+'</svg>';
+}
+document.getElementById('plans').innerHTML=
+ `<figure><figcaption>Now <span>1 star · 4 tables · 8 seats</span></figcaption>${plan(false)}</figure>`+
+ `<figure><figcaption>After the extension <span>2 stars · 4 booths, bar, 5 tables · 24 seats</span></figcaption>${plan(true)}</figure>`;
+}
+</script>
+</body>
+</html>
