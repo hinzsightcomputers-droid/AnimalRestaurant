@@ -1,0 +1,184 @@
+{
+	"_about": "What each character says the first time they walk in after a stage is built (once per stage, see Stages): the restaurant's new look, the new star. Keyed by character id (data/townsfolk and data/characters), then stage number. [name] is the chef they're talking to (Cheddar says [nickname]), [restaurant] the restaurant's name. What each stage adds (data/stages.json): 2 = the extension with window booths, a bar with stools and a TV, the host stand by the door; 3 = a patio out front with string lights, a bigger kitchen, a kitchen garden out back, a photo wall; 4 = an upstairs party room, the restaurant's own delivery van, music nights, decor outside; 5 = the signature makeover and a rooftop terrace. Written by Claude at the user's request (2026-12-10), in each character's voice; the user may rewrite any of them.",
+
+	"amy": {
+		"2": "[name]! TWO STARS! I heard from Iddy who heard from Miles who heard it on the radio! And booths?! Okay, I'm sitting in every single one.",
+		"3": "A PATIO! With little lights! Okay, I'm telling everyone. Like, strangers. On the bus. Again.",
+		"4": "Wait, wait, there's an UPSTAIRS now? I'm having my birthday up there. And Iddy's. And my birthday again.",
+		"5": "[name]. Five stars. FIVE. I'm not crying, I'm just... okay, I'm crying a little. Look at this place! You did this!"
+	},
+	"barnaby": {
+		"2": "Two stars! Congratulations. The whole family wants to try the booths. All of us. In one booth, if you'll let us.",
+		"3": "Three stars, and a patio! The little ones will love it out there. Thank you for making room for us.",
+		"4": "A party room! Oh, that's perfect. We're a party all on our own, you know. Shall I book now?",
+		"5": "Five stars. We're very proud of you, [name]. The whole family is. We'll be coming here for years."
+	},
+	"brandon": {
+		"2": "Hey. Two stars. And a TV over the bar. ...You know Captain Carrot 3 comes out Friday, right? Just saying.",
+		"3": "Three stars. Patio. String lights. It's like the end of a movie in here. The good kind.",
+		"4": "Upstairs room, huh. Perfect for a premiere party. I'm not asking. I'm asking.",
+		"5": "Five stars, [name]. This is your origin story finale. ...Okay, that was cheesy. I meant it, though."
+	},
+	"chompy": {
+		"2": "Whoa. The room got bigger. Did I get smaller? ...No? Okay. Two stars! Like a touchdown. But two.",
+		"3": "The patio's real! I said I liked the patio and now there's a patio. Did I do that? I think I did that.",
+		"4": "There's stairs. Where do they go? ...Upstairs? Huh. That makes sense.",
+		"5": "Five stars! That's a lot of stars. I can count them. One, two... it's five. Good job, [name]!"
+	},
+	"clover": {
+		"2": "[name]! You have booths now! The squishy kind! Can I sit in all of them? Why is there a TV? Is it for me?",
+		"3": "Is that a garden out back? Do the carrots grow by themselves? Can I water one? Can I name it?",
+		"4": "There's an UPSTAIRS! Can I go up? Can I come down? Can I go up again? I'm drawing it!",
+		"5": "Five stars! I drew all of them on your picture. And a roof. And you on the roof. You're waving."
+	},
+	"cody": {
+		"2": "(He looks around for a long moment.) ...Two stars. Nice. Real nice, [name].",
+		"3": "Patio's open. For real this time. (He almost smiles.) Good job.",
+		"4": "You've got a van now? ...Okay. We need to talk about rims.",
+		"5": "Five stars. (A long nod.) Proud of you. Don't make it weird. ...Rooftop, though? Yeah. I'll be up there."
+	},
+	"hazel": {
+		"2": "Two stars, dear! Oh, look at these booths. A grandma could get very comfortable in here.",
+		"3": "A garden out back! Fresh herbs make all the difference, sweetheart. I'm so proud I could knit you a blanket. I might.",
+		"4": "A room upstairs for parties. My, my. I'll have to knit a few more cushions. Don't argue, dear.",
+		"5": "Five stars, [name]. When I ran my bakery, I dreamed of a place like this. And you've gone and built it. Come here, dear."
+	},
+	"hezzy": {
+		"2": "Two stars. (He nods twice.) ♪ Two staaars ♪ (Then, completely normal.) Booth, please.",
+		"3": "Patio. Lights. Garden. ...(Quiet, impressed honk.) Very good.",
+		"4": "Music nights? (He looks at the stage for a long time.) ...Don't let me near the microphone. Or do.",
+		"5": "♪ FIIIVE STAAARS ♪ ...(He sits down, normal again.) Sorry. It had to come out. Congratulations, [name]."
+	},
+	"iddy": {
+		"2": "Okay, who did this? Bigger room, booths, a bar? You? [name], you're moving up. Taller than me now. Not hard.",
+		"3": "A patio! Finally, somewhere Amy can tell the whole street her news. She was doing that anyway.",
+		"4": "Upstairs party room? Great. Amy's already planning the wedding up there. I've been informed.",
+		"5": "Five stars, [name]. You know what? I'm proud of you. That's it. That's the joke. There's no joke."
+	},
+	"jessie": {
+		"2": "OHH! Booths by the windows? A bar? WOOWW. It's giving 'real restaurant.' Two stars, I see you!",
+		"3": "String lights on the patio?! AAHH! Okay, this is the most aesthetic place in town. Three stars, bestie.",
+		"4": "Wait, there's a whole upstairs? OHH. And outside decor? The front looks SO good now. Chef's kiss.",
+		"5": "WOOWW. [name]. This new look is EVERYTHING. And a rooftop?! Five stars is honestly not enough stars."
+	},
+	"juniper": {
+		"2": "(Yawn.) Two stars? ...Oh, that's lovely. Is that booth free? It looks nap-shaped.",
+		"3": "(Yawn.) The patio lights are so pretty at night. I'd know. I'm always up at night.",
+		"4": "(Yawn.) An upstairs? More stairs... worth it, though. Congratulations, [name].",
+		"5": "(For once, no yawn.) Five stars. I'm wide awake for this one, [name]. Well done."
+	},
+	"juno": {
+		"2": "[name]! Two stars! I said it on day one, didn't I? Okay, I didn't. But I thought it! Are you hiring more now?",
+		"3": "A garden! I can water things! I'm great at watering. (She drops the watering can.) ...I'm great at refilling.",
+		"4": "We have a VAN? Can I drive it? I have a license! It's a learner's license. It's mostly a drawing of a van.",
+		"5": "Five stars! [name], I'm so proud to work here. Okay, I'm gonna cry. I'm going to the back. Don't follow me."
+	},
+	"kyle": {
+		"2": "Oh. Um. Wow. You made it bigger. And there are booths. I fit in the booths. Thank you. Congratulations. Sorry. Two stars!",
+		"3": "Three stars. I read that a garden makes food taste up to... um. A lot better. I can't remember the number. It's a good number.",
+		"4": "A party room. I've never been to a party. ...I'd come to one here, though. If that's okay.",
+		"5": "[name]. Five stars. (He pushes up his glasses.) I'm really happy for you. Really, really. Sorry. I'm just happy."
+	},
+	"luna": {
+		"2": "(She opens her eyes.) ...Oh. It's bigger. Two stars? I'm awake now. I need to draw this.",
+		"3": "The patio lights... they look like stars. Three stars and a sky full of them. Coffee, please.",
+		"4": "Music nights. Oh, I'll paint to that. I'll paint all night. I do anyway.",
+		"5": "A rooftop. At night. Under the real stars. [name], I think this might be my favourite place in the world."
+	},
+	"makayla": {
+		"2": "Hello. Two stars. ...Congratulations. (She covers her eyes with her hand.) Sorry. I'm very excited. It doesn't show.",
+		"3": "A patio. Perhaps I'll sit outside. Perhaps I'll sit outside every time. That's a compliment.",
+		"4": "A van. I could race it. I won't. ...I might. Congratulations, [name].",
+		"5": "Five stars. (She makes the silliest face you've ever seen.) That's how happy I am. I'm not doing it again."
+	},
+	"miles": {
+		"2": "Uh, two stars! Hold still, I need a photo of you with the booths. And the bar. And the TV. Ha!",
+		"3": "Uh, a photo wall! You put my photos up? Aw, I'm getting all mushy. I'll bring more! Many more!",
+		"4": "Uh, look at the van! Can I get a picture of you leaning on it? Very cool. Very delivery. Ha!",
+		"5": "Uh, five stars! This is the best photo I'll ever take, [name]. Big smile! ...You're crying. Great. Keep it. Ha!"
+	},
+	"nibs": {
+		"2": "Oh! It's different! Is it the same restaurant? It is? Okay. I read about the second star. In the paper. I cut it out. Is that strange? I'll stop.",
+		"3": "I wasn't sure where the patio door was, so I went round the back, and there's a garden, so I'm sorry about the carrot. Congratulations!",
+		"4": "Is the upstairs open to everyone, or just parties, or... okay. Okay. I'll stay down here. Congratulations on four stars! I practised that.",
+		"5": "Five stars. I wrote down what I was going to say but I lost it. So. Um. Thank you, [name]. For being nice to me. That's what it said."
+	},
+	"odette": {
+		"2": "Good evening, [name]. Two stars. I do not give them lightly. ...The booths are a very good choice.",
+		"3": "Three stars. I tasted the garden in that dish. Fresh, honest. (She taps her notebook once.) Well earned.",
+		"4": "Four stars. I have written about you in three cities now. Do not let it go to your head. Let it go a little.",
+		"5": "Five stars, [name]. In all my travels, I have given very few. (She closes her notebook.) Tonight, I am simply proud of you."
+	},
+	"olive": {
+		"2": "Two... stars. How... wonderful. Thank you... for making it... so lovely.",
+		"3": "A patio... and a garden. I'll take my time... out there. Thank you, dear... Thank you.",
+		"4": "Stairs... Oh, my. I'll get there... eventually. Congratulations. And thank you... for waiting for me.",
+		"5": "Five... stars. It was worth... every step. Thank you, [name]. Truly... thank you."
+	},
+	"penny": {
+		"2": "Hi, [name]. Two stars. And a window booth... I can see the pond and read at the same time. It's perfect.",
+		"3": "A patio! It's just like the café in the book I'm reading. Except real. And yours. Congratulations.",
+		"4": "Music nights? I might bring a book anyway. ...I might not read it. Four stars!",
+		"5": "Five stars. If this were a book, this would be the last chapter. ...I hope it's not. I want to keep reading."
+	},
+	"pip": {
+		"2": "Twostars! Booths! Bar! Gottagogottago! ...Okay, I'll stay for one drink. Congratulations!",
+		"3": "Patio! Garden! Lights! Three stars! Okay, I'm sitting, I'm sitting, I'm sitting!",
+		"4": "Upstairs?! Upstairs! Can I bounce up there? I'm bouncing up there. I'm back. It's great!",
+		"5": "FIVESTARS! [name]! I slowed down for this one! ...Okay, that's all the slowing down I've got. Congratulations!"
+	},
+	"rush": {
+		"2": "Yo. Two stars? Bro. ...And a bar? Okay. Bar seat's mine now. Don't move me.",
+		"3": "I heard about the patio three days ago. I'm here now. That's fast for me. Respect, bro.",
+		"4": "Upstairs, a van, music. You're doing a lot, bro. I'm proud. Don't tell anyone I said that.",
+		"5": "Five stars. Bro. (He's quiet for a second.) I'm not even late today. That's how big this is."
+	},
+	"seth": {
+		"2": "[name]! Two stars! I knew it! I could feel it last time I was here! Okay, gotta go, game at six, but WOW!",
+		"3": "Three stars! You worked so hard for this, I could tell. You seemed tired but happy. You deserve it, buddy.",
+		"4": "Four stars! Party room upstairs? The whole team's coming after the final. Win or lose!",
+		"5": "Five stars, [name]. (He's quiet, for once.) I'm skipping practice for this. Don't tell coach. I'm so proud of you."
+	},
+	"violet": {
+		"2": "Two stars. Nice. ...My corner's still here. Good.",
+		"3": "Patio. Quiet out there. I like it.",
+		"4": "Upstairs is loud. Down here's fine. ...Four stars. Deserved.",
+		"5": "(She looks around for a long time.) You built something people come home to. ...Five stars. Thanks, [name]."
+	},
+	"yaniv": {
+		"2": "[name]! TWO STARS! And a bar? Best seat in the house just got better. Best audience too. Me. I'm the audience.",
+		"3": "Three stars! I've been telling every client about this patio. Closed two deals out here in my head already.",
+		"4": "A party room! I'm hosting card night up there. Snacks only, no stakes. Just glory. And your fries.",
+		"5": "FIVE STARS! [name], I've been to a hundred cities. Your place beats every one. And I'd know. I'm in sales."
+	},
+	"cheddar": {
+		"2": "And the mouse returns to a TWO-STAR establishment, folks! Booths! A bar! [nickname], you're going places.",
+		"3": "Three stars, a patio, lights! Ladies and gentlemen, the show moves outdoors! Lead the way, [nickname].",
+		"4": "An upstairs AND a stage for music nights? [nickname], you built me a venue. I'm touched. I'm booked.",
+		"5": "Five stars, [nickname]. (He touches his sunglasses.) I'd take these off, but then the whole place would flood."
+	},
+	"evaroo": {
+		"2": "Two stars. Booths. A bar. ...Fine. It's good. Don't make me say it twice.",
+		"3": "A patio with string lights. Very cute. Very you. (Quieter.) Congratulations, [name].",
+		"4": "Music nights. Finally, someone in this town with taste. ...If the band's bad, I'm leaving. I won't leave.",
+		"5": "Five stars. I'm not going to be sappy about it. (He is clearly trying not to be.) ...You earned it, [name]. Really."
+	},
+	"mabel": {
+		"2": "Two stars, [name]. And my window's still there. Walter would have liked these booths. He liked to stretch out.",
+		"3": "A garden out back. I'll tell you something, chef: food tastes better when you've watched it grow. Three stars. Good.",
+		"4": "Stairs. In my day a restaurant had one floor and we were grateful. ...It's lovely, dear. Don't tell anyone I said so.",
+		"5": "Five stars. I've watched that door a long time, [name]. Never seen so many people walk through it happy. Well done."
+	},
+	"stitches": {
+		"2": "Two stars? That's... that's so great, [name]. And my corner's still here. You kept it. Even with all the new booths.",
+		"3": "There's a photo wall. Am I... is that me? You put me on the wall? (He has to look away for a second.) Thank you.",
+		"4": "A party room. I've never had a party. ...Maybe I could have one. Up there. If people came. Do you think they'd come?",
+		"5": "Five stars. I remember when I couldn't even sit in the middle. And now look at this place. Look at us. (He sniffles.) Sorry."
+	},
+	"zakk": {
+		"2": "Whoa, two stars, dude! And a window booth? I can watch the weather roll in. That's a perfect swell right there.",
+		"3": "Patio, lights, fresh air. Dude, you basically built a beach without the sand. Stoked for you.",
+		"4": "Music nights?! Dude. I'm bringing Penny. ...If she wants. No pressure. Totally chill. Is my hair okay?",
+		"5": "Five stars, man. (He takes a long, slow breath.) I'm not crying. It's sea spray. From... the roof. Proud of you, dude."
+	}
+}
