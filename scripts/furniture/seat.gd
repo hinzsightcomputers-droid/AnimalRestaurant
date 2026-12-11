@@ -7,6 +7,8 @@ extends Station
 const SEAT_HEIGHT := 0.45  # The chair's seat above the floor: upside down, it rests on the table there.
 
 @export var table: DiningTable
+@export var meal_reach := 0.75   # How far in front of the seat its plate goes, on the table.
+@export var stays_put := false   # A booth bench or bar stool: not put up on the table at night.
 
 var _stack_tween: Tween
 var _up := false
@@ -25,7 +27,7 @@ func is_table_clean() -> bool:
 
 # Where a seated customer's plate goes: in front of the chair, on the table.
 func meal_position() -> Vector3:
-	return seat_point.global_position + global_basis.z * 0.75
+	return seat_point.global_position + global_basis.z * meal_reach
 
 
 # Up on its table, upside down (night), or back on the floor. `seconds` 0 = at once.
@@ -33,6 +35,8 @@ func put_up(up: bool, seconds := 0.6) -> void:
 	if table == null:
 		return
 	_up = up
+	if stays_put:  # Closed for the night all the same.
+		return
 	table.put_centerpiece_away("chairs", up)
 	var target := Transform3D.IDENTITY
 	if up:

@@ -12,6 +12,7 @@ extends Node3D
 @export var spawn_point: Marker3D   # Outside the front door.
 @export var door_point: Marker3D    # Just inside the front door.
 @export var pickup_point: Marker3D  # Where the first courier waits; the rest line up behind.
+@export var pickup_line := Vector3.BACK  # The way the rest line up from it (SeatingLayout can turn it).
 @export var view_manager: ViewManager  # To show notes and letters in the right player's view.
 
 var _couriers: Array[Courier] = []  # Waiting (or walking in), first in line first.
@@ -197,7 +198,7 @@ func _send_out(courier: Courier) -> void:
 # Place in the pickup line: spot 0 is pickup_point, the rest line up toward the front door.
 func _spot(index: int) -> Vector3:
 	var spacing: float = GameData.phone_settings.get("courier", {}).get("spacing", 0.9)
-	return pickup_point.global_position + Vector3(0.0, 0.0, spacing * index)
+	return pickup_point.global_position + pickup_line.normalized() * spacing * index
 
 
 # From wherever `courier` is to `end`, through the door if it's still outside

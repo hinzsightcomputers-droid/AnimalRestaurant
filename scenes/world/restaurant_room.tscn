@@ -418,7 +418,7 @@ kind = "fairy_lights"
 length = 7.6
 
 [node name="QueueRunner" type="Node3D" parent="Decor/Cozy"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.5, 0.0, -0.4)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.0, 0.0, 3.4)
 script = ExtResource("cz_cozy_prop")
 kind = "runner"
 length = 4.4

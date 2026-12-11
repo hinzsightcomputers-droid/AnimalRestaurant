@@ -19,8 +19,6 @@ static var _staged_for := ""
 
 static func settings() -> Dictionary:
 	var grown := Stages.grown_left()
-	if grown <= 0.0 and not _has_stage_spots():
-		return GameData.decor
 	var key := "%s/%d" % [grown, GameState.stage]
 	if _staged_for != key or _staged.is_empty():
 		_staged_for = key
@@ -35,16 +33,9 @@ static func settings() -> Dictionary:
 		for rect in clear:
 			if float(rect[0]) <= LEFT_WALL_X:
 				rect[0] = float(rect[0]) - grown
-		for stage in range(2, GameState.stage + 1):
-			for table in Stages.info(stage).get("tables", []):
-				var at: Array = table.get("at", [0.0, 0.0])
-				clear.append([float(at[0]) - 1.6, float(at[1]) - 0.9, float(at[0]) + 1.6, float(at[1]) + 0.9])
+		clear.append_array(SeatingLayout.keep_clear(GameState.stage))  # The seating and the walk round it.
 		_staged["keep_clear"] = clear
 	return _staged
-
-
-static func _has_stage_spots() -> bool:
-	return GameData.decor.get("stage_wall_spots", []).any(func(spot): return int(spot.get("stage", 99)) <= GameState.stage)
 
 
 static func items() -> Array:

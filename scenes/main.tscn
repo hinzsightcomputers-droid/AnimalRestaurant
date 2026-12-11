@@ -5,8 +5,6 @@
 [ext_resource type="Script" path="res://scripts/furniture/trash_bin.gd" id="trash_bin"]
 [ext_resource type="Script" uid="uid://ciab0b3ktftp7" path="res://scripts/player/player_manager.gd" id="2_players"]
 [ext_resource type="Script" uid="uid://dpdxlprdngfik" path="res://scripts/camera/view_manager.gd" id="3_views"]
-[ext_resource type="PackedScene" path="res://scenes/furniture/table.tscn" id="4_table"]
-[ext_resource type="PackedScene" path="res://scenes/furniture/chair.tscn" id="5_chair"]
 [ext_resource type="PackedScene" path="res://scenes/furniture/order_counter.tscn" id="6_counter"]
 [ext_resource type="PackedScene" path="res://scenes/furniture/cooking_station.tscn" id="7_stove"]
 [ext_resource type="Script" uid="uid://bvay6nbtcfa3" path="res://scripts/customers/customer_manager.gd" id="8_customers"]
@@ -40,7 +38,6 @@
 [ext_resource type="Script" path="res://scripts/furniture/chef_wardrobe.gd" id="35_wardrobe"]
 [ext_resource type="Environment" path="res://assets/style/warm_environment.tres" id="36_env"]
 [ext_resource type="Script" path="res://scripts/style/toon_style.gd" id="37_toon"]
-[ext_resource type="PackedScene" path="res://scenes/style/pendant_lamp.tscn" id="38_lamp"]
 [ext_resource type="Script" path="res://scripts/staff/staff.gd" id="39_staff"]
 
 [sub_resource type="Resource" id="Zoom_order_chat"]
@@ -68,56 +65,8 @@ shadow_enabled = true
 
 [node name="Furniture" type="Node3D" parent="." unique_id=879784550]
 
-[node name="Table1" parent="Furniture" unique_id=2112538647 instance=ExtResource("4_table")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, -0.8)
-spot = "middle"
-
-[node name="Chair1Left" parent="Furniture" unique_id=1055042702 node_paths=PackedStringArray("table") instance=ExtResource("5_chair")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.8, 0, -0.8)
-table = NodePath("../Table1")
-
-[node name="Chair1Right" parent="Furniture" unique_id=842818019 node_paths=PackedStringArray("table") instance=ExtResource("5_chair")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.4, 0, -0.8)
-table = NodePath("../Table1")
-
-[node name="Table2" parent="Furniture" unique_id=787319518 instance=ExtResource("4_table")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, -0.8)
-spot = "kitchen"
-
-[node name="Chair2Left" parent="Furniture" unique_id=1137991521 node_paths=PackedStringArray("table") instance=ExtResource("5_chair")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.1, 0, -0.8)
-table = NodePath("../Table2")
-
-[node name="Chair2Right" parent="Furniture" unique_id=1999469433 node_paths=PackedStringArray("table") instance=ExtResource("5_chair")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.3, 0, -0.8)
-table = NodePath("../Table2")
-
-[node name="Table3" parent="Furniture" unique_id=1366934731 instance=ExtResource("4_table")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 2.2)
-spot = "corner"
-
-[node name="Chair3Left" parent="Furniture" unique_id=966094167 node_paths=PackedStringArray("table") instance=ExtResource("5_chair")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.8, 0, 2.2)
-table = NodePath("../Table3")
-
-[node name="Chair3Right" parent="Furniture" unique_id=652624055 node_paths=PackedStringArray("table") instance=ExtResource("5_chair")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.4, 0, 2.2)
-table = NodePath("../Table3")
-
-[node name="Table4" parent="Furniture" unique_id=440212546 instance=ExtResource("4_table")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 2.2)
-spot = "window"
-
-[node name="Chair4Left" parent="Furniture" unique_id=1915090137 node_paths=PackedStringArray("table") instance=ExtResource("5_chair")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.1, 0, 2.2)
-table = NodePath("../Table4")
-
-[node name="Chair4Right" parent="Furniture" unique_id=806135520 node_paths=PackedStringArray("table") instance=ExtResource("5_chair")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.3, 0, 2.2)
-table = NodePath("../Table4")
-
 [node name="OrderCounter" parent="Furniture" unique_id=1832335301 instance=ExtResource("6_counter")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 1.8)
 
 [node name="CookingStation" parent="Furniture" unique_id=1688967000 node_paths=PackedStringArray("order_board", "view_manager") instance=ExtResource("7_stove")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0, -10.8)
@@ -373,19 +322,3 @@ script = ExtResource("37_toon")
 world_environment = NodePath("../WorldEnvironment")
 
 [node name="Lamps" type="Node3D" parent="."]
-
-[node name="PendantLamp1" parent="Lamps" instance=ExtResource("38_lamp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 3, -0.8)
-drop = 0.4
-
-[node name="PendantLamp2" parent="Lamps" instance=ExtResource("38_lamp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 3, -0.8)
-drop = 0.4
-
-[node name="PendantLamp3" parent="Lamps" instance=ExtResource("38_lamp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 3, 2.2)
-drop = 0.4
-
-[node name="PendantLamp4" parent="Lamps" instance=ExtResource("38_lamp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 3, 2.2)
-drop = 0.4

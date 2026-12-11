@@ -22,9 +22,8 @@
 # their character files. Once the meal's time for arrivals is up and its last
 # customer has gone, the host stand's bell (ServiceBell) is rung for the next
 # meal (see DayManager).
-# Customers walk along lanes so they don't cut through furniture: the front lane
-# (in line with the door), the back lane (in line with the host stand), and
-# straight up and down the aisle behind each chair.
+# Customers walk round the furniture by RoomRoutes (the seating isn't on a
+# grid); led to a table, they follow the chef's footsteps.
 # It also runs the Gone side of regulars (see Redemption): writing a letter at
 # the host stand when nobody's waiting, asking a friend about someone Gone
 # while the friend eats, and the return scene when a Gone regular comes back
@@ -35,7 +34,6 @@ extends Node3D
 const CUSTOMER_SCENE := preload("res://scenes/customers/customer.tscn")
 const SEAT_GROUP := "seats"
 const REEL_EXTRA_MEAL_SECONDS := 600.0  # Longer than any reel, so extras stay at the table.
-const REEL_FRONT_AISLE := 0.5           # How far in from the door a reel's regular turns along the room.
 const POP_OFFSET := Vector3(0.8, 1.5, 0.3)  # Where serving and paying pops float, beside a customer.
 const POP_FONT_SIZE := 56
 const QUALITY_COLORS: Array[Color] = [Color(1.0, 0.85, 0.3), Color(0.55, 0.95, 0.45), Color(1.0, 0.98, 0.92), Color(0.7, 0.72, 0.78)]  # Perfect, Great, Okay, Burnt.
@@ -108,9 +106,8 @@ func _ready() -> void:
 	order_counter.add_child(bell)
 	bell.position = Vector3(-0.5, 0.65, -0.1)  # On the counter top, at the end away from the register.
 	bell.scale = Vector3.ONE * 1.8  # Big enough to spot from the usual camera.
-	for table in _tables():
-		table.seating_prompt = _table_prompt
-		table.seat_requested.connect(_on_table_seat_requested)
+	_wire_tables()
+	_wire_tables.call_deferred()  # Again once the room's built: SeatingLayout adds the tables after this.
 
 
 func _process(delta: float) -> void:
@@ -358,7 +355,7 @@ func close() -> void:
 	_queue.clear()
 	_leading.clear()
 	for customer in unseated:
-		var path: Array[Vector3] = [_on_front_lane(customer.global_position), door_point.global_position, spawn_point.global_position]
+		var path := _route_out(customer.global_position)
 		customer.leave(path, "Oh, you're closing? Next time!", 0)
 		if customer.is_regular():
 			RegularMemory.end_visit(GameState.regulars[customer.regular_id])
@@ -433,7 +430,7 @@ func _spawn(next: Dictionary, paced: bool) -> void:
 
 	_queue.append(customer)
 	customer.line_place = _queue.size() - 1
-	var path: Array[Vector3] = [door_point.global_position, _on_front_lane(_queue_spot(0)), _queue_spot(_queue.size() - 1)]
+	var path := _routes().through(customer.global_position, [door_point.global_position, _queue_spot(_queue.size() - 1)])
 	customer.walk_to(path, Customer.State.WAITING_TO_BE_SEATED)
 	if customer.is_critic and not Rating.critic_incognito():
 		GameEvents.announce(String(Rating.critic_settings().get("arrives", "")))
@@ -763,6 +760,15 @@ func _regular_greets(player: Player, customer: Customer, lock_target: Interactab
 # --- Seating -------------------------------------------------------------------
 
 # Every table with chairs.
+# Each table asks this manager whether the customer being led can sit there,
+# and tells it when they're seated. Safe to call again.
+func _wire_tables() -> void:
+	for table in _tables():
+		table.seating_prompt = _table_prompt
+		if not table.seat_requested.is_connected(_on_table_seat_requested):
+			table.seat_requested.connect(_on_table_seat_requested)
+
+
 func _tables() -> Array[DiningTable]:
 	var tables: Array[DiningTable] = []
 	for node in get_tree().get_nodes_in_group(SEAT_GROUP):
@@ -806,11 +812,8 @@ func _seat_self(customer: Customer, speed_factor: float) -> bool:
 	var seat: Seat = wanted[0] if not wanted.is_empty() else seats.pick_random()
 	_seat_owners[seat] = customer
 	var approach := seat.approach_point.global_position
-	var path: Array[Vector3] = [
-		Vector3(approach.x, 0.0, _queue_spot(0).z),  # Along the back lane...
-		approach,                                    # ...down the aisle behind the chair...
-		seat.seat_point.global_position,             # ...and sit.
-	]
+	var path := _routes().route(customer.global_position, approach)  # Round the tables...
+	path.append(seat.seat_point.global_position)                      # ...and sit.
 	customer.seat_self(seat, path, speed_factor)
 	_on_seated(customer, seat.table)
 	return true
@@ -864,12 +867,8 @@ func reel_walk_in(regular_id: String, spot: String) -> Customer:
 	_seat_owners[seat] = customer
 	var door := door_point.global_position
 	var approach := seat.approach_point.global_position
-	var path: Array[Vector3] = [
-		door,
-		Vector3(approach.x, 0.0, door.z - REEL_FRONT_AISLE),  # Along the front of the room...
-		approach,                                             # ...up the aisle behind the chair...
-		seat.seat_point.global_position,                      # ...and sit.
-	]
+	var path := _routes().through(customer.global_position, [door, approach])  # In and round the tables...
+	path.append(seat.seat_point.global_position)                               # ...and sit.
 	customer.seat_self(seat, path)
 	return customer
 
@@ -1891,7 +1890,7 @@ func walk_in(record: Dictionary, state_on_arrival: Customer.State) -> Customer:
 
 # Someone from walk_in heads home (from wherever they are).
 func walk_out(customer: Customer) -> void:
-	var path: Array[Vector3] = [_on_front_lane(customer.global_position), door_point.global_position, spawn_point.global_position]
+	var path := _route_out(customer.global_position)
 	customer.leave(path, "...", 0)
 
 
@@ -2054,12 +2053,8 @@ func _settle_bill(player: Player, customer: Customer) -> void:
 		customer.seat.table.make_dirty(customer.seat.meal_position(), customer.dish, not wiped_table, wiper)
 
 	var approach := customer.seat.approach_point.global_position
-	var path: Array[Vector3] = [
-		approach,
-		_on_front_lane(approach),
-		door_point.global_position,
-		spawn_point.global_position,
-	]
+	var path: Array[Vector3] = [approach]
+	path.append_array(_route_out(approach))
 	_busy.erase(customer)
 	customer.leave(path, line, amount)
 	customer.emote(feeling)
@@ -2161,9 +2156,19 @@ func _queue_spot(index: int) -> Vector3:
 	return front + Vector3(0.0, 0.0, queue_spacing * index)
 
 
-# The point on the front lane (in line with the door) straight ahead of `point`.
-func _on_front_lane(point: Vector3) -> Vector3:
-	return Vector3(point.x, 0.0, door_point.global_position.z)
+# Walking routes round the furniture (RoomRoutes), made the first time they're wanted.
+func _routes() -> RoomRoutes:
+	var routes := get_node_or_null("Routes") as RoomRoutes
+	if routes == null:
+		routes = RoomRoutes.new()
+		routes.name = "Routes"
+		add_child(routes)
+	return routes
+
+
+# From `from` out of the front door and away.
+func _route_out(from: Vector3) -> Array[Vector3]:
+	return _routes().through(from, [door_point.global_position, spawn_point.global_position])
 
 
 # Seats nobody has claimed, at clean tables (and not stacked up for the night).

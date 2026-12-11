@@ -29,11 +29,26 @@ func _ready() -> void:
 	await _pick_accounts()
 	var ok := true
 	var seats := get_tree().get_nodes_in_group(CustomerManager.SEAT_GROUP)
-	var new_seats := seats.filter(func(s): return s.table != null and s.table.spot in ["nook", "bay"])
-	ok = _check("%d seats, %d at the new tables" % [seats.size(), new_seats.size()], new_seats.size() == (4 if stage >= 2 else 0)) and ok
+	# The seating from data/seating.json: stage 1 four tables for two; stage 2
+	# four window booths, a bar of four stools, a round four-seater and four tables for two.
+	var fixed := seats.filter(func(s): return s.stays_put)
+	var stools := seats.filter(func(s): return String(s.name).begins_with("BarStool"))
+	var tables := {}
+	for seat in seats:
+		if seat.table != null:
+			tables[seat.table] = true
+	ok = _check("%d seats at %d tables, %d booth and bar seats (%d stools)" % [seats.size(), tables.size(), fixed.size(), stools.size()], seats.size() == (24 if stage >= 2 else 8) and fixed.size() == (12 if stage >= 2 else 0) and stools.size() == (4 if stage >= 2 else 0)) and ok
+	for seat in seats:  # Each plate lands on its own table's top.
+		var plate: Vector3 = seat.meal_position()
+		var nearest: DiningTable = null
+		for table in tables.keys():
+			if nearest == null or Vector2(table.global_position.x - plate.x, table.global_position.z - plate.z).length() < Vector2(nearest.global_position.x - plate.x, nearest.global_position.z - plate.z).length():
+				nearest = table
+		if nearest != seat.table:
+			ok = _check("%s's plate lands nearer %s than its own table" % [seat.name, nearest.name], false) and ok
 	ok = _check("the new strip is indoors", not RestaurantGrounds.outdoors(Vector3(-8.5, 0, 0)) == (stage >= 2)) and ok
-	var lamps := get_tree().get_nodes_in_group("pendant_lamps").filter(func(l): return String(l.name).begins_with("PendantLampStage")).size()
-	ok = _check("%d pendant lamps over the new tables" % lamps, lamps == (2 if stage >= 2 else 0)) and ok
+	var lamps := get_tree().get_nodes_in_group("pendant_lamps").filter(func(l): return String(l.name).begins_with("PendantLamp_")).size()
+	ok = _check("%d pendant lamps over the tables" % lamps, lamps == (9 if stage >= 2 else 4)) and ok
 	ok = _check("the old left wall's spot moved", Decor.spot_position(3).x < -9.0 == (stage >= 2)) and ok
 	var spots: int = Decor.settings().get("wall_spots", []).size()
 	ok = _check("%d wall spots" % spots, spots == (10 if stage >= 2 else 8)) and ok

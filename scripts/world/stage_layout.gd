@@ -12,15 +12,10 @@
 class_name StageLayout
 extends RefCounted
 
-const TABLE_SCENE := "res://scenes/furniture/table.tscn"
-const CHAIR_SCENE := "res://scenes/furniture/chair.tscn"
-const LAMP_SCENE := "res://scenes/style/pendant_lamp.tscn"
-const LAMP_HEIGHT := 3.0  # As PendantLamp1-4 over the first tables.
 const DINING_LEFT := -7.15   # The dining room's left wall before any stage...
 const DINING_BACK := -5.15   # ...and its back and front walls.
 const DINING_FRONT := 5.15
 const WALL_THICK := 0.3
-const CHAIR_FROM_TABLE := 1.1  # Chairs either side of a table, as in the main scene.
 const TREE_REACH := 3.3  # How far a yard tree's branches spread from its trunk (the oaks are about 6 m across).
 const AGAINST_LEFT_WALL := -6.0  # Furniture and plants left of this stand against the left wall, and move out with it.
 const KITCHEN_LEFT := 0.85   # The kitchen's left wall before any stage...
@@ -35,6 +30,7 @@ static func apply(main: Node) -> void:
 		return
 	_grow_dining(main, room)
 	_grow_kitchen(main, room)
+	SeatingLayout.build(main)  # After the walls move: the seating for this stage.
 
 
 static func _grow_dining(main: Node, room: Node3D) -> void:
@@ -57,11 +53,6 @@ static func _grow_dining(main: Node, room: Node3D) -> void:
 				if child is Node3D and (child as Node3D).position.x < AGAINST_LEFT_WALL:
 					(child as Node3D).position.x -= grow
 	_clear_yard(room.get_node_or_null("Outside"), left)
-	if furniture != null:
-		for stage in range(2, GameState.stage + 1):
-			for table in Stages.info(stage).get("tables", []):
-				_add_table(furniture, table)
-				_add_lamp(main.get_node_or_null("Lamps"), table)
 
 
 # The kitchen knocked through to the left by Stages.kitchen_grown_left.
@@ -189,23 +180,6 @@ static func _add_floor(room: Node3D, left: float, grow: float) -> void:
 	body.add_child(collision)
 
 
-# A table with a chair either side (as Table1-4 in the main scene).
-static func _add_table(furniture: Node, record: Dictionary) -> void:
-	var at: Array = record.get("at", [0.0, 0.0])
-	var table := (load(TABLE_SCENE) as PackedScene).instantiate() as DiningTable
-	table.name = "TableStage_%s" % record.get("spot", "new")
-	table.spot = String(record.get("spot", ""))
-	table.position = Vector3(float(at[0]), 0.0, float(at[1]))
-	furniture.add_child(table)
-	for side in [-1.0, 1.0]:
-		var chair := (load(CHAIR_SCENE) as PackedScene).instantiate()
-		chair.name = "%s%s" % [table.name, "Left" if side < 0.0 else "Right"]
-		chair.set("table", table)
-		chair.position = table.position + Vector3(side * CHAIR_FROM_TABLE, 0.0, 0.0)
-		chair.rotation.y = deg_to_rad(-90.0 if side < 0.0 else 90.0)  # Facing the table, as Chair1Left/Right.
-		furniture.add_child(chair)
-
-
 # The yard scenery the room has grown over (bushes, rocks, a tree outside the
 # old left wall) steps out the same distance; a tree would land in the
 # neighbour's house there, so it goes.
@@ -226,14 +200,3 @@ static func _clear_yard(outside: Node, left: float) -> void:
 				plant.position.x -= grow
 		elif String(plant.name).begins_with("Tree") and at.x < DINING_LEFT + 0.2 and at.x > left - TREE_REACH and at.z > DINING_BACK - TREE_REACH and at.z < DINING_FRONT + TREE_REACH:
 			plant.position.x -= grow  # Its branches would reach in over the new walls: it steps back with them.
-
-
-# A pendant lamp over a new table, like the ones over the first four.
-static func _add_lamp(lamps: Node, record: Dictionary) -> void:
-	if lamps == null or not ResourceLoader.exists(LAMP_SCENE):
-		return
-	var at: Array = record.get("at", [0.0, 0.0])
-	var lamp := (load(LAMP_SCENE) as PackedScene).instantiate() as Node3D
-	lamp.name = "PendantLampStage_%s" % record.get("spot", "new")
-	lamp.position = Vector3(float(at[0]), LAMP_HEIGHT, float(at[1]))
-	lamps.add_child(lamp)

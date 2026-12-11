@@ -70,7 +70,7 @@ func _stop() -> void:
 # --- A whole visit ----------------------------------------------------------------
 
 func serve_regular() -> void:
-	chef.global_position = Vector3(-2.5, 0.0, -4.4)  # Behind the host stand, waiting.
+	chef.global_position = customers.order_counter.global_position + Vector3(0.0, 0.0, -1.4)  # Behind the host stand, waiting.
 	chef.reset_physics_interpolation()
 	chef.visual.rotation.y = 0.0
 	mark.emit("arrival")
@@ -121,7 +121,7 @@ func serve_regular() -> void:
 	await _until(func(): return customer.state == Customer.State.WANTS_BILL, "%s to finish eating" % customer.display_name, 120.0)
 	mark.emit("bill")
 	await _seconds(_rng.randf_range(0.5, 1.0))
-	await _use(customers.order_counter.interactable, Vector3(-2.5, 0.0, -4.3))
+	await _use(customers.order_counter.interactable, customers.order_counter.global_position + Vector3(0.0, 0.0, -1.3))
 	await _until(func(): return chef.held_item is Receipt, "the bill to print")
 	await _seconds(_rng.randf_range(0.2, 0.4))
 	await _use(customer.interactable, _beside(customer))

@@ -186,6 +186,7 @@ func begin_day() -> void:
 	if stage_building > stage:  # The crew worked through the night.
 		stage = stage_building
 		stage_news = true
+		Decor.settle_on_grid()  # The new seating takes room: floor decor in its way moves aside or goes into storage.
 	stage_building = 0
 	DayCycle.start_day()
 	phase_done.clear()

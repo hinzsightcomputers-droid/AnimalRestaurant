@@ -5,8 +5,11 @@ extends Node
 # ceiling, lamps), a grid line every meter. Run (not headless) with APPDATA
 # pointing at a copy of a save with an account:
 #   godot --resolution 1600x1200 res://tools/room_plan_shot.tscn -- <out.png> [center_x center_z width_m]
+# STAGE=<n> shows the restaurant at that stage (not saved).
 
 func _ready() -> void:
+	if not OS.get_environment("STAGE").is_empty():
+		GameState.stage = int(OS.get_environment("STAGE"))
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().create_timer(3.0).timeout
