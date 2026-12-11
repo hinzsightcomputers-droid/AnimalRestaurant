@@ -15,7 +15,7 @@
 		{ "stage": 3, "name": "Neighborhood Restaurant", "stars": 3, "fee": 3000, "built": true,
 			"description": "The crew knocks the kitchen through to the left overnight: room to move, a second freezer and another chopping board.",
 			"reveal": "The crew worked through the night: welcome to the Neighborhood Restaurant! The kitchen's bigger.",
-			"_not_yet": "From the draft, not built yet: counter seats and dining by the pond.",
+			"_not_yet": "Decided 2026-12-10, not built yet: a patio out front (3 tables under string lights, the reveal), a kitchen garden out back (plant and water after hours, harvest each morning, fresh bonus, some recipes need it), table bookings on the MyFone, a regulars' photo wall, and a 3-star furniture tier in the shop.",
 			"arrival_bonus": 1,
 			"grow_kitchen_left": 3.0,
 			"kitchen": [
@@ -23,8 +23,10 @@
 				{ "scene": "res://scenes/furniture/chopping_board.tscn", "name": "ChoppingBoardStage", "at": [0.7, -10.85], "facing": 0 }
 			] },
 		{ "stage": 4, "name": "Town Favorite", "stars": 4, "fee": 7000, "built": false,
-			"description": "An upstairs room, the restaurant's own delivery car, and decor outside." },
+			"description": "An upstairs party room, the restaurant's own delivery van, and decor outside.",
+			"_not_yet": "Decided 2026-12-10, not built yet: an upstairs party room (the reveal: a long table for eight, parties booked with a set menu chosen ahead, a cake at the end, a photo for the wall), the restaurant's own delivery van (Moober orders from farther houses, bigger baskets), cooking classes after hours, a hired cook at a second station, music nights, outside decor for the front, and a 4-star furniture tier." },
 		{ "stage": 5, "name": "Landmark", "stars": 5, "fee": 15000, "built": false,
-			"description": "A full renovation with a signature look, event nights and visitors from out of town." }
+			"description": "A full renovation with a signature look, event nights and visitors from out of town.",
+			"_not_yet": "Decided 2026-12-10, not built yet: a signature makeover you pick from three (the reveal) and a rooftop terrace; event nights, a TV cooking show, and a chef's apprentice who, once trained, runs the restaurant on days you don't play (the main story's last scene); visitors from out of town by bus with a guest book, the restaurant on the town map and postcards, a famous guest each season, and the 24-hour café opens up next." }
 	]
 }
