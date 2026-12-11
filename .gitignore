@@ -8,3 +8,6 @@
 # Exported game builds (export_presets.cfg)
 /build/
 __pycache__/
+
+# Recorded reel videos (big; kept out of git)
+/reels/2026-*/

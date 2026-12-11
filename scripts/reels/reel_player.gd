@@ -69,6 +69,7 @@ func _ready() -> void:
 	director.main = main
 	add_child(director)
 	director.finished.connect(_finish)
+	director.beat_started.connect(func(i, beat): print("BEAT %d %s %d" % [i, beat["do"], Engine.get_process_frames()]))  # For cutting the video by beat.
 	director_ready.emit(director)
 	director.play()
 

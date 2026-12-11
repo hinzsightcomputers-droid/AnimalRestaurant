@@ -55,6 +55,10 @@ func _process(delta: float) -> void:
 
 
 func _start_camera() -> void:
+	if beat.get("keep_camera", false):  # The reel's own shot stays (e.g. one that follows the chef).
+		_build_grid()
+		_answer_boxes()
+		return
 	camera.close_up_fov = WALK_FOV
 	camera.close_up = true  # The rig steers, wide across the tall view.
 	camera.view.rig.snap()
@@ -65,49 +69,74 @@ func _start_camera() -> void:
 func _stop() -> void:
 	_answering = false
 	chef.scripted_move = Vector2.ZERO
+	var up := InputEventAction.new()  # Never leave a button held down (a press cut short as it stops).
+	up.action = InputSetup.action_name(0, "interact")
+	up.pressed = false
+	Input.parse_input_event(up)
 
 
 # --- A whole visit ----------------------------------------------------------------
+
+# Says a part's starting; true if the beat stops before it (`stop_before`).
+func _part(part: String) -> bool:
+	mark.emit(part)
+	if beat.get("stop_before", "") == part:
+		_stop()
+		return true
+	return false
+
 
 func serve_regular() -> void:
 	chef.global_position = customers.order_counter.global_position + Vector3(0.0, 0.0, -1.4)  # Behind the host stand, waiting.
 	chef.reset_physics_interpolation()
 	chef.visual.rotation.y = 0.0
-	mark.emit("arrival")
+	if _part("arrival"):
+		return
 	customer = customers.reel_arrive(regular_id)
 	customer.eat_duration = float(beat.get("eat_seconds", 16.0))
 	# The room as they come in, then along with them to the host stand.
 	camera.subject = customer
-	camera.cut_to(ReelCamera.Shot.WIDE)
-	get_tree().create_timer(float(beat.get("wide_seconds", 2.0))).timeout.connect(camera.glide_to.bind(ReelCamera.Shot.FOLLOW))
+	if not beat.get("keep_camera", false):
+		camera.cut_to(ReelCamera.Shot.WIDE)
+		get_tree().create_timer(float(beat.get("wide_seconds", 2.0))).timeout.connect(camera.glide_to.bind(ReelCamera.Shot.FOLLOW))
 	await _until(func(): return customers.next_to_seat() == customer, "%s to reach the host stand" % customer.display_name)
 	_start_camera()  # Now the game's own camera, on the chef.
 	await _seconds(_rng.randf_range(0.6, 1.0))
 	await _use(customers.order_counter.interactable)
 	await _until(func(): return customers.leading(0) == customer or customer.state in Customer.SEATED_STATES or customer.state == Customer.State.WALKING_TO_SEAT, "the greeting to end", 120.0)
 	if failed.is_empty() and customers.leading(0) == customer:
-		mark.emit("seating")
+		if _part("seating"):
+			return
 		await _seconds(_rng.randf_range(0.3, 0.6))
 		var table := _table_for(customer)
 		await _use(table.interactable)
+	if beat.get("stop_before", "") == "seating":  # They seated themselves: the greeting is over all the same.
+		_stop()
+		return
 	await _until(func(): return customer.state == Customer.State.WAITING_DRINK_ORDER, "%s to sit down" % customer.display_name)
-	mark.emit("drink_order")
+	if _part("drink_order"):
+		return
 	await _seconds(_rng.randf_range(0.3, 0.7))
 	await _use(customer.interactable, _beside(customer))
 	await _until(func(): return customer.state == Customer.State.WAITING_FOR_DRINK and _free(), "the drink order", 120.0)
-	mark.emit("drink")
+	if _part("drink"):
+		return
 	await _make_drink()
 	await _use(customer.interactable, _beside(customer))
 	await _until(func(): return customer.state == Customer.State.WAITING_FOOD_ORDER and _free(), "the drink to be given")
-	mark.emit("food_order")
+	if _part("food_order"):
+		return
 	await _seconds(_rng.randf_range(0.5, 1.0))
 	await _press()  # Still beside them.
 	await _until(func(): return not chef.tickets.is_empty() and _free(), "the food order", 120.0)
-	mark.emit("ticket_wheel")
+	if _part("ticket_wheel"):
+		return
 	await _clip_ticket()
-	mark.emit("cooking")
+	if _part("cooking"):
+		return
 	await _cook_order()
-	mark.emit("serving")
+	if _part("serving"):
+		return
 	await _use(customer.interactable, _beside(customer))
 	await _until(func(): return customer.state == Customer.State.EATING and _free(), "the food to be served")
 	# While they eat: back toward the kitchen a moment, then over for a chat.
@@ -115,18 +144,21 @@ func serve_regular() -> void:
 	await _walk_to(Vector3(2.3, 0.0, -3.6))
 	await _seconds(float(beat.get("chat_after", 3.0)))
 	if customer.can_chat():
-		mark.emit("chat")
+		if _part("chat"):
+			return
 		await _use(customer.interactable, _beside(customer))
 		await _until(func(): return customer.chatted and _free(), "the chat", 120.0)
 	await _until(func(): return customer.state == Customer.State.WANTS_BILL, "%s to finish eating" % customer.display_name, 120.0)
-	mark.emit("bill")
+	if _part("bill"):
+		return
 	await _seconds(_rng.randf_range(0.5, 1.0))
 	await _use(customers.order_counter.interactable, customers.order_counter.global_position + Vector3(0.0, 0.0, -1.3))
 	await _until(func(): return chef.held_item is Receipt, "the bill to print")
 	await _seconds(_rng.randf_range(0.2, 0.4))
 	await _use(customer.interactable, _beside(customer))
 	await _until(func(): return customer.state in [Customer.State.LEAVING, Customer.State.GONE] and _free(), "the bill to be paid", 120.0)
-	mark.emit("leaving")
+	if _part("leaving"):
+		return
 	await _seconds(float(beat.get("after", 4.0)))
 	_stop()
 

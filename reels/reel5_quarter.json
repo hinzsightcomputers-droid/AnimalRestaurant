@@ -1,0 +1,8 @@
+{ "title": "one chef's view", "meal": "lunch", "stage": 2, "music": false,
+  "regular": { "id": "cheddar", "relationship": 40 },
+  "beats": [
+    { "do": "busy", "count": 14, "leave": ["kitchen", "door"], "arrivals": 4, "arrival_gap": 3 },
+    { "do": "camera", "game": true, "fov": 64 },
+    { "do": "job", "chef": 0, "job": "walk", "carry": "fire_noodles", "to": [[4.4, -3.6], [2.2, 0.9], [-1.0, -0.4], [-3.2, 2.4]], "loop": true },
+    { "do": "wait", "seconds": 18 },
+    { "do": "end" } ] }

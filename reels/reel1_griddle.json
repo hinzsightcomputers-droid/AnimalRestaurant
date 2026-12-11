@@ -1,0 +1,1 @@
+{ "title": "glow griddle", "meal": "lunch", "music": false, "regular": { "id": "cheddar", "relationship": 40, "first_visit": false }, "beats": [ { "do": "wait", "seconds": 1.0 }, { "do": "cook", "recipe": "pancakes", "station": "stove", "speed": 1.0, "fov": 40 }, { "do": "wait", "seconds": 2.0 }, { "do": "end" } ] }

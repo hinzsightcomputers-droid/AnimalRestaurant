@@ -1,0 +1,13 @@
+{ "title": "co-op chaos", "meal": "lunch", "stage": 2, "music": false,
+  "regular": { "id": "cheddar", "relationship": 40 },
+  "beats": [
+    { "do": "busy", "count": 14, "leave": ["kitchen", "door"], "arrivals": 5, "arrival_gap": 3.5 },
+    { "do": "chefs", "count": 4, "fov": 64 },
+    { "do": "job", "chef": 0, "job": "cook", "recipe": "pancakes", "station": "stove", "repeat": true },
+    { "do": "job", "chef": 2, "job": "cook", "recipe": "wash_dishes", "station": "sink", "dishes": 5, "repeat": true },
+    { "do": "job", "chef": 1, "job": "walk", "carry": "fire_noodles", "to": [[4.4, -3.6], [2.2, 0.9], [-1.0, -0.4], [-3.2, 2.4]], "loop": true },
+    { "do": "job", "chef": 3, "job": "walk", "to": [[3.9, 3.9], [1.2, 0.6], [3.4, -2.2], [0.5, 2.8]], "loop": true },
+    { "do": "wait", "seconds": 24 },
+    { "do": "job", "chef": 3, "job": "ring" },
+    { "do": "wait", "seconds": 10 },
+    { "do": "end" } ] }

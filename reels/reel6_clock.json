@@ -1,0 +1,14 @@
+{ "title": "real clock", "meal": "lunch", "stage": 3, "phase": "after_hours", "music": false,
+  "regular": { "id": "cheddar", "relationship": 40 },
+  "beats": [
+    { "do": "camera", "at": [4.0, 4.6, 0.6], "look": [-9.0, 1.6, 0.6], "fov": 50 },
+    { "do": "light", "hour": "morning", "hold": 6 },
+    { "do": "light", "hour": "midday", "hold": 6 },
+    { "do": "light", "hour": "evening", "hold": 6 },
+    { "do": "light", "hour": "late_night", "hold": 6 },
+    { "do": "camera", "outside": true, "at": [4.0, 2.8, 15.5], "look": [3.5, 2.6, 5.3], "fov": 58 },
+    { "do": "light", "hour": "morning", "hold": 6 },
+    { "do": "light", "hour": "midday", "hold": 6 },
+    { "do": "light", "hour": "evening", "hold": 6 },
+    { "do": "light", "hour": "late_night", "hold": 6 },
+    { "do": "end" } ] }

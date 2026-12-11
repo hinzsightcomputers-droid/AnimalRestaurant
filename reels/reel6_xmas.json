@@ -1,0 +1,9 @@
+{ "title": "Christmas", "meal": "lunch", "stage": 3, "date": "2026-12-25", "music": false,
+  "regular": { "id": "cheddar", "relationship": 40 },
+  "beats": [
+    { "do": "busy", "count": 18 },
+    { "do": "camera", "at": [8.5, 7.5, 0.6], "look": [-2.5, 0.0, 0.6], "fov": 52 },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "date", "date": "2026-12-25", "banner": true },
+    { "do": "wait", "seconds": 9 },
+    { "do": "end" } ] }

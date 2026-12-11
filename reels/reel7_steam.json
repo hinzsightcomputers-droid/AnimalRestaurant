@@ -1,0 +1,7 @@
+{ "title": "tiny details: steam", "meal": "lunch", "stage": 2, "music": false,
+  "regular": { "id": "mabel", "relationship": 40 },
+  "beats": [
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "cook", "recipe": "soup", "station": "stove", "fov": 26 },
+    { "do": "wait", "seconds": 3.0 },
+    { "do": "end" } ] }

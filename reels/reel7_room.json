@@ -1,0 +1,15 @@
+{ "title": "tiny details: the room", "meal": "lunch", "stage": 3, "music": false,
+  "regular": { "id": "cheddar", "relationship": 80 },
+  "others": [ { "id": "stitches", "relationship": 80 }, { "id": "mabel", "relationship": 80 } ],
+  "beats": [
+    { "do": "busy", "count": 18 },
+    { "do": "camera", "on": "class:Fireplace", "local": true, "at": [0.4, 1.5, 3.4], "look": [0, 0.95, 0], "to_at": [0.2, 1.25, 2.5], "to_look": [0, 0.8, 0], "fov": 40, "seconds": 8, "hold": 9 },
+    { "do": "camera", "on": "node:PhotoWall", "local": true, "at": [0.5, 1.05, 2.6], "look": [0, 0.75, 0], "to_at": [-0.5, 1.0, 2.3], "to_look": [0, 0.72, 0], "fov": 42, "seconds": 8, "hold": 9 },
+    { "do": "camera", "at": [-2.3, 2.5, 0.4], "look": [-5.2, 0.7, 0.4], "fov": 46 },
+    { "do": "job", "chef": 0, "job": "walk", "to": [[-6.4, -1.4], [-6.4, 2.3]], "loop": true },
+    { "do": "wait", "seconds": 12 },
+    { "do": "job", "chef": 0, "job": "stop" },
+    { "do": "camera", "outside": true, "at": [5, 3.1, 10.2], "look": [5, 3.3, 5.3], "to_at": [5, 3.3, 8.3], "to_look": [5, 3.35, 5.3], "fov": 38, "seconds": 8, "hold": 9 },
+    { "do": "camera", "outside": true, "at": [4.0, 2.8, 15.5], "look": [3.5, 3.4, 5.3], "fov": 58 },
+    { "do": "light", "hour": "evening", "fade": 4.0, "hold": 8 },
+    { "do": "end" } ] }

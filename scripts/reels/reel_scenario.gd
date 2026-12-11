@@ -7,7 +7,10 @@ extends RefCounted
 const DIR := "res://reels/"
 const MAIN_SCENE := "res://scenes/main.tscn"
 const RECIPES := "res://data/recipes/"
-const BEATS := ["walk_in", "line", "choices", "reaction", "serve", "drive", "beach", "walk", "fish", "visit", "cook", "service", "tidy", "wait", "end"]
+const BEATS := ["walk_in", "line", "choices", "reaction", "serve", "drive", "beach", "walk", "fish", "visit", "cook", "service", "tidy",
+	"camera", "style", "light", "date", "busy", "chefs", "job", "regular", "next_day", "prompts", "wait", "end"]
+const JOBS := ["cook", "walk", "ring", "stop"]
+const HOURS := ["early_morning", "morning", "midday", "afternoon", "evening", "late_night"]
 
 
 # Every scenario's name (its file name without .json), sorted.
@@ -58,15 +61,25 @@ static func choice_of(line: Dictionary, wanted: String) -> Dictionary:
 	return {}
 
 
-# The table spots in the restaurant ("corner", "window"...).
-static func table_spots() -> Array[String]:
+# The table spots in the restaurant at `stage` ("corner", "window"...), from
+# data/seating.json (see SeatingLayout).
+static func table_spots(stage := 1) -> Array[String]:
 	var spots: Array[String] = []
-	var state: SceneState = load(MAIN_SCENE).get_state()
-	for node in state.get_node_count():
-		for property in state.get_node_property_count(node):
-			if state.get_node_property_name(node, property) == &"spot":
-				spots.append(String(state.get_node_property_value(node, property)))
+	var layout := SeatingLayout.for_stage(stage)
+	for record in layout.get("seating", []):
+		if record.has("spot") and not String(record["spot"]) in spots:
+			spots.append(String(record["spot"]))
+	var patio = layout.get("patio", {})
+	if patio is Dictionary:
+		for record in patio.get("tables", []):
+			if record is Dictionary and record.has("spot") and not String(record["spot"]) in spots:
+				spots.append(String(record["spot"]))
 	return spots
+
+
+# Every regular the scenario sets up: `regular` first, then each of `others`.
+static func regulars_of(scenario: Dictionary) -> Array:
+	return [scenario.get("regular", {})] + Array(scenario.get("others", []))
 
 
 # Everything wrong with this scenario, in words. Empty = good to play.
@@ -80,13 +93,21 @@ static func problems(scenario: Dictionary) -> Array[String]:
 	if scenario.has("hour") and not scenario["hour"] in GameData.trips.get("drive", {}).get("sky", {}):
 		found.append("hour \"%s\" isn't an hour block in data/time.json" % scenario["hour"])
 	var regular: Dictionary = scenario.get("regular", {})
-	_check_regular(regular, found)
-	var spots := table_spots()
+	for wanted in regulars_of(scenario):
+		_check_regular(wanted, found)
+	if scenario.has("date") and not is_date(String(scenario["date"])):
+		found.append("date \"%s\" has to be YYYY-MM-DD" % scenario["date"])
+	var spots := table_spots(int(scenario.get("stage", 1)))
 	var taken: Array[String] = []
 	for extra in scenario.get("extras", []):
 		_check_extra(extra, spots, taken, found)
-	_check_beats(scenario.get("beats", []), String(regular.get("id", "")), spots, taken, found)
+	var ids: Array = regulars_of(scenario).map(func(r): return String(r.get("id", "")))
+	_check_beats(scenario.get("beats", []), String(regular.get("id", "")), spots, taken, found, ids)
 	return found
+
+
+static func is_date(text: String) -> bool:
+	return text.length() == 10 and text[4] == "-" and text[7] == "-" and text.left(4).is_valid_int() and text.substr(5, 2).is_valid_int() and text.substr(8, 2).is_valid_int()
 
 
 static func _check_regular(regular: Dictionary, found: Array[String]) -> void:
@@ -120,7 +141,7 @@ static func _check_extra(extra: Dictionary, spots: Array[String], taken: Array[S
 		found.append("extra's dish \"%s\" doesn't exist" % extra.get("dish", ""))
 
 
-static func _check_beats(beats: Array, regular_id: String, spots: Array[String], taken: Array[String], found: Array[String]) -> void:
+static func _check_beats(beats: Array, regular_id: String, spots: Array[String], taken: Array[String], found: Array[String], regular_ids := []) -> void:
 	if beats.is_empty() or beats.back().get("do", "") != "end":
 		found.append("the last beat has to be \"end\"")
 	var line := {}  # The line last said, for the choices after it.
@@ -201,6 +222,49 @@ static func _check_beats(beats: Array, regular_id: String, spots: Array[String],
 			"tidy":
 				if not beat.get("table", "kitchen") in spots:
 					found.append("%s: table \"%s\" isn't one of: %s" % [where, beat.get("table", ""), ", ".join(spots)])
+			"regular":
+				if not beat.get("id", "") in regular_ids:
+					found.append("%s: \"%s\" isn't set up (add them to \"others\")" % [where, beat.get("id", "")])
+				regular_id = String(beat.get("id", ""))
+				walked_in = false
+			"camera":
+				var game_camera: bool = beat.get("game", false) or beat.get("shot", "") == "table"
+				for key in ["at", "look", "to_at", "to_look"]:
+					if beat.has(key) and not (beat[key] is Array and beat[key].size() == 3):
+						found.append("%s: \"%s\" has to be [x, y, z]" % [where, key])
+				if not game_camera and not (beat.has("at") and beat.has("look")):
+					found.append("%s: needs \"at\" and \"look\" (or \"game\": true)" % where)
+				if beat.has("on") and not String(beat["on"]) in ["subject", "chef"] and not String(beat["on"]).begins_with("chef:") and not String(beat["on"]).begins_with("node:") and not String(beat["on"]).begins_with("class:"):
+					found.append("%s: \"on\" is subject, chef, chef:<n>, node:<name> or class:<class>" % where)
+			"style":
+				if not beat.has("toon"):
+					found.append("%s: needs \"toon\": true or false" % where)
+			"light":
+				if beat.has("hour") == beat.has("meal"):
+					found.append("%s: needs an \"hour\" or a \"meal\"" % where)
+				elif beat.has("hour") and not beat["hour"] in HOURS:
+					found.append("%s: hour \"%s\" isn't one of: %s" % [where, beat["hour"], ", ".join(HOURS)])
+				elif beat.has("meal") and meal_index(beat["meal"]) < 0:
+					found.append("%s: meal \"%s\" isn't in data/day.json" % [where, beat["meal"]])
+			"date":
+				if not is_date(String(beat.get("date", ""))):
+					found.append("%s: date \"%s\" has to be YYYY-MM-DD" % [where, beat.get("date", "")])
+			"chefs":
+				if int(beat.get("count", 0)) < 2 or int(beat.get("count", 0)) > 4:
+					found.append("%s: count is 2 to 4" % where)
+			"job":
+				if not beat.get("job", "") in JOBS:
+					found.append("%s: job \"%s\" isn't one of: %s" % [where, beat.get("job", ""), ", ".join(JOBS)])
+				if beat.get("job", "") == "cook" and not ResourceLoader.exists(RECIPES + String(beat.get("recipe", "")) + ".tres"):
+					found.append("%s: no recipe \"%s\" in data/recipes/" % [where, beat.get("recipe", "")])
+				if beat.get("job", "") == "walk" and Array(beat.get("to", [])).is_empty():
+					found.append("%s: a walk needs \"to\", a list of [x, z] points" % where)
+				if beat.has("carry") and GameData.get_dish(beat["carry"]).is_empty():
+					found.append("%s: dish \"%s\" doesn't exist" % [where, beat["carry"]])
+			"next_day":  # Everyone went home: a new visit can start.
+				walked_in = false
+			"busy", "prompts":
+				pass
 			"wait":
 				if float(beat.get("seconds", 0.0)) <= 0.0:
 					found.append("%s: needs seconds" % where)

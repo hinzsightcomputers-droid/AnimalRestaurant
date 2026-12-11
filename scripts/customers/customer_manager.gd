@@ -869,12 +869,16 @@ func _on_seated(customer: Customer, table: DiningTable) -> void:
 
 # Someone already at `spot`'s table, partway through a long meal.
 func reel_extra(species: Dictionary, dish: Dictionary, spot: String) -> Customer:
+	return reel_extra_at(species, dish, _reel_seat(spot))
+
+
+# Someone already in `seat`, partway through a long meal.
+func reel_extra_at(species: Dictionary, dish: Dictionary, seat: Seat) -> Customer:
 	var customer: Customer = CUSTOMER_SCENE.instantiate()
 	customer.setup(species, dish, null)
 	customer.eat_duration = REEL_EXTRA_MEAL_SECONDS
 	customer.quiet = true
 	add_child(customer)
-	var seat := _reel_seat(spot)
 	_seat_owners[seat] = customer
 	customer.seat = seat
 	customer.global_position = seat.seat_point.global_position
@@ -906,6 +910,11 @@ func reel_walk_in(regular_id: String, spot: String) -> Customer:
 func reel_arrive(regular_id: String) -> Customer:
 	_spawn({ "index": -1, "regular": GameState.regulars[regular_id] }, false)
 	return _queue.back()
+
+
+# Someone from town walks in like any walk-in and joins the line at the host stand.
+func reel_arrive_walk_in() -> void:
+	_spawn({ "index": -1, "regular": {} }, false)
 
 
 # The free chair at `spot`'s table nearest the door.

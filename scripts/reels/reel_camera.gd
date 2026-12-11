@@ -6,7 +6,7 @@
 class_name ReelCamera
 extends Node
 
-enum Shot { WIDE, FOLLOW, TABLE, SERVE, CAR, BEACH, STROLL, FISHING, CATCH, HOUSE, PORCH, ROOM }
+enum Shot { WIDE, FOLLOW, TABLE, SERVE, CAR, BEACH, STROLL, FISHING, CATCH, HOUSE, PORCH, ROOM, FIXED }
 
 const FOV := 42.0
 const CLOSE_UP_FOV := 60.0   # Across the view, not up it.
@@ -50,6 +50,20 @@ var spot: FishingSpot  # Where the chef's fishing.
 var house: House       # Whose house they're visiting.
 var close_up := false : set = _set_close_up  # The game's own close-up camera is working, framed for a tall view.
 var close_up_fov := CLOSE_UP_FOV
+var table_distance := TABLE_DISTANCE  # The table shot, closer if a reel says so (the "camera" beat's "shot": "table").
+var table_height := TABLE_HEIGHT
+
+# A set shot (the "camera" beat): from `fixed_at` looking at `fixed_look`, both
+# offsets from `fixed_on` if it's set (else places in the world). A move eases
+# them to `_move_to` over `_move_seconds`.
+var fixed_on: Node3D
+var fixed_local := false  # The offsets are in fixed_on's own frame (in front of it is +z), not the world's.
+var fixed_at := Vector3.ZERO
+var fixed_look := Vector3.ZERO
+var _move_from: Array = []
+var _move_to: Array = []
+var _move_seconds := 0.0
+var _move_time := 0.0
 
 var _shot := Shot.WIDE
 var _position := WIDE_LOOK + CameraRig.screen_to_world(WIDE_OFFSET)
@@ -72,9 +86,36 @@ func cut_to(shot: Shot) -> void:
 	_look = goal[1]
 
 
+# Cut to a set shot, then (if `seconds` > 0) ease slowly to `to_at`/`to_look`.
+func set_shot(at: Vector3, look: Vector3, fov: float, on: Node3D = null, to_at := at, to_look := look, seconds := 0.0, local := false) -> void:
+	close_up = false
+	fixed_on = on
+	fixed_local = local
+	fixed_at = at
+	fixed_look = look
+	_move_from = [at, look]
+	_move_to = [to_at, to_look]
+	_move_seconds = seconds
+	_move_time = 0.0
+	cut_to(Shot.FIXED)
+	view.rig.camera.fov = fov
+	view.rig.camera.look_at_from_position(_position, _look)
+
+
 func _process(delta: float) -> void:
 	view.set_ui_scale(UI_SCALE)
 	if close_up:
+		return
+	if _shot == Shot.FIXED:
+		if _move_seconds > 0.0:
+			_move_time = minf(_move_time + delta, _move_seconds)
+			var t := smoothstep(0.0, 1.0, _move_time / _move_seconds)
+			fixed_at = (_move_from[0] as Vector3).lerp(_move_to[0], t)
+			fixed_look = (_move_from[1] as Vector3).lerp(_move_to[1], t)
+		var goal_now := _goal()
+		_position = goal_now[0]
+		_look = goal_now[1]
+		view.rig.camera.look_at_from_position(_position, _look)
 		return
 	var goal := _goal()
 	var weight := 1.0 - exp(-GLIDE_SPEED * delta)
@@ -99,7 +140,7 @@ func _goal() -> Array:
 		Shot.FOLLOW:
 			return [subject.global_position + CameraRig.screen_to_world(FOLLOW_OFFSET), subject.global_position + Vector3.UP * FOLLOW_LOOK_HEIGHT]
 		Shot.TABLE:
-			return _at_table(TABLE_DISTANCE, TABLE_HEIGHT, TABLE_SIDE, 0.0)
+			return _at_table(table_distance, table_height, TABLE_SIDE, 0.0)
 		Shot.SERVE:
 			return _at_table(SERVE_DISTANCE, SERVE_HEIGHT, SERVE_SIDE, SERVE_LOOK_ACROSS)
 		Shot.CAR:
@@ -118,6 +159,15 @@ func _goal() -> Array:
 			return [house.reel_door() + PORCH_OFFSET, house.reel_door() + PORCH_LOOK]
 		Shot.ROOM:
 			return [house.reel_room() + ROOM_OFFSET, house.reel_room() + ROOM_LOOK]
+		Shot.FIXED:
+			if is_instance_valid(fixed_on) and fixed_local:
+				var front := fixed_on.global_basis.z  # Its facing, level (as the table shot works it out).
+				front.y = 0.0
+				front = front.normalized()
+				var frame := Transform3D(Basis(Vector3.UP.cross(front), Vector3.UP, front), fixed_on.global_position)
+				return [frame * fixed_at, frame * fixed_look]
+			var base := fixed_on.global_position if is_instance_valid(fixed_on) else Vector3.ZERO
+			return [base + fixed_at, base + fixed_look]
 	return [WIDE_LOOK + CameraRig.screen_to_world(WIDE_OFFSET), WIDE_LOOK]
 
 

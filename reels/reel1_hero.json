@@ -1,0 +1,8 @@
+{ "title": "hero shot", "meal": "lunch", "stage": 3, "music": false,
+  "regular": { "id": "cheddar", "relationship": 40 },
+  "beats": [
+    { "do": "busy", "count": 20 },
+    { "do": "camera", "outside": true, "at": [5, 2.6, 18], "look": [5, 2.8, 5.3], "fov": 45, "hold": 1.5 },
+    { "do": "camera", "outside": true, "at": [5, 2.6, 18], "look": [5, 2.8, 5.3], "to_at": [5, 3.0, 9.5], "to_look": [5, 3.1, 5.3], "fov": 45, "seconds": 10 },
+    { "do": "wait", "seconds": 11.5 },
+    { "do": "end" } ] }

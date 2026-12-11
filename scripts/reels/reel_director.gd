@@ -29,9 +29,16 @@ const VISIT_STAND := Vector3(-0.55, 0.0, 0.6)     # ...and where they stand, to 
 const VISIT_SECONDS := 90.0      # The longest a whole house visit should take.
 const COOK_SECONDS := 90.0       # The longest a recipe should take.
 
+const CHEF_NAMES := ["Chef", "Pip", "Juniper", "Bramble"]  # Extra chefs ("chefs" beat).
+const JOB_FOV := 64.0            # Across each quarter of the split while the chefs work.
+
 var scenario: Dictionary
 var main: Node
 var customer: Customer  # The regular.
+var _regular_id := ""    # Who "the regular" is now (a "regular" beat switches).
+var _job_runs := {}      # Player index -> how many jobs they've been given (a newer one stops an older one).
+var _pathers := {}       # Player index -> a ReelService that knows the way round the floor for them.
+var _prompts := false    # The "[E] ..." prompts show (the "prompts" beat).
 
 var _customers: CustomerManager
 var _chef: Player
@@ -42,6 +49,7 @@ var _failed := false
 
 
 func play() -> void:
+	_regular_id = scenario["regular"]["id"]
 	_customers = main.get_node("CustomerManager")
 	while Player.find(get_tree(), 0) == null:
 		await get_tree().process_frame
@@ -75,8 +83,12 @@ func _set_the_scene() -> void:
 	_chef.reset_physics_interpolation()
 	# Only the story on screen: no HUD, clock or hints, and no "[E] Chat" over things.
 	main.get_node("HUD").visible = false
-	_chef.get_node("InteractPrompt").layers = 0
-	_chef.get_node("HeldItemDisplay/Label").layers = 0
+	for guide in main.find_children("*", "Guide", true, false):  # No new-chef arrows or walk-through lines.
+		guide.process_mode = Node.PROCESS_MODE_DISABLED
+		guide.visible = false
+	_quiet_chef(_chef)
+	if not scenario.get("toon", true):
+		_style(false)
 	ConversationBox.bottom_gap = BOX_BOTTOM_GAP
 	ConversationBox.show_hint = false
 
@@ -84,7 +96,7 @@ func _set_the_scene() -> void:
 func _run(beat: Dictionary, index: int) -> void:
 	match beat["do"]:
 		"walk_in":
-			customer = _customers.reel_walk_in(scenario["regular"]["id"], beat["table"])
+			customer = _customers.reel_walk_in(_regular_id, beat["table"])
 			_camera.subject = customer
 			get_tree().create_timer(float(scenario.get("wide_seconds", WIDE_SECONDS))).timeout.connect(_camera.glide_to.bind(ReelCamera.Shot.FOLLOW))
 			await _until(func(): return customer.state == Customer.State.WAITING_DRINK_ORDER, "%s to sit down" % customer.display_name)
@@ -113,8 +125,294 @@ func _run(beat: Dictionary, index: int) -> void:
 			await _cook(beat)
 		"service", "tidy":
 			await _play_it(beat)
+		"regular":
+			_regular_id = beat["id"]
+			customer = null
+		"camera":
+			_camera_beat(beat)
+		"style":
+			_style(beat["toon"])
+		"light":
+			_light(beat)
+		"date":
+			_date(beat)
+		"busy":
+			_fill_seats(beat)
+		"chefs":
+			await _add_chefs(int(beat["count"]), float(beat.get("fov", JOB_FOV)))
+		"job":
+			_start_job(beat)
+		"next_day":
+			_next_day()
+		"prompts":
+			_prompts = beat.get("on", true)
+			for node in get_tree().get_nodes_in_group(Player.GROUP):
+				_quiet_chef(node)
 		"wait":
 			await _seconds(float(beat["seconds"]))
+	if beat["do"] in ["regular", "camera", "style", "light", "date", "busy", "chefs", "job", "next_day", "prompts"] and beat.has("hold"):
+		await _seconds(float(beat["hold"]))
+
+
+# No "[E] Chat" over things or name over what they hold, unless prompts are on.
+func _quiet_chef(chef: Player) -> void:
+	chef.get_node("InteractPrompt").layers = 1 if _prompts else 0
+	chef.get_node("HeldItemDisplay/Label").layers = 1 if _prompts else 0
+
+
+# --- Set shots, looks and the clock -------------------------------------------------
+
+# A set shot (`at` looking at `look`, offsets from `on` if given), easing to
+# `to_at`/`to_look` over `seconds`; or `game`: the game's own camera on the chef.
+func _camera_beat(beat: Dictionary) -> void:
+	var fov := float(beat.get("fov", ReelCamera.FOV))
+	if beat.get("shot", "") == "table":  # The conversation shot of the regular, from `distance` and `height`.
+		_camera.close_up = false
+		_camera.table_distance = float(beat.get("distance", ReelCamera.TABLE_DISTANCE))
+		_camera.table_height = float(beat.get("height", ReelCamera.TABLE_HEIGHT))
+		_camera.glide_to(ReelCamera.Shot.TABLE)
+		_camera.view.rig.camera.fov = fov
+		return
+	if beat.get("game", false):
+		_camera.close_up_fov = fov
+		_camera.close_up = true
+		_camera.view.rig.snap()
+		return
+	if beat.has("outside"):  # Outside: the cottage's full front and side walls; inside: the room's low front, side walls left out.
+		var camera := _camera.view.rig.camera
+		camera.set_cull_mask_value(RestaurantGrounds.TALL_FRONT_LAYER, beat["outside"])
+		camera.set_cull_mask_value(RestaurantGrounds.LOW_FRONT_LAYER, not beat["outside"])
+		camera.set_cull_mask_value(RestaurantGrounds.SIDE_WALL_LAYER, beat["outside"])
+	var on: Node3D = _node_for(String(beat.get("on", "")))
+	if on is Player and beat.get("local", false):  # A chef turns their model, not themselves.
+		on = (on as Player).visual
+	var at := _vec(beat["at"])
+	var look := _vec(beat["look"])
+	_camera.set_shot(at, look, fov, on, _vec(beat.get("to_at", beat["at"])), _vec(beat.get("to_look", beat["look"])), float(beat.get("seconds", 0.0)), beat.get("local", false))
+
+
+func _node_for(what: String) -> Node3D:
+	if what == "subject":
+		return customer
+	if what == "chef":
+		return _chef
+	if what.begins_with("chef:"):
+		return Player.find(get_tree(), int(what.trim_prefix("chef:")))
+	if what.begins_with("class:"):
+		var found := main.find_children("*", what.trim_prefix("class:"), true, false)
+		return found.front() as Node3D if not found.is_empty() else null
+	if what.begins_with("node:"):
+		return main.find_child(what.trim_prefix("node:"), true, false) as Node3D
+	return null
+
+
+func _vec(values: Array) -> Vector3:
+	return Vector3(float(values[0]), float(values[1]), float(values[2]))
+
+
+# The art style on or off, as F7 does (see ToonStyle).
+func _style(on: bool) -> void:
+	for style in main.find_children("*", "ToonStyle", true, false):
+		style.enabled = on
+
+
+# The light of an hour of the day (as After Hours lights it) or of a meal.
+func _light(beat: Dictionary) -> void:
+	var day: DayManager = main.get_node("DayManager")
+	var fade := float(beat.get("fade", 0.0))
+	if beat.has("hour"):
+		GameState.debug_hour_block = beat["hour"]
+		day._light(GameData.day_settings.get("after_hours", {}).get("lighting", {}).get(beat["hour"], {}), fade)
+	else:
+		day._light(GameState.phase_info(ReelScenario.meal_index(beat["meal"])).get("lighting", {}), fade)
+
+
+# The clock goes forward to `date`; with `banner`, that day's banner shows as it
+# does when the game starts on it (see EventBanner).
+func _date(beat: Dictionary) -> void:
+	GameClock.pretend_date(beat["date"])
+	GameState.date = GameClock.today()
+	if beat.get("banner", false):
+		var lines: Array = EventCalendar.events_on(GameClock.calendar_date()).map(func(e): return e["banner"])
+		if lines.is_empty():
+			_fail("nothing on %s to make a banner for" % beat["date"])
+			return
+		EventBanner.show_text(main, "\n".join(PackedStringArray(lines)))
+		for banner in main.find_children("*", "EventBanner", true, false):  # Big enough to read on a phone, like the dialogue.
+			banner.scale = Vector2.ONE * ReelCamera.UI_SCALE
+			banner.offset.x = ReelPlayer.VIDEO_SIZE.x * 0.5 * (1.0 - ReelCamera.UI_SCALE)
+
+
+# The next day: everyone's gone home and the clock's a day on.
+func _next_day() -> void:
+	for record: Dictionary in GameState.regulars.values():  # Whoever's been in was in today, as of tomorrow.
+		if record.get("introduced", false):
+			record["last_seen"] = GameClock.now_string()
+			record["restaurant_name_heard"] = GameState.restaurant_name
+	_customers.send_everyone_home()
+	_customers._greeting.clear()
+	for node in get_tree().get_nodes_in_group(Player.GROUP):
+		node.movement_locked = false
+		node.interactor.unlock()
+	customer = null
+	GameClock.pretend_date(Redemption.add_days(GameClock.today(), 1))
+	GameState.date = GameClock.today()
+	GameState.day_number += 1
+	_camera.close_up = false
+	_camera.cut_to(ReelCamera.Shot.WIDE)
+
+
+# Fills free chairs with townsfolk partway through their meal: `count` of them
+# (all by default), at `tables` (any) but not `leave`. `arrivals` more walk in
+# the door, one every `arrival_gap` seconds, and wait at the host stand.
+func _fill_seats(beat: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(scenario.get("title", "")) + 7
+	var tables: Array = beat.get("tables", [])
+	var leave: Array = beat.get("leave", [])
+	var seats := _customers._free_seats().filter(func(s): return s.table != null and (tables.is_empty() or s.table.spot in tables) and not s.table.spot in leave)
+	for i in range(seats.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var swap = seats[i]
+		seats[i] = seats[j]
+		seats[j] = swap
+	var dishes := GameData.dishes.filter(func(d): return d.get("id", "") in GameState.unlocks or d.get("starter", false))
+	if dishes.is_empty():
+		dishes = GameData.dishes
+	for seat in seats.slice(0, int(beat.get("count", seats.size()))):
+		_customers.reel_extra_at(GameData.species[rng.randi() % GameData.species.size()], dishes[rng.randi() % dishes.size()], seat)
+	var arrivals := int(beat.get("arrivals", 0))
+	for i in arrivals:
+		get_tree().create_timer(float(beat.get("arrival_gap", 2.5)) * i).timeout.connect(_customers.reel_arrive_walk_in)
+
+
+# --- More chefs and what they do ------------------------------------------------------
+
+# Chefs 2 to `count` join (each with a look of their own), and the screen splits.
+# Every chef's camera is the game's own, framed for a tall quarter.
+func _add_chefs(count: int, fov: float) -> void:
+	var manager: PlayerManager = main.find_children("*", "PlayerManager", true, false).front()
+	var views: ViewManager = main.get_node("Views")
+	var presets := Wardrobe.presets()
+	for index in range(1, count):
+		if Player.find(get_tree(), index) != null:
+			continue
+		var account := Accounts.create(CHEF_NAMES[index])
+		if not presets.is_empty():
+			account["appearance"] = presets[(index * 2) % presets.size()]["look"].duplicate(true)
+		Accounts.assign(index, account["id"])
+		GameState.mark_guided(account["id"])
+		GameState.evening_learned[account["id"]] = Guide.EVENING_STEPS.duplicate()
+		GameState.birthdays[account["id"]] = ""
+		InputSetup.assign_device(index, "pad_%d" % index)
+		manager._spawn(index)
+	await _until(func(): return range(count).all(func(i): return views.view_for(i) != null and Player.find(get_tree(), i) != null), "the chefs to join")
+	for index in count:
+		_quiet_chef(Player.find(get_tree(), index))
+		if index > 0:
+			var camera: Camera3D = views.view_for(index).rig.camera
+			camera.keep_aspect = Camera3D.KEEP_WIDTH
+			camera.fov = fov
+	_camera.close_up_fov = fov
+	_camera.close_up = true
+
+
+# A chef gets on with something while the reel goes on (it isn't waited for):
+#   cook: a close-up of `recipe` at `station` (the `which`th of them), played well.
+#   walk: along `to` ([x, z] points, round the furniture), holding `carry` (a dish)
+#     if given, there and back again while `loop`.
+#   ring: to the host stand and ring the bell (the real ring if the bell wants it).
+#   stop: stop what they're doing.
+func _start_job(beat: Dictionary) -> void:
+	var index := int(beat.get("chef", 0))
+	var chef := Player.find(get_tree(), index)
+	var run := int(_job_runs.get(index, 0)) + 1
+	_job_runs[index] = run
+	chef.scripted_move = Vector2.ZERO
+	match beat["job"]:
+		"cook":
+			_cook_job(index, beat, run)
+		"walk":
+			if beat.has("carry"):
+				var order := Order.new(null, GameData.get_dish(beat["carry"]))
+				chef.set_held_item(CookedDish.new(order, 1.0))
+			_walk_job(index, beat["to"], beat.get("loop", false), run)
+		"ring":
+			_ring_job(index, run)
+
+
+# The close-up, again and again while `repeat` (until another job).
+func _cook_job(index: int, beat: Dictionary, run: int) -> void:
+	var chef := Player.find(get_tree(), index)
+	var station := _station(String(beat.get("station", "stove")), int(beat.get("which", 0)), String(beat.get("table", "kitchen")))
+	var dishes := GameData.dishes.filter(func(dish): return dish.get("recipe", "") == beat["recipe"])
+	chef.global_position = station.global_position + station.global_transform.basis.z * 0.9
+	chef.reset_physics_interpolation()
+	while _job_runs[index] == run:
+		if station is Sink and beat.has("dishes"):
+			var bin := DishBin.new()
+			for i in int(beat["dishes"]):
+				bin.dishes.append(DiningTable.PLATE_MODEL)
+			chef.set_held_item(bin)
+		station.reel_cook(chef, load(ReelScenario.RECIPES + beat["recipe"] + ".tres"), dishes.front() if not dishes.is_empty() else {})
+		await _until(func(): return station.session == null, "%s to be cooked" % beat["recipe"], COOK_SECONDS)
+		if not beat.get("repeat", false) or _failed:
+			return
+		await _seconds(0.8)
+
+
+func _station(kind: String, which: int, table: String) -> Station:
+	var stations := main.find_children("*", "CookingStation", true, false).filter(func(s): return s.station_id == kind)
+	if kind == "board":
+		stations = main.find_children("*", "ChoppingBoard", true, false)
+	elif kind == "table":
+		stations = main.find_children("*", "DiningTable", true, false).filter(func(t): return t.spot == table)
+	elif kind == "sink":
+		stations = main.find_children("*", "Sink", true, false)
+	return stations[mini(which, stations.size() - 1)]
+
+
+func _pather(index: int) -> ReelService:
+	if not _pathers.has(index):
+		var service := ReelService.new()
+		service.main = main
+		service.chef = Player.find(get_tree(), index)
+		service.customers = _customers
+		service.camera = _camera
+		service.beat = {}
+		add_child(service)
+		service.set_process(false)
+		service._build_grid()
+		_pathers[index] = service
+	return _pathers[index]
+
+
+func _walk_job(index: int, points: Array, loop: bool, run: int) -> void:
+	var service := _pather(index)
+	var way: Array = points.duplicate()
+	while true:
+		for point in way:
+			if _job_runs[index] != run:
+				return
+			await service._walk_to(Vector3(float(point[0]), 0.0, float(point[1])))
+		if not loop:
+			return
+		way.reverse()
+
+
+func _ring_job(index: int, run: int) -> void:
+	var service := _pather(index)
+	var counter := _customers.order_counter
+	await service._walk_to(counter.global_position + Vector3(0.0, 0.0, -1.0))
+	if _job_runs[index] != run:
+		return
+	service._face(counter.global_position)
+	await _seconds(0.4)
+	var day: DayManager = main.get_node("DayManager")
+	if day.bell_ready() and day.ring_bell():
+		_customers.bell.ring()
+	else:
+		_customers.bell.ring()
 
 
 # The chef comes over and they say the line. A line with replies stops with
@@ -140,7 +438,7 @@ func _talk(line: Dictionary) -> void:
 # The line from their file, with each reply's feeling swapped if its reaction beat
 # says so, down through any follow-ups.
 func _line_for(beat: Dictionary, index: int) -> Dictionary:
-	var line := ReelScenario.find_line(scenario["regular"]["id"], beat["line"]).duplicate(true)
+	var line := ReelScenario.find_line(_regular_id, beat["line"]).duplicate(true)
 	var beats: Array = scenario["beats"]
 	var asking := line
 	var next := index + 1
@@ -237,7 +535,7 @@ func _fish(beat: Dictionary) -> void:
 # hello, inside if they're close enough, each of `chat`, then goodbye and back out.
 func _visit(beat: Dictionary) -> void:
 	var town: Town = main.find_children("*", "Town", true, false).front()
-	var house := town.house_of(scenario["regular"]["id"])
+	var house := town.house_of(_regular_id)
 	if not house.is_unlocked():
 		GameState.unlocks.append(String(house.data["unlock"]))
 	var chats: Array = beat.get("chat", [])
@@ -288,14 +586,12 @@ func _through_visit(house: House, chats: int) -> void:
 # playing itself.
 func _cook(beat: Dictionary) -> void:
 	var wanted: String = beat.get("station", "stove")
-	var stations := main.find_children("*", "CookingStation", true, false).filter(func(s): return s.station_id == wanted)
-	if wanted == "board":
-		stations = main.find_children("*", "ChoppingBoard", true, false)
-	elif wanted == "table":  # Clearing or wiping: the table at beat "table" (kitchen by default).
-		stations = main.find_children("*", "DiningTable", true, false).filter(func(t): return t.spot == beat.get("table", "kitchen"))
-	elif wanted == "sink":
-		stations = main.find_children("*", "Sink", true, false)
-	var station: Station = stations.front()
+	var station := _station(wanted, int(beat.get("which", 0)), String(beat.get("table", "kitchen")))  # Clearing or wiping: the table at beat "table".
+	if wanted == "sink" and beat.has("dishes"):  # A fuller bin than the two plates it washes otherwise.
+		var bin := DishBin.new()
+		for i in int(beat["dishes"]):
+			bin.dishes.append(DiningTable.PLATE_MODEL)
+		_chef.set_held_item(bin)
 	Engine.time_scale = float(beat.get("speed", 1.0))
 	_camera.close_up_fov = float(beat.get("fov", ReelCamera.CLOSE_UP_FOV))
 	_camera.close_up = true
@@ -317,7 +613,7 @@ func _play_it(beat: Dictionary) -> void:
 	service.customers = _customers
 	service.camera = _camera
 	service.beat = beat
-	service.regular_id = scenario["regular"]["id"]
+	service.regular_id = _regular_id
 	service.mark.connect(func(part): print("MARK %s %d" % [part, Engine.get_process_frames()]))
 	add_child(service)
 	if beat["do"] == "service":

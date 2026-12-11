@@ -132,6 +132,16 @@ static func describe_time(local: Dictionary) -> String:
 	return "%d:%02d %s" % [(hour + 11) % 12 + 1, local["minute"], "PM" if hour >= 12 else "AM"]
 
 
+# Reels only (see ReelSandbox): the clock runs as if today were `date`
+# ("YYYY-MM-DD"), at the real time of day, without touching user://debug.json.
+static func pretend_date(date: String) -> void:
+	_offset_days = 0
+	var days := days_between(today(), date)
+	if days < 0:
+		push_warning("A reel's date can only be today or later (%s is before %s)" % [date, today()])
+	_offset_days = maxi(0, days)
+
+
 static func offset_days() -> int:
 	if _offset_days < 0:
 		_offset_days = 0

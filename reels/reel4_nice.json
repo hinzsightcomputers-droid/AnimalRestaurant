@@ -1,0 +1,17 @@
+{ "title": "regulars remember: nice", "meal": "lunch", "stage": 2, "music": false,
+  "regular": { "id": "cheddar", "relationship": 24 },
+  "others": [ { "id": "mabel", "relationship": 30 } ],
+  "beats": [
+    { "do": "busy", "count": 10, "leave": ["aisle"] },
+    { "do": "walk_in", "table": "aisle" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "line", "line": "cheddar_order_1b" },
+    { "do": "choices", "read": 2.5, "highlight": [{ "tone": "playful", "hold": 0.9 }], "pick": "warm", "hold": 1.5 },
+    { "do": "reaction", "hold": 3.5 },
+    { "do": "wait", "seconds": 3.0 },
+    { "do": "next_day" },
+    { "do": "regular", "id": "mabel" },
+    { "do": "camera", "at": [9.5, 2.0, 1.95], "look": [5.0, 1.05, 1.85], "fov": 45 },
+    { "do": "service", "stop_before": "seating", "keep_camera": true },
+    { "do": "wait", "seconds": 3.0 },
+    { "do": "end" } ] }

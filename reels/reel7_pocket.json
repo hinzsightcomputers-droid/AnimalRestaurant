@@ -1,0 +1,8 @@
+{ "title": "tiny details: the ticket", "meal": "lunch", "stage": 1, "music": false,
+  "regular": { "id": "cheddar", "relationship": 40 },
+  "beats": [
+    { "do": "busy", "count": 8, "leave": ["corner"] },
+    { "do": "camera", "on": "chef", "local": true, "at": [1.1, 1.35, 1.5], "look": [0, 0.8, 0], "fov": 42 },
+    { "do": "service", "keep_camera": true, "stop_before": "cooking" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "end" } ] }

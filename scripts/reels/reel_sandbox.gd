@@ -63,27 +63,42 @@ static func set_up(scenario: Dictionary) -> void:
 	if not active():
 		push_error("ReelSandbox.set_up outside the sandbox: this would overwrite the real game state.")
 		return
+	if scenario.has("date"):  # Pretend it's that day, at the real time of day (in memory only, see GameClock).
+		GameClock.pretend_date(String(scenario["date"]))
 	var today := GameClock.today()
 	var chef := Accounts.create(String(scenario.get("chef", "Chef")))
 	Accounts.assign(0, chef["id"])
 	GameState.mark_guided(chef["id"])
+	GameState.evening_learned[chef["id"]] = Guide.EVENING_STEPS.duplicate()  # No after-hours walk-through hints.
 	GameState.birthdays[chef["id"]] = ""
 	GameState.restaurant_name = String(scenario.get("restaurant", "Dinner Time"))
 	GameState.date = today
 	GameState.day_number = DAY_NUMBER
 	GameState.day_plan = { "date": today, "phases": GameData.day_settings.get("phases", []).map(func(_p): return []) }
-	DayCycle.phase = DayCycle.Phase.MEAL
+	DayCycle.phase = DayCycle.Phase.AFTER_HOURS if scenario.get("phase", "") == "after_hours" else DayCycle.Phase.MEAL  # After Hours: closed, lit by the real clock.
 	DayCycle.meal = ReelScenario.meal_index(scenario["meal"])
 	DayCycle.reset_date = today
-	_set_up_regular(scenario["regular"], chef["id"])
+	GameState.menu_written_meal = DayCycle.meal  # The chalkboard's done: no "Write the menu!" over it.
+	GameState.stage = int(scenario.get("stage", 1))
+	GameState.stars = maxi(GameState.stars, GameState.stage)
+	GameState.stage_welcomed["*"] = GameState.stage  # Everyone's seen the place as it is.
+	for wanted in ReelScenario.regulars_of(scenario):
+		_set_up_regular(wanted, chef["id"])
+	if not scenario.get("music", true):  # Quiet, for adding music of your own.
+		AudioServer.set_bus_mute(AudioServer.get_bus_index(Settings.MUSIC_BUS), true)
+	var regular_id: String = scenario["regular"]["id"]
 	for beat in scenario["beats"]:
+		if beat.get("do", "") == "regular":
+			regular_id = beat["id"]
+		if beat.has("carry") and not beat["carry"] in GameState.unlocks:
+			GameState.unlocks.append(beat["carry"])
 		if beat.has("dish") and not beat["dish"] in GameState.unlocks:
 			GameState.unlocks.append(beat["dish"])
 		if beat.get("do", "") == "service":  # Their favorite on the menu, and anything else the beat lists.
-			for dish_id in [String(GameState.regulars[scenario["regular"]["id"]].get("favorite_dish", ""))] + Array(beat.get("menu", [])):
+			for dish_id in [String(GameState.regulars[regular_id].get("favorite_dish", ""))] + Array(beat.get("menu", [])):
 				if not dish_id.is_empty() and not dish_id in GameState.unlocks:
 					GameState.unlocks.append(dish_id)
-		if beat.get("do", "") == "cook":  # Its dish on the menu, so its station is in the kitchen (the microwave with Mochi).
+		if beat.get("do", "") in ["cook", "job"] and beat.has("recipe"):  # Its dish on the menu, so its station is in the kitchen (the microwave with Mochi).
 			for dish in GameData.dishes.filter(func(d): return d.get("recipe", "") == beat["recipe"]):
 				if not dish["id"] in GameState.unlocks:
 					GameState.unlocks.append(dish["id"])
@@ -97,6 +112,7 @@ static func _set_up_regular(wanted: Dictionary, chef_id: String) -> void:
 		record["last_seen"] = Time.get_datetime_string_from_unix_time(GameClock.now_unix() - DAYS_SINCE_VISIT * GameClock.SECONDS_PER_DAY)
 		record["known_players"] = [chef_id]
 		record["introduced"] = true
+		record["restaurant_name_heard"] = GameState.restaurant_name
 	var memory: Dictionary = wanted.get("memory", {})
 	for field in memory:
 		record[field] = memory[field]

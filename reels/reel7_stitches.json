@@ -1,0 +1,11 @@
+{ "title": "tiny details: Stitches", "meal": "lunch", "stage": 2, "music": false,
+  "regular": { "id": "stitches", "relationship": 10 },
+  "beats": [
+    { "do": "busy", "count": 8, "leave": ["aisle"] },
+    { "do": "walk_in", "table": "aisle" },
+    { "do": "camera", "shot": "table", "distance": 3.1, "height": 1.7, "fov": 34, "hold": 10 },
+    { "do": "line", "line": "stitches_order_1a" },
+    { "do": "choices", "read": 2.0, "pick": "warm", "hold": 1.2 },
+    { "do": "reaction", "hold": 4.0 },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "end" } ] }

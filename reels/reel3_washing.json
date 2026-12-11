@@ -1,0 +1,9 @@
+{ "title": "washing up", "meal": "lunch", "stage": 2, "music": false,
+  "regular": { "id": "cheddar", "relationship": 40 },
+  "beats": [
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "cook", "recipe": "wash_dishes", "station": "sink", "fov": 30, "dishes": 6 },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "cook", "recipe": "wash_dishes", "station": "sink", "fov": 26, "dishes": 5 },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "end" } ] }

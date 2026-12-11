@@ -119,7 +119,45 @@ lines the reel prints as each part starts.
     with `clear` (true by default) the chef takes a dish bin from the sink, clears
     the dishes into it and washes them; with `wipe` (false by default) wipes it
     (`clear` false leaves only spills to wipe).
+  - `regular`: from here on "the regular" is `id` (set up in `others`), for
+    `walk_in`, `line`, `service` and the rest.
+  - `next_day`: everyone goes home and the clock moves on a day (for "their
+    next visit", e.g. a friend bringing up what you said; see `reel4_rude.json`).
+  - `camera`: a set shot from `at` looking at `look` (`[x, y, z]`), `fov` 42 by
+    default. With `on` (`subject`, `chef`, `chef:<n>`, `node:<name>` or
+    `class:<class>`) they're offsets from it, following it as it moves; add
+    `local: true` for offsets in its own frame (in front of it is +z). With
+    `to_at`/`to_look` and `seconds` it eases slowly over to them. `outside: true`
+    shows the cottage's full front and side walls (false: the room as inside
+    views see it). `game: true` instead hands the camera back to the game,
+    following the chef, at `fov`.
+  - `style`: `toon` false or true: the art style off or on, as F7 does.
+  - `light`: the light of an `hour` (`early_morning` ... `late_night`, as After
+    Hours lights it by the real clock) or of a `meal`, over `fade` seconds (0).
+  - `date`: the clock jumps to `date` (`YYYY-MM-DD`, today or later); with
+    `banner: true` that day's banner shows, as it does when the game starts on it.
+  - `busy`: townsfolk partway through their meal in free chairs: `count` (all),
+    at `tables` (any) but not `leave`; `arrivals` more walk in, one every
+    `arrival_gap` seconds (2.5), and wait at the host stand.
+  - `chefs`: `count` chefs (2 to 4) in split screen, each with a look of their
+    own and the game's own camera at `fov` (64).
+  - `job`: chef `chef` (0 first) gets on with something while the reel carries
+    on: `cook` (`recipe` at `station`, the `which`th one; `repeat`; `dishes` for
+    a bigger bin at the sink), `walk` (along `to`, `[x, z]` points, round the
+    furniture; `carry` a dish; `loop` there and back), `ring` (the bell at the
+    host stand) or `stop`.
+  - `prompts`: `on` true shows the "[E] ..." prompts (hidden otherwise).
+  - Any of those last ones can have `hold`: seconds to wait after it.
   - `wait`: nothing happens for `seconds`.
   - `end`: stops. Has to be the last beat.
 
-Tables are `corner`, `window`, `middle` and `kitchen`.
+More at the top level: `stage` (1 by default) builds the restaurant at that
+stage, `others` sets up more regulars like `regular`, `date` starts on that day,
+`phase: "after_hours"` starts closed for the day, `music: false` mutes the
+music (the game's sounds stay), `toon: false` starts with the art style off.
+A `service` beat can also have `stop_before` (a part, e.g. `seating`, to stop
+there) and `keep_camera` (the reel's own shot stays on).
+
+Tables are the stage's own spots in `data/seating.json`: at stage 1 `corner`,
+`window`, `middle` and `kitchen`; stage 2 adds booths (`nook`, `bay`), the `bar`
+and `back`, `aisle`, `door`; stage 3 the patio's.

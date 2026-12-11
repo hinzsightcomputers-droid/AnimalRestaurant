@@ -1119,6 +1119,8 @@ func _recipe_id() -> String:
 
 # A step's own tip (see CookFacts.tip), else the fact that's up or the next one.
 func _fact_for(action: CookAction) -> void:
+	if ReelSandbox.active():  # Reels keep the bottom of the picture clear (a phone app's buttons cover it).
+		return
 	var tip := CookFacts.tip(_recipe_id(), action.title)
 	if not tip.is_empty():
 		_fact_is_tip = true
