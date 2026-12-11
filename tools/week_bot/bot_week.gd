@@ -176,6 +176,7 @@ func hold_key(code: Key, down: bool) -> void:
 
 
 func _ready() -> void:
+	PlayerManager.joining_open = false  # Only the chefs the bot adds (a real gamepad's stray press once joined a Player 2 and stalled a run).
 	if not driver:
 		var d: Node = get_script().new()
 		d.driver = true
@@ -511,6 +512,11 @@ func do_summary() -> void:
 	var screen := _summary_screen()
 	await tick(1.0)
 	note("SUMMARY " + String(screen.title_label.text) + " / " + String(screen.body_label.text).replace("\n", " / "))
+	if is_instance_valid(screen._letter):  # A star today: the Guild's letter (StageFlow) is on top.
+		note("LETTER " + " / ".join(StageFlow.letter_paragraphs()).replace("\n", " "))
+		await shot("star_letter")
+		screen._letter.queue_free()
+		screen._letter = null
 	await shot("summary")
 	note("RATING " + Rating.page_text().replace("\n", " / "))
 	GameEvents.done("shop")  # As if the Shop page were opened (it teaches the evening walk-through, for everyone).

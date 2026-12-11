@@ -9,6 +9,8 @@ const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 
 signal player_joined(player: Player)
 
+static var joining_open := true  # Off for the test bot, so a stray gamepad on the machine can't join mid-run.
+
 
 func _ready() -> void:
 	for player_index in InputSetup.active_players():
@@ -17,7 +19,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var device := InputSetup.device_of_interact_press(event)
-	if device.is_empty() or InputSetup.is_device_used(device):
+	if device.is_empty() or not joining_open or InputSetup.is_device_used(device):
 		return
 	get_viewport().set_input_as_handled()
 

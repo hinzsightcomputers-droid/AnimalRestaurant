@@ -37,7 +37,7 @@ func _ready() -> void:
 	for seat in seats:
 		if seat.table != null:
 			tables[seat.table] = true
-	ok = _check("%d seats at %d tables, %d booth and bar seats (%d stools)" % [seats.size(), tables.size(), fixed.size(), stools.size()], seats.size() == (24 if stage >= 2 else 8) and fixed.size() == (12 if stage >= 2 else 0) and stools.size() == (4 if stage >= 2 else 0)) and ok
+	ok = _check("%d seats at %d tables, %d booth and bar seats (%d stools)" % [seats.size(), tables.size(), fixed.size(), stools.size()], seats.size() == (30 if stage >= 3 else 24 if stage >= 2 else 8) and fixed.size() == (12 if stage >= 2 else 0) and stools.size() == (4 if stage >= 2 else 0)) and ok
 	for seat in seats:  # Each plate lands on its own table's top.
 		var plate: Vector3 = seat.meal_position()
 		var nearest: DiningTable = null

@@ -114,4 +114,7 @@ static func relock_found(trigger: String) -> void:
 # A fish or a forage item from the data, or {}.
 static func _info(item_id: String) -> Dictionary:
 	var fish := GameData.get_fish(item_id)
-	return fish if not fish.is_empty() else GameData.get_forage(item_id)
+	if not fish.is_empty():
+		return fish
+	var forage := GameData.get_forage(item_id)
+	return forage if not forage.is_empty() else KitchenGarden.crop(item_id)  # Or something from the kitchen garden.

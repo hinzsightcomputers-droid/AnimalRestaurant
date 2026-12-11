@@ -1,0 +1,41 @@
+{
+	"_about": "The stage flow (StageFlow): the letter on the evening a star is won, the construction crew who come by that night once a stage is bought, and the reveal the next morning. The welcome lines each character says the first time they come in after a stage is built are in data/stage_welcome.json. In the text: [restaurant] is the restaurant's name, [stars] the star rating, [stage_name] the stage you can renovate into now, [name] the chef. ALL OF THIS IS PLACEHOLDER WRITING (the crew's names and lines too): the user writes the characters.",
+
+	"letter": {
+		"_about": "Shown over the end-of-day summary on the day a star was won (once). 'renovate' is added when the next stage can be bought with this many stars, 'later' when it's coming in a later update or needs more stars.",
+		"from": "The Woodland Dining Guild",
+		"greeting": "Dear [restaurant],",
+		"body": "It's official: after tonight's visit from our critic, [restaurant] is now a [stars]-star restaurant! The whole town's been talking about your cooking, and we couldn't agree more.",
+		"renovate": "A restaurant this loved deserves more room. You can now renovate into the [stage_name]: find it under Renovation in the shop. Our building crew will do it all overnight, so you won't miss a single breakfast.",
+		"later": "Keep up the wonderful work. Bigger things are on their way.",
+		"sign_off": "Warmly,\nThe Woodland Dining Guild",
+		"see_button": "See the renovation",
+		"close_button": "Close"
+	},
+
+	"crew": {
+		"_about": "Three dogs in construction gear: they come in the front door after hours on the night a stage was bought, tell the chef it'll be done before breakfast, and leave. 'model' is their look (the terrier for now), each dog its height and vest color. 'lines' are [who, text] in order: who is a dog's index (0, 1, 2).",
+		"model": "res://design/characters/Extras/ollie-the-terrier.glb",
+		"arrive_after": 3.0,
+		"dogs": [
+			{ "name": "Foreman Rex", "height": 1.05, "vest": "#ff8a1f", "hat": "#ffd23f" },
+			{ "name": "Biscuit", "height": 0.92, "vest": "#ff8a1f", "hat": "#ffd23f" },
+			{ "name": "Patch", "height": 0.98, "vest": "#c6ff3d", "hat": "#ffffff" }
+		],
+		"lines": [
+			[0, "Evening, [name]! Crew's here. Heard you're going up in the world: the [stage_name], is it?"],
+			[1, "We brought the big hammers!"],
+			[2, "And the little hammers. And snacks."],
+			[0, "Don't you worry about a thing. We'll work right through the night, and it'll all be done before breakfast."],
+			[1, "Go get some sleep, Chef. Big day tomorrow!"]
+		]
+	},
+
+	"reveal": {
+		"_about": "The next morning (or the next time the game's started): the curtains close, the title and what's new show, then the curtains open on the new restaurant with confetti. 'new' comes from each stage's 'new_things' in data/stages.json.",
+		"title": "Grand reopening!",
+		"subtitle": "Welcome to the [stage_name]",
+		"new_heading": "What's new",
+		"press": "Press interact to open the doors"
+	}
+}

@@ -17,7 +17,7 @@ extends Node3D
 
 const OFF_TRAIL := 2.0                 # Meters from a trail (OutdoorAreas) before the way back starts at its nearest point.
 const CELL := 0.25                    # The walking grid's squares (meters).
-const AREA := Rect2(-15.0, -20.0, 31.0, 27.0)  # The building and the back garden (forage spots, the trailheads to the pond and the woods), x/z.
+const AREA := Rect2(-15.0, -20.0, 31.0, 30.0)  # The building, the patio out front (stage 3) and the back garden (forage spots, the trailheads to the pond and the woods), x/z.
 const BODY_RADIUS := 0.3              # Room a chef needs to walk through.
 const BODY_BOTTOM := 0.15             # ...from this far off the floor...
 const BODY_TOP := 1.4                 # ...up to here.

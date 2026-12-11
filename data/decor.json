@@ -197,6 +197,43 @@
 			"parts": [
 				{ "model": "res://design/assets/KayKit_Bits_Bundle1_1.1/Prototype Bits/Assets/gltf/Pillar_A.gltf", "size": [0.5, 2.4, 0.5], "at": [0, 0, 0] }
 			] },
+		{ "id": "herb_trolley", "name": "Herb Trolley", "description": "A little cart of potted herbs, straight from the garden.", "category": "plants", "kind": "floor", "tier": 3, "price": 55, "points": 4, "size": [1.0, 0.5], "set": "garden",
+			"parts": [
+				{ "box": [0.9, 0.05, 0.42], "color": "#8a5a36", "at": [0, 0.3, 0] },
+				{ "box": [0.9, 0.05, 0.42], "color": "#8a5a36", "at": [0, 0.72, 0] },
+				{ "box": [0.04, 0.78, 0.04], "color": "#5c3a22", "at": [-0.43, 0, -0.19] },
+				{ "box": [0.04, 0.78, 0.04], "color": "#5c3a22", "at": [0.43, 0, -0.19] },
+				{ "box": [0.04, 0.78, 0.04], "color": "#5c3a22", "at": [-0.43, 0, 0.19] },
+				{ "box": [0.04, 0.78, 0.04], "color": "#5c3a22", "at": [0.43, 0, 0.19] },
+				{ "cylinder": [0.08, 0.13], "color": "#c4683e", "at": [-0.27, 0.77, 0] },
+				{ "cylinder": [0.11, 0.14], "color": "#5aa03e", "at": [-0.27, 0.9, 0] },
+				{ "cylinder": [0.08, 0.13], "color": "#c4683e", "at": [0.0, 0.77, 0] },
+				{ "cylinder": [0.1, 0.18], "color": "#6fb24a", "at": [0.0, 0.9, 0] },
+				{ "cylinder": [0.08, 0.13], "color": "#c4683e", "at": [0.27, 0.77, 0] },
+				{ "cylinder": [0.12, 0.12], "color": "#4f8a34", "at": [0.27, 0.9, 0] }
+			] },
+		{ "id": "copper_pots", "name": "Copper Pot Rack", "description": "Shiny pots on a rail. Purely for showing off.", "category": "wall art", "kind": "wall", "tier": 3, "price": 70, "points": 5, "size": [1.1, 0.1],
+			"parts": [
+				{ "box": [1.1, 0.04, 0.04], "color": "#3a2a20", "at": [0, -0.1, 0.03] },
+				{ "cylinder": [0.11, 0.16], "color": "#c47a45", "at": [-0.36, -0.42, 0.12] },
+				{ "cylinder": [0.14, 0.2], "color": "#b86d3c", "at": [0.0, -0.48, 0.15] },
+				{ "cylinder": [0.1, 0.14], "color": "#cf8650", "at": [0.36, -0.4, 0.11] }
+			] },
+		{ "id": "lantern_post", "name": "Garden Lantern", "description": "A tall black lantern on a post, warm at night.", "category": "lights", "kind": "floor", "tier": 3, "price": 65, "points": 4, "size": [0.5, 0.5], "set": "garden",
+			"parts": [
+				{ "box": [0.3, 0.06, 0.3], "color": "#2a2624", "at": [0, 0, 0] },
+				{ "cylinder": [0.035, 1.5], "color": "#2a2624", "at": [0, 0.06, 0] },
+				{ "box": [0.24, 0.3, 0.24], "color": "#ffd77a", "at": [0, 1.56, 0] },
+				{ "box": [0.3, 0.05, 0.3], "color": "#2a2624", "at": [0, 1.86, 0] }
+			] },
+		{ "id": "bench_cushioned", "name": "Cushioned Bench", "description": "Somewhere comfy to wait for a table.", "category": "counters", "kind": "floor", "tier": 3, "price": 80, "points": 5, "size": [1.5, 0.5], "set": "cozy",
+			"parts": [
+				{ "box": [1.4, 0.08, 0.44], "color": "#8a5a36", "at": [0, 0.38, 0] },
+				{ "box": [1.36, 0.1, 0.4], "color": "#c94a3c", "at": [0, 0.46, 0] },
+				{ "box": [1.4, 0.4, 0.06], "color": "#8a5a36", "at": [0, 0.5, -0.19] },
+				{ "box": [0.06, 0.4, 0.4], "color": "#5c3a22", "at": [-0.66, 0, 0] },
+				{ "box": [0.06, 0.4, 0.4], "color": "#5c3a22", "at": [0.66, 0, 0] }
+			] },
 		{ "id": "small_frame", "name": "Small Frame", "description": "A little picture of something nice.", "category": "wall art", "kind": "wall", "tier": 1, "price": 15, "points": 2, "size": [0.6, 0.1],
 			"parts": [
 				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },

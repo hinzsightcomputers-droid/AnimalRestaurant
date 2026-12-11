@@ -22,6 +22,7 @@ func add_order(customer: Customer) -> Order:
 	order.pantry_items = Pantry.take_for(order.dish, customer.rare_item)
 	if not customer.rare_item in order.pantry_items:
 		customer.rare_item = ""  # Gone already (or another dish): no extra tip.
+	KitchenGarden.freshen(order)
 	_number(order)
 	orders.append(order)
 	changed.emit()
@@ -32,6 +33,7 @@ func add_order(customer: Customer) -> Order:
 func add_delivery(dish: Dictionary, caller: Dictionary) -> Order:
 	var order := Order.new(null, dish, caller)
 	order.pantry_items = Pantry.take_for(order.dish)
+	KitchenGarden.freshen(order)
 	_number(order)
 	orders.append(order)
 	changed.emit()

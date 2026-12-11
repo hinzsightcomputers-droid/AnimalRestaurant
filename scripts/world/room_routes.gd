@@ -9,7 +9,7 @@
 class_name RoomRoutes
 extends Node3D
 
-const AREA := Rect2(-10.6, -5.5, 18.2, 13.9)  # x, z: the dining room (as big as it grows), the doorway and the walk out front.
+const AREA := Rect2(-10.6, -5.5, 18.2, 15.3)  # x, z: the dining room (as big as it grows), the doorway and the walk out front.
 const CELL := 0.2
 const BODY_RADIUS := 0.26
 const BODY_BOTTOM := 0.12

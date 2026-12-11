@@ -1,0 +1,16 @@
+{
+	"_about": "The kitchen garden (KitchenGarden), from stage 3 (data/stages.json 'kitchen_garden'): raised beds behind the restaurant, left of the stepping stones. Plant a crop in an empty bed (free), water it once a day; each day it was watered it grows a day overnight (nothing ever dies, an unwatered bed just waits). Once it's grown 'days' days it's ripe: harvest it any time for 'yield' into the pantry. A dish in 'freshens' takes one when it's ordered, if there's one, and its customer tips fresh_tip_percent more ('Fresh from the garden!'). A dish whose kitchen data 'uses' a crop (data/dish_kitchen.json) needs it, like fish. 'color' is the ripe crop's look, 'leaf' its plant's. beds are [x, z] middles. PLACEHOLDER NUMBERS.",
+	"settings": {
+		"bed_size": [1.05, 1.05],
+		"beds": [[-8.9, -7.25], [-7.7, -7.25], [-6.5, -7.25], [-8.9, -8.6], [-7.7, -8.6], [-6.5, -8.6]],
+		"fresh_tip_percent": 15,
+		"fresh_line": "Fresh from the garden!"
+	},
+	"crops": [
+		{ "id": "tomato", "name": "Tomatoes", "days": 3, "yield": 3, "color": "#e0402d", "leaf": "#4f8a34", "rarity": "common", "freshens": ["omurice", "big_breakfast"] },
+		{ "id": "herbs", "name": "Fresh Herbs", "days": 2, "yield": 3, "color": "#6fb24a", "leaf": "#5aa03e", "rarity": "common", "freshens": ["fish_stew"] },
+		{ "id": "strawberry", "name": "Strawberries", "days": 3, "yield": 3, "color": "#e8344a", "leaf": "#3f7f33", "rarity": "common", "freshens": ["berry_pancakes"] },
+		{ "id": "carrot", "name": "Carrots", "days": 2, "yield": 2, "color": "#f08a24", "leaf": "#62a83f", "rarity": "common", "freshens": ["vegetable_soup"] },
+		{ "id": "lettuce", "name": "Lettuce", "days": 2, "yield": 2, "color": "#9fd36a", "leaf": "#7cbf4e", "rarity": "common", "freshens": ["cloud_foam_salad"] }
+	]
+}

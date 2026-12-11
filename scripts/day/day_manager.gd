@@ -48,6 +48,7 @@ static var indoor_darkness := 0.0  # For indoor lights made later (PendantLamp).
 var decor_room := DecorRoom.new()  # What's been placed (see Decor).
 var floor_care := FloorCare.new()
 var meal_break := MealBreak.new()
+var crew := ConstructionCrew.new()  # Comes by after hours the night a stage was bought (StageFlow).
 var _announced_bell := false
 var _menu_waiting := false  # The meal's waiting for its menu on the chalkboard before anyone comes in.
 var _announced_orders := false
@@ -73,10 +74,17 @@ func _ready() -> void:
 	if GameState.phone_news:
 		GameState.phone_news = false
 		get_tree().create_timer(2.0, false).timeout.connect(func(): GameEvents.announce(String(GameData.service.get("phone_installed", "There's a phone on the wall now."))))
-	if GameState.stage_news:  # The crew finished a stage overnight.
+	if GameState.stage_news:  # The crew finished a stage overnight: the curtains open on it (StageFlow).
 		GameState.stage_news = false
 		var reveal := String(Stages.info(GameState.stage).get("reveal", "The restaurant's been renovated!"))
-		get_tree().create_timer(1.0, false).timeout.connect(GameEvents.announce.bind(reveal))
+		StageReveal.open(self, GameState.stage).finished.connect(GameEvents.announce.bind(reveal))
+	if TableBookings.is_open():  # This morning's bookings come in on the MyFone.
+		var bookings := TableBookings.today()
+		for i in bookings.size():
+			get_tree().create_timer(5.0 + i * 2.5, false).timeout.connect(GameEvents.announce.bind(TableBookings.message(bookings[i])))
+	crew.customer_manager = customer_manager
+	crew.view_manager = customer_manager.view_manager
+	add_child(crew)
 	for i in GameState.town_news.size():  # Who moved in or away.
 		get_tree().create_timer(3.5 + i * 2.5, false).timeout.connect(GameEvents.announce.bind(GameState.town_news[i]))
 	GameState.town_news.clear()

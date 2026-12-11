@@ -74,6 +74,10 @@ var phone_news := false  # The phone went up this morning: say so once the day s
 var stage := 1
 var stage_building := 0
 var stage_news := false  # A stage was finished overnight: announce it once the day starts. Not saved.
+var crew_came := false  # The construction crew came by tonight to say they'd build it (StageFlow). Saved.
+var stage_welcomed := {}  # Character id -> the highest stage they've said their welcome line for (StageFlow). Saved.
+var garden: Array = []  # The kitchen garden's beds (KitchenGarden): { crop, grown, watered_on } or {}. Saved.
+var star_letter_read := ""  # The date the star letter was last read (StageFlow): it shows once. Saved.
 var town_news: Array[String] = []  # Townsfolk who moved in or away this morning, said once the day starts. Not saved.
 # Tonight's night shift: how many calls it gets (picked when it starts) and how
 # many have rung so far. Saved, so a night picked up again doesn't start over.
@@ -181,11 +185,13 @@ func begin_day() -> void:
 	var today := GameClock.today()
 	if today == date:
 		return
+	KitchenGarden.grow_overnight(date)  # Beds watered yesterday grow a day.
 	date = today
 	day_number += 1
 	if stage_building > stage:  # The crew worked through the night.
 		stage = stage_building
 		stage_news = true
+		crew_came = false
 		Decor.settle_on_grid()  # The new seating takes room: floor decor in its way moves aside or goes into storage.
 	stage_building = 0
 	DayCycle.start_day()
@@ -455,6 +461,10 @@ func to_save_data() -> Dictionary:
 		"upgrades": upgrades,
 		"stage": stage,
 		"stage_building": stage_building,
+		"crew_came": crew_came,
+		"stage_welcomed": stage_welcomed,
+		"star_letter_read": star_letter_read,
+		"garden": garden,
 		"app_orders": app_orders,
 		"unlocks": unlocks,
 		"delivery_asked": delivery_asked,
@@ -498,6 +508,16 @@ func apply_save_data(data: Dictionary) -> void:
 	difficulty = String(data.get("difficulty", "normal"))
 	stage = int(data.get("stage", 1))
 	stage_building = int(data.get("stage_building", 0))
+	crew_came = bool(data.get("crew_came", false))
+	stage_welcomed = {}
+	var welcomed = data.get("stage_welcomed", {})
+	if welcomed is Dictionary:
+		for id in welcomed:
+			stage_welcomed[String(id)] = int(welcomed[id])
+	if not data.has("stage_welcomed"):  # A save from before the welcome lines: everyone's seen the place as it is.
+		stage_welcomed["*"] = stage
+	star_letter_read = String(data.get("star_letter_read", ""))
+	garden = data.get("garden", []) if data.get("garden", []) is Array else []
 	if data.get("day_cycle") is Dictionary:
 		DayCycle.apply_save_data(data["day_cycle"])
 	elif data.has("phase"):  # Saves from before version 6: one number for the phase.

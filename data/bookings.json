@@ -1,0 +1,25 @@
+{
+	"_about": "Table bookings (TableBookings), from stage 3 (data/stages.json 'table_bookings'). Each day per_day [min, max] of the regulars planned to come in book a table for their meal: their last table if it's here, else any (not the bar). The message comes on the MyFone that morning ({name}, {table}, {meal}). During that meal the table shows 'Reserved' and only they can be seated there; seated at it they're happier (visit_mood, 0 to 1) and tip tip_percent more, and say 'seated_line'. spot_words: how a table's spot is said. PLACEHOLDER WORDING AND NUMBERS.",
+	"per_day": [1, 2],
+	"visit_mood": 0.1,
+	"tip_percent": 10,
+	"message": "MyFone: {name} booked {table} for {meal}.",
+	"meal_message": "Reserved this meal: {table} for {name}.",
+	"card": "Reserved",
+	"seated_line": "{name}'s table was ready and waiting.",
+	"not_here": "That table's reserved for {name}.",
+	"spot_words": {
+		"corner": "the corner table",
+		"window": "the window table",
+		"middle": "the middle table",
+		"kitchen": "the table by the kitchen",
+		"nook": "the nook booth",
+		"bay": "the bay booth",
+		"back": "the back table",
+		"aisle": "the aisle table",
+		"door": "the table by the door",
+		"patio_corner": "the corner of the patio",
+		"patio": "a patio table",
+		"patio_door": "the patio table by the door"
+	}
+}

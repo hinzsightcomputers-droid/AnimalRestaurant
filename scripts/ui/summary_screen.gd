@@ -50,6 +50,8 @@ var _from_host_stand := false  # Reopened after hours, rather than the day just 
 var _collections_button: Button
 var _rating_button: Button
 var _leaderboard_button: Button
+var _renovation_button: Button = null  # The shop's Renovation entry, for the letter to point at.
+var _letter: StarLetter = null  # The star letter on top, the evening a star's won (StageFlow).
 
 
 func _ready() -> void:
@@ -79,6 +81,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if not visible:
+		if is_instance_valid(_letter):  # Closed under it (the debug panel, a test): the letter goes too.
+			_letter.queue_free()
+			_letter = null
 		return
 	_input_delay_left = maxf(_input_delay_left - delta, 0.0)
 	next_button.disabled = _input_delay_left > 0.0
@@ -88,7 +93,7 @@ func _process(delta: float) -> void:
 # Any player's interact button presses the focused button (Start Day at first;
 # the button itself handles Enter / click / gamepad accept).
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible:
+	if not visible or is_instance_valid(_letter):
 		return
 	if event.is_action_pressed("ui_cancel"):  # Back (Escape, B): out of a page, or closed if it's only being looked at again.
 		if _page != Page.SUMMARY:
@@ -133,6 +138,19 @@ func _show_summary(summary: Dictionary, from_host_stand := false) -> void:
 	_input_delay_left = INPUT_DELAY
 	visible = true
 	next_button.grab_focus()
+	if StageFlow.letter_due():  # A star today: the Guild's letter first.
+		_letter = StarLetter.open(self)
+		_letter.see_renovation.connect(func():
+			_page = Page.SHOP
+			_refresh_page()
+			if is_instance_valid(_renovation_button):
+				_renovation_button.grab_focus()
+				upgrade_scroll.ensure_control_visible.call_deferred(_renovation_button))
+		_letter.closed.connect(func():
+			_letter = null
+			_input_delay_left = INPUT_DELAY * 0.5
+			if _page == Page.SUMMARY:
+				next_button.grab_focus())
 
 
 func _summary_text(summary: Dictionary) -> String:
@@ -340,6 +358,7 @@ func _stage_entry(buttons: Array[Button]) -> void:
 	button.disabled = building or not why.is_empty()
 	button.pressed.connect(_buy_stage)
 	upgrade_list.add_child(button)
+	_renovation_button = button
 	buttons.append(button)
 
 

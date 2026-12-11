@@ -95,6 +95,7 @@ var _surprise_in := -1.0  # Seconds till a rush's surprise extra customer (-1: n
 var _companion_in := -1.0 # Seconds till a friend walks in behind someone (-1: none).
 var _passing_left := 0.0   # Seconds till the next look for chefs walking past tables.
 var _companion: Dictionary = {}     # A semi-regular walking in right behind their friend (TownsfolkFriends.pair_for).
+var _booked := {}                   # This meal's bookings still to sit (TableBookings): table spot -> regular id.
 var _fan: Dictionary = {}           # Someone coming in for a rare find in the pantry (RareFinds.pick): { item, dish }.
 var _fan_in := -1.0                 # Seconds till they walk in (-1: nobody coming).
 var bell := ServiceBell.new()     # On the host stand: rung to start the next meal.
@@ -148,6 +149,11 @@ func start_phase(entries: Array, done: Array) -> void:
 	_companion = {}
 	_meal_running = true
 	accepting_customers = true
+	_booked.clear()
+	for entry in _pending:
+		if entry[1].has("booking") and entry[1].has("regular"):
+			_booked[String(entry[1]["booking"])] = String(entry[1]["regular"])
+	_show_bookings(true)
 	_fan = RareFinds.pick() if random_arrivals() else {}
 	_fan_in = -1.0
 	if not _fan.is_empty():
@@ -461,6 +467,7 @@ func _next_customer() -> Dictionary:
 			if record.is_empty() or not RegularMemory.visits_in_person(record) or RegularMemory.visited_today(record):
 				_pending.erase(next)
 				GameState.mark_done(next[0])
+				_unbook(String(entry["regular"]))  # Not coming after all: their table's free.
 	var open := random_arrivals() and ArrivalPacing.arrivals_open(_meal, meal_clock)
 	var urgent := not open or ArrivalPacing.urgent(_meal, meal_clock, _pending.size())
 	for next in _pending:
@@ -676,6 +683,11 @@ func _greet(player: Player, customer: Customer, lock_target: Interactable) -> vo
 		_after_townsfolk_line(customer)
 		if hello.is_empty():
 			hello = _townsfolk_line(customer, "host_stand")
+		var welcome := StageFlow.welcome_line(customer.townsfolk_id) if customer.is_townsfolk() else ""
+		if not welcome.is_empty():  # First time in since a stage was built (StageFlow): that instead.
+			hello = StageFlow.fill(TownsfolkTalk.fill(welcome, TownsfolkTalk.context(customer.townsfolk_id, customer.last_chef)), Accounts.name_of(player.player_index))
+		if customer.is_townsfolk():
+			StageFlow.mark_welcomed(customer.townsfolk_id)
 		await _talk_at(player, customer, hello, &"", _at_counter(player, customer), order_chat_zoom, lock_target)
 	_busy.erase(customer)
 	_greeting.erase(player.player_index)
@@ -732,6 +744,13 @@ func _regular_greets(player: Player, customer: Customer, lock_target: Interactab
 	elif int(record["times_visited"]) == 0:
 		record["restaurant_name_heard"] = GameState.restaurant_name  # First visit: this name is just the name.
 
+	# The first time in since a stage was built: what they think of the new place (StageFlow).
+	var welcome := StageFlow.welcome_line(customer.regular_id)
+	if not welcome.is_empty():
+		var welcome_text := StageFlow.fill(DialoguePicker.fill(welcome, _visit_context(customer, chef_id)), Accounts.name_of(player.player_index))
+		await _say(box, customer, welcome_text, &"happy")
+	StageFlow.mark_welcomed(customer.regular_id)
+
 	# Something a friend told them about you since last time.
 	var gossip := Gossip.take_next(record)
 	if not gossip.is_empty():
@@ -749,6 +768,9 @@ func _regular_greets(player: Player, customer: Customer, lock_target: Interactab
 	customer.seat_note = DialoguePicker.fill(seating.get("on_sit", ""), _visit_context(customer, chef_id))
 	# A line marked "seated" is said at the table instead (see _seated_line).
 	customer.seated_line_pending = seating.get("seated", false)
+	for spot in _booked:  # They booked a table: that's the one they want.
+		if _booked[spot] == customer.regular_id:
+			customer.wanted_table = spot
 	if not customer.seated_line_pending:
 		await _say_line(box, customer, seating, _visit_context(customer, chef_id))
 	box.close()
@@ -782,7 +804,7 @@ func _tables() -> Array[DiningTable]:
 # clean with a free chair, else "" (and the table offers its own chores).
 func _table_prompt(player_index: int, table: DiningTable) -> String:
 	var customer: Customer = _leading.get(player_index)
-	if customer == null or not table.is_clean() or _free_seat_at(table) == null:
+	if customer == null or not table.is_clean() or _free_seat_at(table) == null or _reserved_for_other(table, customer):
 		return ""
 	return "Seat %s here" % customer.display_name
 
@@ -805,7 +827,7 @@ func _on_table_seat_requested(table: DiningTable, player_index: int) -> void:
 # one they asked for if it's free, else any free one. False if there's none
 # (then they're led as usual).
 func _seat_self(customer: Customer, speed_factor: float) -> bool:
-	var seats := _free_seats()
+	var seats := _free_seats().filter(func(s): return s.table == null or not _reserved_for_other(s.table, customer))
 	if seats.is_empty():
 		return false
 	var wanted := seats.filter(func(s): return s.table != null and s.table.spot == customer.wanted_table)
@@ -823,6 +845,12 @@ func _seat_self(customer: Customer, speed_factor: float) -> bool:
 # lines like Stitches trying a middle table), is pleased if it's the one they
 # wanted, and may do something as they sit; townsfolk say something about it.
 func _on_seated(customer: Customer, table: DiningTable) -> void:
+	if customer.is_regular() and customer.regular_id in _booked.values():
+		if _booked.get(table.spot, "") == customer.regular_id:  # At the table they booked.
+			customer.booked = true
+			customer.visit_mood += TableBookings.visit_mood()
+			GameEvents.announce(String(TableBookings.data().get("seated_line", "{name}'s table was ready.")).format({ "name": customer.display_name }))
+		_unbook(customer.regular_id)
 	if customer.is_regular():
 		var record: Dictionary = GameState.regulars[customer.regular_id]
 		record["last_table"] = table.spot
@@ -1971,6 +1999,12 @@ func _settle_bill(player: Player, customer: Customer) -> void:
 	var bonus_percent := bonus_pieces * float(GameData.service.get("bonus_piece_tip_percent", 5))  # Bonus cookies: part of the tip.
 	if not customer.rare_item.is_empty():
 		bonus_percent += RareFinds.tip_percent()  # They came for the rare find, and got it.
+	if customer.booked:
+		bonus_percent += TableBookings.tip_percent()  # Their booked table was kept for them.
+	var fresh := customer.served_dish != null and customer.served_dish.order != null and customer.served_dish.order.fresh
+	if fresh:
+		bonus_percent += KitchenGarden.fresh_tip_percent()  # Made with something from the kitchen garden.
+		GameEvents.announce(String(KitchenGarden.settings().get("fresh_line", "Fresh from the garden!")))
 	var amount := Satisfaction.bill_for(customer.dish, customer.served_drink, reaction, streak_percent + save_percent + bonus_percent)
 	var lines: Array = reaction.get("lines", ["Thank you!"])
 	var line: String = LineBag.pick("reaction:" + String(reaction.get("id", "")), lines)
@@ -2157,6 +2191,36 @@ func _queue_spot(index: int) -> Vector3:
 
 
 # Walking routes round the furniture (RoomRoutes), made the first time they're wanted.
+# --- Bookings (TableBookings) -----------------------------------------------------
+
+# Whether this table's booked this meal for someone other than this customer.
+func _reserved_for_other(table: DiningTable, customer: Customer) -> bool:
+	return _booked.has(table.spot) and (not customer.is_regular() or _booked[table.spot] != customer.regular_id)
+
+
+func _unbook(regular_id: String) -> void:
+	for spot in _booked.keys():
+		if _booked[spot] == regular_id:
+			_booked.erase(spot)
+	_show_bookings(false)
+
+
+# Reserved cards on this meal's booked tables (and off the rest); say: name them.
+func _show_bookings(say: bool) -> void:
+	var card := String(TableBookings.data().get("card", "Reserved"))
+	for table in _tables():
+		table.set_reserved(card if _booked.has(table.spot) else "")
+	if say:
+		for spot in _booked:
+			var record: Dictionary = GameState.regulars.get(_booked[spot], {})
+			GameEvents.announce(String(TableBookings.data().get("meal_message", "Reserved this meal: {table} for {name}.")).format({ "table": TableBookings.table_words(spot), "name": record.get("name", "a regular") }))
+
+
+# The way round the room (RoomRoutes), for anyone walking in it (the construction crew too).
+func routes() -> RoomRoutes:
+	return _routes()
+
+
 func _routes() -> RoomRoutes:
 	var routes := get_node_or_null("Routes") as RoomRoutes
 	if routes == null:

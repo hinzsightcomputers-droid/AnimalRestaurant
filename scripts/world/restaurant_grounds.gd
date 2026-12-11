@@ -65,6 +65,8 @@ func _refresh(instant: bool) -> void:
 		_doors_open = doors_open
 		for barrier in _barriers:
 			barrier.disabled = doors_open
+		if SeatingLayout.for_stage(GameState.stage).has("patio"):
+			_barriers[0].disabled = true  # The front door: chefs serve the patio out there (stage 3).
 		var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		tween.tween_property(_back_door_hinge, "rotation:y", deg_to_rad(DOOR_OPEN_DEGREES) if doors_open else 0.0, 0.01 if instant else 0.7)
 	if _name_board != null and GameState.stars != _shown_stars:  # A star just earned shows on the sign.

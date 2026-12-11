@@ -37,6 +37,7 @@ var _bin: DishBin = null              # The bin being filled, while clearing.
 # Set by CustomerManager: (player_index, table) -> "Seat Mabel" if that player
 # is leading someone who can sit here, else "".
 var seating_prompt: Callable
+var _reserved_card: Label3D = null  # "Reserved", while it's booked for this meal (TableBookings).
 # A little lantern and a vase of flowers in the middle (CozyProp), put away
 # while something else needs the top: a close-up, the chairs up for the night,
 # the staff meal. Reason -> true while it's away.
@@ -244,6 +245,32 @@ func helper_wipe() -> void:
 	_play_bounce()
 	_update_interactable()
 	cleanliness_changed.emit(self)
+
+
+# Shows (text) or takes away ("") the Reserved card on its top.
+func set_reserved(text: String) -> void:
+	if text.is_empty():
+		if _reserved_card != null:
+			_reserved_card.queue_free()
+			_reserved_card = null
+		return
+	if _reserved_card == null:
+		_reserved_card = Label3D.new()
+		_reserved_card.name = "ReservedCard"
+		_reserved_card.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_reserved_card.pixel_size = 0.004
+		_reserved_card.font_size = 44
+		_reserved_card.outline_size = 14
+		_reserved_card.modulate = Color(0.98, 0.94, 0.85)
+		_reserved_card.outline_modulate = Color(0.55, 0.16, 0.12)
+		UiStyle.title(_reserved_card)
+		add_child(_reserved_card)
+		_reserved_card.position = Vector3(0.0, TOP_HEIGHT + 0.35, 0.0)
+	_reserved_card.text = text
+
+
+func is_reserved() -> bool:
+	return _reserved_card != null
 
 
 func _seating_prompt(player_index: int) -> String:

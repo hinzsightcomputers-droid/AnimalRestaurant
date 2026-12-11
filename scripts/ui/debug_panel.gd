@@ -593,6 +593,42 @@ func _build() -> void:
 	_add_button(rating_row, "Critic next", func(): GameState.forced_critic = true; _refresh())
 	_add_button(rating_row, "Star at closing", func(): GameState.star_earned = true; _changed = true; _refresh())
 	_add_button(rating_row, "Back to 1 star", func(): GameState.stars = 1; GameState.star_earned = false; GameState.critic_last_day = 0; _changed = true; _refresh())
+	_add_label(box, "Restaurant stage", 18, true)
+	var flow_row := _add_row(box)
+	_add_button(flow_row, "Star letter", func():
+		GameState.star_awarded_on = GameState.date
+		GameState.star_letter_read = ""
+		StarLetter.open(get_tree().current_scene))
+	_add_button(flow_row, "Crew now", func():
+		var day := get_tree().current_scene.find_child("DayManager", true, false) as DayManager
+		if GameState.stage_building <= GameState.stage:
+			GameState.stage_building = GameState.stage + 1  # As if bought.
+		GameState.crew_came = false
+		if day != null:
+			day.crew.visit(Player.find(get_tree(), 0))
+		_changed = true)
+	_add_button(flow_row, "Reveal now", func(): StageReveal.open(get_tree().current_scene, maxi(GameState.stage, 2)))
+	var garden_row := _add_row(box)
+	_add_button(garden_row, "Garden: plant all", func():
+		var garden := get_tree().current_scene.find_child("KitchenGarden", true, false) as KitchenGarden
+		if garden == null:
+			GameEvents.announce("No kitchen garden yet (stage 3).")
+			return
+		for i in KitchenGarden.beds().size():
+			garden.plant(i, String(KitchenGarden.crops()[i % KitchenGarden.crops().size()]["id"]))
+		_changed = true)
+	_add_button(garden_row, "Garden: ripen all", func():
+		for bed in KitchenGarden.beds():
+			if not bed.is_empty():
+				bed["grown"] = int(KitchenGarden.crop(bed["crop"]).get("days", 1))
+		_changed = true)
+	_add_button(garden_row, "Garden: grow a day", func():
+		for bed in KitchenGarden.beds():
+			if not bed.is_empty():
+				bed["watered_on"] = "yesterday"
+		KitchenGarden.grow_overnight("yesterday")
+		_changed = true)
+	_add_button(flow_row, "Welcomes again", func(): GameState.stage_welcomed.clear(); GameState.stage_welcomed["*"] = 1; _changed = true)
 	_add_label(box, "Arrivals", 18, true)
 	var pacing_row := _add_row(box)
 	_add_button(pacing_row, "Pacing line on/off", func(): ArrivalPacing.show_debug_line = not ArrivalPacing.show_debug_line; _refresh())

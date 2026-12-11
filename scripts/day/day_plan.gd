@@ -18,4 +18,5 @@ static func plan() -> Array:
 		result[ArrivalPacing.meal_for(regular_id, result.size())].append({ "regular": regular_id })
 	if Rating.critic_due():
 		result.pick_random().append({ "critic": true })
+	TableBookings.book(result)  # Stage 3: a regular or two book their table ahead.
 	return result

@@ -65,6 +65,12 @@ static func build(main: Node) -> void:
 			"round": _add_table(main, furniture, record, true)
 			"booth": _add_booth(main, furniture, record)
 			"bar": _add_bar(furniture, record)
+	if layout.has("patio"):  # Stage 3's terrace out front.
+		furniture.add_child(Patio.make(layout["patio"]))
+	for built in range(GameState.stage, 0, -1):  # The regulars' photo wall, from the stage that brings it.
+		if Stages.info(built).has("photo_wall"):
+			furniture.add_child(PhotoWall.make(Stages.info(built)["photo_wall"]))
+			break
 	var moves: Dictionary = layout.get("move", {})
 	for node_name in moves.keys():
 		var node := furniture.get_node_or_null(String(node_name)) as Node3D
@@ -100,6 +106,18 @@ static func build(main: Node) -> void:
 static func keep_clear(stage: int) -> Array:
 	var layout := for_stage(stage)
 	var out: Array = layout.get("keep_clear", []).duplicate(true)
+	var garden := false
+	for built in range(1, stage + 1):
+		garden = garden or bool(Stages.info(built).get("kitchen_garden", false))
+	if garden:  # The kitchen garden's beds, and room to stand at them.
+		var half: Array = KitchenGarden.settings().get("bed_size", [1.0, 1.0])
+		for bed in KitchenGarden.settings().get("beds", []):
+			out.append([float(bed[0]) - float(half[0]) * 0.5 - 0.4, float(bed[1]) - float(half[1]) * 0.5 - 0.4, float(bed[0]) + float(half[0]) * 0.5 + 0.4, float(bed[1]) + float(half[1]) * 0.5 + 0.4])
+	if layout.has("patio"):  # The whole deck: it's the restaurant's now, not the front yard's.
+		var patio: Dictionary = layout["patio"]
+		var middle: Array = patio.get("at", [0.0, 0.0])
+		var size: Array = patio.get("size", [0.0, 0.0])
+		out.append([float(middle[0]) - float(size[0]) * 0.5 - 0.3, float(middle[1]) - float(size[1]) * 0.5, float(middle[0]) + float(size[0]) * 0.5 + 0.3, float(middle[1]) + float(size[1]) * 0.5 + 0.4])
 	const WALK := 0.55
 	for record in layout.get("seating", []):
 		var kind := String(record.get("kind", "table"))
@@ -143,7 +161,8 @@ static func _add_table(main: Node, furniture: Node, record: Dictionary, round: b
 		chair.transform = table.transform * chair.transform
 		furniture.add_child(chair)
 		chair.meal_reach = reach - (0.32 if round else 0.3)  # Each plate a little in from the edge.
-	_add_lamp(main, table.position)
+	if not record.get("outdoor", false):  # (Out on the patio the string lights do it.)
+		_add_lamp(main, table.position)
 
 
 static func _new_table(record: Dictionary) -> DiningTable:

@@ -38,6 +38,10 @@ func _ready() -> void:
 	_build_path()
 	_build_lantern()
 	_build_forage_spots()
+	if KitchenGarden.is_built():  # Stage 3's raised beds.
+		var garden := KitchenGarden.new()
+		garden.view_manager = get_parent().get_node_or_null("Views") as ViewManager
+		add_child(garden)
 	for plant in PLANTS:
 		if RestaurantGrounds.outdoors(plant[1]):  # (A stage's bigger kitchen may stand there now.)
 			WoodPiece.make(plant[0], self, plant[1], plant[2])
