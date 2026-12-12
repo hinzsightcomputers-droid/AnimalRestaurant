@@ -94,8 +94,8 @@ static func set_up(scenario: Dictionary) -> void:
 			GameState.unlocks.append(beat["carry"])
 		if beat.has("dish") and not beat["dish"] in GameState.unlocks:
 			GameState.unlocks.append(beat["dish"])
-		if beat.get("do", "") == "service":  # Their favorite on the menu, and anything else the beat lists.
-			for dish_id in [String(GameState.regulars[regular_id].get("favorite_dish", ""))] + Array(beat.get("menu", [])):
+		if beat.get("do", "") == "service" or beat.get("job", "") == "serve":  # Their favorite on the menu, and anything else the beat lists.
+			for dish_id in [String(GameState.regulars[String(beat.get("regular", regular_id))].get("favorite_dish", ""))] + Array(beat.get("menu", [])):
 				if not dish_id.is_empty() and not dish_id in GameState.unlocks:
 					GameState.unlocks.append(dish_id)
 		if beat.get("do", "") in ["cook", "job"] and beat.has("recipe"):  # Its dish on the menu, so its station is in the kitchen (the microwave with Mochi).

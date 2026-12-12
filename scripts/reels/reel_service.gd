@@ -22,7 +22,9 @@ const STEP_SECONDS := 60.0               # The longest any one step should take.
 const COOK_SECONDS := 150.0
 const WALK_FOV := 64.0                   # Across the tall view while walking about.
 const SESSION_FOV := { "stove": 40.0, "oven": 40.0, "microwave": 40.0, "board": 40.0, "table": 45.0, "sink": 70.0 }
-const BESIDE := Vector3(0.0, 0.0, 0.9)   # Where the chef stands to talk to someone seated (as ReelDirector).
+# A split-screen chef's quarter of the screen (a "job"): closer in, to see the close-ups there.
+const QUARTER_SESSION_FOV := { "stove": 26.0, "oven": 26.0, "microwave": 26.0, "board": 26.0, "table": 32.0, "sink": 40.0, "drinks": 30.0 }
+const BESIDE :=Vector3(0.0, 0.0, 0.9)   # Where the chef stands to talk to someone seated (as ReelDirector).
 const TONES := ["warm", "playful", "straight"]  # The replies it likes best, in order.
 
 var main: Node
@@ -33,6 +35,7 @@ var beat: Dictionary
 var regular_id := ""
 var customer: Customer
 var failed := ""                         # Why it stopped, if it did.
+var view_camera: Camera3D = null         # A split-screen chef's own camera (a "serve" job), steered here instead of the reel's.
 
 var _grid := AStarGrid2D.new()
 var _rng := RandomNumberGenerator.new()
@@ -47,10 +50,13 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if not camera.close_up:
-		return  # The reel's own shots (the opening) keep theirs.
-	var cam := camera.view.rig.camera
-	var goal: float = SESSION_FOV.get(_session_kind, WALK_FOV) if not _session_kind.is_empty() else _fov_goal
+	var cam: Camera3D = view_camera
+	if cam == null:
+		if not camera.close_up:
+			return  # The reel's own shots (the opening) keep theirs.
+		cam = camera.view.rig.camera
+	var close: Dictionary = SESSION_FOV if view_camera == null else QUARTER_SESSION_FOV
+	var goal: float = close.get(_session_kind, WALK_FOV) if not _session_kind.is_empty() else _fov_goal
 	cam.fov = lerpf(cam.fov, goal, 1.0 - exp(-4.0 * delta))
 
 
@@ -70,7 +76,7 @@ func _stop() -> void:
 	_answering = false
 	chef.scripted_move = Vector2.ZERO
 	var up := InputEventAction.new()  # Never leave a button held down (a press cut short as it stops).
-	up.action = InputSetup.action_name(0, "interact")
+	up.action = InputSetup.action_name(chef.player_index, "interact")
 	up.pressed = false
 	Input.parse_input_event(up)
 
@@ -103,8 +109,8 @@ func serve_regular() -> void:
 	_start_camera()  # Now the game's own camera, on the chef.
 	await _seconds(_rng.randf_range(0.6, 1.0))
 	await _use(customers.order_counter.interactable)
-	await _until(func(): return customers.leading(0) == customer or customer.state in Customer.SEATED_STATES or customer.state == Customer.State.WALKING_TO_SEAT, "the greeting to end", 120.0)
-	if failed.is_empty() and customers.leading(0) == customer:
+	await _until(func(): return customers.leading(chef.player_index) == customer or customer.state in Customer.SEATED_STATES or customer.state == Customer.State.WALKING_TO_SEAT, "the greeting to end", 120.0)
+	if failed.is_empty() and customers.leading(chef.player_index) == customer:
 		if _part("seating"):
 			return
 		await _seconds(_rng.randf_range(0.3, 0.6))
@@ -163,12 +169,111 @@ func serve_regular() -> void:
 	_stop()
 
 
+# A split-screen chef's part of a visit (the "serve" job): the regular walks in
+# and sits at `table` by themselves, and the chef plays from `from`:
+#   "drink_order": takes their drink order, makes it, brings it, takes the food
+#     order and clips the ticket on the wheel.
+#   "cooking": they've ordered (their favorite): the freezer, the board if it
+#     needs it, the stove's close-up, and serving it.
+#   "chat": they're eating already: over for a chat.
+# Stops there, or at `stop_before` (a part). Its chef waits by `wait_at` ([x, z]) first.
+func serve_seated() -> void:
+	_build_grid()
+	_answer_boxes()
+	var from := String(beat.get("from", "drink_order"))
+	if beat.has("wait_at"):
+		var spot: Array = beat["wait_at"]
+		await _walk_to(Vector3(float(spot[0]), 0.0, float(spot[1])))
+	customer = customers.reel_walk_in(regular_id, String(beat.get("table", "corner")), beat.get("seated", false), true)
+	customer.eat_duration = float(beat.get("eat_seconds", 40.0))
+	await _until(func(): return customer.state == Customer.State.WAITING_DRINK_ORDER, "%s to sit down" % customer.display_name)
+	if from != "drink_order":
+		customer.serve_drink({}, 1.0)  # They've had their drink.
+		var dish := GameData.get_dish(String(GameState.regulars[regular_id].get("favorite_dish", "")))
+		if dish.is_empty():
+			dish = GameData.random_dish()
+		var order := customers.reel_order(customer, dish)
+		if from in ["chat", "bill"]:
+			customers.reel_serve(chef, customer, CookedDish.new(order, 0.95))
+			if from == "bill":
+				customer.chatted = true  # Already chatted: they ask for the bill once they've eaten.
+		else:
+			customers.order_board.clip(order)  # Its ticket's on the wheel already.
+	if from == "drink_order":
+		if _part("drink_order"):
+			return
+		await _seconds(_rng.randf_range(0.4, 0.8))
+		await _use(customer.interactable, _beside(customer))
+		await _until(func(): return customer.state == Customer.State.WAITING_FOR_DRINK and _free(), "the drink order", 120.0)
+		if _part("drink"):
+			return
+		await _make_drink()
+		await _use(customer.interactable, _beside(customer))
+		await _until(func(): return customer.state == Customer.State.WAITING_FOOD_ORDER and _free(), "the drink to be given")
+		if _part("food_order"):
+			return
+		await _seconds(_rng.randf_range(0.5, 1.0))
+		await _press()
+		await _until(func(): return not chef.tickets.is_empty() and _free(), "the food order", 120.0)
+		if _part("ticket_wheel"):
+			return
+		await _clip_ticket()
+	elif from == "cooking":
+		if _part("cooking"):
+			return
+		await _cook_order()
+		if _part("serving"):
+			return
+		await _use(customer.interactable, _beside(customer))
+		await _until(func(): return customer.state == Customer.State.EATING and _free(), "the food to be served")
+	elif from == "chat":
+		if _part("chat"):
+			return
+		await _seconds(_rng.randf_range(0.8, 1.4))
+		await _use(customer.interactable, _beside(customer))
+		await _until(func(): return customer.chatted and _free(), "the chat", 120.0)
+	else:
+		await _bring_bill()
+	if beat.get("then", "") == "burner":  # Mabel said to turn the left burner down: go and check.
+		await _check_burner()
+	await _seconds(float(beat.get("after", 2.0)))
+	_stop()
+
+
+# They finish eating; the bill from the host stand, and over to them with it.
+func _bring_bill() -> void:
+	await _until(func(): return customer.state == Customer.State.WANTS_BILL, "%s to finish eating" % customer.display_name, 120.0)
+	if _part("bill"):
+		return
+	await _seconds(_rng.randf_range(0.5, 1.0))
+	await _use(customers.order_counter.interactable)
+	await _until(func(): return chef.held_item is Receipt, "the bill to print")
+	await _seconds(_rng.randf_range(0.2, 0.4))
+	await _use(customer.interactable, _beside(customer))
+	await _until(func(): return customer.state in [Customer.State.LEAVING, Customer.State.GONE] and _free(), "the bill to be paid", 120.0)
+	_part("leaving")
+	await _seconds(float(beat.get("watch", 3.0)))
+
+
+# Over to the stove a regular said runs hot, and turn it down (the chef's own
+# "huh, she was right" comes up; the box handler reads it and goes on).
+func _check_burner() -> void:
+	if GameState.burner_tip.is_empty():
+		_fail("no burner tip to check")
+		return
+	_part("burner")
+	var stoves := main.find_children("*", "CookingStation", true, false).filter(func(s): return s.station_id == "stove" and s.is_visible_in_tree())
+	await _use(_nearest(stoves).interactable, Vector3.INF, 1.3)
+	await _until(func(): return GameState.burner_tip.is_empty() and _free(), "the burner", 30.0)
+
+
 # The drink machine that makes what's wanted: along to its tap, hold to the line
 # (then the marshmallows).
 func _make_drink() -> void:
 	var station := DrinkStation.with_work_for(get_tree(), chef.player_index)
 	await _use(station.interactable)
 	await _until(func(): return station._pourer == chef, "the machine")
+	_session_kind = "drinks"
 	await _seconds(_rng.randf_range(0.5, 0.8))
 	while station._pourer == chef:
 		match station.next_move():
@@ -183,6 +288,7 @@ func _make_drink() -> void:
 				await _seconds(_rng.randf_range(0.3, 0.5))
 				await _press()
 		await get_tree().process_frame
+	_session_kind = ""
 	await _until(func(): return _holding(Drink) and _free(), "the drink")
 	await _seconds(_rng.randf_range(0.2, 0.4))
 
@@ -274,7 +380,7 @@ func tidy() -> void:
 
 # Walk up to `target` (to `stand` if given, else as near it as the floor allows),
 # make sure it's the one the chef would use, then press.
-func _use(target: Interactable, stand := Vector3.INF) -> void:
+func _use(target: Interactable, stand := Vector3.INF, pause := 0.0) -> void:
 	if not failed.is_empty():
 		return
 	await _walk_to(stand if stand != Vector3.INF else target.global_position)
@@ -289,7 +395,7 @@ func _use(target: Interactable, stand := Vector3.INF) -> void:
 	if chef.interactor.focused != target:
 		_fail("couldn't reach %s (in front of them: %s)" % [target.get_parent().name, chef.interactor.focused.get_parent().name if chef.interactor.focused != null else "nothing"])
 		return
-	await _seconds(_rng.randf_range(0.15, 0.3))
+	await _seconds(_rng.randf_range(0.15, 0.3) + pause)  # (A pause: long enough to read the prompt.)
 	await _press()
 
 
@@ -395,7 +501,7 @@ func _nearest(nodes: Array) -> Node3D:
 # Where to seat them: the table they asked for if it's free and clean, else the
 # beat's, else any that will do.
 func _table_for(who: Customer) -> DiningTable:
-	var tables := main.find_children("*", "DiningTable", true, false).filter(func(t): return t.can_seat(0))
+	var tables := main.find_children("*", "DiningTable", true, false).filter(func(t): return t.can_seat(chef.player_index))
 	for wanted in [who.wanted_table, String(beat.get("table", "corner"))]:
 		for table in tables:
 			if table.spot == wanted:
@@ -518,7 +624,7 @@ func _same_text(raw: String, shown: String) -> bool:
 func _box() -> ConversationBox:
 	for node in get_tree().get_nodes_in_group(ConversationBox.GROUP):
 		var box := node as ConversationBox
-		if box != null and box.player_index == 0 and not box.is_queued_for_deletion():
+		if box != null and box.player_index == chef.player_index and not box.is_queued_for_deletion():
 			return box
 	return null
 
@@ -531,7 +637,7 @@ func _press(hold := 0.1) -> void:
 
 func _press_action(action: String, hold: float) -> void:
 	var event := InputEventAction.new()
-	event.action = InputSetup.action_name(0, action)
+	event.action = InputSetup.action_name(chef.player_index, action)
 	event.pressed = true
 	Input.parse_input_event(event)
 	await _seconds(hold)

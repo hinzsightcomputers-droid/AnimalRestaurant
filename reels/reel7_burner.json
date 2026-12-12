@@ -1,0 +1,8 @@
+{ "title": "tiny details: Mabel's burner", "meal": "lunch", "stage": 2, "music": false, "messages": true,
+  "regular": { "id": "mabel", "relationship": 80 },
+  "beats": [
+    { "do": "busy", "count": 8, "leave": ["door"] },
+    { "do": "camera", "game": true, "fov": 36 },
+    { "do": "prompts", "on": true },
+    { "do": "job", "chef": 0, "job": "serve", "regular": "mabel", "table": "door", "seated": true, "wait_at": [1.4, 1.2], "from": "bill", "fov": 36, "eat_seconds": 5, "watch": 1.5, "then": "burner", "after": 2.5, "wait": true },
+    { "do": "end" } ] }

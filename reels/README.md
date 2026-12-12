@@ -145,7 +145,7 @@ lines the reel prints as each part starts.
     on: `cook` (`recipe` at `station`, the `which`th one; `repeat`; `dishes` for
     a bigger bin at the sink), `walk` (along `to`, `[x, z]` points, round the
     furniture; `carry` a dish; `loop` there and back), `ring` (the bell at the
-    host stand) or `stop`.
+    host stand), `serve` (part of a visit with `regular`, set up in `others`, at `table`; `seated` puts them there already; `from` is `drink_order` (takes it, makes the drink, brings it, takes the food order, clips the ticket), `cooking` (freezer, board, stove, serves it), `chat` (they're eating: over for a chat) or `bill` (they finish eating in `eat_seconds`, the bill is printed and brought; `then: "burner"` goes and turns the stove down after Mabel's tip); `wait` makes the reel wait for it; `fov` for its camera; in split screen each chef's quarter comes in close at the close-ups) or `stop`. A `cook` job's `close_fov` brings a split-screen quarter in close.
   - `prompts`: `on` true shows the "[E] ..." prompts (hidden otherwise).
   - Any of those last ones can have `hold`: seconds to wait after it.
   - `wait`: nothing happens for `seconds`.
@@ -154,7 +154,7 @@ lines the reel prints as each part starts.
 More at the top level: `stage` (1 by default) builds the restaurant at that
 stage, `others` sets up more regulars like `regular`, `date` starts on that day,
 `phase: "after_hours"` starts closed for the day, `music: false` mutes the
-music (the game's sounds stay), `toon: false` starts with the art style off.
+music (the game's sounds stay), `toon: false` starts with the art style off, `messages: true` shows the game's messages on their chalk board at the bottom (the rest of the HUD stays off).
 A `service` beat can also have `stop_before` (a part, e.g. `seating`, to stop
 there) and `keep_camera` (the reel's own shot stays on).
 

@@ -95,6 +95,36 @@ func make_dirty(at: Vector3, dish: Dictionary = {}, spilled := true, wiped_by :=
 		GameEvents.announce("A table needs clearing.")
 
 
+# A customer wiping their own place (Stitches, as he pays): a little cloth
+# rubs round where they ate for a moment, with a glint, then it's put away.
+func show_wipe(at: Vector3) -> void:
+	var cloth := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.2, 0.025, 0.15)
+	cloth.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color("8FC3E0")
+	material.roughness = 1.0
+	cloth.material_override = material
+	add_child(cloth)
+	var middle := to_local(at) + Vector3(0.0, 0.015, 0.0)
+	var toward := (Vector3.ZERO - middle) * Vector3(1, 0, 1)
+	var side := toward.normalized().cross(Vector3.UP) * 0.12 if toward.length() > 0.01 else Vector3(0.12, 0, 0)
+	middle += toward.normalized() * 0.24 if toward.length() > 0.01 else Vector3.ZERO  # Just in from their plate.
+	cloth.position = middle
+	var rub := cloth.create_tween()
+	for i in 4:
+		rub.tween_property(cloth, "position", middle + side * (1.0 if i % 2 == 0 else -1.0) + Vector3(0, 0, 0.02 * i), 0.22).set_trans(Tween.TRANS_SINE)
+		rub.parallel().tween_property(cloth, "rotation:y", 0.35 * (1.0 if i % 2 == 0 else -1.0), 0.22)
+	rub.tween_property(cloth, "position", middle, 0.2).set_trans(Tween.TRANS_SINE)
+	await rub.finished
+	FloatText.pop(self, to_global(middle) + Vector3(0, 0.25, 0), "Spotless!", Color(1.0, 0.98, 0.85), 40)
+	var away := cloth.create_tween()
+	away.tween_property(cloth, "scale", Vector3.ONE * 0.01, 0.25)
+	await away.finished
+	cloth.queue_free()
+
+
 # Someone wiped up after themselves (Stitches): the usual call starts, then
 # catches itself. Only the plate is left to clear.
 func _announce_wiped(who: String, was_clean: bool) -> void:

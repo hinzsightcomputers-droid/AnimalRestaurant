@@ -83,6 +83,8 @@ func _set_the_scene() -> void:
 	_chef.reset_physics_interpolation()
 	# Only the story on screen: no HUD, clock or hints, and no "[E] Chat" over things.
 	main.get_node("HUD").visible = false
+	if scenario.get("messages", false):  # Just the game's messages, on their chalk board at the bottom.
+		_show_messages()
 	for guide in main.find_children("*", "Guide", true, false):  # No new-chef arrows or walk-through lines.
 		guide.process_mode = Node.PROCESS_MODE_DISABLED
 		guide.visible = false
@@ -141,7 +143,7 @@ func _run(beat: Dictionary, index: int) -> void:
 		"chefs":
 			await _add_chefs(int(beat["count"]), float(beat.get("fov", JOB_FOV)))
 		"job":
-			_start_job(beat)
+			await _start_job(beat)
 		"next_day":
 			_next_day()
 		"prompts":
@@ -152,6 +154,39 @@ func _run(beat: Dictionary, index: int) -> void:
 			await _seconds(float(beat["seconds"]))
 	if beat["do"] in ["regular", "camera", "style", "light", "date", "busy", "chefs", "job", "next_day", "prompts"] and beat.has("hold"):
 		await _seconds(float(beat["hold"]))
+
+
+# The game's messages ("A table needs clea— ...oh.") on a chalk board low on
+# the screen, like the HUD's, each for a few seconds; the rest of the HUD stays off.
+func _show_messages() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	var label := Label.new()
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.anchor_left = 0.06
+	label.anchor_right = 0.94
+	label.anchor_top = 1.0
+	label.anchor_bottom = 1.0
+	label.offset_top = -float(BOX_BOTTOM_GAP) + 20.0
+	label.offset_bottom = -float(BOX_BOTTOM_GAP) + 90.0
+	label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	UiStyle.chalk_label(label)
+	label.add_theme_font_size_override("font_size", 58)
+	label.visible = false
+	layer.add_child(label)
+	var shown := [0]
+	GameEvents.message.connect(func(text: String):
+		if text.contains(" paid $"):  # The till's own line: not the story.
+			return
+		label.text = text
+		label.visible = true
+		shown[0] += 1
+		var mine: int = shown[0]
+		get_tree().create_timer(3.2).timeout.connect(func():
+			if shown[0] == mine:
+				label.visible = false))
 
 
 # No "[E] Chat" over things or name over what they hold, unless prompts are on.
@@ -339,6 +374,35 @@ func _start_job(beat: Dictionary) -> void:
 			_walk_job(index, beat["to"], beat.get("loop", false), run)
 		"ring":
 			_ring_job(index, run)
+		"serve":
+			if beat.get("wait", false):  # The reel waits for this one (a single chef's scene).
+				await _serve_job(index, beat)
+			else:
+				_serve_job(index, beat)
+
+
+# A split-screen chef's part of a visit with `regular` (ReelService.serve_seated),
+# on their own camera, closer in at the close-ups.
+func _serve_job(index: int, beat: Dictionary) -> void:
+	var service := ReelService.new()
+	service.main = main
+	service.chef = Player.find(get_tree(), index)
+	service.customers = _customers
+	service.camera = _camera
+	if get_tree().get_nodes_in_group(Player.GROUP).size() > 1:  # Split screen: its own quarter, closer in at close-ups.
+		service.view_camera = (main.get_node("Views") as ViewManager).view_for(index).rig.camera
+	else:
+		_camera.close_up_fov = float(beat.get("fov", 50.0))
+		_camera.close_up = true  # The game's own camera, following the chef.
+	service._fov_goal = float(beat.get("fov", JOB_FOV))
+	service.beat = beat
+	service.regular_id = String(beat["regular"])
+	service.mark.connect(func(part): print("MARK chef%d %s %d" % [index, part, Engine.get_process_frames()]))
+	add_child(service)
+	await service.serve_seated()
+	if not service.failed.is_empty():
+		print("JOB chef%d stopped: %s" % [index, service.failed])
+	service.queue_free()
 
 
 # The close-up, again and again while `repeat` (until another job).
@@ -348,6 +412,8 @@ func _cook_job(index: int, beat: Dictionary, run: int) -> void:
 	var dishes := GameData.dishes.filter(func(dish): return dish.get("recipe", "") == beat["recipe"])
 	chef.global_position = station.global_position + station.global_transform.basis.z * 0.9
 	chef.reset_physics_interpolation()
+	if beat.has("close_fov"):  # A split-screen quarter: closer in, to see the close-up.
+		(main.get_node("Views") as ViewManager).view_for(index).rig.camera.fov = float(beat["close_fov"])
 	while _job_runs[index] == run:
 		if station is Sink and beat.has("dishes"):
 			var bin := DishBin.new()

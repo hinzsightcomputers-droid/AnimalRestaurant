@@ -9,7 +9,7 @@ const MAIN_SCENE := "res://scenes/main.tscn"
 const RECIPES := "res://data/recipes/"
 const BEATS := ["walk_in", "line", "choices", "reaction", "serve", "drive", "beach", "walk", "fish", "visit", "cook", "service", "tidy",
 	"camera", "style", "light", "date", "busy", "chefs", "job", "regular", "next_day", "prompts", "wait", "end"]
-const JOBS := ["cook", "walk", "ring", "stop"]
+const JOBS := ["cook", "walk", "ring", "serve", "stop"]
 const HOURS := ["early_morning", "morning", "midday", "afternoon", "evening", "late_night"]
 
 
@@ -257,6 +257,10 @@ static func _check_beats(beats: Array, regular_id: String, spots: Array[String],
 					found.append("%s: job \"%s\" isn't one of: %s" % [where, beat.get("job", ""), ", ".join(JOBS)])
 				if beat.get("job", "") == "cook" and not ResourceLoader.exists(RECIPES + String(beat.get("recipe", "")) + ".tres"):
 					found.append("%s: no recipe \"%s\" in data/recipes/" % [where, beat.get("recipe", "")])
+				if beat.get("job", "") == "serve" and not String(beat.get("from", "drink_order")) in ["drink_order", "cooking", "chat", "bill"]:
+					found.append("%s: from is drink_order, cooking, chat or bill" % where)
+				if beat.get("job", "") == "serve" and String(beat.get("regular", "")).is_empty():
+					found.append("%s: a serve job needs \"regular\" (set up in others)" % where)
 				if beat.get("job", "") == "walk" and Array(beat.get("to", [])).is_empty():
 					found.append("%s: a walk needs \"to\", a list of [x, z] points" % where)
 				if beat.has("carry") and GameData.get_dish(beat["carry"]).is_empty():

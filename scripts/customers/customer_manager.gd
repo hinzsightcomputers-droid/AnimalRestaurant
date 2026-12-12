@@ -914,14 +914,25 @@ func reel_extra_at(species: Dictionary, dish: Dictionary, seat: Seat) -> Custome
 
 
 # A regular comes in the front door and walks to `spot`'s table by themselves.
-func reel_walk_in(regular_id: String, spot: String) -> Customer:
+func reel_walk_in(regular_id: String, spot: String, seated := false, played := false) -> Customer:
 	var customer: Customer = CUSTOMER_SCENE.instantiate()
 	_setup_regular(customer, GameState.regulars[regular_id])
 	add_child(customer)
 	customer.global_position = spawn_point.global_position
 	customer.reset_physics_interpolation()
+	if played:  # Played like any visit (a reel's "serve" job).
+		customer.interactable.interacted.connect(_on_customer_interacted.bind(customer))
+		customer.finished_eating.connect(_on_customer_finished_eating)
+		customer.getting_going.connect(_on_customer_getting_going)
+		customer.state_changed.connect(_on_customer_state_changed)
 	var seat := _reel_seat(spot)
 	_seat_owners[seat] = customer
+	if seated:  # Already at the table as the reel starts: just sits down.
+		customer.global_position = seat.approach_point.global_position
+		customer.reset_physics_interpolation()
+		var sit: Array[Vector3] = [seat.seat_point.global_position]
+		customer.seat_self(seat, sit)
+		return customer
 	var door := door_point.global_position
 	var approach := seat.approach_point.global_position
 	var path := _routes().through(customer.global_position, [door, approach])  # In and round the tables...
@@ -2112,6 +2123,11 @@ func _settle_bill(player: Player, customer: Customer) -> void:
 	})
 
 	# They leave their dirty dish behind; the seat isn't reused until the table is cleared and wiped.
+	if wiped_table and customer.seat.table != null:  # He wipes his place before he gets up.
+		customer.emote(&"happy")
+		await customer.seat.table.show_wipe(customer.seat.meal_position())
+		if not is_instance_valid(customer):
+			return
 	_seat_owners.erase(customer.seat)
 	if customer.seat.table != null:
 		var wiper := ""
