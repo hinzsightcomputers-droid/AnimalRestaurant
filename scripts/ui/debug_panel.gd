@@ -629,6 +629,13 @@ func _build() -> void:
 		KitchenGarden.grow_overnight("yesterday")
 		_changed = true)
 	_add_button(flow_row, "Welcomes again", func(): GameState.stage_welcomed.clear(); GameState.stage_welcomed["*"] = 1; _changed = true)
+	_add_button(flow_row, "Party now", func():  # Stage 4: a party books the room and walks in for this meal.
+		var room := get_tree().current_scene.find_child("PartyRoom", true, false) as PartyRoom
+		if room == null:
+			GameEvents.announce("No party room yet (stage 4).")
+			return
+		room.party_now()
+		_changed = true)
 	_add_label(box, "Arrivals", 18, true)
 	var pacing_row := _add_row(box)
 	_add_button(pacing_row, "Pacing line on/off", func(): ArrivalPacing.show_debug_line = not ArrivalPacing.show_debug_line; _refresh())

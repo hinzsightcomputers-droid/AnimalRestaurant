@@ -55,6 +55,30 @@
 			"pickup": [-8.3, -3.6],
 			"pickup_line": [1.0, 0.0],
 			"keep_clear": [[3.9, 0.3, 6.1, 5.15], [0.9, -5.15, 7.0, -3.7], [-8.8, -4.1, -4.4, -3.1], [1.0, 5.15, 6.1, 8.5]]
+		},
+		"4": {
+			"seating": [
+				{ "kind": "booth", "at": [-8.7, 4.5], "spot": "corner" },
+				{ "kind": "booth", "at": [-5.86, 4.5], "spot": "nook" },
+				{ "kind": "booth", "at": [-2.96, 4.5], "spot": "window" },
+				{ "kind": "booth", "at": [-0.05, 4.5], "spot": "bay" },
+				{ "kind": "bar", "from": [-7.3, 2.4], "to": [-7.3, -1.6], "stools": 4, "spot": "bar" },
+				{ "kind": "round", "at": [-4.3, 0.4], "turn": 12, "spot": "middle" },
+				{ "kind": "table", "at": [-1.5, -1.3], "turn": 16, "spot": "back" },
+				{ "kind": "table", "at": [-0.4, 1.9], "turn": -11, "spot": "aisle" },
+				{ "kind": "table", "at": [2.6, -0.2], "turn": 8, "spot": "kitchen" },
+				{ "kind": "table", "at": [2.8, 2.7], "turn": -7, "spot": "door" },
+				{ "kind": "table", "at": [-7.6, 7.0], "turn": 4, "spot": "patio_corner", "outdoor": true },
+				{ "kind": "table", "at": [-4.6, 7.05], "turn": -6, "spot": "patio", "outdoor": true },
+				{ "kind": "table", "at": [-1.5, 6.95], "turn": 5, "spot": "patio_door", "outdoor": true }
+			],
+			"patio": { "at": [-3.4, 6.9], "size": [12.0, 3.2] },
+			"rug": { "at": [-1.6, 0.5], "size": [7.6, 4.6], "turn": -4 },
+			"spawns": [[2.4, 4.3], [3.9, 3.9], [1.4, 4.3], [3.9, 0.6]],
+			"move": { "TakeoutCounter": [-9.55, -3.6] },
+			"pickup": [-8.3, -3.6],
+			"pickup_line": [1.0, 0.0],
+			"keep_clear": [[3.9, 0.3, 6.1, 5.15], [0.9, -5.15, 7.0, -3.7], [-8.8, -4.1, -4.4, -3.1], [1.0, 5.15, 6.1, 8.5], [-3.9, -5.15, 0.3, -3.4]]
 		}
 	}
 }

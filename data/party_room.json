@@ -1,0 +1,29 @@
+{
+	"_about": "Stage 4's upstairs party room (PartyRoom, PartyBookings), from the stage with 'party_room' in data/stages.json. STAIRS: they run up along the dining room's back wall from 'stairs.bottom' [x, z] (where the chefs use them) to a landing and an arched door to upstairs; 'stairs.steps' steps of 'stairs.rise' metres, each 'stairs.run' deep, 'stairs.width' out from the wall. ROOM: built far away at 'room.at' [x, z] like the regulars' houses (chefs fade between the two); 'room.size' [width along x, depth along z]; the long table for eight in the middle; the stairs down at 'room.stairs' [x, z] from the room's middle; the cake table at 'room.cake_table'. BOOKINGS: a party is booked every 'every_days' days at the most (the first on the day the stage opens), for the meal named 'meal' (else the last meal). The host is a regular who is at least 'host_stage' with you and isn't coming in today; up to 'regular_guests' more regulars come, then townsfolk, 'guests' [min, max] in all (the host counted, at most 8). The set menu is the host's favourite and 'set_menu' - 1 more dishes on the menu; guests are served round them in turn. The party walks in 'arrive_after_seconds' into the meal, up the stairs, and their tickets go straight on the wheel. Once they've all eaten, the cake comes out at the cake table, everyone cheers, a photo's taken, and they pay: every plate's price plus 'bonus_percent', plus up to 'tip_percent' more the better the food was; each regular who came gets 'friendship'. 'text' is everything said ({host}, {count}, {meal}, {dishes}, {amount}). PLACEHOLDER WORDING AND NUMBERS.",
+	"stairs": { "bottom": [-0.95, -3.7], "start_x": -0.6, "steps": 7, "rise": 0.19, "run": 0.3, "width": 1.0, "landing": 1.1 },
+	"room": { "at": [120.0, 0.0], "size": [9.0, 6.4], "wall_height": 2.8, "front_wall_height": 0.45, "stairs": [3.2, 2.1], "cake_table": [-3.3, -2.3] },
+	"every_days": 3,
+	"meal": "Dinner",
+	"host_stage": 2,
+	"regular_guests": 2,
+	"guests": [6, 8],
+	"set_menu": 2,
+	"arrive_after_seconds": 20,
+	"bonus_percent": 50,
+	"tip_percent": 20,
+	"friendship": 4,
+	"text": {
+		"booked": "MyFone: {host} booked the party room for {meal}: {count} guests. Set menu: {dishes}.",
+		"arrived": "{host}'s party is here! They're heading upstairs.",
+		"seated": "{host}'s party is seated upstairs. Their tickets went straight on the wheel.",
+		"go_up": "Go upstairs",
+		"go_down": "Go downstairs",
+		"cake_ready": "Everyone upstairs has eaten. Time for the cake!",
+		"cake_prompt": "Bring out the cake",
+		"cheer": "Hooray!",
+		"photo": "Say cheese!",
+		"paid": "{host}'s party paid ${amount}. What a night!",
+		"door_sign": "Party Room",
+		"empty": "The party room. No party booked today."
+	}
+}

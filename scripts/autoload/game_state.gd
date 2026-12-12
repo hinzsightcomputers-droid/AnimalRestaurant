@@ -77,6 +77,8 @@ var stage_news := false  # A stage was finished overnight: announce it once the 
 var crew_came := false  # The construction crew came by tonight to say they'd build it (StageFlow). Saved.
 var stage_welcomed := {}  # Character id -> the highest stage they've said their welcome line for (StageFlow). Saved.
 var garden: Array = []  # The kitchen garden's beds (KitchenGarden): { crop, grown, watered_on } or {}. Saved.
+var party := {}  # Today's (or the last) party booked upstairs (PartyBookings). Saved.
+var party_photos: Array = []  # Every party's photo: { date, host, guests: [ids] } (PartyRoom). Saved.
 var star_letter_read := ""  # The date the star letter was last read (StageFlow): it shows once. Saved.
 var town_news: Array[String] = []  # Townsfolk who moved in or away this morning, said once the day starts. Not saved.
 # Tonight's night shift: how many calls it gets (picked when it starts) and how
@@ -464,6 +466,8 @@ func to_save_data() -> Dictionary:
 		"crew_came": crew_came,
 		"stage_welcomed": stage_welcomed,
 		"star_letter_read": star_letter_read,
+		"party": party,
+		"party_photos": party_photos,
 		"garden": garden,
 		"app_orders": app_orders,
 		"unlocks": unlocks,
@@ -517,6 +521,8 @@ func apply_save_data(data: Dictionary) -> void:
 	if not data.has("stage_welcomed"):  # A save from before the welcome lines: everyone's seen the place as it is.
 		stage_welcomed["*"] = stage
 	star_letter_read = String(data.get("star_letter_read", ""))
+	party = data.get("party", {}) if data.get("party", {}) is Dictionary else {}
+	party_photos = data.get("party_photos", []) if data.get("party_photos", []) is Array else []
 	garden = data.get("garden", []) if data.get("garden", []) is Array else []
 	if data.get("day_cycle") is Dictionary:
 		DayCycle.apply_save_data(data["day_cycle"])

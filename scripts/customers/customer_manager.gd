@@ -31,6 +31,8 @@
 class_name CustomerManager
 extends Node3D
 
+signal meal_started(meal: int)  # A meal opened for arrivals (PartyRoom waits for its party's meal).
+
 const CUSTOMER_SCENE := preload("res://scenes/customers/customer.tscn")
 const SEAT_GROUP := "seats"
 const REEL_EXTRA_MEAL_SECONDS := 600.0  # Longer than any reel, so extras stay at the table.
@@ -160,6 +162,7 @@ func start_phase(entries: Array, done: Array) -> void:
 		_fan_in = float(RareFinds.settings().get("arrive_after_seconds", 25))
 		RareFinds.mark_came(_fan["item"])
 		GameEvents.announce(RareFinds.announcement(_fan["item"]))
+	meal_started.emit(_meal)
 
 
 # The meal's clock, phase and arrivals, every frame while it's open.
@@ -870,6 +873,28 @@ func _on_seated(customer: Customer, table: DiningTable) -> void:
 # Someone already at `spot`'s table, partway through a long meal.
 func reel_extra(species: Dictionary, dish: Dictionary, spot: String) -> Customer:
 	return reel_extra_at(species, dish, _reel_seat(spot))
+
+
+# A party guest (PartyRoom): a regular or someone from town ({ regular } or
+# { townsfolk }), outside the front door, having the set menu's `dish`. Served
+# like anyone; the party room seats them and settles up. Null if they're unknown.
+func party_guest(guest: Dictionary, dish: Dictionary) -> Customer:
+	var customer: Customer = CUSTOMER_SCENE.instantiate()
+	if guest.has("regular") and GameState.regulars.has(guest["regular"]):
+		_setup_regular(customer, GameState.regulars[guest["regular"]])
+	else:
+		var person: Array = GameData.townsfolk.filter(func(p): return p["id"] == guest.get("townsfolk", ""))
+		if person.is_empty():
+			customer.free()
+			return null
+		_setup_townsfolk(customer, person[0])
+	customer.dish = dish
+	customer.eat_duration = float(GameData.service.get("walk_in_eating_seconds", 20))
+	add_child(customer)
+	customer.global_position = spawn_point.global_position
+	customer.reset_physics_interpolation()
+	customer.interactable.interacted.connect(_on_customer_interacted.bind(customer))
+	return customer
 
 
 # Someone already in `seat`, partway through a long meal.
