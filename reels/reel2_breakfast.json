@@ -3,5 +3,5 @@
   "beats": [
     { "do": "busy", "count": 8, "leave": ["aisle"] },
     { "do": "camera", "game": true, "fov": 44 },
-    { "do": "job", "chef": 0, "job": "serve", "regular": "stitches", "table": "aisle", "wait_at": [1.8, 2.4], "from": "cooking", "dish": "big_breakfast", "served_line": "Thank you, [name]. It looks so good", "fov": 44, "after": 6, "wait": true },
+    { "do": "job", "chef": 0, "job": "serve", "regular": "stitches", "table": "aisle", "wait_at": [1.8, 2.4], "from": "cooking", "dish": "big_breakfast", "served_line": "Thank you, [name]. It looks so good", "table_shot": true, "fov": 44, "after": 6, "wait": true },
     { "do": "end" } ] }

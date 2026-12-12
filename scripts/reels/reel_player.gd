@@ -12,6 +12,9 @@ const SCENE := "res://reels/reel_player.tscn"
 const CHECK_ARG := "--check"
 const PREVIEW_WINDOW := Vector2i(450, 800)  # 9:16, small enough to fit on a screen.
 const VIDEO_SIZE := Vector2i(1080, 1920)    # What the reel renders at, whatever size the window is.
+const GAME_SCREEN := Vector2i(1920, 1080)   # "screen": "game": a real 16:9 game screen, scaled as the game is
+                                            # (record it at this size: see reels/README.md).
+const GAME_BASE := Vector2i(1152, 648)      # The game's own base size (Project Settings), for the same text sizes.
 
 # Which scenario to play when run from the editor (F6), where there's no command
 # line. Empty = the first in res://reels/.
@@ -55,11 +58,19 @@ func _ready() -> void:
 		return
 	seed(scenario_name.hash())  # The same reel every time.
 	# Windows won't make a window taller than the screen, so the picture is its own size.
-	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
-	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
-	get_window().content_scale_size = VIDEO_SIZE
-	if not OS.has_feature("movie"):
-		DisplayServer.window_set_size(PREVIEW_WINDOW)
+	if scenario.get("screen", "") == "game":  # Exactly what players see (e.g. the four-way split); cut up for the phone after.
+		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT  # Its own size, whatever the window.
+		get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+		get_window().content_scale_size = GAME_SCREEN
+		get_window().content_scale_factor = float(GAME_SCREEN.y) / GAME_BASE.y  # Text and boxes the size they are in the game.
+		if not OS.has_feature("movie"):
+			DisplayServer.window_set_size(Vector2i(PREVIEW_WINDOW.y, PREVIEW_WINDOW.x))
+	else:
+		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+		get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+		get_window().content_scale_size = VIDEO_SIZE
+		if not OS.has_feature("movie"):
+			DisplayServer.window_set_size(PREVIEW_WINDOW)
 	await get_tree().process_frame
 	var main: Node = load(ReelScenario.MAIN_SCENE).instantiate()
 	get_tree().root.add_child(main)

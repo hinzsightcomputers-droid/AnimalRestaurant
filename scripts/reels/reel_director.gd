@@ -344,12 +344,20 @@ func _add_chefs(count: int, fov: float) -> void:
 	await _until(func(): return range(count).all(func(i): return views.view_for(i) != null and Player.find(get_tree(), i) != null), "the chefs to join")
 	for index in count:
 		_quiet_chef(Player.find(get_tree(), index))
-		if index > 0:
+		if index > 0 and not _game_screen():
 			var camera: Camera3D = views.view_for(index).rig.camera
 			camera.keep_aspect = Camera3D.KEEP_WIDTH
 			camera.fov = fov
+	if _game_screen():
+		_camera.release()  # Every camera is the game's own, as players have it.
+		return
 	_camera.close_up_fov = fov
 	_camera.close_up = true
+
+
+# A real game screen ("screen": "game"): the cameras are left to the game.
+func _game_screen() -> bool:
+	return scenario.get("screen", "") == "game"
 
 
 # A chef gets on with something while the reel goes on (it isn't waited for):
@@ -389,7 +397,10 @@ func _serve_job(index: int, beat: Dictionary) -> void:
 	service.chef = Player.find(get_tree(), index)
 	service.customers = _customers
 	service.camera = _camera
-	if get_tree().get_nodes_in_group(Player.GROUP).size() > 1:  # Split screen: its own quarter, closer in at close-ups.
+	service.game_camera = _game_screen()
+	if service.game_camera:
+		pass  # The game frames it, close-ups and all.
+	elif get_tree().get_nodes_in_group(Player.GROUP).size() > 1:  # Split screen: its own quarter, closer in at close-ups.
 		service.view_camera = (main.get_node("Views") as ViewManager).view_for(index).rig.camera
 	else:
 		_camera.close_up_fov = float(beat.get("fov", 50.0))
@@ -412,7 +423,7 @@ func _cook_job(index: int, beat: Dictionary, run: int) -> void:
 	var dishes := GameData.dishes.filter(func(dish): return dish.get("recipe", "") == beat["recipe"])
 	chef.global_position = station.global_position + station.global_transform.basis.z * 0.9
 	chef.reset_physics_interpolation()
-	if beat.has("close_fov"):  # A split-screen quarter: closer in, to see the close-up.
+	if beat.has("close_fov") and not _game_screen():  # A split-screen quarter: closer in, to see the close-up.
 		(main.get_node("Views") as ViewManager).view_for(index).rig.camera.fov = float(beat["close_fov"])
 	while _job_runs[index] == run:
 		if station is Sink and beat.has("dishes"):

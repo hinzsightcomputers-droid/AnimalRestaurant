@@ -65,12 +65,16 @@ var _move_to: Array = []
 var _move_seconds := 0.0
 var _move_time := 0.0
 
+var released := false  # Handed back to the game (see release()).
+var _game_camera := {}  # The game camera's own settings, from before the reel took it.
+
 var _shot := Shot.WIDE
 var _position := WIDE_LOOK + CameraRig.screen_to_world(WIDE_OFFSET)
 var _look := WIDE_LOOK
 
 
 func _ready() -> void:
+	_game_camera = { "fov": view.rig.camera.fov, "keep_aspect": view.rig.camera.keep_aspect, "ui_scale": view.ui_scale }
 	view.rig.set_process(false)
 	view.rig.camera.fov = FOV
 
@@ -102,7 +106,19 @@ func set_shot(at: Vector3, look: Vector3, fov: float, on: Node3D = null, to_at :
 	view.rig.camera.look_at_from_position(_position, _look)
 
 
+# The view goes back to being the game's, exactly as a player has it.
+func release() -> void:
+	released = true
+	view.rig.set_process(true)
+	view.rig.camera.fov = _game_camera["fov"]
+	view.rig.camera.keep_aspect = _game_camera["keep_aspect"]
+	view.set_ui_scale(_game_camera["ui_scale"])
+	view.rig.snap()
+
+
 func _process(delta: float) -> void:
+	if released:
+		return
 	view.set_ui_scale(UI_SCALE)
 	if close_up:
 		return

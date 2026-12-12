@@ -11,3 +11,6 @@ __pycache__/
 
 # Recorded reel videos (big; kept out of git)
 /reels/2026-*/
+
+# A reel recording's movie size, for that run only (reels/record.sh).
+override.cfg

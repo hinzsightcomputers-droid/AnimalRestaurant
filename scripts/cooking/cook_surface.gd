@@ -16,6 +16,7 @@ extends Node3D
 @export var slides_in := false            # Out of sight until a step uses it...
 @export var slide_from := 0.8             # ...then in from this far to the right (below zero: the left).
 @export var ledge := Vector3.ZERO          # Above zero: a counter top this big (x, thickness, z) under it.
+@export var ledge_offset := Vector3.ZERO   # ...this far off its middle (e.g. to reach under a toaster beside it too).
 @export_enum("plain", "griddle", "pastry", "tray", "board", "soup") var look := "plain"  # griddle: seasoned warm steel with a heat glow and a raised rim. pastry: a pale floured pastry board. tray: a sheet pan with a rolled rim. board: a light wood cutting board (on its model too). soup: a glossy simmering soup (tint changes its color).
 @export var depth := 0.0                  # A container (a saucepan, a bowl): how high liquid can come up in it.
 @export var floor_at := 0.0               # ...and how high its floor really is (a bowl with a thick bottom), so a little shows on it.
@@ -295,5 +296,5 @@ func _build_ledge() -> void:
 	mesh.size = ledge
 	mesh.material = KitchenProps.counter_wood()  # Butcher block, like the chopping corner (a flat color reads as orange under the warm light).
 	slab.mesh = mesh
-	slab.position.y = -thickness - ledge.y * 0.5
+	slab.position = ledge_offset + Vector3(0.0, -thickness - ledge.y * 0.5, 0.0)
 	add_child(slab)

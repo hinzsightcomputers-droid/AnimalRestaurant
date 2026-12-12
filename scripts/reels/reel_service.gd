@@ -21,6 +21,7 @@ const ARRIVED := 0.12
 const STEP_SECONDS := 60.0               # The longest any one step should take.
 const COOK_SECONDS := 150.0
 const WALK_FOV := 64.0                   # Across the tall view while walking about.
+const TALK_FOV := 22.0                   # Someone's talking (a box is up): in on them.
 const SESSION_FOV := { "stove": 40.0, "oven": 40.0, "microwave": 40.0, "board": 40.0, "table": 45.0, "sink": 70.0 }
 # A split-screen chef's quarter of the screen (a "job"): closer in, to see the close-ups there.
 const QUARTER_SESSION_FOV := { "stove": 26.0, "oven": 26.0, "microwave": 26.0, "board": 26.0, "table": 32.0, "sink": 40.0, "drinks": 30.0 }
@@ -35,6 +36,7 @@ var beat: Dictionary
 var regular_id := ""
 var customer: Customer
 var failed := ""                         # Why it stopped, if it did.
+var game_camera := false  # Leave every camera to the game (a reel on a real game screen).
 var view_camera: Camera3D = null         # A split-screen chef's own camera (a "serve" job), steered here instead of the reel's.
 
 var _grid := AStarGrid2D.new()
@@ -50,6 +52,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if game_camera:
+		return
 	var cam: Camera3D = view_camera
 	if cam != null and (_box() != null or chef.movement_locked and _session_kind.is_empty()):
 		return  # Talking (or the game's own close-up): the game frames it.
@@ -59,11 +63,13 @@ func _process(delta: float) -> void:
 		cam = camera.view.rig.camera
 	var close: Dictionary = SESSION_FOV if view_camera == null else QUARTER_SESSION_FOV
 	var goal: float = close.get(_session_kind, WALK_FOV) if not _session_kind.is_empty() else _fov_goal
+	if view_camera == null and _box() != null and beat.get("talk_close", true):
+		goal = float(beat.get("talk_fov", TALK_FOV))
 	cam.fov = lerpf(cam.fov, goal, 1.0 - exp(-4.0 * delta))
 
 
 func _start_camera() -> void:
-	if beat.get("keep_camera", false):  # The reel's own shot stays (e.g. one that follows the chef).
+	if beat.get("keep_camera", false) or game_camera:  # The reel's own shot stays (e.g. one that follows the chef).
 		_build_grid()
 		_answer_boxes()
 		return
@@ -233,6 +239,8 @@ func serve_seated() -> void:
 					break
 		await _use(customer.interactable, _beside(customer))
 		await _until(func(): return customer.state == Customer.State.EATING and _free(), "the food to be served")
+		if beat.get("table_shot", false):  # Then across their table, to see them tuck in.
+			await _table_shot(customer, "what they said")
 	elif from == "chat":
 		if _part("chat"):
 			return
@@ -247,6 +255,18 @@ func serve_seated() -> void:
 	_stop()
 
 
+# Once whatever's being said is done: a fixed shot from across their table,
+# facing them (the reel's camera, no longer following the chef).
+func _table_shot(who: Customer, waiting_for: String) -> void:
+	await _until(func(): return _free(), waiting_for, 30.0)
+	var table := who.seat.table.global_position if who.seat != null and who.seat.table != null else who.global_position
+	camera.close_up = false
+	var across := table - who.global_position  # From their chair over the table: the camera faces them.
+	across.y = 0.0
+	across = across.normalized() if across.length() > 0.01 else Vector3.LEFT
+	camera.set_shot(table + across * 2.2 + Vector3.UP * 2.3 + across.cross(Vector3.UP) * 0.5, table + Vector3(0.0, 0.6, 0.0) - across * 0.3, 42.0)
+
+
 # They finish eating; the bill from the host stand, and over to them with it.
 func _bring_bill() -> void:
 	await _until(func(): return customer.state == Customer.State.WANTS_BILL, "%s to finish eating" % customer.display_name, 120.0)
@@ -258,13 +278,7 @@ func _bring_bill() -> void:
 	await _seconds(_rng.randf_range(0.2, 0.4))
 	await _use(customer.interactable, _beside(customer))
 	if beat.get("table_shot", false):  # Once they've said goodbye: across their table, to see what they do there.
-		await _until(func(): return _free(), "the goodbye", 30.0)
-		var table := customer.seat.table.global_position if customer.seat != null and customer.seat.table != null else customer.global_position
-		camera.close_up = false
-		var across := table - customer.global_position  # From their chair over the table: the camera faces them.
-		across.y = 0.0
-		across = across.normalized() if across.length() > 0.01 else Vector3.LEFT
-		camera.set_shot(table + across * 2.2 + Vector3.UP * 2.3 + across.cross(Vector3.UP) * 0.5, table + Vector3(0.0, 0.6, 0.0) - across * 0.3, 42.0)
+		await _table_shot(customer, "the goodbye")
 	await _until(func(): return customer.state in [Customer.State.LEAVING, Customer.State.GONE] and _free(), "the bill to be paid", 120.0)
 	_part("leaving")
 	await _seconds(float(beat.get("watch", 3.0)))
