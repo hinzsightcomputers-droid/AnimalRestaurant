@@ -26,7 +26,7 @@ title = "Butter the toast"
 cue = "Spread!"
 hint = "Hold [button] and move the knife over the bread with [stick] to spread the butter. Then hold [button] and pull down to push the toaster's lever all the way."
 weight = 0.4
-toaster_at = Vector3(0.14, 0, 0.5)
+toaster_at = Vector3(0.14, 0.006, 0.5)
 
 [sub_resource type="Resource" id="Resource_butter"]
 script = ExtResource("coat")
