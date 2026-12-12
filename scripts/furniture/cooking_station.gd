@@ -30,6 +30,7 @@ const RESULT_SHOW_TIME := 1.2  # Seconds the result stays up before the player c
 @export_range(0.0, 1.0) var chop_share := 0.25          # How much the chopping counts toward a chopped dish.
 
 var minigame: CookingMinigame = null  # Not null while someone is cooking with the timing minigame.
+var hired_cook: Node = null           # The hired cook, while it's theirs (HiredCook): nobody else can use it.
 var session: CookSession = null       # Not null while someone is cooking a close-up recipe.
 var _cook: Player = null
 var _order: Order = null
@@ -50,6 +51,8 @@ func _ready() -> void:
 func _prompt_for(player_index: int) -> String:
 	if session != null:
 		return ""  # The close-up shows its own instructions.
+	if hired_cook != null:
+		return ""  # The hired cook's.
 	if minigame != null:
 		return "Stir!" if _cook != null and player_index == _cook.player_index else ""
 	var player := Player.find(get_tree(), player_index)
@@ -72,6 +75,9 @@ func _prompt_for(player_index: int) -> String:
 func _on_interacted(player_index: int) -> void:
 	if session != null:
 		return  # The session reads the cook's button itself.
+	if hired_cook != null:
+		GameEvents.announce("%s is using this stove." % Staff.name_of("hired_cook", true))
+		return
 	if minigame != null:
 		# Only the player who is cooking can stir.
 		if _cook != null and player_index == _cook.player_index:

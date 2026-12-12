@@ -125,7 +125,7 @@ static func pay_wages(summary: Dictionary) -> void:
 			GameState.add_money(-wage)
 		paid[id] = {
 			"name": name_of(id, true), "wage": wage,
-			"cleared": int(record.get("cleared", 0)), "wiped": int(record.get("wiped", 0)), "washed": int(record.get("washed", 0)), "prepped": int(record.get("prepped", 0)),
+			"cleared": int(record.get("cleared", 0)), "wiped": int(record.get("wiped", 0)), "washed": int(record.get("washed", 0)), "prepped": int(record.get("prepped", 0)), "cooked": int(record.get("cooked", 0)),
 		}
 	if not paid.is_empty():
 		summary["staff"] = paid
@@ -156,7 +156,8 @@ func _check() -> void:
 
 
 func _bring_in(id: String) -> void:
-	var helper: StaffHelper = PrepCook.new() if String(info(id).get("kind", "busser")) == "prep" else Busser.new()
+	var kind := String(info(id).get("kind", "busser"))
+	var helper: StaffHelper = PrepCook.new() if kind == "prep" else (HiredCook.new() if kind == "cook" else Busser.new())
 	helper.name = "Staff_" + id
 	helper.staff_id = id
 	helper.settings = info(id)

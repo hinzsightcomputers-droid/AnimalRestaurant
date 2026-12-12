@@ -687,6 +687,14 @@ func _build() -> void:
 		GameState.upgrades_changed.emit()
 		_changed = true
 		_refresh())
+	_add_button(staff_row, "Hire / let go the line cook", func():  # Stage 4's hired cook, at the second stove.
+		if GameState.has_upgrade("hired_cook"):
+			GameState.upgrades.erase("hired_cook")
+		else:
+			GameState.upgrades.append("hired_cook")
+		GameState.upgrades_changed.emit()
+		_changed = true
+		_refresh())
 
 	_add_label(box, "Outdoors and fishing", 18, true)
 	_fishing_label = _add_label(box, "")

@@ -455,7 +455,7 @@ func _free(nodes: Array) -> Array:
 
 # A board the prep cook is at, or has left something on (see PrepCook).
 func _prep_cooks(node: Node) -> bool:
-	return node is ChoppingBoard and (node.prepped != null or node.helper != null)
+	return (node is ChoppingBoard and (node.prepped != null or node.helper != null)) or (node is CookingStation and node.hired_cook != null)  # (Or the hired cook's stove: HiredCook.)
 
 
 func _hint(hint: String, words: Dictionary) -> String:

@@ -43,5 +43,28 @@
 			"prepped": "{what} for {for} are ready on the board.",
 			"heads_home": "{Name} wipes down the boards and heads home."
 		}
+	},
+	"hired_cook": {
+		"_about": "Stage 4's hired cook (HiredCook): cooks whole orders at a second station, a stove that's theirs while they're on shift ('station': a CookingStation's node name; CookingStation2 is the second stove). Takes an order for that stove once it's waited react_seconds on the wheel with nobody getting it (leaving orders that need chopping to the prep cook when they're on), gets it out of the freezer, chops it there if needs be (chop_seconds more), cooks it in cook_seconds (a clean plate from the rack for a dine-in) and sets the plate on the pass for a chef to serve. cook_quality is how well it comes out, 0 to 1 (0.75: Good, never Perfect). ALL PLACEHOLDER: who they are (no townsfolk yet: Alex to pick or write one), the name, the model, the lines, the price and wage.",
+		"kind": "cook",
+		"upgrade": "hired_cook",
+		"townsfolk": "",
+		"name": "the line cook",
+		"model": { "path": "res://design/characters/Extras/chester-the-rabbit.glb", "height": 1.05 },
+		"station": "CookingStation2",
+		"walk_speed": 1.8,
+		"react_seconds": 8.0,
+		"cook_seconds": 14.0,
+		"chop_seconds": 9.0,
+		"cook_quality": 0.75,
+		"wage": 45,
+		"_lines": "Announced, drafts for Alex to rewrite. {Name}/{name}; in cooked also {dish} and {for} (who it's for).",
+		"lines": {
+			"arrives": "{Name} is in and has the second stove lit already.",
+			"first_day": "{Name} starts today! They'll cook orders nobody's got to at the second stove and put them on the pass for you to serve.",
+			"cooked": "{dish} for {for} is on the pass.",
+			"no_plates": "{Name} needs a clean plate: the rack's empty!",
+			"heads_home": "{Name} scrubs the second stove and heads home."
+		}
 	}
 }
