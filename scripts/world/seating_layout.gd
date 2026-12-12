@@ -73,6 +73,8 @@ static func build(main: Node) -> void:
 			break
 	if PartyBookings.is_open():  # Stage 4's stairs up to the party room, and the room.
 		main.add_child.call_deferred(PartyRoom.make())
+	if MusicCorner.is_open():  # Stage 4's music corner.
+		furniture.add_child(MusicCorner.make())
 	var moves: Dictionary = layout.get("move", {})
 	for node_name in moves.keys():
 		var node := furniture.get_node_or_null(String(node_name)) as Node3D

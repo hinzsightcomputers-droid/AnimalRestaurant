@@ -105,6 +105,28 @@ func _ready() -> void:
 	ok = _check("a party photo's kept", GameState.party_photos.size() == photos + 1) and ok
 	ok = _check("they've gone", room.guests.is_empty() and String(room.party.get("state", "")) == "done") and ok
 
+	# Music night: this week's musician plays in the corner.
+	var corner := main.find_child("MusicCorner", true, false) as MusicCorner
+	ok = _check("the music corner's there", corner != null) and ok
+	ok = _check("decor keeps off the music corner", Decor.kept_clear(Vector2(-5.3, -2.35))) and ok
+	if corner != null:
+		corner.stop_now()  # (The check's clock may say it's music night already.)
+		await get_tree().create_timer(1.5).timeout
+		var tip_before := GameState.upgrade_bonus("tip_percent")
+		corner.play_now()
+		await get_tree().create_timer(2.5).timeout
+		ok = _check("%s is playing" % corner._name(), MusicCorner.playing and corner._figure != null) and ok
+		ok = _check("tips +%.0f%% while they play" % (GameState.upgrade_bonus("tip_percent") - tip_before), GameState.upgrade_bonus("tip_percent") > tip_before) and ok
+		ok = _check("their song's on", Music.current_path() == String(corner.musician.get("song", ""))) and ok
+		camera.cull_mask &= ~(1 << (RestaurantGrounds.TALL_FRONT_LAYER - 1))
+		camera.global_position = corner.global_position + Vector3(2.6, 1.9, 1.2)
+		camera.look_at(corner.global_position + Vector3(0, 0.8, 0))
+		await get_tree().create_timer(0.6).timeout
+		await _shot("music_night.png")
+		corner.stop_now()
+		await get_tree().create_timer(1.5).timeout
+		ok = _check("and stops", not MusicCorner.playing and GameState.upgrade_bonus("tip_percent") == tip_before) and ok
+
 	# From above, the stairs in the dining room.
 	camera.cull_mask &= ~(1 << (RestaurantGrounds.TALL_FRONT_LAYER - 1))
 	camera.global_position = Vector3(3.0, 4.0, 0.5)

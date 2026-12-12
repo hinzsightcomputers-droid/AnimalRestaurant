@@ -636,6 +636,16 @@ func _build() -> void:
 			return
 		room.party_now()
 		_changed = true)
+	_add_button(flow_row, "Music night on/off", func():  # Stage 4: this week's musician plays now (or stops).
+		var corner := get_tree().current_scene.find_child("MusicCorner", true, false) as MusicCorner
+		if corner == null:
+			GameEvents.announce("No music corner yet (stage 4).")
+			return
+		if MusicCorner.playing:
+			corner.stop_now()
+		else:
+			corner.play_now()
+		_changed = true)
 	_add_label(box, "Arrivals", 18, true)
 	var pacing_row := _add_row(box)
 	_add_button(pacing_row, "Pacing line on/off", func(): ArrivalPacing.show_debug_line = not ArrivalPacing.show_debug_line; _refresh())

@@ -371,7 +371,7 @@ func upgrade_bonus(key: String) -> float:
 	var total := 0.0
 	for upgrade_id in upgrades:
 		total += GameData.get_upgrade(upgrade_id).get("bonus", {}).get(key, 0.0)
-	return total
+	return total + MusicCorner.bonus(key)  # Music night (stage 4): more patient, bigger tips while someone plays.
 
 
 # What owned upgrades scale a number by, e.g. upgrade_multiplier("stir_speed").

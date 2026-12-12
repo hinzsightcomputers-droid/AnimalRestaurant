@@ -1,0 +1,22 @@
+{
+	"_about": "Stage 4's music nights (MusicCorner), from the stage with 'music_nights' in data/stages.json. The corner: a stool, a round rug and a mic stand at 'corner' [x, z] in the dining room, facing 'turn' degrees (0: toward +z, the windows). Once a week, on 'weekday' (0 Sunday to 6 Saturday, the real local day), during the meal named 'meal', a musician sits there and plays: their 'song' replaces the hour's music, notes float up every 'note_seconds', and while they play every customer's quick-service window is 'patient_seconds' longer and good tips are 'tip_percent' bigger (on top of upgrades, like the Tip Jar). The musician rotates week by week through 'musicians' (regulars who've told you their name: { regular, song, instrument }); nobody you've met, no music night. 'text': {name} is the musician. PLACEHOLDER: who plays, their songs (these are the regulars' big-moment songs for now), the day and the numbers.",
+	"corner": [-5.3, -2.35],
+	"turn": 60,
+	"weekday": 5,
+	"meal": "Dinner",
+	"patient_seconds": 15,
+	"tip_percent": 15,
+	"note_seconds": 1.6,
+	"musicians": [
+		{ "regular": "cheddar", "song": "res://design/sound/music/character_complete_songs/Better with Cheddar.wav", "instrument": "guitar" },
+		{ "regular": "stitches", "song": "res://design/sound/music/character_complete_songs/Stiches are Beautiful.wav", "instrument": "ukulele" },
+		{ "regular": "mabel", "song": "res://design/sound/music/character_complete_songs/Storm Soup.wav", "instrument": "guitar" }
+	],
+	"text": {
+		"morning": "It's music night! {name} is playing at dinner.",
+		"starts": "Music night: {name} is playing. Customers wait happier and tip more.",
+		"ends": "{name} takes a bow. Thanks for a lovely music night!",
+		"prompt": "Listen",
+		"listen": "{name} is playing for the room."
+	}
+}
