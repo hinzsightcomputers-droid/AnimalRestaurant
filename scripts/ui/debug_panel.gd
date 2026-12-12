@@ -656,6 +656,15 @@ func _build() -> void:
 			_set_open(false)
 			get_tree().paused = false
 			get_tree().reload_current_scene())
+	var class_row := _add_row(box)
+	_add_button(class_row, "Cooking class now", func():  # Stage 4: this week's class comes in now, any time.
+		var lesson := get_tree().current_scene.find_child("CookingClass", true, false) as CookingClass
+		if lesson == null:
+			GameEvents.announce("No cooking classes yet (stage 4).")
+			return
+		_set_open(false)
+		lesson.class_now()
+		_changed = true)
 	var van_row := _add_row(box)
 	_add_button(van_row, "Van: across-town order", func():  # Stage 4: a basket from across town waits on the phone (night only).
 		if not DeliveryCar.has_van():

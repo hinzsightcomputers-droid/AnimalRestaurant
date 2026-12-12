@@ -127,8 +127,13 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 		var order: Order = held.order
 		if order.customer != null and is_instance_valid(order.customer):
 			return _step(order.customer.interactable, "serve", { "name": order.customer.display_name })
+		if order.caller.get("kind", "") == "class":  # Stage 4's cooking class.
+			var lesson := get_tree().current_scene.find_child("CookingClass", true, false) as CookingClass
+			return _step(lesson.interactable, "class") if lesson != null else {}
 		return _step(_spot(TakeoutCounter), "bag")
 	if held is TakeoutBag:
+		if held.is_delivery() and DeliveryCar.is_far(held.dish.order) and delivery_manager.car != null:  # Across town: the van.
+			return _step(delivery_manager.car.interactable, "van")
 		var courier := delivery_manager.courier_for(held.dish.order) if held.is_delivery() else null
 		return _step(courier.interactable, "courier") if courier != null else {}
 	if held is Ingredients:

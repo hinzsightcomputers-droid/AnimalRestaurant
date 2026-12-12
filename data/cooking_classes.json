@@ -1,0 +1,28 @@
+{
+	"_about": "Stage 4's cooking classes (CookingClass), from the stage with 'cooking_classes' in data/stages.json. Once a week, on 'weekday' (0 Sunday to 6 Saturday, the real local day), after hours, up to 'students' regulars come in to learn a dish: friends at relationship stage 'from_stage' or more who've told you their name (not gone), a different few each week. They stand at 'stand' ([x, z] in the dining room, facing 'facing' degrees: 180 looks toward the kitchen) from after hours until the class is done. Talk to them to start: the first student says their 'class_start' line, and the class dish's ticket goes in your pocket; cook it the usual way (ticket wheel, freezer, stove), then bring the plate to them to share it. Each student tastes it and says their 'class_taste' line, gains 'friendship' points and pays 'fee'; then the first says 'class_goodbye' and they head home. The dish is this week's pick from the unlocked dishes (one you can make tonight). THEIR LINES are the regulars' own (data/characters/<id>.json 'lines', events class_start, class_taste, class_goodbye; {dish} is the class dish); until written, the 'placeholder' lines here are said. PLACEHOLDER: the day, the numbers, the spot and all the words.",
+	"weekday": 3,
+	"students": 3,
+	"from_stage": 2,
+	"friendship": 3,
+	"fee": 10,
+	"stand": [[2.4, -3.2], [3.4, -3.35], [4.4, -3.2]],
+	"facing": 180,
+	"talk_radius": 1.4,
+	"placeholder": {
+		"class_start": ["We're ready, Chef! Show us how you make {dish}.", "Notebooks out, everyone. Chef's teaching {dish} tonight!"],
+		"class_taste": ["Oh! So that's how it's done.", "I'm writing this down. Every step.", "Mine never tastes like this. Thank you, Chef!", "I could eat this every night."],
+		"class_goodbye": ["Same time next week, Chef?", "Thank you for teaching us. Goodnight!"]
+	},
+	"text": {
+		"morning": "Cooking class tonight after closing: {names} are coming to learn {dish}.",
+		"arrived": "Your cooking class is here, by the kitchen. Talk to them to start.",
+		"prompt_start": "Start the cooking class",
+		"prompt_share": "Share the {dish} with the class",
+		"prompt_waiting": "The class is waiting for the {dish}",
+		"ticket": "Cooking class: clip the {dish} ticket, cook it the usual way, then share it with the class.",
+		"wrong_dish": "The class is learning {dish} tonight.",
+		"points": "+{points} friendship",
+		"done": "Class dismissed! +{points} friendship each, and ${money} in class fees.",
+		"order_name": "Cooking class"
+	}
+}

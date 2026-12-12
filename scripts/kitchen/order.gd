@@ -31,7 +31,7 @@ func is_delivery() -> bool:
 # "Mabel" for a regular eating here, "Mouse" for anyone else, "Pip (delivery)"
 # for a phone order, "To go" for one the chefs ordered themselves (TakeoutCounter).
 func for_name() -> String:
-	if caller.get("kind", "") == "takeout":
+	if caller.get("kind", "") in ["takeout", "class"]:  # (A cooking class: CookingClass.)
 		return caller.get("name", "To go")
 	if is_delivery():
 		return "%s (delivery)" % caller.get("name", "?")
