@@ -276,3 +276,17 @@ static func _names_list(names: Array[String]) -> String:
 	if names.size() <= 1:
 		return "".join(PackedStringArray(names))
 	return "%s and %s" % [", ".join(PackedStringArray(names.slice(0, -1))), names[-1]]
+
+
+# A regular's own line for `event` when no chef is talking to them (a MyFone
+# booking, a party toast, a song's intro), filled in for the chef they like
+# best here (else the first player), or "" if they've no line for it, so the
+# caller can fall back to its own wording. `extra` adds tokens ([dish], [table]...).
+static func voice(regular_id: String, event: String, extra: Dictionary = {}) -> String:
+	var record: Dictionary = GameState.regulars.get(regular_id, {})
+	if record.is_empty():
+		return ""
+	var chef := favorite_chef_here(record)
+	if chef.is_empty():
+		chef = Accounts.id_of(0)
+	return say(record, event, dialogue_context(record, chef, extra))

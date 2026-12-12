@@ -358,6 +358,23 @@
 		{ "event": "house_gift", "id": "cheddar_gift_like_a", "priority": 100, "conditions": { "gift_kind": "liked" }, "text": "Ooh, [gift]! Nice! That's going straight on the shelf of honor. It's a shelf. I'll make it honor.", "emotion": "happy" },
 		{ "event": "house_gift", "id": "cheddar_gift_like_b", "priority": 100, "conditions": { "gift_kind": "liked" }, "text": "[gift]? Love it. Ten out of ten. Would receive again.", "emotion": "happy" },
 		{ "event": "house_gift", "id": "cheddar_gift_other_a", "priority": 100, "conditions": { "gift_kind": "other" }, "text": "[gift]! Wow! Okay! I love it. I'm going to figure out what to do with it. Give me a year.", "emotion": "surprised" },
-		{ "event": "house_gift", "id": "cheddar_gift_other_b", "priority": 100, "conditions": { "gift_kind": "other" }, "text": "A gift! For me! Doesn't matter what it is. ...What is it? Kidding. Thanks, [nickname].", "emotion": "happy" }
+		{ "event": "house_gift", "id": "cheddar_gift_other_b", "priority": 100, "conditions": { "gift_kind": "other" }, "text": "A gift! For me! Doesn't matter what it is. ...What is it? Kidding. Thanks, [nickname].", "emotion": "happy" },
+		{ "event": "class_start", "id": "cheddar_class_start_1", "priority": 100, "text": "Gather round, gather round! Tonight, the one, the only, [nickname]... teaches us [dish]! I brought a notebook. It's got one page. Make it count.", "emotion": "excited" },
+		{ "event": "class_start", "id": "cheddar_class_start_2", "priority": 100, "text": "Okay class, eyes up front. No, the OTHER front. Chef's teaching [dish]. I'm gonna be top of the class. Watch me.", "emotion": "happy" },
+		{ "event": "class_taste", "id": "cheddar_class_taste_1", "priority": 100, "text": "Mmmf. Okay. Okay okay okay. Mine's gonna taste exactly like this. Give or take everything.", "emotion": "joyful" },
+		{ "event": "class_taste", "id": "cheddar_class_taste_2", "priority": 100, "text": "I'm writing it down. 'Step one: be [nickname].' ...That's the whole recipe, isn't it.", "emotion": "happy" },
+		{ "event": "class_taste", "id": "cheddar_class_taste_3", "priority": 100, "text": "Ten out of ten. I'd give eleven, but they took me off scoring duty.", "emotion": "excited" },
+		{ "event": "class_goodbye", "id": "cheddar_class_goodbye_1", "priority": 100, "text": "Class dismissed! By me. I dismissed it. Same time next week, teach?", "emotion": "happy" },
+		{ "event": "class_goodbye", "id": "cheddar_class_goodbye_2", "priority": 100, "text": "Thank you, thank you, we've been a wonderful class! Goodnight, [nickname]!", "emotion": "joyful" },
+		{ "event": "booking", "id": "cheddar_booking_1", "priority": 100, "text": "Booking [table] for [meal]. Name's Cheddar. C-H-E-D... you know how to spell it. Save my seat!", "emotion": "excited" },
+		{ "event": "booking", "id": "cheddar_booking_2", "priority": 100, "text": "Hold [table] for [meal], [nickname]. Big entrance planned. I need the right stage.", "emotion": "happy" },
+		{ "event": "booked_seat", "id": "cheddar_booked_seat_1", "priority": 100, "text": "A reserved table? With my name on it? I'm framing this card. Kidding. ...Can I keep the card?", "emotion": "excited" },
+		{ "event": "booked_seat", "id": "cheddar_booked_seat_2", "priority": 100, "text": "Look at that. My own table. Front row. This is how it starts, folks.", "emotion": "happy" },
+		{ "event": "party_booking", "id": "cheddar_party_booking_1", "priority": 100, "text": "I booked the upstairs! There'll be cake, there'll be friends, there might be a speech. There WILL be a speech.", "emotion": "excited" },
+		{ "event": "party_booking", "id": "cheddar_party_booking_2", "priority": 100, "text": "Party upstairs tonight! I invited everyone. Everyone said yes. Two said 'who is this.' Still counts.", "emotion": "joyful" },
+		{ "event": "party_toast", "id": "cheddar_party_toast_1", "priority": 100, "text": "Speech! Speech! ...Oh, me? Okay. To [nickname], who feeds us, and to cake, which completes us!", "emotion": "joyful" },
+		{ "event": "party_toast", "id": "cheddar_party_toast_2", "priority": 100, "text": "I'd like to thank the academy. And the cake. Mostly the cake.", "emotion": "happy" },
+		{ "event": "music_intro", "id": "cheddar_music_intro_1", "priority": 100, "text": "Is this thing on? ...It's on. Hi! This one's about me. They're all about me. Hit it!", "emotion": "excited" },
+		{ "event": "music_intro", "id": "cheddar_music_intro_2", "priority": 100, "text": "Thank you, thank you, hold your applause. ...Okay, you can start the applause now. This is 'Better with Cheddar.'", "emotion": "joyful" }
 	]
 }

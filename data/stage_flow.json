@@ -3,12 +3,12 @@
 
 	"letter": {
 		"_about": "Shown over the end-of-day summary on the day a star was won (once). 'renovate' is added when the next stage can be bought with this many stars, 'later' when it's coming in a later update or needs more stars.",
-		"from": "The Woodland Dining Guild",
+		"from": "Odette, for the Woodland Dining Guild",
 		"greeting": "Dear [restaurant],",
-		"body": "It's official: after tonight's visit from our critic, [restaurant] is now a [stars]-star restaurant! The whole town's been talking about your cooking, and we couldn't agree more.",
-		"renovate": "A restaurant this loved deserves more room. You can now renovate into the [stage_name]: find it under Renovation in the shop. Our building crew will do it all overnight, so you won't miss a single breakfast.",
-		"later": "Keep up the wonderful work. Bigger things are on their way.",
-		"sign_off": "Warmly,\nThe Woodland Dining Guild",
+		"body": "I have tasted, I have taken notes, and I have tapped my pen once. It is official: [restaurant] is now a [stars]-star restaurant. The town has known it for a while. Now the Guild does too.",
+		"renovate": "A restaurant this loved has outgrown its walls. You may now renovate into the [stage_name]: you'll find it under Renovation in the shop. The building crew works through the night, so not a single breakfast will be missed.",
+		"later": "Keep cooking like this. I will be back, and I will not tell you when.",
+		"sign_off": "With admiration (do not let it go to your head),\nOdette\nThe Woodland Dining Guild",
 		"see_button": "See the renovation",
 		"close_button": "Close"
 	},
@@ -23,11 +23,12 @@
 			{ "name": "Patch", "height": 0.98, "vest": "#c6ff3d", "hat": "#ffffff" }
 		],
 		"lines": [
-			[0, "Evening, [name]! Crew's here. Heard you're going up in the world: the [stage_name], is it?"],
-			[1, "We brought the big hammers!"],
-			[2, "And the little hammers. And snacks."],
-			[0, "Don't you worry about a thing. We'll work right through the night, and it'll all be done before breakfast."],
-			[1, "Go get some sleep, Chef. Big day tomorrow!"]
+			[0, "Evening, [name]! Rex, foreman. These two are Biscuit and Patch. Word is you're going up in the world: the [stage_name]!"],
+			[1, "I brought the big hammers!"],
+			[2, "I brought the little hammers. And sandwiches. Mostly sandwiches."],
+			[0, "Leave it all to us. We work right through the night, and it'll be done before breakfast. Crew's honour."],
+			[1, "No peeking, though! It ruins the surprise."],
+			[2, "Go get some sleep, Chef. We'll be quiet. ...Quiet-ish."]
 		]
 	},
 

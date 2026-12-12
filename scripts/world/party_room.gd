@@ -184,6 +184,9 @@ func _on_cake(player_index: int) -> void:
 		if is_instance_valid(customer):
 			customer.emote(&"joyful")
 	FloatText.pop(self, _origin + Vector3(0.0, 2.2, 0.0), PartyBookings.text("cheer"), Color(1.0, 0.85, 0.3), 64)
+	var toast := RegularMemory.voice(String(party.get("host", "")), "party_toast")
+	if not toast.is_empty():  # The host says a few words over the cake.
+		GameEvents.announce(PartyBookings.text("toast", { "host": PartyBookings.host_name(party), "line": toast }))
 	await get_tree().create_timer(1.4, false).timeout
 	FloatText.pop(self, _origin + Vector3(0.0, 2.6, 0.0), PartyBookings.text("photo"), Color(1.0, 0.98, 0.92), 52)
 	await get_tree().create_timer(0.6, false).timeout

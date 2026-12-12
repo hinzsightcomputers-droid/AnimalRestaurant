@@ -290,6 +290,21 @@
 				{ "text": "Can I play something you like on the radio?", "reply": "...Fine. One song. Then we'll see.", "emotion": "neutral", "change": 0 }
 			]
 		},
-		{ "event": "return_closing", "id": "evaroo_return_closing", "priority": 200, "text": "Table for one. ...Try to contain your excitement. (His first joke in weeks.)", "emotion": "happy" }
+		{ "event": "return_closing", "id": "evaroo_return_closing", "priority": 200, "text": "Table for one. ...Try to contain your excitement. (His first joke in weeks.)", "emotion": "happy" },
+		{ "event": "class_start", "id": "evaroo_class_start_1", "priority": 100, "text": "I'm only here because someone said there'd be food at the end. ...Go on. [dish]. I'm listening.", "emotion": "neutral" },
+		{ "event": "class_start", "id": "evaroo_class_start_2", "priority": 100, "text": "(He takes out one earbud. Then, after a second, the other one.) Okay. [dish]. Show me.", "emotion": "neutral" },
+		{ "event": "class_taste", "id": "evaroo_class_taste_1", "priority": 100, "text": "Hm. Better than mine. Don't make it a thing.", "emotion": "neutral" },
+		{ "event": "class_taste", "id": "evaroo_class_taste_2", "priority": 100, "text": "...Fine. I'm writing this one down.", "emotion": "happy" },
+		{ "event": "class_taste", "id": "evaroo_class_taste_3", "priority": 100, "text": "That's an eight. I don't give eights.", "emotion": "happy" },
+		{ "event": "class_goodbye", "id": "evaroo_class_goodbye_1", "priority": 100, "text": "Same time next week. Not because I liked it. I just have Wednesdays free.", "emotion": "neutral" },
+		{ "event": "class_goodbye", "id": "evaroo_class_goodbye_2", "priority": 100, "text": "Thanks, Chef. ...I said it once. Don't ask me to say it again.", "emotion": "shy" },
+		{ "event": "booking", "id": "evaroo_booking_1", "priority": 100, "text": "Evaroo. One, for [meal], at [table]. Put me where I can't hear the speaker.", "emotion": "neutral" },
+		{ "event": "booking", "id": "evaroo_booking_2", "priority": 100, "text": "Booked [table] for [meal]. Don't make a fuss.", "emotion": "neutral" },
+		{ "event": "booked_seat", "id": "evaroo_booked_seat_1", "priority": 100, "text": "A card with my name on it. ...Okay. That's nice. Don't tell anyone I said that.", "emotion": "shy" },
+		{ "event": "booked_seat", "id": "evaroo_booked_seat_2", "priority": 100, "text": "You saved it. ...Thanks.", "emotion": "happy" },
+		{ "event": "party_booking", "id": "evaroo_party_booking_1", "priority": 100, "text": "Booked the room upstairs. It's not a party. It's a gathering. ...Fine. It's a party.", "emotion": "neutral" },
+		{ "event": "party_booking", "id": "evaroo_party_booking_2", "priority": 100, "text": "I'm having people over. Upstairs. Your upstairs. I'm handling the music. Don't touch the music.", "emotion": "neutral" },
+		{ "event": "party_toast", "id": "evaroo_party_toast_1", "priority": 100, "text": "Uh. Thanks for coming. And thanks, Chef. ...Okay, that was the speech. Eat the cake.", "emotion": "shy" },
+		{ "event": "party_toast", "id": "evaroo_party_toast_2", "priority": 100, "text": "To good food. And to people who don't talk during the good part of a song.", "emotion": "happy" }
 	]
 }

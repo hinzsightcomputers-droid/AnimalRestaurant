@@ -348,6 +348,23 @@
 		{ "event": "house_gift", "id": "mabel_gift_like_a", "priority": 100, "conditions": { "gift_kind": "liked" }, "text": "[gift]. That's thoughtful. I'll put it to use, don't you worry.", "emotion": "happy" },
 		{ "event": "house_gift", "id": "mabel_gift_like_b", "priority": 100, "conditions": { "gift_kind": "liked" }, "text": "Hm. [gift]. Good choice. Better than flowers. Flowers just die on you.", "emotion": "happy" },
 		{ "event": "house_gift", "id": "mabel_gift_other_a", "priority": 100, "conditions": { "gift_kind": "other" }, "text": "[gift]? ...Well. It's the thought, isn't it. I'll find a place for it.", "emotion": "neutral" },
-		{ "event": "house_gift", "id": "mabel_gift_other_b", "priority": 100, "conditions": { "gift_kind": "other" }, "text": "Thank you, dear. I've no idea what I'll do with this, but thank you.", "emotion": "neutral" }
+		{ "event": "house_gift", "id": "mabel_gift_other_b", "priority": 100, "conditions": { "gift_kind": "other" }, "text": "Thank you, dear. I've no idea what I'll do with this, but thank you.", "emotion": "neutral" },
+		{ "event": "class_start", "id": "mabel_class_start_1", "priority": 100, "text": "Right. I've been cooking since before you were a twinkle, dear, but I'll hear you out. [dish]. Go on.", "emotion": "neutral" },
+		{ "event": "class_start", "id": "mabel_class_start_2", "priority": 100, "text": "Sleeves up, everyone. Walter always said you learn more watching than talking. He talked the whole time. Go on, chef.", "emotion": "happy" },
+		{ "event": "class_taste", "id": "mabel_class_taste_1", "priority": 100, "text": "Hm. Salt's right. You'd be amazed how rare that is.", "emotion": "happy" },
+		{ "event": "class_taste", "id": "mabel_class_taste_2", "priority": 100, "text": "That's how my mother made it. Near enough. Don't let it go to your head.", "emotion": "happy" },
+		{ "event": "class_taste", "id": "mabel_class_taste_3", "priority": 100, "text": "Good. Honest food. Write that down, the rest of you.", "emotion": "neutral" },
+		{ "event": "class_goodbye", "id": "mabel_class_goodbye_1", "priority": 100, "text": "Well. You can teach. Not everyone who can cook can teach. Goodnight, dear.", "emotion": "happy" },
+		{ "event": "class_goodbye", "id": "mabel_class_goodbye_2", "priority": 100, "text": "Same night next week. I'll bring my own apron. Yours have no pockets.", "emotion": "neutral" },
+		{ "event": "booking", "id": "mabel_booking_1", "priority": 100, "text": "This is Mabel. I've booked [table] for [meal]. Please see that it's wiped. Properly.", "emotion": "neutral" },
+		{ "event": "booking", "id": "mabel_booking_2", "priority": 100, "text": "Mabel here. I'll want [table] for [meal]. I'll be on time. I'm always on time. It's everyone else.", "emotion": "neutral" },
+		{ "event": "booked_seat", "id": "mabel_booked_seat_1", "priority": 100, "text": "A little card with my name on it. In my day we called that manners. Thank you, dear.", "emotion": "happy" },
+		{ "event": "booked_seat", "id": "mabel_booked_seat_2", "priority": 100, "text": "Wiped, set, and waiting. You remembered. Good.", "emotion": "happy" },
+		{ "event": "party_booking", "id": "mabel_party_booking_1", "priority": 100, "text": "I've booked your upstairs room. Don't make a fuss about why. ...It's been a good year. That's why.", "emotion": "neutral" },
+		{ "event": "party_booking", "id": "mabel_party_booking_2", "priority": 100, "text": "A party. At my age. Walter would laugh himself silly. Upstairs, please, and none of that loud music.", "emotion": "happy" },
+		{ "event": "party_toast", "id": "mabel_party_toast_1", "priority": 100, "text": "I'm not one for speeches. ...To friends who still come when you call. And to you, dear, for the cake.", "emotion": "happy" },
+		{ "event": "party_toast", "id": "mabel_party_toast_2", "priority": 100, "text": "Raise your cups. To the summer of '62. ...Never mind why. Drink.", "emotion": "happy" },
+		{ "event": "music_intro", "id": "mabel_music_intro_1", "priority": 100, "text": "I'll play one. Just the one. It's about a storm, a pot of soup, and a man who couldn't fix a roof. You'll see.", "emotion": "neutral" },
+		{ "event": "music_intro", "id": "mabel_music_intro_2", "priority": 100, "text": "Hush now. This is 'Storm Soup.' I wrote it the night the river came up. Mind the high note. I don't hit it anymore.", "emotion": "happy" }
 	]
 }

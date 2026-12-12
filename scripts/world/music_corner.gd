@@ -138,6 +138,9 @@ func _start() -> void:
 	_build_mic(tall)
 	Music.play(String(musician.get("song", "")), 2.0)
 	GameEvents.announce(text("starts", { "name": _name() }))
+	var intro := RegularMemory.voice(String(musician["regular"]), "music_intro")
+	if not intro.is_empty():  # A word from the musician before the first song.
+		get_tree().create_timer(3.0, false).timeout.connect(func(): GameEvents.announce(text("intro", { "name": _name(), "line": intro })))
 
 
 func _stop() -> void:

@@ -90,6 +90,9 @@ static func meal_name(meal: int) -> String:
 
 # The MyFone message for a booking.
 static func message(booking: Dictionary) -> String:
+	var own := RegularMemory.voice(String(booking.get("regular", "")), "booking", { "table": table_words(booking["spot"]), "meal": meal_name(int(booking["meal"])) })
+	if not own.is_empty():  # In their own words (their "booking" lines).
+		return String(data().get("voiced_message", "MyFone, {name}: \"{line}\"")).format({ "name": booking["name"], "line": own })
 	return String(data().get("message", "MyFone: {name} booked {table} for {meal}.")).format({
 		"name": booking["name"], "table": table_words(booking["spot"]), "meal": meal_name(int(booking["meal"])) })
 

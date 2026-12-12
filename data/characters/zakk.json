@@ -298,6 +298,21 @@
 				{ "text": "You can tell me when I hurt you, you know.", "reply": "...Yeah. I'm not great at that. Gonna try.", "emotion": "shy", "change": 0 },
 				{ "text": "Your window seat's still open.", "reply": "...Yeah? Cool. Cool. (He sits down.)", "emotion": "happy", "change": 0 }
 			]
-		}
+		},
+		{ "event": "class_start", "id": "zakk_class_start_1", "priority": 100, "text": "Yo, cooking school! I'm so in, dude. Teach me the ways of [dish].", "emotion": "excited" },
+		{ "event": "class_start", "id": "zakk_class_start_2", "priority": 100, "text": "Okay okay, I'm focused. Totally focused. ...What are we making again? [dish]! Rad.", "emotion": "happy" },
+		{ "event": "class_taste", "id": "zakk_class_taste_1", "priority": 100, "text": "Duuude. That's like catching the perfect wave, but in my mouth.", "emotion": "joyful" },
+		{ "event": "class_taste", "id": "zakk_class_taste_2", "priority": 100, "text": "Whoa. I'm gonna make this on the beach. With a little fire. It's gonna be epic.", "emotion": "excited" },
+		{ "event": "class_taste", "id": "zakk_class_taste_3", "priority": 100, "text": "Okay, I didn't take notes. But I'll remember. Probably. It's in the vibes.", "emotion": "happy" },
+		{ "event": "class_goodbye", "id": "zakk_class_goodbye_1", "priority": 100, "text": "Thanks for the lesson, dude. Same tide next week?", "emotion": "happy" },
+		{ "event": "class_goodbye", "id": "zakk_class_goodbye_2", "priority": 100, "text": "Catch you next class, Chef. Gonna go dream about [dish].", "emotion": "happy" },
+		{ "event": "booking", "id": "zakk_booking_1", "priority": 100, "text": "Hey, it's Zakk. Can you save me [table] for [meal]? No rush. Just, like, a vibe reservation.", "emotion": "happy" },
+		{ "event": "booking", "id": "zakk_booking_2", "priority": 100, "text": "Booked [table] for [meal], dude. First time I ever planned ahead. Feels weird. Feels good.", "emotion": "happy" },
+		{ "event": "booked_seat", "id": "zakk_booked_seat_1", "priority": 100, "text": "A reserved sign? For me? Dude. I feel like a VIP. A Very Important Penguin.", "emotion": "excited" },
+		{ "event": "booked_seat", "id": "zakk_booked_seat_2", "priority": 100, "text": "My table, just waiting for me. Like a wave that knows you're coming.", "emotion": "happy" },
+		{ "event": "party_booking", "id": "zakk_party_booking_1", "priority": 100, "text": "Throwing a party upstairs, dude! Good food, good friends. Might bring the board. Just to look at.", "emotion": "excited" },
+		{ "event": "party_booking", "id": "zakk_party_booking_2", "priority": 100, "text": "Party upstairs tonight! No reason. Every day's a good reason, dude.", "emotion": "joyful" },
+		{ "event": "party_toast", "id": "zakk_party_toast_1", "priority": 100, "text": "To the crew, to the cook, and to cake. Best set of the day, dude.", "emotion": "joyful" },
+		{ "event": "party_toast", "id": "zakk_party_toast_2", "priority": 100, "text": "Big love, everybody. This is the good stuff. Right here.", "emotion": "happy" }
 	]
 }

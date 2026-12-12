@@ -57,9 +57,9 @@
 			"multiplier": { "arrival_interval": 0.8 } },
 		{ "id": "busser", "name": "Hire Juno", "price": 300,
 			"description": "She's been asking for weeks. Juno clears tables, wipes them and washes up: slower than you, but it all adds up. Paid $25 for each day she works." },
-		{ "id": "prep_cook", "name": "Hire a Prep Cook", "price": 350,
-			"description": "Gets out and chops whatever needs chopping, then leaves it on the board for you to cook. Paid $30 for each day they work. (Placeholder: who they are is still to come.)" },
-		{ "id": "hired_cook", "name": "Hire a Line Cook", "price": 900,
-			"description": "Cooks orders nobody's got to at the second stove and puts them on the pass for you to serve. Never quite your best, but it keeps the wheel moving. Paid $45 for each day they work. (Placeholder: who they are is still to come.)" }
+		{ "id": "prep_cook", "name": "Hire Hazel", "price": 350,
+			"description": "Forty years running her own bakery, and she misses the early mornings. Hazel chops whatever needs chopping and leaves it on the board for you to cook. Paid $30 for each day she works." },
+		{ "id": "hired_cook", "name": "Hire Kyle", "price": 900,
+			"description": "Careful, clever, and much gentler than his teeth. Kyle cooks orders nobody's got to at the second stove and puts them on the pass for you to serve. Never quite your best, but it keeps the wheel moving. Paid $45 for each day he works." }
 	]
 }

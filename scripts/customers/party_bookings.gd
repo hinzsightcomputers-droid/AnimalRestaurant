@@ -144,6 +144,9 @@ static func dish_names(party: Dictionary) -> String:
 
 # The morning's MyFone message.
 static func message(party: Dictionary) -> String:
+	var own := RegularMemory.voice(String(party.get("host", "")), "party_booking", { "count": party.get("guests", []).size(), "meal": TableBookings.meal_name(int(party.get("meal", 0))), "dishes": dish_names(party) })
+	if not own.is_empty():  # The host in their own words, then the set menu.
+		return text("booked_voiced", { "host": host_name(party), "line": own, "count": party.get("guests", []).size(), "dishes": dish_names(party) })
 	return text("booked", { "host": host_name(party), "count": party.get("guests", []).size(),
 		"meal": TableBookings.meal_name(int(party.get("meal", 0))), "dishes": dish_names(party) })
 

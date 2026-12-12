@@ -338,6 +338,23 @@
 		{ "event": "house_gift", "id": "stitches_gift_like_a", "priority": 100, "conditions": { "gift_kind": "liked" }, "text": "Oh, [gift]! I love— I like— I really like it. Thank you!", "emotion": "happy" },
 		{ "event": "house_gift", "id": "stitches_gift_like_b", "priority": 100, "conditions": { "gift_kind": "liked" }, "text": "You brought me [gift]? Nobody brings me things. Thank you.", "emotion": "shy" },
 		{ "event": "house_gift", "id": "stitches_gift_other_a", "priority": 100, "conditions": { "gift_kind": "other" }, "text": "[gift]! Thank you. I'll keep it somewhere safe. Somewhere special.", "emotion": "happy" },
-		{ "event": "house_gift", "id": "stitches_gift_other_b", "priority": 100, "conditions": { "gift_kind": "other" }, "text": "Oh! Um. [gift]. Thank you! I'm not sure what it's for, but I'll treasure it.", "emotion": "confused" }
+		{ "event": "house_gift", "id": "stitches_gift_other_b", "priority": 100, "conditions": { "gift_kind": "other" }, "text": "Oh! Um. [gift]. Thank you! I'm not sure what it's for, but I'll treasure it.", "emotion": "confused" },
+		{ "event": "class_start", "id": "stitches_class_start_1", "priority": 100, "text": "Um. Hi. I brought a little notebook. I sewed the cover. ...Sorry. [dish]? I'm ready. I think.", "emotion": "shy" },
+		{ "event": "class_start", "id": "stitches_class_start_2", "priority": 100, "text": "Is it okay if I stand at the back? I'll still watch. I'll watch really hard.", "emotion": "nervous" },
+		{ "event": "class_taste", "id": "stitches_class_taste_1", "priority": 100, "text": "Oh... it's so good. I'm going to try this at home. It won't be this good. But I'll try.", "emotion": "joyful" },
+		{ "event": "class_taste", "id": "stitches_class_taste_2", "priority": 100, "text": "I wrote down every step. And drew a little picture. Is that okay?", "emotion": "shy" },
+		{ "event": "class_taste", "id": "stitches_class_taste_3", "priority": 100, "text": "Thank you for being patient with me. I'm a slow learner. But I learn.", "emotion": "happy" },
+		{ "event": "class_goodbye", "id": "stitches_class_goodbye_1", "priority": 100, "text": "Thank you for teaching me. Really. I'll... see you next week? If that's okay?", "emotion": "shy" },
+		{ "event": "class_goodbye", "id": "stitches_class_goodbye_2", "priority": 100, "text": "Goodnight, Chef. Sorry I asked so many questions. ...Thank you for answering them.", "emotion": "happy" },
+		{ "event": "booking", "id": "stitches_booking_1", "priority": 100, "text": "Hi... it's Stitches. Could I please have [table] for [meal]? Only if nobody else wants it. Sorry.", "emotion": "shy" },
+		{ "event": "booking", "id": "stitches_booking_2", "priority": 100, "text": "Um. I booked [table]. For [meal]. I've never booked a table before. I hope I did it right.", "emotion": "nervous" },
+		{ "event": "booked_seat", "id": "stitches_booked_seat_1", "priority": 100, "text": "There's a card with my name on it. Oh. Oh no, I'm going to cry. Sorry. It's a happy cry.", "emotion": "joyful" },
+		{ "event": "booked_seat", "id": "stitches_booked_seat_2", "priority": 100, "text": "You saved it for me? ...Thank you. I'll be so careful with it.", "emotion": "shy" },
+		{ "event": "party_booking", "id": "stitches_party_booking_1", "priority": 100, "text": "I booked the room upstairs. For a party. My party. ...I hope people come. Sorry. I'm nervous.", "emotion": "nervous" },
+		{ "event": "party_booking", "id": "stitches_party_booking_2", "priority": 100, "text": "Um. Hi. I'd like to have a little party? Upstairs? I made everyone a name tag.", "emotion": "shy" },
+		{ "event": "party_toast", "id": "stitches_party_toast_1", "priority": 100, "text": "Um. I just wanted to say... thank you. For coming. I never had a party before. ...Sorry. Happy crying again.", "emotion": "joyful" },
+		{ "event": "party_toast", "id": "stitches_party_toast_2", "priority": 100, "text": "To my friends. I didn't used to have any. Now I have a whole table.", "emotion": "joyful" },
+		{ "event": "music_intro", "id": "stitches_music_intro_1", "priority": 100, "text": "Um. Hi. I'm going to play a song. Please don't look at me. ...You can listen, though.", "emotion": "shy" },
+		{ "event": "music_intro", "id": "stitches_music_intro_2", "priority": 100, "text": "This one's on my ukulele. I fixed the strap myself. It's called... um. You'll hear.", "emotion": "shy" }
 	]
 }

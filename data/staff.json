@@ -24,11 +24,11 @@
 		}
 	},
 	"prep_cook": {
-		"_about": "The prep cook (PrepCook): takes an order that needs chopping off the ticket wheel once it's waited react_seconds with nobody getting it, gets its ingredients out of the freezer, chops them at a free board and leaves them there for a chef to take to the stove. Never cooks. ALL PLACEHOLDER: who they are (no townsfolk yet: Alex to pick or write one), the name, the model, the lines, the price and wage.",
+		"_about": "The prep cook (PrepCook): takes an order that needs chopping off the ticket wheel once it's waited react_seconds with nobody getting it, gets its ingredients out of the freezer, chops them at a free board and leaves them there for a chef to take to the stove. Never cooks. Hazel (townsfolk, picked 2026-12-12: the bible has her taking Juno under her wing) uses her own cow model; the model here is the fallback. Lines drafted by Claude for Alex to review; price and wage placeholder.",
 		"kind": "prep",
 		"upgrade": "prep_cook",
-		"townsfolk": "",
-		"name": "the prep cook",
+		"townsfolk": "hazel",
+		"name": "Hazel",
 		"model": { "path": "res://design/characters/Extras/barney-the-songbird.glb", "height": 1.0 },
 		"_speeds": "walk_speed in m/s (a chef walks 4); react_seconds before they take an order on; chop_seconds for a 6-chop ingredient (more chops take longer). chop_quality is how well it's chopped, 0 to 1 (0.7: Good, never Perfect: chopping it yourself is still better).",
 		"walk_speed": 1.7,
@@ -38,19 +38,19 @@
 		"wage": 30,
 		"_lines": "Announced, drafts for Alex to rewrite. {Name}/{name}; in prepped also {what} ('Chopped Vegetables'), {for} (who it's for) and {dish}.",
 		"lines": {
-			"arrives": "{Name} is in, knife roll under one arm.",
-			"first_day": "{Name} starts today! They'll get out and chop whatever needs chopping and leave it on the board for you. Cooking's still yours.",
-			"prepped": "{what} for {for} are ready on the board.",
-			"heads_home": "{Name} wipes down the boards and heads home."
+			"arrives": "{Name} is in, knitting bag on one arm and knife roll on the other.",
+			"first_day": "{Name} starts today! She'll chop whatever's waiting and leave it on the board, neat as a pin. \"Cooking's still yours, dear. I'm just helping.\"",
+			"prepped": "{what} for {for} are ready on the board, every piece the same size.",
+			"heads_home": "{Name} wipes down the boards, tucks her knitting away and heads home. \"Mind you eat something yourself, dear.\""
 		}
 	},
 	"hired_cook": {
-		"_about": "Stage 4's hired cook (HiredCook): cooks whole orders at a second station, a stove that's theirs while they're on shift ('station': a CookingStation's node name; CookingStation2 is the second stove). Takes an order for that stove once it's waited react_seconds on the wheel with nobody getting it (leaving orders that need chopping to the prep cook when they're on), gets it out of the freezer, chops it there if needs be (chop_seconds more), cooks it in cook_seconds (a clean plate from the rack for a dine-in) and sets the plate on the pass for a chef to serve. cook_quality is how well it comes out, 0 to 1 (0.75: Good, never Perfect). ALL PLACEHOLDER: who they are (no townsfolk yet: Alex to pick or write one), the name, the model, the lines, the price and wage.",
+		"_about": "Stage 4's hired cook (HiredCook): cooks whole orders at a second station, a stove that's theirs while they're on shift ('station': a CookingStation's node name; CookingStation2 is the second stove). Takes an order for that stove once it's waited react_seconds on the wheel with nobody getting it (leaving orders that need chopping to the prep cook when they're on), gets it out of the freezer, chops it there if needs be (chop_seconds more), cooks it in cook_seconds (a clean plate from the rack for a dine-in) and sets the plate on the pass for a chef to serve. cook_quality is how well it comes out, 0 to 1 (0.75: Good, never Perfect). Kyle (townsfolk, picked 2026-12-12: the gentle, careful croc) has no model of his own yet, so a stand-in wears his name; lines drafted by Claude for Alex to review; price and wage placeholder.",
 		"kind": "cook",
 		"upgrade": "hired_cook",
-		"townsfolk": "",
-		"name": "the line cook",
-		"model": { "path": "res://design/characters/Extras/chester-the-rabbit.glb", "height": 1.05 },
+		"townsfolk": "kyle",
+		"name": "Kyle",
+		"model": { "path": "res://design/characters/Extras/ziggy-the-wolf.glb", "height": 1.3 },
 		"station": "CookingStation2",
 		"walk_speed": 1.8,
 		"react_seconds": 8.0,
@@ -60,11 +60,11 @@
 		"wage": 45,
 		"_lines": "Announced, drafts for Alex to rewrite. {Name}/{name}; in cooked also {dish} and {for} (who it's for).",
 		"lines": {
-			"arrives": "{Name} is in and has the second stove lit already.",
-			"first_day": "{Name} starts today! They'll cook orders nobody's got to at the second stove and put them on the pass for you to serve.",
-			"cooked": "{dish} for {for} is on the pass.",
-			"no_plates": "{Name} needs a clean plate: the rack's empty!",
-			"heads_home": "{Name} scrubs the second stove and heads home."
+			"arrives": "{Name} is in. (He's lined up his spatulas by size. Twice.)",
+			"first_day": "{Name} starts today! He'll cook any order nobody's got to at the second stove and put it on the pass. He looks scary. He isn't. He said sorry to the stove.",
+			"cooked": "{dish} for {for} is on the pass. (\"Um. Order up. If that's okay.\")",
+			"no_plates": "{Name} needs a clean plate: the rack's empty! (He's too polite to say it twice.)",
+			"heads_home": "{Name} scrubs the second stove till it shines and heads home. \"Thank you for having me. ...Same time tomorrow?\""
 		}
 	}
 }

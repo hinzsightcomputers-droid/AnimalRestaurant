@@ -856,7 +856,11 @@ func _on_seated(customer: Customer, table: DiningTable) -> void:
 		if _booked.get(table.spot, "") == customer.regular_id:  # At the table they booked.
 			customer.booked = true
 			customer.visit_mood += TableBookings.visit_mood()
-			GameEvents.announce(String(TableBookings.data().get("seated_line", "{name}'s table was ready.")).format({ "name": customer.display_name }))
+			var own := RegularMemory.voice(customer.regular_id, "booked_seat")  # Their own words, if they have some.
+			if own.is_empty():
+				GameEvents.announce(String(TableBookings.data().get("seated_line", "{name}'s table was ready.")).format({ "name": customer.display_name }))
+			else:
+				GameEvents.announce(String(TableBookings.data().get("voiced_seated", "{name}: \"{line}\"")).format({ "name": customer.display_name, "line": own }))
 		_unbook(customer.regular_id)
 	if customer.is_regular():
 		var record: Dictionary = GameState.regulars[customer.regular_id]

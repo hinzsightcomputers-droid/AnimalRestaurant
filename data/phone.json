@@ -33,7 +33,13 @@
 			"far_tag": "Across town · van only",
 			"far_note": "Too far for Delivery Duck: bag it and take it in the van.",
 			"far_prompt": "Across town to {name}'s!",
-			"far_door_lines": ["You came all this way? Thank you!", "The whole basket! The kids will be so happy.", "I didn't think anyone delivered out here. Thank you!"]
+			"far_door_lines": [
+				"All the way out here? In the van? You're a hero.",
+				"The whole basket! The kids have been at the window for an hour.",
+				"Nobody delivers out this far. Nobody! Thank you!",
+				"Still warm, too. How did you manage that?",
+				"Grandma's going to say it's better than hers. Don't tell her I said that.",
+				"Come back any time. Bring the van. Bring more food."]
 		}
 	}
 }
