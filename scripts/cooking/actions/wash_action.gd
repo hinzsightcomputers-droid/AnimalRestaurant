@@ -15,6 +15,7 @@ enum Phase { PICK, SOAK, SCRUB, RACK }  # SOAK: the next dish is about to come u
 @export var rack_surface := "Rack"
 @export var dish_size := 0.26
 @export var carry_height := 0.16
+@export var bin_carry_height := 0.2        # The carried bin's bottom over the counter: clear of the sink's rim (about 0.15 up).
 @export var water_level := 0.065           # The soapy water's top, above the counter top: the sink's half full.
 @export var water_size := Vector2(0.68, 0.46)
 @export var water_offset := Vector2(0.0, -0.062)  # From the sink surface's middle.
@@ -104,8 +105,16 @@ func _update_pick(delta: float, input: CookInput, spot: Vector3) -> void:
 	if _busy:
 		return
 	if _carrying_bin:  # The whole bin, to tip into the sink.
-		var goal := session.to_global(Vector3(spot.x, carry_height - 0.06, spot.z))
-		_bin.global_position = _bin.global_position.lerp(goal, 1.0 - exp(-18.0 * delta))
+		# Lifted clear of the sink's rim first, then over to where the cursor is.
+		var at := _bin.position
+		var high := _bin_high()
+		at.y = lerpf(at.y, high, 1.0 - exp(-24.0 * delta))
+		var lifted := clampf((at.y - _bin_home.y) / maxf(high - _bin_home.y, 0.01), 0.0, 1.0)
+		var goal := _bin.get_parent_node_3d().to_local(session.to_global(Vector3(spot.x, 0.0, spot.z)))
+		var slide := (1.0 - exp(-18.0 * delta)) * lifted * lifted
+		at.x = lerpf(at.x, goal.x, slide)
+		at.z = lerpf(at.z, goal.z, slide)
+		_bin.position = at
 		if not input.held:
 			_carrying_bin = false
 			if session.surface(sink_surface).contains(spot, 0.08):
@@ -302,10 +311,19 @@ func _tip_into_sink() -> void:
 	_busy = false
 
 
+# Up clear of the sink's rim, across, and down into its place.
 func _bin_back_home() -> void:
-	var back := _bin.create_tween().set_parallel(true)
-	back.tween_property(_bin, "position", _bin_home, 0.25).set_trans(Tween.TRANS_SINE)
-	back.tween_property(_bin, "rotation:z", 0.0, 0.25).set_trans(Tween.TRANS_SINE)
+	var high := maxf(_bin.position.y, _bin_high())
+	var back := _bin.create_tween()
+	back.tween_property(_bin, "position:y", high, 0.08).set_trans(Tween.TRANS_SINE)
+	back.parallel().tween_property(_bin, "rotation:z", 0.0, 0.25).set_trans(Tween.TRANS_SINE)
+	back.tween_property(_bin, "position", Vector3(_bin_home.x, high, _bin_home.z), 0.18).set_trans(Tween.TRANS_SINE)
+	back.tween_property(_bin, "position", _bin_home, 0.08).set_trans(Tween.TRANS_SINE)
+
+
+# The carried bin's height in its own surface's space: bin_carry_height over the counter.
+func _bin_high() -> float:
+	return bin_carry_height - _bin.get_parent_node_3d().position.y
 
 
 # Where the i-th of n tipped dishes settles: in a row across the sink, each on
