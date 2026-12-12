@@ -555,6 +555,10 @@ func _visit_context(customer: Customer, chef_id: String, extra: Dictionary = {})
 # { text, emotion }. Without an emotion of its own, they feel how it came out.
 func _pick_served_line(customer: Customer, chef_id: String) -> Dictionary:
 	var record: Dictionary = GameState.regulars[customer.regular_id]
+	if not reel_served_line.is_empty():  # A reel wants this one said (its own text, from the regular's file).
+		var wanted := reel_served_line
+		reel_served_line = {}
+		return { "text": DialoguePicker.fill(String(wanted.get("text", "")), _visit_context(customer, chef_id, {})), "emotion": Conversation.emotion_of(wanted), "line": wanted }
 	var line := RegularMemory.say_feeling(record, "served", _visit_context(customer, chef_id, {
 		"served_quality": customer.served_quality,
 		"served_favorite": customer.dish.get("id", "") == record["favorite_dish"],
@@ -914,6 +918,9 @@ func reel_extra_at(species: Dictionary, dish: Dictionary, seat: Seat) -> Custome
 
 
 # A regular comes in the front door and walks to `spot`'s table by themselves.
+var reel_served_line: Dictionary = {}  # A reel's pick for the next regular's served line (ReelService), used once.
+
+
 func reel_walk_in(regular_id: String, spot: String, seated := false, played := false) -> Customer:
 	var customer: Customer = CUSTOMER_SCENE.instantiate()
 	_setup_regular(customer, GameState.regulars[regular_id])
@@ -2125,6 +2132,9 @@ func _settle_bill(player: Player, customer: Customer) -> void:
 	# They leave their dirty dish behind; the seat isn't reused until the table is cleared and wiped.
 	if wiped_table and customer.seat.table != null:  # He wipes his place before he gets up.
 		customer.emote(&"happy")
+		await get_tree().create_timer(1.6, false).timeout  # Once the pay's popped up and gone.
+		if not is_instance_valid(customer):
+			return
 		await customer.seat.table.show_wipe(customer.seat.meal_position())
 		if not is_instance_valid(customer):
 			return

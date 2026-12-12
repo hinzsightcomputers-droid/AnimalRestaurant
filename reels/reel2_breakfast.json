@@ -2,13 +2,6 @@
   "regular": { "id": "stitches", "relationship": 45 },
   "beats": [
     { "do": "busy", "count": 8, "leave": ["aisle"] },
-    { "do": "walk_in", "table": "aisle" },
-    { "do": "wait", "seconds": 1.0 },
-    { "do": "cook", "recipe": "big_breakfast", "station": "stove", "fov": 36 },
-    { "do": "wait", "seconds": 1.5 },
-    { "do": "camera", "at": [9.5, 6.5, 0.5], "look": [0.5, 0.0, 1.5], "fov": 52 },
-    { "do": "job", "chef": 0, "job": "walk", "carry": "big_breakfast", "to": [[4.6, -3.6], [1.0, 1.0], [0.3, 0.4]] },
-    { "do": "wait", "seconds": 9 },
-    { "do": "serve", "dish": "big_breakfast", "quality": 1.0 },
-    { "do": "wait", "seconds": 6 },
+    { "do": "camera", "game": true, "fov": 44 },
+    { "do": "job", "chef": 0, "job": "serve", "regular": "stitches", "table": "aisle", "wait_at": [1.8, 2.4], "from": "cooking", "dish": "big_breakfast", "served_line": "Thank you, [name]. It looks so good", "fov": 44, "after": 6, "wait": true },
     { "do": "end" } ] }

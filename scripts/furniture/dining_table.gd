@@ -100,16 +100,16 @@ func make_dirty(at: Vector3, dish: Dictionary = {}, spilled := true, wiped_by :=
 func show_wipe(at: Vector3) -> void:
 	var cloth := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.2, 0.025, 0.15)
+	mesh.size = Vector3(0.24, 0.03, 0.18)
 	cloth.mesh = mesh
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("8FC3E0")
+	material.albedo_color = Color("F6C945")  # A bright yellow dishcloth, to show up on any cloth.
 	material.roughness = 1.0
 	cloth.material_override = material
 	add_child(cloth)
-	var middle := to_local(at) + Vector3(0.0, 0.015, 0.0)
+	var middle := to_local(at) + Vector3(0.0, 0.03, 0.0)
 	var toward := (Vector3.ZERO - middle) * Vector3(1, 0, 1)
-	var side := toward.normalized().cross(Vector3.UP) * 0.12 if toward.length() > 0.01 else Vector3(0.12, 0, 0)
+	var side := toward.normalized().cross(Vector3.UP) * 0.16 if toward.length() > 0.01 else Vector3(0.16, 0, 0)
 	middle += toward.normalized() * 0.24 if toward.length() > 0.01 else Vector3.ZERO  # Just in from their plate.
 	cloth.position = middle
 	var rub := cloth.create_tween()

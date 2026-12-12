@@ -2,11 +2,11 @@
   "regular": { "id": "cheddar", "relationship": 40 },
   "others": [ { "id": "mabel", "relationship": 40 }, { "id": "stitches", "relationship": 40 } ],
   "beats": [
-    { "do": "busy", "count": 12, "leave": ["middle", "aisle", "corner"], "arrivals": 3, "arrival_gap": 6 },
+    { "do": "busy", "count": 12, "leave": ["middle", "aisle", "back", "bar"], "arrivals": 3, "arrival_gap": 6 },
     { "do": "chefs", "count": 4, "fov": 64 },
     { "do": "job", "chef": 1, "job": "cook", "recipe": "wash_dishes", "station": "sink", "dishes": 5, "repeat": true, "close_fov": 40 },
-    { "do": "job", "chef": 0, "job": "serve", "regular": "stitches", "table": "corner", "seated": true, "from": "cooking" },
+    { "do": "job", "chef": 0, "job": "serve", "regular": "stitches", "table": "back", "seated": true, "from": "cooking" },
     { "do": "job", "chef": 2, "job": "serve", "regular": "cheddar", "table": "middle", "seated": true, "from": "chat" },
     { "do": "job", "chef": 3, "job": "serve", "regular": "mabel", "table": "aisle", "seated": true, "from": "drink_order" },
-    { "do": "wait", "seconds": 50 },
+    { "do": "wait", "seconds": 56 },
     { "do": "end" } ] }

@@ -14,7 +14,7 @@ extends Node
 signal mark(part: String)
 
 const CELL := 0.25                       # The floor grid for finding the way.
-const FLOOR := Rect2(-8.0, -12.0, 16.0, 17.5)
+const FLOOR := Rect2(-10.5, -12.0, 21.0, 17.5)  # Wide enough for the walk behind the bar (stage 2).
 const BODY := 0.3                        # How wide the chef is, for the grid.
 const LEG_SECONDS := 8.0                 # Still walking one leg after this: stuck.
 const ARRIVED := 0.12
@@ -51,6 +51,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var cam: Camera3D = view_camera
+	if cam != null and (_box() != null or chef.movement_locked and _session_kind.is_empty()):
+		return  # Talking (or the game's own close-up): the game frames it.
 	if cam == null:
 		if not camera.close_up:
 			return  # The reel's own shots (the opening) keep theirs.
@@ -189,7 +191,7 @@ func serve_seated() -> void:
 	await _until(func(): return customer.state == Customer.State.WAITING_DRINK_ORDER, "%s to sit down" % customer.display_name)
 	if from != "drink_order":
 		customer.serve_drink({}, 1.0)  # They've had their drink.
-		var dish := GameData.get_dish(String(GameState.regulars[regular_id].get("favorite_dish", "")))
+		var dish := GameData.get_dish(String(beat.get("dish", GameState.regulars[regular_id].get("favorite_dish", ""))))
 		if dish.is_empty():
 			dish = GameData.random_dish()
 		var order := customers.reel_order(customer, dish)
@@ -224,6 +226,11 @@ func serve_seated() -> void:
 		await _cook_order()
 		if _part("serving"):
 			return
+		if beat.has("served_line"):  # The line they say about it, by how it starts in their file.
+			for line in GameData.characters.get(regular_id, {}).get("lines", []):
+				if line.get("event", "") == "served" and String(line.get("text", "")).begins_with(String(beat["served_line"])):
+					customers.reel_served_line = line
+					break
 		await _use(customer.interactable, _beside(customer))
 		await _until(func(): return customer.state == Customer.State.EATING and _free(), "the food to be served")
 	elif from == "chat":
@@ -250,6 +257,14 @@ func _bring_bill() -> void:
 	await _until(func(): return chef.held_item is Receipt, "the bill to print")
 	await _seconds(_rng.randf_range(0.2, 0.4))
 	await _use(customer.interactable, _beside(customer))
+	if beat.get("table_shot", false):  # Once they've said goodbye: across their table, to see what they do there.
+		await _until(func(): return _free(), "the goodbye", 30.0)
+		var table := customer.seat.table.global_position if customer.seat != null and customer.seat.table != null else customer.global_position
+		camera.close_up = false
+		var across := table - customer.global_position  # From their chair over the table: the camera faces them.
+		across.y = 0.0
+		across = across.normalized() if across.length() > 0.01 else Vector3.LEFT
+		camera.set_shot(table + across * 2.2 + Vector3.UP * 2.3 + across.cross(Vector3.UP) * 0.5, table + Vector3(0.0, 0.6, 0.0) - across * 0.3, 42.0)
 	await _until(func(): return customer.state in [Customer.State.LEAVING, Customer.State.GONE] and _free(), "the bill to be paid", 120.0)
 	_part("leaving")
 	await _seconds(float(beat.get("watch", 3.0)))
@@ -271,7 +286,7 @@ func _check_burner() -> void:
 # (then the marshmallows).
 func _make_drink() -> void:
 	var station := DrinkStation.with_work_for(get_tree(), chef.player_index)
-	await _use(station.interactable)
+	await _use(station.interactable, _front_of(station, station.interactable))
 	await _until(func(): return station._pourer == chef, "the machine")
 	_session_kind = "drinks"
 	await _seconds(_rng.randf_range(0.5, 0.8))
@@ -296,7 +311,7 @@ func _make_drink() -> void:
 # Up to the wheel, then clip the ticket on as an empty clip comes round.
 func _clip_ticket() -> void:
 	var wheel: TicketWheel = main.find_children("*", "TicketWheel", true, false).front()
-	await _use(wheel.interactable, Vector3(3.75, 0.0, -4.35))
+	await _use(wheel.interactable, _front_of(wheel, wheel.interactable))
 	await _until(func(): return wheel._clipper == chef, "the wheel")
 	await _seconds(_rng.randf_range(0.5, 0.9))
 	var tries := 0
@@ -393,14 +408,19 @@ func _use(target: Interactable, stand := Vector3.INF, pause := 0.0) -> void:
 	chef.scripted_move = Vector2.ZERO
 	_face(target.global_position)
 	if chef.interactor.focused != target:
-		_fail("couldn't reach %s (in front of them: %s)" % [target.get_parent().name, chef.interactor.focused.get_parent().name if chef.interactor.focused != null else "nothing"])
+		_fail("couldn't reach %s at %s from %s (in front of them: %s)" % [target.get_parent().name, target.global_position, chef.global_position, chef.interactor.focused.get_parent().name if chef.interactor.focused != null else "nothing"])
 		return
 	await _seconds(_rng.randf_range(0.15, 0.3) + pause)  # (A pause: long enough to read the prompt.)
 	await _press()
 
 
 func _walk_to(goal: Vector3) -> void:
-	for point in _path(chef.global_position, goal):
+	var way := _path(chef.global_position, goal)
+	if way.is_empty() and _flat(goal - chef.global_position).length() > 0.5:  # The map was made before the room settled (stage 2's old wall): again.
+		await get_tree().physics_frame
+		_build_grid()
+		way = _path(chef.global_position, goal)
+	for point in way:
 		var left := LEG_SECONDS
 		while _flat(point - chef.global_position).length() > ARRIVED:
 			var to := _flat(point - chef.global_position).normalized()
@@ -445,6 +465,7 @@ func _build_grid() -> void:
 	_grid.cell_size = Vector2.ONE
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_grid.update()
+	_grid.fill_solid_region(_grid.region, false)  # A rebuild starts clear (what's moved since isn't left behind).
 	var space := chef.get_world_3d().direct_space_state
 	var query := PhysicsShapeQueryParameters3D.new()
 	var ball := SphereShape3D.new()
@@ -482,9 +503,23 @@ func _free_cell(cell: Vector2i) -> Vector2i:
 	return cell
 
 
+# Where to stand to use something: out in front of its interactable (which sits
+# at its front), on the floor.
+func _front_of(thing: Node3D, target: Interactable) -> Vector3:
+	var out := target.global_position - thing.global_position
+	out.y = 0.0
+	out = out.normalized() if out.length() > 0.05 else thing.global_transform.basis.z
+	var front := target.global_position + out * 0.35
+	return Vector3(front.x, 0.0, front.z)
+
+
 func _beside(who: Customer) -> Vector3:
 	var at := who.global_position + BESIDE
-	return Vector3(at.x, 0.0, at.z)
+	at.y = 0.0
+	if _grid.is_point_solid(_cell(at)) and who.seat != null:  # A booth against the wall: where they came in to sit.
+		at = who.seat.approach_point.global_position
+		at.y = 0.0
+	return at
 
 
 func _face(point: Vector3) -> void:
