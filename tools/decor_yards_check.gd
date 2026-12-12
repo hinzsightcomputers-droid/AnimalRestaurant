@@ -76,8 +76,25 @@ func _ready() -> void:
 						bad.append("%s on a forage spot" % at)
 				if area["id"] == "back" and at.distance_to(Geometry2D.get_closest_point_to_segment(at, Vector2(-3.3, -5.4), Vector2(-10.0, -18.6))) < 0.6:
 					bad.append("%s on the stepping stones" % at)
-		_check(free >= 10, "%s: room for %d potted ferns" % [area["name"], free])
+		var wanted := 5 if area["id"] == "front" and SeatingLayout.for_stage(GameState.stage).has("patio") else 10  # (From stage 3 the patio has most of the front lawn.)
+		_check(free >= wanted, "%s: room for %d potted ferns" % [area["name"], free])
 		_check(bad.is_empty(), "%s: nothing on a path, a trunk or a forage spot %s" % [area["name"], bad.slice(0, 4)])
+
+	# Stage 4's front-of-house pieces each fit somewhere on the front lawn.
+	if GameState.stage >= 4:
+		var front: Array = areas.filter(func(a): return a["id"] == "front")
+		for id in ["chalkboard_sign", "topiary_planter", "flower_cart", "cafe_parasol", "patio_heater"]:
+			var piece := Decor.get_item(id)
+			var spot := Vector2.INF
+			if not front.is_empty():
+				var cells := Decor.grid_cells(front[0])
+				for cx in cells.x:
+					for cz in cells.y:
+						for turn in [0, 90]:
+							var at := Decor.snap(piece, Decor.grid_origin(front[0]) + Vector2(cx + 0.5, cz + 0.5) * 0.5, turn)
+							if spot == Vector2.INF and room.can_go(piece, at, turn):
+								spot = at
+			_check(spot != Vector2.INF, "front of house: the %s fits on the front lawn (%s)" % [piece.get("name", id), spot])
 
 	# A bench in each yard stands where it was put, and stays after a reload.
 	GameState.decor_stored["garden_bench"] = 3
@@ -111,6 +128,13 @@ func _ready() -> void:
 		mode.held = "potted_fern"
 		mode._show_ghost()
 		var aim: Vector2 = first_spot[area["id"]]
+		if not room.can_go(fern, aim, 0):  # The bench went there: the first square still free (the patio leaves the front lawn only a few).
+			var cells := Decor.grid_cells(area)
+			for cx in cells.x:
+				for cz in cells.y:
+					var at := Decor.snap(fern, Decor.grid_origin(area) + Vector2(cx + 0.5, cz + 0.5) * 0.5, 0)
+					if aim == first_spot[area["id"]] and room.can_go(fern, at, 0):
+						aim = at
 		mode._move_cursor(aim)
 		await get_tree().create_timer(0.7).timeout
 		_check(mode._area_id == area["id"], "decorate: the camera follows the cursor onto the %s" % area["name"])
