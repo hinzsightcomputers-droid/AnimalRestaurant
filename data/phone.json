@@ -25,6 +25,15 @@
 			"turns": [1, 2], "tip_share": 0.15,
 			"missed_text": "Missed it! Round the block we go.",
 			"door_lines": ["Oh, it's here! Thank you!", "My {dish}! You brought it yourself?", "Mmm, it smells wonderful. Thank you!", "Right to my door! Thank you so much."]
+		},
+		"_van": "Stage 4 (data/stages.json \"delivery_van\"): the cart out front becomes the restaurant's own van, parked at parked_at/parked_turn. At night some Moober orders (far_chance) come from across town: a basket of several dishes (basket [min, max]) from one person, too far for Delivery Duck, so only the van takes it. An across-town stop has more corners (far_turns) and pays far_fee once on top of the tips. All words are PLACEHOLDERS until the user sets them.",
+		"van": {
+			"parked_at": [10.6, 8.1], "parked_turn": 90,
+			"far_chance": 0.4, "basket": [2, 3], "far_turns": [3, 4], "far_fee": 12,
+			"far_tag": "Across town · van only",
+			"far_note": "Too far for Delivery Duck: bag it and take it in the van.",
+			"far_prompt": "Across town to {name}'s!",
+			"far_door_lines": ["You came all this way? Thank you!", "The whole basket! The kids will be so happy.", "I didn't think anyone delivered out here. Thank you!"]
 		}
 	}
 }

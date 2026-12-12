@@ -646,6 +646,25 @@ func _build() -> void:
 		else:
 			corner.play_now()
 		_changed = true)
+	var be_row := _add_row(box)
+	for stage in [1, 2, 3, 4]:  # Straight to a stage (built overnight as if bought), then a reload to see it.
+		_add_button(be_row, "Be stage %d" % stage, func():
+			GameState.stage = stage
+			GameState.stage_building = stage
+			GameState.stars = maxi(GameState.stars, stage)
+			SaveGame.save_game()
+			_set_open(false)
+			get_tree().paused = false
+			get_tree().reload_current_scene())
+	var van_row := _add_row(box)
+	_add_button(van_row, "Van: across-town order", func():  # Stage 4: a basket from across town waits on the phone (night only).
+		if not DeliveryCar.has_van():
+			GameEvents.announce("No van yet (stage 4).")
+			return
+		var caller: Dictionary = GameData.callers.pick_random()
+		GameState.app_orders.push_front(MooberOrders.make_far({ "kind": "townsfolk", "id": caller["id"] }))
+		GameEvents.announce("%s has a basket order waiting on the phone.%s" % [caller.get("name", "?"), "" if DayCycle.is_night() else " Across town is night only: skip to Night."])
+		_changed = true)
 	_add_label(box, "Arrivals", 18, true)
 	var pacing_row := _add_row(box)
 	_add_button(pacing_row, "Pacing line on/off", func(): ArrivalPacing.show_debug_line = not ArrivalPacing.show_debug_line; _refresh())
@@ -984,6 +1003,11 @@ func _try_drive() -> void:
 	for person: Dictionary in people.slice(0, 2):
 		var caller := { "kind": "townsfolk", "id": person["id"], "name": person.get("name", "?"), "species": person.get("species", ""), "regular_id": "" }
 		car.loaded.append(TakeoutBag.of_dish(CookedDish.new(Order.new(null, GameData.random_dish(), caller), 0.9)))
+	if DeliveryCar.has_van():  # With the van: a basket from across town too.
+		var person: Dictionary = people[2]
+		var far := { "kind": "townsfolk", "id": person["id"], "name": person.get("name", "?"), "species": person.get("species", ""), "regular_id": "", "far": true, "basket_id": "debug" }
+		for i in 2:
+			car.loaded.append(TakeoutBag.of_dish(CookedDish.new(Order.new(null, GameData.random_dish(), far.duplicate()), 0.9)))
 	_set_open(false)
 	player.set_held_item(null)
 	car._drive(player)

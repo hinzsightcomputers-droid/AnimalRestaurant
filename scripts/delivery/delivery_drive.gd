@@ -29,6 +29,7 @@ var player_index := 0
 var bags: Array = []          # TakeoutBags, in delivery order.
 var manager: DeliveryManager  # null in tests: nothing is paid.
 var autopilot := false        # Tests: presses the right way by itself.
+var van := false              # Stage 4: driving the van (its cab, and across-town stops).
 static var test_autopilot := false  # Tests in the whole game: every drive drives itself.
 
 var _viewport := SubViewport.new()
@@ -94,8 +95,13 @@ func _run() -> void:
 	_lay_first_street()
 	_show_list()
 	_speed = _cruise
-	for bag in bags:
-		var turns := _rng.randi_range(int(settings().get("turns", [1, 2])[0]), int(settings().get("turns", [1, 2])[1]))
+	for stop in _stops():
+		var far := DeliveryCar.is_far(stop[0].dish.order)
+		var range_of: Array = DeliveryCar.van_settings().get("far_turns", [3, 4]) if far else settings().get("turns", [1, 2])
+		var turns := _rng.randi_range(int(range_of[0]), int(range_of[1]))
+		if far:
+			_prompt.text = String(DeliveryCar.van_settings().get("far_prompt", "Across town to {name}'s!")).format({ "name": stop[0].dish.order.caller.get("name", "?") })
+			get_tree().create_timer(2.5).timeout.connect(_clear_missed)
 		var last := 0
 		var same := 0
 		while turns > 0:
@@ -106,7 +112,7 @@ func _run() -> void:
 			last = way
 			if await _crossroads(way):
 				turns -= 1
-		await _pull_up(bag)
+		await _pull_up(stop)
 	_prompt.text = "All delivered! Heading home."
 	await _drive_for(BLOCK * 0.8)
 	_fade.color.a = 0.0
@@ -117,6 +123,23 @@ func _run() -> void:
 	elif is_instance_valid(_display):
 		_display.queue_free()
 	queue_free()
+
+
+# The doors to stop at, in loading order: each bag on its own, except an
+# across-town basket, whose bags all go to the one door.
+func _stops() -> Array:
+	var stops := []
+	var baskets := {}
+	for bag: TakeoutBag in bags:
+		var basket: String = bag.dish.order.caller.get("basket_id", "") if DeliveryCar.is_far(bag.dish.order) else ""
+		if basket.is_empty():
+			stops.append([bag])
+		elif baskets.has(basket):
+			baskets[basket].append(bag)
+		else:
+			baskets[basket] = [bag]
+			stops.append(baskets[basket])
+	return stops
 
 
 func _process(delta: float) -> void:
@@ -219,10 +242,11 @@ func _free_behind() -> void:
 	_behind.clear()
 
 
-# Pulls up by the lot on this street, puts the house there, and hands over.
-func _pull_up(bag: TakeoutBag) -> void:
+# Pulls up by the lot on this street, puts the house there, and hands over
+# `stop` (the bags for one door: one, or an across-town basket).
+func _pull_up(stop: Array) -> void:
 	_stopping = true
-	var caller: Dictionary = bag.dish.order.caller
+	var caller: Dictionary = stop[0].dish.order.caller
 	if _along > BLOCK * LOT_AT - 6.0:  # Too close to stop: the lot on the next street, then.
 		await _crossroads_straight()
 	var lot := _here() + _heading() * (BLOCK * LOT_AT - _along) + _heading().cross(Vector3.UP) * (ROAD_WIDTH / 2.0 + 4.0)
@@ -234,8 +258,9 @@ func _pull_up(bag: TakeoutBag) -> void:
 		_speed = maxf(1.0, _cruise * clampf(left / maxf(slow_from, 0.1), 0.0, 1.0))
 		await get_tree().process_frame
 	_speed = 0.0
-	await _doorstep(bag, door, caller)
-	_delivered.append(caller.get("name", "?"))
+	await _doorstep(stop, door, caller)
+	for bag in stop:
+		_delivered.append(caller.get("name", "?"))
 	_show_list()
 	_prompt.text = ""
 	_stopping = false
@@ -256,17 +281,22 @@ func _drive_for(meters: float) -> void:
 		await get_tree().process_frame
 
 
-# The chef gets out, takes the bag to the door, and is thanked.
-func _doorstep(bag: TakeoutBag, door: Dictionary, caller: Dictionary) -> void:
+# The chef gets out, takes the bag (or the basket) to the door, and is thanked.
+# An across-town stop pays far_fee on top, once.
+func _doorstep(stop: Array, door: Dictionary, caller: Dictionary) -> void:
+	var bag: TakeoutBag = stop[0]
+	var far := DeliveryCar.is_far(bag.dish.order)
 	await _fade_to(1.0)
 	var walker := ChefModel.new()
 	walker.height = _driver.height
 	_town.add_child(walker)
 	walker.apply_appearance(Accounts.appearance_of(player_index))
 	walker.carrying = true
-	if not _parcels.is_empty():
-		_parcels.pop_back().queue_free()
-	var parcel := CottageDressing._box(walker, Vector3(0.0, 0.78, 0.32), Vector3(0.3, 0.32, 0.24), Color("E8D2A6"))
+	for i in stop.size():
+		if not _parcels.is_empty():
+			_parcels.pop_back().queue_free()
+	var parcel := CottageDressing._box(walker, Vector3(0.0, 0.78, 0.34), Vector3(0.46, 0.3, 0.32), Color("B98A4E")) if stop.size() > 1 \
+			else CottageDressing._box(walker, Vector3(0.0, 0.78, 0.32), Vector3(0.3, 0.32, 0.24), Color("E8D2A6"))  # A basket, or one bag.
 	_hint.visible = false
 	var stand: Vector3 = door["stand"]
 	var start := _here() + _heading().cross(Vector3.UP) * 1.2
@@ -274,6 +304,8 @@ func _doorstep(bag: TakeoutBag, door: Dictionary, caller: Dictionary) -> void:
 	walker.rotation.y = _facing(stand - start)
 	_driver.visible = false
 	var camera_at: Vector3 = _here() - _heading() * 3.5 + Vector3.UP * 2.6 - _heading().cross(Vector3.UP) * 1.5
+	if van:  # From the house side: the van's tall back would be in the way.
+		camera_at = _here() - _heading() * 3.0 + Vector3.UP * 2.3 + _heading().cross(Vector3.UP) * 3.4
 	var look_camera := Camera3D.new()
 	look_camera.fov = 50.0
 	_town.add_child(look_camera)
@@ -288,14 +320,22 @@ func _doorstep(bag: TakeoutBag, door: Dictionary, caller: Dictionary) -> void:
 	(door["figure"] as RegularFigure).talking = true
 	var amount := 0
 	if manager != null:
-		amount = manager.pay(player_index, bag.dish, float(settings().get("tip_share", 0.15)))
-	var line := _door_line(caller, bag)
+		for each: TakeoutBag in stop:
+			amount += manager.pay(player_index, each.dish, float(settings().get("tip_share", 0.15)))
+		if far:
+			var fee := int(DeliveryCar.van_settings().get("far_fee", 0))
+			GameState.add_money(fee)
+			amount += fee
+	var line := _door_line(caller, bag, far)
 	_box = ConversationBox.open(_display, player_index, caller.get("regular_id", ""))
 	await _box.tell(caller.get("name", "?"), line)
 	_box.close()
 	(door["figure"] as RegularFigure).talking = false
 	if manager != null:
-		GameEvents.announce("Delivered %s's %s yourself. +$%d (tip included)" % [caller.get("name", "?"), bag.contents_name(), amount])
+		if far:
+			GameEvents.announce("Delivered %s's basket across town. +$%d (tips and the trip included)" % [caller.get("name", "?"), amount])
+		else:
+			GameEvents.announce("Delivered %s's %s yourself. +$%d (tip included)" % [caller.get("name", "?"), bag.contents_name(), amount])
 	await create_tween().tween_property(walker, "position", start, seconds).finished
 	await _fade_to(1.0)
 	walker.queue_free()
@@ -308,7 +348,7 @@ func _doorstep(bag: TakeoutBag, door: Dictionary, caller: Dictionary) -> void:
 
 # What they say at the door: their own "delivery_door" line when they have one
 # (the user writes these), or one of the placeholders in data/phone.json.
-func _door_line(caller: Dictionary, bag: TakeoutBag) -> String:
+func _door_line(caller: Dictionary, bag: TakeoutBag, far := false) -> String:
 	var chef_id := Accounts.id_of(player_index)
 	var context := { "dish": bag.contents_name(), "restaurant": GameState.restaurant_name if not GameState.restaurant_name.is_empty() else "the restaurant" }
 	var text := ""
@@ -320,6 +360,8 @@ func _door_line(caller: Dictionary, bag: TakeoutBag) -> String:
 		text = Townsfolk.line(caller.get("id", ""), "delivery_door", context, chef_id)
 	if text.is_empty():
 		var options: Array = settings().get("door_lines", ["Oh, it's here! Thank you!"])
+		if far and not DeliveryCar.van_settings().get("far_door_lines", []).is_empty():
+			options = DeliveryCar.van_settings()["far_door_lines"]
 		text = String(options[_rng.randi() % options.size()]).format(context)
 	return text
 
@@ -496,7 +538,7 @@ func _build_world() -> void:
 	_cart = Node3D.new()
 	_cart.name = "Cart"
 	_world.add_child(_cart)
-	var look := DeliveryCar.build_look()
+	var look := DeliveryCar.build_look(van, false)
 	look.rotation.y = PI  # Its front toward -z, the way it drives.
 	_cart.add_child(look)
 	for x in [-0.45, 0.45]:  # Headlamps, lighting the road ahead.
@@ -505,11 +547,12 @@ func _build_world() -> void:
 		beam.light_energy = 3.0 if _is_night() else 0.0
 		beam.spot_range = 18.0
 		beam.spot_angle = 28.0
-		beam.position = Vector3(x, 0.9, -1.3)
+		beam.position = Vector3(x, 1.0, -1.75) if van else Vector3(x, 0.9, -1.3)
 		beam.rotation_degrees.x = -8.0
 		_cart.add_child(beam)
 	for i in bags.size():  # The parcels in the back, one off at each door.
 		_parcels.append(CottageDressing._box(_cart, Vector3(-0.3 + (i % 3) * 0.3, 1.0 + (i / 3) * 0.33, 0.75), Vector3(0.28, 0.3, 0.22), Color("E8D2A6")))
+		_parcels[-1].visible = not van  # In the van they're shut in the back.
 	_driver = ChefModel.new()
 	_driver.height = 1.5
 	_driver.position = Vector3(-0.3, 0.62, -0.55)  # The left of the bench.
@@ -520,7 +563,11 @@ func _build_world() -> void:
 	_camera = Camera3D.new()
 	_camera.fov = 62.0
 	_camera.position = Vector3(0.3, 2.02, 2.5)  # Just under the canopy's edge, behind the bench.
-	_camera.rotation_degrees.x = -8.0
+	if van:  # Up under the cab roof from inside the closed back (its walls can't be seen from in there), over the driver's shoulder.
+		_camera.position = Vector3(0.42, 2.04, 1.3)
+		_camera.rotation_degrees.x = -2.0
+	else:
+		_camera.rotation_degrees.x = -8.0
 	_cart.add_child(_camera)
 	_camera.make_current()
 

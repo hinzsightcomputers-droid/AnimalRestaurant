@@ -66,6 +66,12 @@ static func is_full(tree: SceneTree) -> bool:
 	return wheel != null and wheel.order_board.orders.size() >= wheel.clips
 
 
+# Clips not spoken for yet (lots when there's no wheel).
+static func free_clips(tree: SceneTree) -> int:
+	var wheel := tree.get_first_node_in_group(GROUP) as TicketWheel
+	return 99 if wheel == null else maxi(0, wheel.clips - wheel.order_board.orders.size())
+
+
 # "Clip ticket" for someone with tickets (while clipping, the message says what to do).
 func _prompt_for(player_index: int) -> String:
 	if _clipper != null:

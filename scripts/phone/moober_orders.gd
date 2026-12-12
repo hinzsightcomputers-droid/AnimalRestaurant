@@ -75,6 +75,9 @@ func is_full() -> bool:
 
 # A new order from `call` ({ kind: "townsfolk", id }): ping, and it waits.
 func add_order(call: Dictionary) -> void:
+	if call.get("kind", "") == "townsfolk" and not call.has("far") and DayCycle.is_night() and DeliveryCar.has_van() \
+			and randf() < float(DeliveryCar.van_settings().get("far_chance", 0.0)):
+		call = make_far(call)
 	GameState.app_orders.append(call)
 	PhoneCalls.start_ringing(call)  # They've ordered this meal.
 	SaveGame.save_game()
@@ -98,11 +101,35 @@ func _process(delta: float) -> void:
 			continue  # Mid close-up or chat: the phone can wait.
 		if GameState.app_orders.is_empty():
 			GameEvents.announce("No %s orders right now." % app_name())
-		elif TicketWheel.is_full(get_tree()):
-			GameEvents.announce("The ticket wheel is full! Finish an order first.")
+		elif TicketWheel.free_clips(get_tree()) < _tickets_needed():
+			if _tickets_needed() > 1:
+				GameEvents.announce("That basket needs %d free tickets on the wheel. Finish an order first." % _tickets_needed())
+			else:
+				GameEvents.announce("The ticket wheel is full! Finish an order first.")
 		else:
 			_view(player)
 
+
+
+# `call` as an across-town basket (stage 4's van): several dishes, van only.
+static func make_far(call: Dictionary) -> Dictionary:
+	var sizes: Array = DeliveryCar.van_settings().get("basket", [2, 3])
+	var far := call.duplicate()
+	far["far"] = true
+	far["basket"] = randi_range(int(sizes[0]), int(sizes[1]))
+	return far
+
+
+# How many tickets the oldest order needs (an across-town basket: one per dish).
+func _tickets_needed() -> int:
+	var call: Dictionary = GameState.app_orders[0]
+	return int(call.get("basket", 1)) if _far(call) else 1
+
+
+# An across-town order still counts as one only at night with the van (a
+# saved one seen by day is just an ordinary order).
+func _far(call: Dictionary) -> bool:
+	return bool(call.get("far", false)) and DayCycle.is_night() and DeliveryCar.has_van()
 
 # The phone comes up with the oldest order: who, what they said, the dish.
 # Interact accepts it: onto a ticket, and a courier's sent for it.
@@ -111,6 +138,12 @@ func _view(player: Player) -> void:
 	_viewing[index] = true
 	var call: Dictionary = GameState.app_orders.pop_front()
 	var built := PhoneCalls.build(call, Accounts.id_of(index))
+	var dishes: Array = [] if built["dish"].is_empty() else [built["dish"]]
+	if _far(call) and not dishes.is_empty():  # An across-town basket: their pick and a few more.
+		while dishes.size() < int(call.get("basket", 2)):
+			dishes.append(GameData.random_dish())
+		built["far"] = true
+	built["dishes"] = dishes
 	player.on_phone = true
 	player.movement_locked = true
 	_phone_out(player, true)
@@ -121,9 +154,15 @@ func _view(player: Player) -> void:
 	_phone_out(player, false)
 	player.on_phone = false
 	player.ignore_interact_until_released()
-	if not built["dish"].is_empty():
-		var order := delivery_manager.add_delivery(built["dish"], PhoneCalls.caller_info(call))
+	var caller := PhoneCalls.caller_info(call)
+	if built.get("far", false):
+		caller["far"] = true
+		caller["basket_id"] = "%s %d" % [call["id"], Time.get_ticks_msec()]
+		GameEvents.announce("%s ordered a basket from across town (%d dishes). %s" % [built["name"], dishes.size(), DeliveryCar.van_settings().get("far_note", "")])
+	elif not dishes.is_empty():
 		GameEvents.announce("%s ordered %s for delivery." % [built["name"], built["dish"].get("name", "something")])
+	for dish: Dictionary in dishes:
+		var order := delivery_manager.add_delivery(dish, caller.duplicate())
 		await TicketPopup.write(view_manager, player, order)
 	player.movement_locked = false
 	_viewing.erase(index)
@@ -384,7 +423,19 @@ func _fill_order(column: VBoxContainer, built: Dictionary, button: String) -> vo
 	var who := _label("%s ordered" % built["name"], 22, INK)
 	UiStyle.title(who)
 	column.add_child(who)
-	var dish := _label(String(built["dish"].get("name", "something")), 24, ORANGE.darkened(0.2))
+	if built.get("far", false):  # Stage 4: an across-town basket, van only.
+		var tag := _label(String(DeliveryCar.van_settings().get("far_tag", "Across town")), 15, Color.WHITE)
+		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var pill := PanelContainer.new()
+		var pill_style := StyleBoxFlat.new()
+		pill_style.bg_color = Color("C8423A")
+		pill_style.set_corner_radius_all(12)
+		pill_style.set_content_margin_all(6)
+		pill.add_theme_stylebox_override("panel", pill_style)
+		pill.add_child(tag)
+		column.add_child(pill)
+	var names: Array = built.get("dishes", [built["dish"]]).map(func(d): return String(d.get("name", "something")))
+	var dish := _label(" + ".join(PackedStringArray(names)) if names.size() > 1 else String(built["dish"].get("name", "something")), 24 if names.size() < 2 else 20, ORANGE.darkened(0.2))
 	dish.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	UiStyle.title(dish)
 	column.add_child(dish)

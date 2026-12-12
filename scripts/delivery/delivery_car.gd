@@ -5,6 +5,9 @@
 # goes home), as many as you like, then climb in ("Drive the deliveries") for
 # DeliveryDrive. Other chefs carry on at the restaurant meanwhile. Bags in the
 # cart (or out on a drive) keep the night going, as a waiting courier does.
+# From stage 4 (data/stages.json "delivery_van") it's the restaurant's own van
+# instead (data/phone.json "van"): bigger, with a closed back, and the only way
+# across-town baskets get delivered (see MooberOrders: too far for the courier).
 class_name DeliveryCar
 extends Node3D
 
@@ -14,31 +17,75 @@ var driver := -1  # The chef out driving, or -1.
 
 var interactable := Interactable.new()
 var _bags_shown: Array[Node3D] = []
+var _look: Node3D = null
+var _shape := CollisionShape3D.new()
+var _is_van := false
+var _check_in := 0.0
 
 
 func settings() -> Dictionary:
 	return GameData.phone_settings.get("drive", {})
 
 
+static func van_settings() -> Dictionary:
+	return GameData.phone_settings.get("van", {})
+
+
+# The restaurant has its van (a built stage with "delivery_van").
+static func has_van() -> bool:
+	for stage in range(1, GameState.stage + 1):
+		if bool(Stages.info(stage).get("delivery_van", false)):
+			return true
+	return false
+
+
+# An across-town order: only the van takes it.
+static func is_far(order: Order) -> bool:
+	return order != null and bool(order.caller.get("far", false))
+
+
+static func vehicle_word() -> String:
+	return "van" if has_van() else "cart"
+
+
 func _ready() -> void:
-	var at: Array = settings().get("parked_at", [10.6, 8.1])
-	position = Vector3(float(at[0]), 0.0, float(at[1]))
-	rotation.y = deg_to_rad(float(settings().get("parked_turn", 180.0)))
-	add_child(build_look())
 	var body := StaticBody3D.new()
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(1.5, 1.6, 2.6)
-	shape.shape = box
-	shape.position.y = 0.8
-	body.add_child(shape)
+	body.add_child(_shape)
 	add_child(body)
 	interactable.radius = 2.0
 	interactable.prompt_height = 2.0
 	interactable.prompt_for_player = _prompt_for
 	interactable.interacted.connect(_on_interacted)
 	add_child(interactable)
+	_dress()
+
+
+# The cart or the van, parked in its spot (it changes when stage 4 is built).
+func _dress() -> void:
+	_is_van = has_van()
+	var parked: Dictionary = van_settings() if _is_van else settings()
+	var at: Array = parked.get("parked_at", settings().get("parked_at", [10.6, 8.1]))
+	position = Vector3(float(at[0]), 0.0, float(at[1]))
+	rotation.y = deg_to_rad(float(parked.get("parked_turn", settings().get("parked_turn", 180.0))))
+	if _look != null:
+		_look.queue_free()
+	_look = build_look(_is_van)
+	add_child(_look)
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.7, 2.4, 3.7) if _is_van else Vector3(1.5, 1.6, 2.6)
+	_shape.shape = box
+	_shape.position.y = box.size.y / 2.0
+	interactable.radius = 2.6 if _is_van else 2.0
+	interactable.prompt_height = 2.7 if _is_van else 2.0
 	_refresh_bags()
+
+
+func _process(delta: float) -> void:
+	_check_in -= delta
+	if _check_in <= 0.0:
+		_check_in = 1.0
+		if has_van() != _is_van and driver < 0:
+			_dress()
 
 
 # Whether it's holding the night up: bags in it, or out on a drive.
@@ -58,7 +105,7 @@ func _prompt_for(player_index: int) -> String:
 	if bag != null and bag.is_delivery():
 		if manager.is_goodbye(bag.dish.order):
 			return ""  # A regular's last order goes with the courier, who brings their note.
-		return "Put %s's %s in the cart" % [bag.dish.order.caller.get("name", "?"), bag.contents_name()]
+		return "Put %s's %s in the %s" % [bag.dish.order.caller.get("name", "?"), bag.contents_name(), vehicle_word()]
 	if player.held_item == null and not loaded.is_empty():
 		return "Drive the deliveries (%d)" % loaded.size() if loaded.size() > 1 else "Drive the delivery"
 	return ""
@@ -73,10 +120,37 @@ func _on_interacted(player_index: int) -> void:
 		player.set_held_item(null)
 		loaded.append(bag)
 		manager.send_home(bag.dish.order)
-		GameEvents.announce("%s's %s is in the cart. Load more, or climb in and drive!" % [bag.dish.order.caller.get("name", "?"), bag.contents_name()])
+		var basket_left := _basket_left(bag.dish.order)
+		if basket_left > 0:
+			GameEvents.announce("%s's %s is in the van. %d more from their basket to go!" % [bag.dish.order.caller.get("name", "?"), bag.contents_name(), basket_left])
+		else:
+			GameEvents.announce("%s's %s is in the %s. Load more, or climb in and drive!" % [bag.dish.order.caller.get("name", "?"), bag.contents_name(), vehicle_word()])
 		_refresh_bags()
 		return
+	if _waiting_basket() != "":
+		GameEvents.announce("%s's basket isn't all in yet: the van takes it all at once." % _waiting_basket())
+		return
 	_drive(player)
+
+
+# How many of `order`'s across-town basket are still not in the van.
+func _basket_left(order: Order) -> int:
+	if not is_far(order) or manager == null:
+		return 0
+	var basket: String = order.caller.get("basket_id", "")
+	var left := 0
+	for other: Order in manager.order_board.orders:
+		if is_far(other) and other.caller.get("basket_id", "") == basket and not loaded.any(func(b): return b.dish.order == other):
+			left += 1
+	return left
+
+
+# Whose across-town basket is part-loaded (the rest still cooking), or "".
+func _waiting_basket() -> String:
+	for bag in loaded:
+		if _basket_left(bag.dish.order) > 0:
+			return String(bag.dish.order.caller.get("name", "?"))
+	return ""
 
 
 func _drive(player: Player) -> void:
@@ -86,16 +160,17 @@ func _drive(player: Player) -> void:
 	_refresh_bags()
 	player.movement_locked = true
 	var drive := DeliveryDrive.new()
-	drive.view_manager = manager.view_manager
+	drive.view_manager = manager.view_manager if manager != null else null
 	drive.player_index = player.player_index
 	drive.bags = bags
 	drive.manager = manager
+	drive.van = _is_van
 	add_child(drive)
 	await drive.shown
 	player.visible = false
 	await drive.finished
 	player.visible = true
-	var out := global_transform * Vector3(-1.4, 0.0, 0.0)  # Beside the cart, at the driver's side.
+	var out := global_transform * Vector3(-1.5 if _is_van else -1.4, 0.0, 0.0)  # Beside it, at the driver's side.
 	player.global_position = Vector3(out.x, 0.0, out.z)
 	player.ignore_interact_until_released()
 	player.movement_locked = false
@@ -113,14 +188,67 @@ func _refresh_bags() -> void:
 		cube.size = Vector3(0.3, 0.32, 0.24)
 		parcel.mesh = cube
 		parcel.material_override = CottageDressing._paint(Color("E8D2A6"))
-		parcel.position = Vector3(-0.3 + (i % 3) * 0.3, 0.98 + (i / 3) * 0.33, -0.75)
+		parcel.position = Vector3(-0.35, 1.31 + i * 0.33, 0.6) if _is_van and i < 3 else Vector3(-0.3 + (i % 3) * 0.3, 0.98 + (i / 3) * 0.33, -0.75)
+		parcel.visible = not _is_van or i < 3  # In the van: up to three stacked on the passenger seat.
 		add_child(parcel)
 		_bags_shown.append(parcel)
 
 
+# The van (stage 4): a cream box van with a red band and roof, an open-sided
+# cab with a bench, and a big plate-and-cloche sign on each side (placeholder
+# shapes, merged into one mesh). Front toward +z. The driver's bench is where
+# the cart's is (DeliveryDrive seats the chef the same way).
+static func build_van_look(signs := true) -> Node3D:
+	var look := Node3D.new()
+	look.name = "Look"
+	var shapes := Node3D.new()
+	look.add_child(shapes)
+	var cream := Color("F3E6CC")
+	var red := Color("C8423A")
+	var wood := Color("8A5A3C")
+	var dark := Color("4A3024")
+	CottageDressing._box(shapes, Vector3(0, 0.62, -0.1), Vector3(1.6, 0.44, 3.6), cream)  # The body, all along.
+	CottageDressing._box(shapes, Vector3(0, 0.42, -0.1), Vector3(1.62, 0.1, 3.62), red)  # Its red skirt.
+	CottageDressing._box(shapes, Vector3(0, 1.0, 1.38), Vector3(1.5, 0.34, 0.6), cream)  # The bonnet.
+	CottageDressing._box(shapes, Vector3(0, 0.75, 1.72), Vector3(1.4, 0.2, 0.08), Color("B8B0A0"))  # The bumper.
+	CottageDressing._box(shapes, Vector3(0, 1.0, 0.55), Vector3(1.3, 0.3, 0.5), wood)  # The bench.
+	CottageDressing._box(shapes, Vector3(0, 1.28, 0.32), Vector3(1.3, 0.3, 0.08), wood)  # Its back.
+	CottageDressing._box(shapes, Vector3(0, 1.28, 1.05), Vector3(1.5, 0.22, 0.2), dark)  # The dashboard.
+	var wheel := CottageDressing._cyl(shapes, Vector3(0.3, 1.32, 0.92), 0.16, 0.16, 0.03, dark)  # Steering wheel, the driver's side.
+	wheel.rotation.x = deg_to_rad(60.0)
+	for x in [-0.76, 0.76]:  # The cab's pillars, front and back.
+		CottageDressing._cyl(shapes, Vector3(x, 1.66, 1.12), 0.035, 0.035, 1.1, red)
+		CottageDressing._cyl(shapes, Vector3(x, 1.66, 0.0), 0.035, 0.035, 1.1, red)
+	CottageDressing._box(shapes, Vector3(0, 2.24, 0.58), Vector3(1.64, 0.08, 1.36), red)  # The cab's roof.
+	CottageDressing._box(shapes, Vector3(0, 2.16, 1.12), Vector3(1.5, 0.1, 0.06), red)  # The windscreen's top.
+	CottageDressing._box(shapes, Vector3(0, 1.62, -1.0), Vector3(1.6, 1.56, 1.85), cream)  # The closed back.
+	CottageDressing._box(shapes, Vector3(0, 2.42, -1.0), Vector3(1.66, 0.06, 1.9), red)  # Its roof edge.
+	CottageDressing._box(shapes, Vector3(0, 1.05, -1.0), Vector3(1.63, 0.16, 1.87), red)  # A red band low down.
+	CottageDressing._box(shapes, Vector3(0, 1.6, -1.94), Vector3(0.04, 1.3, 0.04), dark)  # The back doors' seam.
+	for side in ([-1.0, 1.0] if signs else []):  # The sign on each side: a plate under a cloche (not from inside: DeliveryDrive).
+		var plate := CottageDressing._cyl(shapes, Vector3(side * 0.81, 1.62, -1.0), 0.42, 0.42, 0.03, Color("FFFDF6"))
+		plate.rotation.z = PI / 2.0
+		var cloche := CottageDressing._ball(shapes, Vector3(side * 0.8, 1.66, -1.0), 0.26, Color("D9A441"))
+		cloche.scale = Vector3(0.25, 0.75, 1.0)
+		CottageDressing._ball(shapes, Vector3(side * 0.85, 1.88, -1.0), 0.05, Color("D9A441"))
+		CottageDressing._box(shapes, Vector3(side * 0.82, 1.42, -1.0), Vector3(0.04, 0.05, 0.62), Color("D9A441"))
+	for x in [-0.8, 0.8]:
+		for z in [-1.25, 1.15]:
+			var tyre := CottageDressing._cyl(shapes, Vector3(x, 0.34, z), 0.34, 0.34, 0.18, dark)
+			tyre.rotation.z = PI / 2.0
+			var hub := CottageDressing._cyl(shapes, Vector3(x * 1.08, 0.34, z), 0.13, 0.13, 0.04, Color("F2C14E"))
+			hub.rotation.z = PI / 2.0
+	for x in [-0.5, 0.5]:  # Headlamps.
+		CottageDressing._ball(shapes, Vector3(x, 1.0, 1.69), 0.09, Color("FFE8A8")).material_override = CottageDressing._paint(Color("FFE8A8"), true)
+	MeshMerge.merge(shapes)
+	return look
+
+
 # A little red delivery cart with a striped canopy and the restaurant's name
 # on a board (placeholder shapes, merged into one mesh). Front toward +z.
-static func build_look() -> Node3D:
+static func build_look(van := false, signs := true) -> Node3D:
+	if van:
+		return build_van_look(signs)
 	var look := Node3D.new()
 	look.name = "Look"
 	var shapes := Node3D.new()

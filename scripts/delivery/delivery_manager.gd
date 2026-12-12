@@ -33,6 +33,8 @@ func _process(_delta: float) -> void:
 # `caller` is PhoneCalls.caller_info(...). Returns the order (for its ticket).
 func add_delivery(dish: Dictionary, caller: Dictionary) -> Order:
 	var order := order_board.add_delivery(dish, caller)
+	if DeliveryCar.is_far(order):
+		return order  # Across town: too far for the courier, the van takes it.
 	var courier := Courier.new()
 	courier.setup(order, GameData.phone_settings.get("courier", {}))
 	_send_in(courier)
@@ -58,7 +60,8 @@ func courier_for(order: Order) -> Courier:
 
 
 func has_deliveries() -> bool:
-	return not _couriers.is_empty() or (car != null and car.busy())
+	return not _couriers.is_empty() or (car != null and car.busy()) \
+			or order_board.orders.any(func(o): return DeliveryCar.is_far(o))  # An across-town basket still to drive.
 
 
 func _on_courier_interacted(player_index: int, courier: Courier) -> void:
