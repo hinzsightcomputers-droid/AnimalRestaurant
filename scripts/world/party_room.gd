@@ -46,6 +46,7 @@ var _origin := Vector3.ZERO
 var _room: Node3D
 var _cake: Node3D
 var _cake_spot: Interactable
+var photos: PartyPhotos  # The board of party photos on the right-hand wall.
 var _moving := {}          # Player index -> true while fading between floors.
 var _walking: Array = []   # [customer, seat] still walking in to the stairs.
 var _arrive_in := -1.0
@@ -221,6 +222,8 @@ func _pay(player_index: int) -> void:
 			Townsfolk.record_visit(customer.townsfolk_id, chef)
 			who.append(customer.townsfolk_id)
 	GameState.party_photos.append({ "date": GameState.date, "host": party.get("host", ""), "guests": who })
+	if photos != null:
+		photos.refresh()
 	party["state"] = "done"
 
 
@@ -444,6 +447,11 @@ func _build_room() -> void:
 		_box(_room, Vector3(-half.x + 0.03, 1.55, z), Vector3(0.04, 0.08, 1.22), WOOD_DARK)
 	_build_table()
 	_build_decor(half, tall)
+	var board: Dictionary = _settings.get("photos", {})
+	photos = PartyPhotos.make(board)
+	var spot: Array = board.get("at", [1.0, 1.2])
+	photos.position = Vector3(float(spot[0]), float(spot[1]), -half.y + 0.03)
+	_room.add_child(photos)
 	_build_stairs_down(record)
 	_build_cake_table(record)
 	for at in [Vector3(-1.5, 2.5, 0.0), Vector3(1.5, 2.5, 0.0)]:

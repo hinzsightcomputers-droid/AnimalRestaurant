@@ -104,6 +104,11 @@ func _ready() -> void:
 	ok = _check("they paid $%d" % (GameState.money - money), GameState.money > money) and ok
 	ok = _check("a party photo's kept", GameState.party_photos.size() == photos + 1) and ok
 	ok = _check("they've gone", room.guests.is_empty() and String(room.party.get("state", "")) == "done") and ok
+	ok = _check("the photo's on the board (%d up)" % room.photos.shown_count(), room.photos != null and room.photos.shown_count() >= 1) and ok
+	camera.global_position = room.photos.global_position + Vector3(0.0, 0.1, 2.3)
+	camera.look_at(room.photos.global_position)
+	await get_tree().create_timer(1.0).timeout
+	await _shot("party_photos.png")
 
 	# Music night: this week's musician plays in the corner.
 	var corner := main.find_child("MusicCorner", true, false) as MusicCorner
