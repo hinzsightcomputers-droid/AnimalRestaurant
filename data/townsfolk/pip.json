@@ -8,7 +8,32 @@
 	"favorite_dish": "vegetable_soup",
 	"favorite_drink": "",
 	"seating": "",
-	"lines": {},
+	"lines": {
+		"host_stand": [
+			"HI!! ONE!! ME!! can i sit by the window? doesn't matter!! anywhere!! hi!!"
+		],
+		"drink_order": [
+			"{drink}!! quick quick!! (no rush!!)"
+		],
+		"wrong_drink": [
+			"that's not mine!! ...i'll take it anyway!! bye!! wait i'm not leaving yet!!"
+		],
+		"food_order": [
+			"{dish}!! i've got somewhere to be!! i don't remember where!!"
+		],
+		"served": [
+			"YES!! thank you!! *already eating*"
+		],
+		"served_perfect": [
+			"{chef}!! this is SO GOOD i forgot to hop!! ...okay i'm hopping again!!"
+		],
+		"served_burnt": [
+			"crunchy!! fast food!! i like it!! (it's a bit burnt!!)"
+		],
+		"farewell": [
+			"BYE!! thanks!! see you tomorrow!! or today!! later today!! BYE!!"
+		]
+	},
 	"phone": {
 		"usual_order": "vegetable_soup",
 		"lines": [
