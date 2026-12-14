@@ -177,7 +177,17 @@ func _refresh() -> void:
 	var regular := record()
 	var show_items := not regular.is_empty() and RegularMemory.stage_of(regular) >= int(Town.settings().get("items_stage", 4))
 	for item in _items:
-		item.visible = show_items
+		var data: Dictionary = item.get_meta("item", {})
+		var here := regular.is_empty() or _remembers(regular, data.get("when", {}))
+		item.visible = here and (show_items or data.get("always", false))
+
+
+# The regular's memory has every { field: value } in `when` (an item they took home).
+func _remembers(regular: Dictionary, when: Dictionary) -> bool:
+	for field in when:
+		if regular.get(field) != when[field]:
+			return false
+	return true
 
 
 # --- At the door ------------------------------------------------------------
@@ -842,6 +852,7 @@ func _build_room() -> void:
 
 	for item: Dictionary in room_data.get("items", []):
 		var node := _build_item(item)
+		node.set_meta("item", item)
 		_items.append(node)
 		var spot := Interactable.new()
 		spot.position = Vector3(node.position.x, 0.0, minf(node.position.z + 0.8, half.y - 0.7))
@@ -858,7 +869,7 @@ func _build_room() -> void:
 	_room.add_child(_exit)
 
 
-# One of their things: a model, or a shape made here (sign, poster, trophy, sewing_kit, teddy).
+# One of their things: a model, or a shape made here (sign, poster, trophy, sewing_kit, teddy, candle).
 func _build_item(item: Dictionary) -> Node3D:
 	var node := Node3D.new()
 	node.name = "Item_" + String(item.get("id", ""))
@@ -892,6 +903,25 @@ func _build_item(item: Dictionary) -> Node3D:
 				handle.position = Vector3(side * size * 0.4, size * 0.72, 0.0)
 				handle.rotation_degrees.x = 90.0
 				node.add_child(handle)
+		"candle":  # A birthday candle in a little holder, lit.
+			_cylinder(node, Vector3(0.0, size * 0.04, 0.0), size * 0.4, size * 0.45, size * 0.08, Color(0.95, 0.85, 0.55), true)
+			for i in 8:  # Its stripes, round and round.
+				_cylinder(node, Vector3(0.0, size * (0.12 + i * 0.07), 0.0), size * 0.07, size * 0.07, size * 0.07, [Color(0.5, 0.72, 0.92), Color(0.98, 0.96, 0.92)][i % 2])
+			_cylinder(node, Vector3(0.0, size * 0.7, 0.0), size * 0.01, size * 0.01, size * 0.05, Color(0.15, 0.12, 0.1))
+			var flame := _sphere(node, Vector3(0.0, size * 0.78, 0.0), size * 0.05, Color(1.0, 0.75, 0.3))
+			flame.scale = Vector3(1.0, 1.7, 1.0)
+			var glow := StandardMaterial3D.new()
+			glow.albedo_color = Color(1.0, 0.78, 0.35)
+			glow.emission_enabled = true
+			glow.emission = Color(1.0, 0.65, 0.25)
+			glow.emission_energy_multiplier = 3.0
+			flame.material_override = glow
+			var light := OmniLight3D.new()
+			light.light_color = Color(1.0, 0.75, 0.45)
+			light.light_energy = 0.5
+			light.omni_range = 1.4
+			light.position = Vector3(0.0, size * 0.85, 0.0)
+			node.add_child(light)
 		"sewing_kit":
 			_cylinder(node, Vector3(0.0, size * 0.15, 0.0), size * 0.45, size * 0.4, size * 0.3, Color(0.69, 0.53, 0.31))
 			_sphere(node, Vector3(-size * 0.12, size * 0.38, 0.0), size * 0.2, Color(0.78, 0.22, 0.2))

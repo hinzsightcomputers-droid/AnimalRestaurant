@@ -26,7 +26,7 @@ func _ready() -> void:
 	var gift_ids := {}
 	for id in ["cheddar", "evaroo", "mabel", "stitches", "zakk"]:
 		for line in GameData.characters.get(id, {}).get("lines", []):
-			if line.has("gift"):
+			if line.get("event", "") == "delivery_door" and line.has("gift"):
 				gift_ids[String(line["gift"])] = true
 	for gift in gift_ids:  # Start with none of the keepsakes.
 		GameState.decor_stored.erase(gift)

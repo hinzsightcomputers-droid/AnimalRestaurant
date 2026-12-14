@@ -435,6 +435,21 @@
 		{ "event": "delivery_door", "id": "cheddar_delivery_door_m2_7", "priority": 100, "conditions": {"stage": -2}, "text": "Mm. Night.", "emotion": "sad" },
 		{ "event": "delivery_door", "id": "cheddar_delivery_door_m2_8", "priority": 100, "conditions": {"stage": -2}, "text": "You can go.", "emotion": "sad" },
 		{ "event": "delivery_door", "id": "cheddar_delivery_door_m2_9", "priority": 100, "conditions": {"stage": -2}, "text": "(No joke. No bow. Just the door closing.)", "emotion": "sad" },
-		{ "event": "delivery_door", "id": "cheddar_delivery_door_m2_10", "priority": 100, "conditions": {"stage": -2}, "text": "Thanks for the food.", "emotion": "sad" }
+		{ "event": "delivery_door", "id": "cheddar_delivery_door_m2_10", "priority": 100, "conditions": {"stage": -2}, "text": "Thanks for the food.", "emotion": "sad" },
+		{ "event": "greeting", "id": "cheddar_greeting_bday_x1", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "It's MY day! The birthday boy has entered the building! ...Hold your applause. Okay, you can applaud.", "emotion": "excited" },
+		{ "event": "greeting", "id": "cheddar_greeting_bday_x2", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Guess who's another year more charming? Me! I'm the guess.", "emotion": "happy" },
+		{ "event": "greeting", "id": "cheddar_greeting_bday_x3", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Birthday table for one superstar, please! ...It's me. I'm the superstar.", "emotion": "excited" },
+		{ "event": "served", "id": "cheddar_served_bday_x1", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "A birthday meal from my favourite chef! I'd give a speech, but my mouth's full.", "emotion": "happy" },
+		{ "event": "served", "id": "cheddar_served_bday_x2", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "This is the best present. Food. Food is the best present. Second best: attention.", "emotion": "happy" },
+		{ "event": "served", "id": "cheddar_served_bday_x3", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Mmm! Okay, this goes in the birthday hall of fame. Next to the time I got a bouncy castle.", "emotion": "joyful" },
+		{ "event": "farewell", "id": "cheddar_farewell_bday_x1", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Best birthday ever! I say that every year. This year I mean it. I meant it last year, too.", "emotion": "joyful" },
+		{ "event": "farewell", "id": "cheddar_farewell_bday_x2", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Here, I made party favours. It's a button. Everyone gets a button.", "emotion": "happy", "gift": "cheddar_party_button" },
+		{ "event": "farewell", "id": "cheddar_farewell_bday_x3", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Thank you, [nickname]! Same time next year. And also tomorrow.", "emotion": "happy" },
+		{ "event": "greeting", "id": "cheddar_greeting_chefbday_x1", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "IT'S YOUR BIRTHDAY?! Why didn't anyone tell me?! I'd have made a banner! ...I'll do a song. (He does not do a song.)", "emotion": "surprised" },
+		{ "event": "greeting", "id": "cheddar_greeting_chefbday_x2", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "Happy birthday, [nickname]! You don't look a day over... whatever you are. Great skin.", "emotion": "happy" },
+		{ "event": "greeting", "id": "cheddar_greeting_chefbday_x3", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "Birthday chef! Ladies and gentlemen, the birthday chef! ...It's just us. Still counts.", "emotion": "excited" },
+		{ "event": "birthday_cake", "id": "cheddar_birthday_cake_cake_x1", "priority": 200, "conditions": {}, "text": "Is that... for me? With my NAME on it? I'm framing this. I'm not eating it. ...I'm eating it.", "emotion": "surprised" },
+		{ "event": "birthday_cake", "id": "cheddar_birthday_cake_cake_x2", "priority": 200, "conditions": {}, "text": "A cake! A candle! A chef who loves me! ...You love me, right? You made a cake. That's love.", "emotion": "joyful" },
+		{ "event": "birthday_cake", "id": "cheddar_birthday_cake_cake_x3", "priority": 200, "conditions": {}, "text": "(He goes completely quiet for once.) ...Nobody's ever made me a cake before. Thank you, [nickname].", "emotion": "happy" }
 	]
 }

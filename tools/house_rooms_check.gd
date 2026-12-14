@@ -57,6 +57,18 @@ func _ready() -> void:
 		for item: Dictionary in data.get("items", []):
 			var found := room.find_child("Item_" + String(item.get("id", "")), true, false)
 			_check(found != null, "%s: their %s is there" % [name, item.get("id", "")])
+		if name == "stitches":  # The birthday candle he took home: only once he has, then at any stage.
+			var candle := room.find_child("Item_birthday_candle", true, false) as Node3D
+			var record: Dictionary = GameState.regulars["stitches"]
+			var was_relationship: int = record["relationship"]
+			record["kept_candle"] = false
+			house._refresh()
+			_check(candle != null and not candle.visible, "stitches: no candle before he keeps it")
+			record["kept_candle"] = true
+			record["relationship"] = 30  # Stage 2: below items_stage.
+			house._refresh()
+			_check(candle != null and candle.visible, "stitches: the candle stays once he's kept it (at stage 2 too)")
+			record["relationship"] = was_relationship
 		# Pictures.
 		player.global_position = room.global_position + Vector3(0.0, 0.05, half.y - 1.2)
 		player.visual.rotation.y = PI
@@ -74,6 +86,14 @@ func _ready() -> void:
 		wide.make_current()
 		await get_tree().create_timer(0.4).timeout
 		await _shot("room_%s_wide.png" % name)
+		if name == "stitches":  # A close look at the candle on his sewing desk, through the game camera.
+			var eye := rig.get_viewport().get_camera_3d()
+			rig.process_mode = Node.PROCESS_MODE_DISABLED
+			eye.global_position = room.global_position + Vector3(1.9, 1.45, -1.0)
+			eye.look_at(room.global_position + Vector3(1.9, 0.8, -2.0))
+			await get_tree().create_timer(0.3).timeout
+			await _shot("room_stitches_candle.png")
+			rig.process_mode = Node.PROCESS_MODE_INHERIT
 		wide.queue_free()
 		await get_tree().process_frame
 	print("ROOMS ", "ALL OK" if problems == 0 else "FAILED (%d)" % problems)

@@ -100,7 +100,8 @@
 	},
 	"memory": {
 		"friends": [],
-		"dislike_confessed": false
+		"dislike_confessed": false,
+		"kept_candle": false
 	},
 	"lines": [
 		{ "event": "seating", "id": "stitches_seat_nervous_1", "priority": 100, "conditions": {"stage": 1}, "table": "corner", "text": "Is the corner one free? ...Only if it's okay.", "emotion": "nervous" },
@@ -567,6 +568,11 @@
 		{ "event": "farewell", "id": "stitches_farewell_bday_x3", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Bye! ...I'm going to tell my plant it was a good birthday.", "emotion": "happy" },
 		{ "event": "greeting", "id": "stitches_greeting_chefbday_x1", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "It's your birthday?! I— I didn't bring anything. Wait. (He pulls a button off his coat.) Happy birthday!", "emotion": "surprised", "gift": "stitches_coat_button" },
 		{ "event": "greeting", "id": "stitches_greeting_chefbday_x2", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "Happy birthday, [name]. I hope today is soft and easy for you.", "emotion": "happy" },
-		{ "event": "greeting", "id": "stitches_greeting_chefbday_x3", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "Happy birthday! I sewed a tiny party hat. ...It's for a mouse. But it's the thought.", "emotion": "happy" }
+		{ "event": "greeting", "id": "stitches_greeting_chefbday_x3", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "Happy birthday! I sewed a tiny party hat. ...It's for a mouse. But it's the thought.", "emotion": "happy" },
+		{ "event": "birthday_cake", "id": "stitches_birthday_cake_cake_x1", "priority": 200, "conditions": {}, "text": "You... made me a cake? With my name? (He holds it very carefully.) I'm going to make a wish. It's already come true, though.", "emotion": "joyful" },
+		{ "event": "birthday_cake", "id": "stitches_birthday_cake_cake_x2", "priority": 200, "set": { "kept_candle": true }, "conditions": {}, "text": "It has my name on it. Spelled right and everything. ...Can I keep the candle? I want to keep the candle.", "emotion": "happy" },
+		{ "event": "birthday_cake", "id": "stitches_birthday_cake_cake_x3", "priority": 200, "conditions": {}, "text": "(He's quiet for a long time.) ...Thank you. I don't know what else to say. Thank you.", "emotion": "happy" },
+		{ "event": "house_item", "id": "stitches_house_item_candle_x1", "priority": 100, "conditions": { "house_item": "birthday_candle" }, "text": "That's the candle from my birthday cake. The one you made. I light it when I sew. Just for a minute. It has to last.", "emotion": "happy" },
+		{ "event": "house_item", "id": "stitches_house_item_candle_x2", "priority": 100, "conditions": { "house_item": "birthday_candle" }, "text": "I made a wish on it. ...I can't tell you. But I'll tell you it came true.", "emotion": "shy" }
 	]
 }
