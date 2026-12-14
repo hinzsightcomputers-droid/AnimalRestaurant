@@ -657,6 +657,20 @@ func _build() -> void:
 		else:
 			nights.start_now()
 		_changed = true)
+	_add_button(stage5_row, "Bus now", func():  # Stage 5: the visitors' bus pulls up now.
+		var visitors := get_tree().current_scene.find_child("BusVisitors", true, false) as BusVisitors
+		if visitors == null:
+			GameEvents.announce("No bus stop yet (stage 5).")
+			return
+		visitors.bus_now()
+		_set_open(false)
+		_changed = true)
+	_add_button(stage5_row, "Postcards now", func():  # Stage 5: any postcard on its way arrives now.
+		for due in GameState.postcards_due:
+			due["day"] = GameState.day_number
+		if GuestBook.deliver_postcards() == 0:
+			GameEvents.announce("No postcards on their way.")
+		_changed = true)
 	var be_row := _add_row(box)
 	for stage in [1, 2, 3, 4, 5]:  # Straight to a stage (built overnight as if bought), then a reload to see it.
 		_add_button(be_row, "Be stage %d" % stage, func():

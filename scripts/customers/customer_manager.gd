@@ -412,7 +412,8 @@ func _spawn(next: Dictionary, paced: bool) -> void:
 	customer.paced = paced
 	var critic: bool = next.get("critic", false)
 	var person: Dictionary = next.get("townsfolk", {})
-	if person.is_empty() and regular.is_empty() and not critic:
+	var visitor: Dictionary = next.get("visitor", {})
+	if person.is_empty() and regular.is_empty() and not critic and visitor.is_empty():
 		person = Townsfolk.pick_walk_in(clampf(meal_clock / maxf(ArrivalPacing.arrivals_close_at(_meal), 1.0), 0.0, 1.0))
 		if person.is_empty():  # Never a stranger: someone from town comes in again.
 			person = Townsfolk.pick_again(get_children().filter(func(c): return c is Customer and c.is_townsfolk()).map(func(c): return c.townsfolk_id))
@@ -422,6 +423,8 @@ func _spawn(next: Dictionary, paced: bool) -> void:
 			_companion_in = COMPANION_GAP
 	if critic:
 		_setup_critic(customer)
+	elif not visitor.is_empty():
+		_setup_visitor(customer, visitor)
 	elif not person.is_empty():
 		_setup_townsfolk(customer, person)
 	elif regular.is_empty():
@@ -429,7 +432,7 @@ func _spawn(next: Dictionary, paced: bool) -> void:
 	else:
 		_setup_regular(customer, regular)
 	add_child(customer)
-	customer.global_position = spawn_point.global_position
+	customer.global_position = next.get("from", spawn_point.global_position)
 	customer.reset_physics_interpolation()
 
 	customer.interactable.interacted.connect(_on_customer_interacted.bind(customer))
@@ -443,6 +446,8 @@ func _spawn(next: Dictionary, paced: bool) -> void:
 	customer.walk_to(path, Customer.State.WAITING_TO_BE_SEATED)
 	if customer.is_critic and not Rating.critic_incognito():
 		GameEvents.announce(String(Rating.critic_settings().get("arrives", "")))
+	elif not customer.visitor.is_empty():
+		pass  # The bus said who came (BusVisitors).
 	elif customer.is_townsfolk() or (customer.is_regular() and GameState.regulars[customer.regular_id]["introduced"]):
 		GameEvents.announce("%s the %s walked in." % [customer.display_name, customer.species.get("name", "?")])
 	else:  # A stranger, or a regular who hasn't told you their name yet.
@@ -503,6 +508,23 @@ func _setup_regular(customer: Customer, record: Dictionary) -> void:
 	customer.greeting_emotion = Conversation.emotion_of(greeting)
 	customer.greeting_introduces = greeting.get("introduces", false)
 
+
+# A visitor off the bus (BusVisitors): a species with a model, a name from
+# out of town, and an order (on an event night, likely the night's dish).
+func _setup_visitor(customer: Customer, visitor: Dictionary) -> void:
+	customer.setup(GameData.random_species(), GameData.random_dish(), null)
+	customer.visitor = visitor
+	customer.display_name = String(visitor.get("name", customer.display_name))
+
+
+# Someone off the bus walks in from `from` (the bus door): an extra customer
+# who doesn't use up the cap. Returns them.
+func spawn_visitor(visitor: Dictionary, from: Vector3) -> Customer:
+	_spawn({ "index": -1, "regular": {}, "visitor": visitor, "from": from }, false)
+	for child in get_children():
+		if child is Customer and is_same(child.visitor, visitor):
+			return child
+	return null
 
 # A named walk-in: their species (in their own tint), name and favorites.
 func _setup_townsfolk(customer: Customer, person: Dictionary) -> void:
@@ -2057,6 +2079,8 @@ func _settle_bill(player: Player, customer: Customer) -> void:
 		bonus_percent += RareFinds.tip_percent()  # They came for the rare find, and got it.
 	if customer.booked:
 		bonus_percent += TableBookings.tip_percent()  # Their booked table was kept for them.
+	if not customer.visitor.is_empty():
+		bonus_percent += BusVisitors.tip_percent()  # Out-of-town visitors (stage 5): on holiday, generous.
 	var fresh := customer.served_dish != null and customer.served_dish.order != null and customer.served_dish.order.fresh
 	if fresh:
 		bonus_percent += KitchenGarden.fresh_tip_percent()  # Made with something from the kitchen garden.

@@ -80,6 +80,8 @@ static func build(main: Node) -> void:
 		furniture.add_child(MusicCorner.make())
 	if EventNights.is_open():  # Stage 5's event nights.
 		furniture.add_child(EventNights.make())
+	if BusVisitors.is_open():  # Stage 5's visitors from out of town, and their guest book.
+		furniture.add_child(BusVisitors.make())
 	if CookingClass.is_open():  # Stage 4's cooking classes after hours.
 		furniture.add_child(CookingClass.make())
 	var decor_moves: Dictionary = layout.get("move_decor", {})  # The room's own decor (a plant in the way of the patio's side door).

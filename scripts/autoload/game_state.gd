@@ -79,6 +79,9 @@ var stage_welcomed := {}  # Character id -> the highest stage they've said their
 var garden: Array = []  # The kitchen garden's beds (KitchenGarden): { crop, grown, watered_on } or {}. Saved.
 var party := {}  # Today's (or the last) party booked upstairs (PartyBookings). Saved.
 var party_photos: Array = []  # Every party's photo: { date, host, guests: [ids] } (PartyRoom). Saved.
+var guest_book: Array = []  # Out-of-town visitors' entries, oldest first: { name, town, species, dish, line, day, date, postcard? } (GuestBook). Saved.
+var postcards_due: Array = []  # Postcards on their way: { entry (index in guest_book), day (GameState.day_number it arrives) }. Saved.
+var bus_last_day := -1  # The day the visitors' bus last came (BusVisitors): once a day at most. Saved.
 var cooking_class := {}  # The last cooking class: { date, done } (CookingClass). Saved.
 var star_letter_read := ""  # The date the star letter was last read (StageFlow): it shows once. Saved.
 var town_news: Array[String] = []  # Townsfolk who moved in or away this morning, said once the day starts. Not saved.
@@ -469,6 +472,9 @@ func to_save_data() -> Dictionary:
 		"star_letter_read": star_letter_read,
 		"party": party,
 		"party_photos": party_photos,
+		"guest_book": guest_book,
+		"postcards_due": postcards_due,
+		"bus_last_day": bus_last_day,
 		"cooking_class": cooking_class,
 		"garden": garden,
 		"app_orders": app_orders,
@@ -525,6 +531,9 @@ func apply_save_data(data: Dictionary) -> void:
 	star_letter_read = String(data.get("star_letter_read", ""))
 	party = data.get("party", {}) if data.get("party", {}) is Dictionary else {}
 	party_photos = data.get("party_photos", []) if data.get("party_photos", []) is Array else []
+	guest_book = data.get("guest_book", []) if data.get("guest_book", []) is Array else []
+	postcards_due = data.get("postcards_due", []) if data.get("postcards_due", []) is Array else []
+	bus_last_day = int(data.get("bus_last_day", -1))
 	cooking_class = data.get("cooking_class", {}) if data.get("cooking_class", {}) is Dictionary else {}
 	garden = data.get("garden", []) if data.get("garden", []) is Array else []
 	if data.get("day_cycle") is Dictionary:

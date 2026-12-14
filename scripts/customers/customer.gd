@@ -54,6 +54,7 @@ var leader: Player = null     # The player leading them to a table.
 var display_name := ""        # "Mabel" for a regular who's told you their name, "Frog" for anyone else.
 var regular_id := ""          # Empty unless this is a regular (data/characters/).
 var townsfolk_id := ""        # A named walk-in (data/townsfolk/), else empty.
+var visitor: Dictionary = {}  # Off the bus from out of town (BusVisitors): { name, town }, else {}.
 var booked := false           # Sat at the table they booked (TableBookings): a bigger tip.
 var rare_item := ""           # Came in for a rare find in the pantry (RareFinds), e.g. "golden_koi".
 var is_critic := false        # Here for the next star (see Rating).

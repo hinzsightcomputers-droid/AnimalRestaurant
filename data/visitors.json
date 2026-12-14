@@ -1,0 +1,46 @@
+{
+	"_about": "Stage 5's visitors from out of town (BusVisitors, GuestBook), from the stage with 'bus_visitors' in data/stages.json. On 'bus_days' (0 Sunday to 6 Saturday, the real local day) a bus pulls up at the stop out front during the meal named 'meal', once 'arrive_after' of the meal's arrival time has gone, and a group of 'group' [least, most] visitors from one of the 'towns' gets off and comes in. They're extra customers (they don't use up the usual cap), each tips 'tip_percent' more, and on the way out each signs the guest book on the lectern by the front door: a line from 'book_lines' by how their meal went (great: served at 'great_quality' or better; good: served; sorry: never served). 'postcard_days' [least, most] days later one of them sends a postcard (a MyFone message, kept in the book). 'bus': where it stops ('stop_x' on the road at 'road_z'), its colours, and the stop sign ('sign_at' [x, z]). 'lectern': [x, z] and its turn in degrees. {name} the visitor, {town} their town, {dish} what they ate, {count} how many came. PLACEHOLDER: the towns, names, lines, days and numbers.",
+	"bus_days": [2, 4],
+	"meal": "Lunch",
+	"arrive_after": 0.3,
+	"group": [3, 4],
+	"tip_percent": 15,
+	"great_quality": 0.8,
+	"postcard_days": [2, 4],
+	"book_keeps": 60,
+	"bus": { "stop_x": 1.0, "road_z": 11.75, "body": "#3E7CB1", "stripe": "#F6E7CF", "roof": "#2C5A82", "sign_at": [-1.6, 10.3], "drive_seconds": 4.0, "wait_seconds": 3.0 },
+	"lectern": { "at": [6.75, 4.2], "turn": -90 },
+	"towns": ["Pebble Bay", "Mossmere", "Thistledown", "Saltwick", "Brambleford", "Hollowmere", "Cindercrest"],
+	"names": ["Pip", "Juniper", "Rowan", "Basil", "Clover", "Fennel", "Hazelnut", "Marigold", "Pebble", "Tansy", "Wren", "Bramble", "Sorrel", "Quill", "Tuppence", "Nutmeg"],
+	"book_lines": {
+		"great": [
+			"Came all the way from {town} for the {dish}. Worth every bump in the road!",
+			"Best {dish} this side of {town}. Don't tell my grandma.",
+			"We're telling everyone back in {town} about this place.",
+			"The {dish}! I'm still thinking about the {dish}."
+		],
+		"good": [
+			"Lovely little spot. The {dish} hit the spot after the long ride.",
+			"A cozy stop on our trip from {town}. We'll be back!",
+			"Friendly faces and a warm {dish}. Thank you!"
+		],
+		"sorry": [
+			"Busy day! We'll come back from {town} another time.",
+			"Didn't get to eat this time, but it smelled wonderful."
+		]
+	},
+	"postcards": [
+		"Greetings from {town}! Still dreaming about your {dish}. Love, {name}",
+		"Back home in {town} and the food here just isn't the same. See you soon! {name}",
+		"{name} here! I told the whole of {town} about your {dish}. Expect a crowd!"
+	],
+	"text": {
+		"arrives": "A bus from {town} pulls up out front: {count} visitors!",
+		"postcard": "MyFone: a postcard from {name} in {town}: \"{line}\"",
+		"prompt": "Read the guest book",
+		"title": "Guest Book",
+		"empty": "No one's signed it yet. Visitors from out of town sign it on their way out.",
+		"page": "Page {page} of {pages}",
+		"postcard_mark": "Sent a postcard:"
+	}
+}
