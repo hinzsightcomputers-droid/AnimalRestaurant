@@ -105,8 +105,8 @@ func _stitches_visit(chef_id: String) -> int:
 						bad += 1
 						print("DOOR FAIL stitches ", line["id"], " didn't give ", line["gift"])
 					heard[DialoguePicker.line_key(line)] = text
-			print("DOOR stitches ", event, " stage ", stage, ": ", heard.size(), " lines", "" if heard.size() >= 5 or stage < 0 else " " + str(heard.size()) + " (thin)")
-			if stage > 0 and heard.size() < 3:
+			print("DOOR stitches ", event, " stage ", stage, ": ", heard.size(), " lines", "" if heard.size() >= 5 else " " + str(heard.size()) + " (thin)")
+			if heard.size() < 3:
 				bad += 1
 				print("DOOR FAIL stitches ", event, " stage ", stage, " only ", heard.size())
 	return bad
