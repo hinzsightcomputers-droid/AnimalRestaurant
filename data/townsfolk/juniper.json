@@ -8,7 +8,32 @@
 	"favorite_dish": "four_cheese_mac",
 	"favorite_drink": "",
 	"seating": "",
-	"lines": {},
+	"lines": {
+		"host_stand": [
+			"*yawn* ...is it open? it's open. okay. one please."
+		],
+		"drink_order": [
+			"{drink}. the biggest one. i'm running on three naps."
+		],
+		"wrong_drink": [
+			"this isn't mine. ...is it? i don't know anymore. i'll drink it."
+		],
+		"food_order": [
+			"the {dish}... *yawn* ...sorry. that wasn't at you."
+		],
+		"served": [
+			"oh. warm. ...thank you. this is the best part of my morning. it's 7pm."
+		],
+		"served_perfect": [
+			"{chef}... this is so good i'm actually awake now. that's never happened."
+		],
+		"served_burnt": [
+			"it's a little crunchy. ...that's okay. i'm a little crunchy too."
+		],
+		"farewell": [
+			"thanks... going home to sleep. or wake up. one of those."
+		]
+	},
 	"phone": {
 		"usual_order": "four_cheese_mac",
 		"night_only": true,
