@@ -8,7 +8,32 @@
 	"favorite_dish": "vegetable_soup",
 	"favorite_drink": "",
 	"seating": "",
-	"lines": {},
+	"lines": {
+		"host_stand": [
+			"Good... evening. ...Is there room for one? ...Thank you."
+		],
+		"drink_order": [
+			"A {drink}... please. ...Thank you, dear."
+		],
+		"wrong_drink": [
+			"This isn't... quite what I asked for. ...But thank you for trying."
+		],
+		"food_order": [
+			"The {dish}... please. ...Thank you."
+		],
+		"served": [
+			"Oh... how lovely. ...Thank you."
+		],
+		"served_perfect": [
+			"{chef}... this is... perfect. ...Thank you. ...Truly."
+		],
+		"served_burnt": [
+			"It's a little... crispy. ...That's all right. ...Thank you anyway."
+		],
+		"farewell": [
+			"Thank you... for everything. ...See you... next time."
+		]
+	},
 	"phone": {
 		"usual_order": "vegetable_soup",
 		"lines": [
