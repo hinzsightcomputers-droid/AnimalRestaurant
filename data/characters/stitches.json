@@ -415,6 +415,22 @@
 		{ "event": "delivery_door", "id": "stitches_delivery_door_m2_7", "priority": 100, "conditions": {"stage": -2}, "text": "...Thank you.", "emotion": "sad" },
 		{ "event": "delivery_door", "id": "stitches_delivery_door_m2_8", "priority": 100, "conditions": {"stage": -2}, "text": "(He opens the door a crack, takes the bag and nods.)", "emotion": "sad" },
 		{ "event": "delivery_door", "id": "stitches_delivery_door_m2_9", "priority": 100, "conditions": {"stage": -2}, "text": "It's fine. ...Thanks.", "emotion": "sad" },
-		{ "event": "delivery_door", "id": "stitches_delivery_door_m2_10", "priority": 100, "conditions": {"stage": -2}, "text": "...Goodnight.", "emotion": "sad" }
+		{ "event": "delivery_door", "id": "stitches_delivery_door_m2_10", "priority": 100, "conditions": {"stage": -2}, "text": "...Goodnight.", "emotion": "sad" },
+		{ "event": "seating", "id": "stitches_seating_1_x1", "priority": 100, "conditions": { "stage": 1 }, "text": "Could I have the corner? It's... it's the least in the way.", "emotion": "neutral" },
+		{ "event": "seating", "id": "stitches_seating_1_x2", "priority": 100, "conditions": { "stage": 1 }, "text": "Anywhere's fine. ...The corner's the most fine, though.", "emotion": "neutral" },
+		{ "event": "seating", "id": "stitches_seating_1_x3", "priority": 100, "conditions": { "stage": 1 }, "text": "Oh, someone's at the window. That's okay. The corner's better for me anyway.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "stitches_drink_order_1_x1", "priority": 100, "conditions": { "stage": 1, "wants_favorite": true }, "text": "Could I please have a hot chocolate? ...Small is fine. Medium if that's easier.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "stitches_drink_order_1_x2", "priority": 100, "conditions": { "stage": 1, "wants_favorite": true }, "text": "Hot chocolate, please. Sorry, I always get the same thing. Is that boring?", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "stitches_drink_order_1_x3", "priority": 100, "conditions": { "stage": 1, "wants_favorite": true }, "text": "Um. A hot chocolate? Only if the machine's already on.", "emotion": "neutral" },
+		{ "event": "order", "id": "stitches_order_1_x1", "priority": 100, "conditions": { "stage": 1 }, "text": "The [dish], please. ...Sorry, I said it really quietly. The [dish].", "emotion": "neutral" },
+		{ "event": "order", "id": "stitches_order_1_x2", "priority": 100, "conditions": { "stage": 1 }, "text": "I'll have the [dish]. If that's okay. It's on the menu, so it's okay. Sorry.", "emotion": "neutral" },
+		{ "event": "served", "id": "stitches_served_1_x1", "priority": 100, "conditions": { "stage": 1, "served_quality_min": 0.7 }, "text": "This is... wow. I don't want to mess it up by eating it. ...I'm going to eat it.", "emotion": "happy" },
+		{ "event": "served", "id": "stitches_served_1_x2", "priority": 100, "conditions": { "stage": 1, "served_quality_min": 0.4, "served_quality_max": 0.7 }, "text": "Thank you. It's warm. Warm is my favourite thing food can be.", "emotion": "neutral" },
+		{ "event": "served", "id": "stitches_served_1_x3", "priority": 100, "conditions": { "stage": 1, "served_quality_max": 0.4 }, "text": "Oh, it's... crunchy. I like crunchy. Thank you for making it.", "emotion": "neutral" },
+		{ "event": "eating_chat", "id": "stitches_eating_chat_1_x1", "priority": 100, "conditions": { "stage": 1 }, "text": "Sorry, I'm sitting really still so I don't knock anything over. I'm big. Things fall.", "emotion": "neutral" },
+		{ "event": "eating_chat", "id": "stitches_eating_chat_1_x2", "priority": 100, "conditions": { "stage": 1 }, "text": "The music's nice. ...Sorry, I'll stop talking. Thank you.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "stitches_farewell_1_x1", "priority": 100, "conditions": { "stage": 1 }, "text": "Thank you. I pushed my chair in. And the other chairs. Sorry, I got carried away.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "stitches_farewell_1_x2", "priority": 100, "conditions": { "stage": 1 }, "text": "It was really good. ...Bye. Thank you. Bye.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "stitches_farewell_1_x3", "priority": 100, "conditions": { "stage": 1 }, "text": "I left the tip under the plate so it wouldn't blow away. ...There's no wind. Just in case.", "emotion": "neutral" }
 	]
 }
