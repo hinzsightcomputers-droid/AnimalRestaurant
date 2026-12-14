@@ -195,24 +195,29 @@ func _solid_floor_decor(room: DecorRoom) -> void:
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		var at := Vector2.INF
-		for z in range(-6, 7):  # A free place in the dining room with room to walk up to it from the right.
-			for x in range(-8, 8):
-				var point := Decor.snap(item, Vector2(x * 0.5, z * 0.5), 0)
-				if at == Vector2.INF and room.can_go(item, point, 0) and not Decor.kept_clear(point + Vector2(1.6, 0.0)) and point.x + 2.0 < 6.5:
-					at = point
+		var turn := 0
+		var half := 0.0
+		for try_turn in [0, 90]:  # A free place in the dining room, either way round, with room to walk up to it from the right.
+			var half_here := Decor.footprint(item, try_turn).x / 2.0
+			for z in range(-9, 10):
+				for x in range(-19, 13):
+					var point := Decor.snap(item, Vector2(x * 0.5, z * 0.5), try_turn)
+					if at == Vector2.INF and room.can_go(item, point, try_turn) and not Decor.kept_clear(point + Vector2(half_here + 0.6, 0.0)) and point.x + half_here + 0.6 < 6.9:
+						at = point
+						turn = try_turn
+						half = half_here
 		if at == Vector2.INF:
 			_check("found a free place for %s" % case[0], false)
 			continue
-		GameState.decor_placed.append({ "id": case[0], "x": at.x, "z": at.y, "turn": 0, "spot": -1 })
+		GameState.decor_placed.append({ "id": case[0], "x": at.x, "z": at.y, "turn": turn, "spot": -1 })
 		room.refresh()
 		await get_tree().physics_frame
 		await get_tree().physics_frame
-		chef.global_position = Vector3(at.x + 1.6, 0.0, at.y)
+		chef.global_position = Vector3(at.x + half + 0.6, 0.0, at.y)
 		for i in 50:
 			chef.velocity = Vector3(-3.0, 0.0, 0.0)
 			chef.move_and_slide()
 			await get_tree().physics_frame
-		var half := float(item["size"][0]) / 2.0
 		var stopped := chef.global_position.x > at.x + half - 0.05
 		if case[1]:
 			_check("a chef walking into the %s stops at it (x %.2f, its edge %.2f)" % [case[0], chef.global_position.x, at.x + half], stopped)

@@ -45,7 +45,10 @@ func _ready() -> void:
 	var ids := areas.map(func(a): return a["id"])
 	_check(ids == ["inside", "front", "east", "back"], "the room and three yards: %s" % [ids])
 	var back: Dictionary = areas.filter(func(a): return a["id"] == "back").front()
-	_check(back["max"].x <= 0.25 - Stages.kitchen_grown_left() + 0.01, "the back garden stops short of the kitchen (to x %.2f)" % back["max"].x)
+	if BackGarden.has_deck():  # Stage 3's deck and pond took the old spot: the yard is behind the kitchen.
+		_check(back["max"].y <= StageLayout.KITCHEN_BACK - 0.5, "the back garden is behind the kitchen (from z %.2f)" % back["max"].y)
+	else:
+		_check(back["max"].x <= 0.25 - Stages.kitchen_grown_left() + 0.01, "the back garden stops short of the kitchen (to x %.2f)" % back["max"].x)
 	_check(not room.scenery().is_empty(), "%d bits of scenery found in the yards" % room.scenery().size())
 
 	# Every yard takes decor, and never on a path, a trunk or a forage spot.

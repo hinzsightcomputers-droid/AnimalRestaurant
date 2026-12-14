@@ -65,7 +65,7 @@ func _ready() -> void:
 	_check("hired staff counted for pacing", ArrivalPacing.staff_count() == 1)
 	Engine.time_scale = SPEED
 	await _until(func(): return prep.job in [PrepCook.Job.NONE, PrepCook.Job.TO_REST] and prep._path.is_empty() \
-		and _flat(prep.global_position - prep._rest_spot(freezer)) < 0.7, 30.0)
+		and _flat(prep.global_position - prep._rest_spot(freezer)) < 0.7, 60.0)  # (Round the dining tables from the front door: about 14 s of game time.)
 	_check("waiting by the freezer (%.2f m off)" % _flat(prep.global_position - freezer.global_position), _flat(prep.global_position - freezer.global_position) < 2.5)
 
 	# A soup on the wheel: they take it on.
@@ -191,6 +191,7 @@ func _finish() -> void:
 	Engine.time_scale = 1.0
 	print("PREP %s (%d failed)" % ["ok" if failures == 0 else "FAIL", failures])
 	get_tree().quit(0 if failures == 0 else 1)
+
 
 
 func _until(test: Callable, seconds: float) -> void:
