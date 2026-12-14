@@ -130,6 +130,9 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 		if order.caller.get("kind", "") == "class":  # Stage 4's cooking class.
 			var lesson := get_tree().current_scene.find_child("CookingClass", true, false) as CookingClass
 			return _step(lesson.interactable, "class") if lesson != null else {}
+		if order.caller.get("kind", "") == "tv":  # Stage 5's TV show.
+			var show := get_tree().current_scene.find_child("TvShow", true, false) as TvShow
+			return _step(show.interactable, "tv") if show != null else {}
 		return _step(_spot(TakeoutCounter), "bag")
 	if held is TakeoutBag:
 		if held.is_delivery() and DeliveryCar.is_far(held.dish.order) and delivery_manager.car != null:  # Across town: the van.

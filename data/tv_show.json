@@ -1,0 +1,28 @@
+{
+	"_about": "Stage 5's TV cooking show (TvShow), from the stage with 'tv_show' in data/stages.json. Once a week, on 'weekday' (0 Sunday to 6 Saturday, the real local day), after hours, a TV crew sets up in the dining room facing the kitchen: a camera on a tripod at 'camera' [x, z] turned 'turn' degrees (0 faces the kitchen), two studio lights and an ON AIR sign. Go on air at the camera: the episode's dish (the unlocked dishes take turns week by week, one the pantry can make) goes on a ticket in your pocket and a 'seconds' countdown starts, with an ON AIR banner and viewers ticking up. Cook it the usual way and present the plate to the camera before time's up. Viewers: 'viewers' base, times (0.5 + quality), plus 'per_second_left' for each second left (none if time ran out). The sponsor pays 'pay_per_100' per hundred viewers, and the next day 'buzz' more customers can be in at once ('buzz_viewers' or more viewers: the full buzz, else half). Once a show day. 'host' is the presenter's name in the lines. PLACEHOLDER: the host, words, day and numbers.",
+	"weekday": 4,
+	"camera": [4.6, -2.9],
+	"turn": 0,
+	"seconds": 180,
+	"viewers": 800,
+	"per_second_left": 6,
+	"pay_per_100": 4,
+	"buzz": 2,
+	"buzz_viewers": 1200,
+	"host": "Penny Pepperpot",
+	"text": {
+		"morning": "The TV crew's coming tonight! {host} wants {dish} on Cook Along Live.",
+		"arrived": "The TV crew's set up in the dining room. Go on air at the camera when you're ready!",
+		"prompt_start": "Go on air",
+		"prompt_present": "Present the {dish} to the camera",
+		"on_air": "{host}: \"Welcome to Cook Along Live! Tonight our chef is making {dish}. Clock's ticking!\"",
+		"banner": "ON AIR   {time}   {viewers} watching",
+		"wrap": "{host}: \"Look at that {dish}! That's our show, folks!\"",
+		"too_late": "{host}: \"Oh! We're out of time! Well... that's television, folks!\"",
+		"result": "{viewers} watched the show! The sponsor paid ${money}, and tomorrow the whole town wants a table.",
+		"result_small": "{viewers} watched the show. The sponsor paid ${money}.",
+		"buzz": "Lots of new faces today: they saw you on Cook Along Live!",
+		"order_name": "Cook Along Live",
+		"none": "No dish for the show yet."
+	}
+}

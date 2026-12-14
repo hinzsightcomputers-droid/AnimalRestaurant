@@ -35,7 +35,7 @@ func display_name() -> String:
 
 # Someone's phoned-in order, waiting for the courier (not for giving away).
 func is_delivery() -> bool:
-	return dish != null and dish.order != null and dish.order.is_delivery() and not dish.order.caller.get("kind", "") in ["takeout", "class"]
+	return dish != null and dish.order != null and dish.order.is_delivery() and not dish.order.caller.get("kind", "") in ["takeout", "class", "tv"]
 
 
 # A brown paper bag with its top folded over, its bottom at the origin.

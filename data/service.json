@@ -86,6 +86,7 @@
 			"courier": "Hand the bag to the courier",
 			"van": "Put it in the van out front: it's going across town",
 			"class": "Share it with the cooking class",
+			"tv": "Present it to the TV camera",
 			"phone": "The phone's ringing: answer it",
 			"app_order": "A Moober order is waiting: press {button} to see it",
 			"print_bill": "A customer wants the bill: print it at the host stand",

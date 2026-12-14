@@ -679,6 +679,14 @@ func _build() -> void:
 		famous.guest_now()
 		_set_open(false)
 		_changed = true)
+	_add_button(stage5_row, "TV show now", func():  # Stage 5: the TV crew sets up now.
+		var show := get_tree().current_scene.find_child("TvShow", true, false) as TvShow
+		if show == null:
+			GameEvents.announce("No TV show yet (stage 5).")
+			return
+		show.show_now()
+		_set_open(false)
+		_changed = true)
 	var be_row := _add_row(box)
 	for stage in [1, 2, 3, 4, 5]:  # Straight to a stage (built overnight as if bought), then a reload to see it.
 		_add_button(be_row, "Be stage %d" % stage, func():
