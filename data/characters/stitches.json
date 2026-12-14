@@ -555,6 +555,18 @@
 		{ "event": "farewell", "id": "stitches_farewell_m2_x1", "priority": 200, "conditions": { "stage": -2 }, "text": "Bye.", "emotion": "sad" },
 		{ "event": "farewell", "id": "stitches_farewell_m2_x2", "priority": 200, "conditions": { "stage": -2 }, "text": "(He leaves the money and goes.)", "emotion": "sad" },
 		{ "event": "farewell", "id": "stitches_farewell_m2_x3", "priority": 200, "conditions": { "stage": -2 }, "text": "...Thanks.", "emotion": "sad" },
-		{ "event": "farewell", "id": "stitches_farewell_m2_x4", "priority": 200, "conditions": { "stage": -2 }, "text": "(He wipes the table before he goes, very carefully.)", "emotion": "sad" }
+		{ "event": "farewell", "id": "stitches_farewell_m2_x4", "priority": 200, "conditions": { "stage": -2 }, "text": "(He wipes the table before he goes, very carefully.)", "emotion": "sad" },
+		{ "event": "greeting", "id": "stitches_greeting_bday_x1", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Um. It's my birthday today. ...I wanted to spend it somewhere nice. So I came here.", "emotion": "shy" },
+		{ "event": "greeting", "id": "stitches_greeting_bday_x2", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Hi! I'm one year older today. I don't feel older. I feel... happy? Is that allowed?", "emotion": "happy" },
+		{ "event": "greeting", "id": "stitches_greeting_bday_x3", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "It's my birthday. I didn't tell anyone. ...I'm telling you.", "emotion": "shy" },
+		{ "event": "served", "id": "stitches_served_bday_x1", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "You made it extra nice. Did you know? ...You knew. Thank you.", "emotion": "happy" },
+		{ "event": "served", "id": "stitches_served_bday_x2", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "I'm going to remember this meal. Birthday meal. Best one.", "emotion": "joyful" },
+		{ "event": "served", "id": "stitches_served_bday_x3", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Thank you. Nobody's ever... thank you.", "emotion": "happy" },
+		{ "event": "farewell", "id": "stitches_farewell_bday_x1", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "That was the best birthday I've had. Really. Thank you, [name].", "emotion": "joyful" },
+		{ "event": "farewell", "id": "stitches_farewell_bday_x2", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "I brought a little cake. It's for you. On my birthday, I give the cake. That's my rule now.", "emotion": "happy", "gift": "stitches_little_cake" },
+		{ "event": "farewell", "id": "stitches_farewell_bday_x3", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Bye! ...I'm going to tell my plant it was a good birthday.", "emotion": "happy" },
+		{ "event": "greeting", "id": "stitches_greeting_chefbday_x1", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "It's your birthday?! I— I didn't bring anything. Wait. (He pulls a button off his coat.) Happy birthday!", "emotion": "surprised", "gift": "stitches_coat_button" },
+		{ "event": "greeting", "id": "stitches_greeting_chefbday_x2", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "Happy birthday, [name]. I hope today is soft and easy for you.", "emotion": "happy" },
+		{ "event": "greeting", "id": "stitches_greeting_chefbday_x3", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "Happy birthday! I sewed a tiny party hat. ...It's for a mouse. But it's the thought.", "emotion": "happy" }
 	]
 }

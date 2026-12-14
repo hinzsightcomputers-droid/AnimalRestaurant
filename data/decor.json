@@ -132,6 +132,21 @@
 				{ "box": [0.2, 0.02, 0.01], "color": "#6b6f78", "at": [-0.05, -0.24, 0.045] }
 			]
 		},
+		{ "id": "stitches_little_cake", "name": "Stitches' Little Cake", "description": "On his birthday, he gives the cake. That's his rule now.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.24, 0.12, 0.24], "color": "#f4e1c1", "at": [0, 0.5, 0] },
+				{ "box": [0.25, 0.03, 0.25], "color": "#f6b8c8", "at": [0, 0.62, 0] },
+				{ "box": [0.02, 0.08, 0.02], "color": "#7fb3e0", "at": [0, 0.65, 0] }
+			]
+		},
+		{ "id": "stitches_coat_button", "name": "Stitches' Coat Button", "description": "Pulled straight off his coat for your birthday. He sewed a new one on the next day.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#5b6f5a", "at": [0, -0.19, 0.03] },
+				{ "box": [0.12, 0.12, 0.02], "color": "#c9a06a", "at": [0, -0.19, 0.045] }
+			]
+		},
 		{ "id": "cheddar_button", "name": "Cheddar's Really Good Button", "description": "Framed, because he insisted it's art.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
 			"parts": [
 				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },

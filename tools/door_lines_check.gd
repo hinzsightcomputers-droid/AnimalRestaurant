@@ -74,6 +74,7 @@ func _ready() -> void:
 				bad += 1
 				print("DOOR FAIL ", id, " stage ", stage, " only ", heard.size(), " lines heard")
 	bad += await _stitches_visit(chef_id)
+	bad += _birthdays(chef_id)
 	for gift in gift_ids:
 		if int(GameState.decor_stored.get(gift, 0)) != 1:
 			bad += 1
@@ -109,6 +110,59 @@ func _stitches_visit(chef_id: String) -> int:
 			if heard.size() < 3:
 				bad += 1
 				print("DOOR FAIL stitches ", event, " stage ", stage, " only ", heard.size())
+	return bad
+
+
+# Birthdays: on Stitches' own he always comes and says his birthday lines (and
+# hands over his little cake); on the chef's, his greeting is for them.
+func _birthdays(chef_id: String) -> int:
+	var bad := 0
+	var record: Dictionary = GameState.regulars["stitches"]
+	var today := GameClock.calendar_date().substr(5)
+	var was: String = record.get("birthday", "")
+	var chef_was: String = GameState.birthdays.get(chef_id, "")
+	record["relationship"] = 60
+	record["birthday"] = today
+	record["last_seen"] = Time.get_datetime_string_from_unix_time(GameClock.now_unix() - 3 * 86400)  # Not in yet today.
+	GameState.birthdays[chef_id] = "01-01" if today != "01-01" else "01-02"
+	for i in 5:
+		if not "stitches" in VisitSchedule.choose():
+			bad += 1
+			print("DOOR FAIL birthday: Stitches wasn't picked to come on his birthday")
+			break
+	for event in ["greeting", "served", "farewell"]:
+		record["seen_lines"] = []
+		var heard := {}
+		for i in 12:
+			var context := RegularMemory.dialogue_context(record, chef_id, { "dish": "Fish Stew", "served_quality": 0.8 })
+			var line := RegularMemory.pick_line(record, event, context)
+			if not line.get("conditions", {}).get("own_birthday", false):
+				bad += 1
+				print("DOOR FAIL birthday ", event, ": ", line.get("id", "none"))
+				break
+			heard[line["id"]] = DialoguePicker.fill(line["text"], context)
+		print("DOOR birthday ", event, ": ", heard.size(), " lines, e.g. ", heard.values()[0] if not heard.is_empty() else "")
+	if not Decor.owned("stitches_little_cake"):
+		bad += 1
+		print("DOOR FAIL birthday: no little cake")
+	record["birthday"] = "01-01" if today != "01-01" else "01-02"
+	GameState.birthdays[chef_id] = today
+	record["seen_lines"] = []
+	var heard := {}
+	for i in 12:
+		var context := RegularMemory.dialogue_context(record, chef_id)
+		var line := RegularMemory.pick_line(record, "greeting", context)
+		if not line.get("conditions", {}).get("chef_birthday", false):
+			bad += 1
+			print("DOOR FAIL chef birthday greeting: ", line.get("id", "none"))
+			break
+		heard[line["id"]] = DialoguePicker.fill(line["text"], context)
+	print("DOOR chef birthday greeting: ", heard.size(), " lines, e.g. ", heard.values()[0] if not heard.is_empty() else "")
+	if not Decor.owned("stitches_coat_button"):
+		bad += 1
+		print("DOOR FAIL chef birthday: no coat button")
+	record["birthday"] = was
+	GameState.birthdays[chef_id] = chef_was
 	return bad
 
 

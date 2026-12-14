@@ -198,6 +198,8 @@ static func dialogue_context(record: Dictionary, chef_id: String, extra: Diction
 		"stage": talking_stage(record),
 		"stage_name": stage_name(record),
 		"knows_player_name": chef_id in record["known_players"],
+		"own_birthday": record.get("birthday", "") != "" and record.get("birthday", "") == GameClock.calendar_date().substr(5),  # Their birthday is today.
+		"chef_birthday": GameState.birthdays.get(chef_id, "") != "" and GameState.birthdays.get(chef_id, "") == GameClock.calendar_date().substr(5),  # This chef's birthday is today.
 		"times_served_by_player": int(record["served_by"].get(chef_id, 0)),
 		"known_here_count": known_here.size(),
 		"known_here": _names_list(known_here),
