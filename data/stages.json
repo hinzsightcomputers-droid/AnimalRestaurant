@@ -29,6 +29,7 @@
 		{ "stage": 5, "name": "Landmark", "stars": 5, "fee": 15000, "built": false,
 			"event_nights": true,
 			"bus_visitors": true,
+			"famous_guests": true,
 			"description": "A full renovation with a signature look, event nights and visitors from out of town.",
 			"_not_yet": "Decided 2026-12-10, not built yet: a signature makeover you pick from three (the reveal) and a rooftop terrace; event nights, a TV cooking show, and a chef's apprentice who, once trained, runs the restaurant on days you don't play (the main story's last scene); visitors from out of town by bus with a guest book, the restaurant on the town map and postcards, a famous guest each season, and the 24-hour café opens up next." }
 	]

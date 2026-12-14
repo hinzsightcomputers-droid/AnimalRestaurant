@@ -512,7 +512,10 @@ func _setup_regular(customer: Customer, record: Dictionary) -> void:
 # A visitor off the bus (BusVisitors): a species with a model, a name from
 # out of town, and an order (on an event night, likely the night's dish).
 func _setup_visitor(customer: Customer, visitor: Dictionary) -> void:
-	customer.setup(GameData.random_species(), GameData.random_dish(), null)
+	var species := GameData.get_species(String(visitor["species"])) if visitor.has("species") else GameData.random_species()
+	var loves: Array = visitor.get("loves", [])
+	var favorites := GameData.meal_menu().filter(func(d): return d["id"] in loves)  # A famous guest (FamousGuests) orders what they love.
+	customer.setup(species if not species.is_empty() else GameData.random_species(), favorites.pick_random() if not favorites.is_empty() else GameData.random_dish(), null)
 	customer.visitor = visitor
 	customer.display_name = String(visitor.get("name", customer.display_name))
 

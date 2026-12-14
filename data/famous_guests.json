@@ -1,0 +1,35 @@
+{
+	"_about": "Stage 5's famous guest each season (FamousGuests), from the stage with 'famous_guests' in data/stages.json. Once a season (GameClock.season: spring, summer, autumn, winter), the season's guest comes in: on the first day of the season you play from stage 5 that falls on 'weekday' (0 Sunday to 6 Saturday, or -1 for any day), at the meal named 'meal' once 'arrive_after' of its arrival time has gone. The morning of the day a MyFone message tips you off (text.morning). They're an extra customer, ordering one of their 'loves' that's on the menu (else whatever they fancy). Served at 'great_quality' or better: they leave a 'tip' bonus on top, their 'loved' line, and a signed photo goes up on the Wall of Fame, a board on legs by the front door ('wall': at [x, z], turn in degrees (90 faces the camera), size [across, up], height of its middle). Served but not that well: their 'polite' line. Not served: their 'missed' line, and they'll try again next season. Each signs the guest book with the line they said. 'species' is from data/species.json (one with a model). PLACEHOLDER: every guest (names, titles, species, loves, lines), the day and the numbers; the user writes the characters.",
+	"weekday": 0,
+	"meal": "Dinner",
+	"arrive_after": 0.4,
+	"great_quality": 0.8,
+	"tip": 120,
+	"wall": { "at": [6.4, -0.5], "turn": 70, "size": [1.5, 1.05], "height": 1.55 },
+	"guests": {
+		"spring": { "id": "madame_truffle", "name": "Madame Truffle", "title": "the celebrated pastry chef", "species": "pig", "town": "the Capital", "loves": ["cherry_pie", "apple_strudel", "egg_tarts", "croissant"],
+			"loved": "Magnifique! I came for a nibble and stayed for a feast. I am telling everyone.",
+			"polite": "Charming. Not quite my standard, but charming.",
+			"missed": "Ah, so busy! I will come back another season, chérie." },
+		"summer": { "id": "reggie_crumb", "name": "Reggie Crumb", "title": "the travelling food writer", "species": "terrier", "town": "the coast road", "loves": ["fire_noodles", "pork_dumplings", "soft_pretzel", "churros"],
+			"loved": "Chapter twelve of my book just wrote itself. Five crumbs out of five!",
+			"polite": "A solid chapter. Not the best one, but solid.",
+			"missed": "No time for a bite today. I'll write you in next season!" },
+		"autumn": { "id": "luna_velvet", "name": "Luna Velvet", "title": "the pop star on tour", "species": "songbird", "town": "the big tour", "loves": ["mochi", "hotteok", "honey_pancakes", "berry_pancakes"],
+			"loved": "Okay, I'm writing a song about this. Don't tell my manager!",
+			"polite": "Thanks, everyone! Cute place. Gotta run to soundcheck!",
+			"missed": "Aw, no table? I'll swing by on the next tour!" },
+		"winter": { "id": "grand_ol_bramblewood", "name": "Old Bramblewood", "title": "the famous mountain explorer", "species": "wolf", "town": "the far mountains", "loves": ["vegetable_soup", "fish_stew", "four_cheese_mac", "big_breakfast"],
+			"loved": "Thirty years I've climbed, and that's the warmest meal I've had. Thank you, friends.",
+			"polite": "Hot food on a cold night. That's a kindness.",
+			"missed": "The mountains can wait, but I can't. Next winter, then." }
+	},
+	"text": {
+		"morning": "MyFone: rumour has it {name}, {title}, is coming in for {meal} today!",
+		"arrives": "{name}, {title}, just walked in! Everyone's whispering.",
+		"loved": "{name} loved it! A signed photo for the Wall of Fame, and ${tip} extra.",
+		"said": "{name}: \"{line}\"",
+		"wall_title": "Wall of Fame",
+		"frame": "{name}\n{season} {year}"
+	}
+}

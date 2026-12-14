@@ -9,7 +9,7 @@
 	"postcard_days": [2, 4],
 	"book_keeps": 60,
 	"bus": { "stop_x": 1.0, "road_z": 11.75, "body": "#3E7CB1", "stripe": "#F6E7CF", "roof": "#2C5A82", "sign_at": [-1.6, 10.3], "drive_seconds": 4.0, "wait_seconds": 3.0 },
-	"lectern": { "at": [6.75, 4.2], "turn": -90 },
+	"lectern": { "at": [6.3, 3.9], "turn": 150 },
 	"towns": ["Pebble Bay", "Mossmere", "Thistledown", "Saltwick", "Brambleford", "Hollowmere", "Cindercrest"],
 	"names": ["Pip", "Juniper", "Rowan", "Basil", "Clover", "Fennel", "Hazelnut", "Marigold", "Pebble", "Tansy", "Wren", "Bramble", "Sorrel", "Quill", "Tuppence", "Nutmeg"],
 	"book_lines": {

@@ -671,6 +671,14 @@ func _build() -> void:
 		if GuestBook.deliver_postcards() == 0:
 			GameEvents.announce("No postcards on their way.")
 		_changed = true)
+	_add_button(stage5_row, "Famous guest now", func():  # Stage 5: this season's famous guest walks in now.
+		var famous := get_tree().current_scene.find_child("FamousGuests", true, false) as FamousGuests
+		if famous == null:
+			GameEvents.announce("No famous guests yet (stage 5).")
+			return
+		famous.guest_now()
+		_set_open(false)
+		_changed = true)
 	var be_row := _add_row(box)
 	for stage in [1, 2, 3, 4, 5]:  # Straight to a stage (built overnight as if bought), then a reload to see it.
 		_add_button(be_row, "Be stage %d" % stage, func():

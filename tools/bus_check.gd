@@ -45,10 +45,10 @@ func _ready() -> void:
 	var group := BusVisitors.new_group()
 	_check("a group of %d, all from %s" % [group.size(), group[0]["town"]], group.size() >= 3 and group.all(func(v): return v["town"] == group[0]["town"]))
 	var camera := _camera()
-	var rig := _find(main, func(n): return n is CameraRig)
-	if not rig.is_empty():
-		rig[0].set_process(false)
-		rig[0].set_physics_process(false)
+	var rig := _find(main, func(n): return n is CameraRig or n is PlayerView or n is ViewManager)
+	for mover in rig:
+		mover.set_process(false)
+		mover.set_physics_process(false)
 	camera.cull_mask = camera.cull_mask | (1 << (RestaurantGrounds.TALL_FRONT_LAYER - 1))
 	camera.look_at_from_position(Vector3(4.0, 3.2, 17.0), Vector3(1.0, 1.0, 9.5), Vector3.UP)
 	var before := customers.get_children().filter(func(c): return c is Customer).size()
@@ -102,11 +102,12 @@ func _ready() -> void:
 	_finish()
 
 
-func _camera() -> Camera3D:
+func _camera() -> Camera3D:  # The last current one: the view on screen.
+	var found: Camera3D = null
 	for cam in get_tree().root.find_children("*", "Camera3D", true, false):
 		if (cam as Camera3D).current:
-			return cam
-	return null
+			found = cam
+	return found
 
 
 func _check(what: String, good: bool) -> bool:

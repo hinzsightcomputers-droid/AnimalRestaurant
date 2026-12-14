@@ -82,6 +82,7 @@ var party_photos: Array = []  # Every party's photo: { date, host, guests: [ids]
 var guest_book: Array = []  # Out-of-town visitors' entries, oldest first: { name, town, species, dish, line, day, date, postcard? } (GuestBook). Saved.
 var postcards_due: Array = []  # Postcards on their way: { entry (index in guest_book), day (GameState.day_number it arrives) }. Saved.
 var bus_last_day := -1  # The day the visitors' bus last came (BusVisitors): once a day at most. Saved.
+var famous_visits: Array = []  # Each season's famous guest (FamousGuests): { id, season (e.g. "spring-2027"), quality (-1 never served), day }. Saved.
 var cooking_class := {}  # The last cooking class: { date, done } (CookingClass). Saved.
 var star_letter_read := ""  # The date the star letter was last read (StageFlow): it shows once. Saved.
 var town_news: Array[String] = []  # Townsfolk who moved in or away this morning, said once the day starts. Not saved.
@@ -475,6 +476,7 @@ func to_save_data() -> Dictionary:
 		"guest_book": guest_book,
 		"postcards_due": postcards_due,
 		"bus_last_day": bus_last_day,
+		"famous_visits": famous_visits,
 		"cooking_class": cooking_class,
 		"garden": garden,
 		"app_orders": app_orders,
@@ -534,6 +536,7 @@ func apply_save_data(data: Dictionary) -> void:
 	guest_book = data.get("guest_book", []) if data.get("guest_book", []) is Array else []
 	postcards_due = data.get("postcards_due", []) if data.get("postcards_due", []) is Array else []
 	bus_last_day = int(data.get("bus_last_day", -1))
+	famous_visits = data.get("famous_visits", []) if data.get("famous_visits", []) is Array else []
 	cooking_class = data.get("cooking_class", {}) if data.get("cooking_class", {}) is Dictionary else {}
 	garden = data.get("garden", []) if data.get("garden", []) is Array else []
 	if data.get("day_cycle") is Dictionary:

@@ -58,10 +58,10 @@ func _ready() -> void:
 	for cam in get_tree().root.find_children("*", "Camera3D", true, false):
 		if (cam as Camera3D).current:
 			camera = cam
-	var rig := _find(main, func(n): return n is CameraRig)
-	if not rig.is_empty():
-		rig[0].set_process(false)
-		rig[0].set_physics_process(false)
+	var rig := _find(main, func(n): return n is CameraRig or n is PlayerView or n is ViewManager)
+	for mover in rig:
+		mover.set_process(false)
+		mover.set_physics_process(false)
 	camera.look_at_from_position(Vector3(-1.0, 3.4, 4.6), Vector3(-1.5, 1.8, -2.5), Vector3.UP)
 	await get_tree().create_timer(0.6).timeout
 	await _shot("event_room.png")
