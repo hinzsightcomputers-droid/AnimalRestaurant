@@ -36,7 +36,10 @@ func _ready() -> void:
 
 	# The patio.
 	var patio_seats := get_tree().get_nodes_in_group(CustomerManager.SEAT_GROUP).filter(func(s): return s.table != null and String(s.table.spot).begins_with("patio"))
-	ok = _check("%d patio seats" % patio_seats.size(), patio_seats.size() == 6) and ok
+	ok = _check("%d patio seats" % patio_seats.size(), patio_seats.size() == 8) and ok
+	var deck_seats := get_tree().get_nodes_in_group(CustomerManager.SEAT_GROUP).filter(func(s): return s.table != null and String(s.table.spot).begins_with("deck"))
+	ok = _check("%d back deck seats" % deck_seats.size(), deck_seats.size() == 6) and ok
+	ok = _check("back deck built", _find(get_tree().root, func(n): return n is BackDeck).size() == 1) and ok
 	ok = _check("the patio's built", main.find_child("Patio", true, false) != null) and ok
 	var lamps := get_tree().get_nodes_in_group("pendant_lamps").filter(func(l): return l.global_position.z > 5.2)
 	ok = _check("no pendant lamps out on the patio", lamps.is_empty()) and ok

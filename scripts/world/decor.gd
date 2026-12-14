@@ -125,6 +125,9 @@ static func areas() -> Array:
 	for yard: Dictionary in GameData.decor.get("yards", []):
 		if int(yard.get("from_stage", 1)) > GameState.stage:
 			continue
+		if BackGarden.has_deck() and yard.has("deck_area"):  # Stage 3's back deck and pond take the old spot.
+			yard = yard.merged(yard["deck_area"], true)
+			yard.erase("grows")
 		var low := Vector2(yard["min"][0], yard["min"][1])
 		var high := Vector2(yard["max"][0], yard["max"][1])
 		if String(yard.get("grows", "")) == "kitchen":
@@ -132,7 +135,8 @@ static func areas() -> Array:
 		if high.x < low.x or high.y < low.y:
 			continue
 		_areas.append({ "id": String(yard["id"]), "name": String(yard.get("name", yard["id"])), "min": low, "max": high,
-			"camera": yard.get("camera", {}), "keep_clear": yard.get("keep_clear", []), "paths": yard.get("paths", []) })
+			"camera": yard.get("camera", {}), "keep_clear": yard.get("keep_clear", []),
+			"paths": yard.get("deck_paths", yard.get("paths", [])) if BackGarden.has_deck() else yard.get("paths", []) })  # (Stage 3's back deck moves the stepping stones.)
 	return _areas
 
 

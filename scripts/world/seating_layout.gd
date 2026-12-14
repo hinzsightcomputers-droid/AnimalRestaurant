@@ -67,6 +67,9 @@ static func build(main: Node) -> void:
 			"bar": _add_bar(furniture, record)
 	if layout.has("patio"):  # Stage 3's terrace out front.
 		furniture.add_child(Patio.make(layout["patio"]))
+	if layout.has("back_deck"):  # Stage 3's deck out the back, by the pond.
+		furniture.add_child(BackDeck.make(layout["back_deck"]))
+		BackDeck.clear_trees(main.get_node_or_null("RestaurantRoom/Outside"), layout["back_deck"])
 	for built in range(GameState.stage, 0, -1):  # The regulars' photo wall, from the stage that brings it.
 		if Stages.info(built).has("photo_wall"):
 			furniture.add_child(PhotoWall.make(Stages.info(built)["photo_wall"]))
@@ -77,6 +80,11 @@ static func build(main: Node) -> void:
 		furniture.add_child(MusicCorner.make())
 	if CookingClass.is_open():  # Stage 4's cooking classes after hours.
 		furniture.add_child(CookingClass.make())
+	var decor_moves: Dictionary = layout.get("move_decor", {})  # The room's own decor (a plant in the way of the patio's side door).
+	for node_name in decor_moves.keys():
+		var piece := main.get_node_or_null("RestaurantRoom/Decor/" + String(node_name)) as Node3D
+		if piece != null:
+			piece.position = Vector3(float(decor_moves[node_name][0]), piece.position.y, float(decor_moves[node_name][1]))
 	var moves: Dictionary = layout.get("move", {})
 	for node_name in moves.keys():
 		var node := furniture.get_node_or_null(String(node_name)) as Node3D
@@ -124,6 +132,12 @@ static func keep_clear(stage: int) -> Array:
 		var middle: Array = patio.get("at", [0.0, 0.0])
 		var size: Array = patio.get("size", [0.0, 0.0])
 		out.append([float(middle[0]) - float(size[0]) * 0.5 - 0.3, float(middle[1]) - float(size[1]) * 0.5, float(middle[0]) + float(size[0]) * 0.5 + 0.3, float(middle[1]) + float(size[1]) * 0.5 + 0.4])
+	if layout.has("back_deck"):  # The back deck and its steps, and the pond past it.
+		var deck := BackDeck.rect_of(layout["back_deck"])
+		out.append([deck[0] - 0.6, deck[1] - 0.6, deck[2] + 0.3, deck[3]])
+		var pond := BackDeck.pond_rect_of(layout["back_deck"])
+		if not pond.is_empty():
+			out.append([pond[0] - 0.5, pond[1] - 0.5, pond[2] + 0.5, pond[3] + 0.5])
 	const WALK := 0.55
 	for record in layout.get("seating", []):
 		var kind := String(record.get("kind", "table"))

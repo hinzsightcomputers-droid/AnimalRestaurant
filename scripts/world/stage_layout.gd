@@ -22,6 +22,13 @@ const KITCHEN_LEFT := 0.85   # The kitchen's left wall before any stage...
 const KITCHEN_BACK := -11.45  # ...its back wall...
 const KITCHEN_FRONT := -5.15  # ...and the dining room's back wall in front of it.
 const AGAINST_KITCHEN_WALL := Vector2(0.85, 1.8)  # Kitchen furniture and shelves with x in here stand against its left wall.
+const SIDE_DOOR_WIDTH := 1.1  # Stage 3's doorway out onto the patio (data/seating.json patio "side_door").
+
+
+# The x of the doorway out onto the patio in the front wall at this stage, or NAN.
+static func side_door() -> float:
+	var patio: Dictionary = SeatingLayout.for_stage(GameState.stage).get("patio", {})
+	return float(patio["side_door"]) if patio.has("side_door") else NAN
 
 
 static func apply(main: Node) -> void:
@@ -44,7 +51,14 @@ static func _grow_dining(main: Node, room: Node3D) -> void:
 	_add_wall(room.get_node("Walls"), "BackWallStage", Vector3((DINING_LEFT + left) / 2.0, 0.0, DINING_BACK), grow, 3.0, Vector3.FORWARD)
 	var front := room.get_node_or_null("Walls/FrontWall") as Node3D
 	if front != null:  # The front wall is low from inside (see RestaurantGrounds), so its new stretch is too.
-		_add_wall(front, "PiecesStage", Vector3((DINING_LEFT + left) / 2.0, 0.0, 0.0), grow, 0.6, Vector3.BACK, 3.0)
+		var door := side_door()
+		if is_nan(door):
+			_add_wall(front, "PiecesStage", Vector3((DINING_LEFT + left) / 2.0, 0.0, 0.0), grow, 0.6, Vector3.BACK, 3.0)
+		else:  # Stage 3: a doorway out onto the patio, either side of it wall.
+			var door_left := door - SIDE_DOOR_WIDTH / 2.0
+			var door_right := door + SIDE_DOOR_WIDTH / 2.0
+			_add_wall(front, "PiecesStage", Vector3((left + door_left) / 2.0, 0.0, 0.0), door_left - left, 0.6, Vector3.BACK, 3.0)
+			_add_wall(front, "PiecesStageRight", Vector3((door_right + DINING_LEFT) / 2.0, 0.0, 0.0), DINING_LEFT - door_right, 0.6, Vector3.BACK, 3.0)
 	_add_floor(room, left, grow)
 	var furniture := main.get_node_or_null("Furniture")
 	for group in [furniture, room.get_node_or_null("Decor")]:

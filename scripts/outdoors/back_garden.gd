@@ -12,6 +12,18 @@ extends Node3D
 const BACK_DOOR_OUTSIDE := Vector3(-3.3, 0.0, -5.9)
 const STONES_TO := Vector3(-10.0, 0.0, -18.6)  # Where the stepping stones lead: the pond trail.
 const LANTERN_SPOT := Vector3(-5.1, 0.0, -7.7)
+# With stage 3's back deck (data/seating.json "back_deck") the stones start at
+# its side steps instead (STONES_FROM_DECK, as far along its left end as
+# BackDeck puts them), the lantern stands by them, and what grew where the
+# deck and its pond are now moves aside (DECK_MOVES: from -> to).
+const STONES_FROM_DECK := Vector3(-10.55, 0.0, -7.3)
+const LANTERN_BY_DECK := Vector3(-11.1, 0.0, -6.2)
+const DECK_MOVES := {
+	Vector3(-10.9, 0.0, -10.6): Vector3(-12.1, 0.0, -10.2),
+	Vector3(-9.6, 0.0, -13.4): Vector3(-8.7, 0.0, -17.0),
+	Vector3(-4.1, 0.0, -13.9): Vector3(-2.0, 0.0, -18.4),
+	Vector3(-3.6, 0.0, -15.8): Vector3(-3.0, 0.0, -18.0),
+}
 const LANTERN_HOURS := ["evening", "late_night", "early_morning"]
 const PLANTS := [
 	["wood_tree_birch", Vector3(-11.8, 0.0, -13.0), 4.2],
@@ -33,6 +45,15 @@ var _lantern_check := 0.0
 var _rng := RandomNumberGenerator.new()  # Seeded: the same stones every time.
 
 
+# Whether stage 3's back deck is out the back door at this stage.
+static func has_deck() -> bool:
+	return SeatingLayout.for_stage(GameState.stage).has("back_deck")
+
+
+func _lantern_spot() -> Vector3:
+	return LANTERN_BY_DECK if has_deck() else LANTERN_SPOT
+
+
 func _ready() -> void:
 	_rng.seed = 7
 	_build_path()
@@ -43,8 +64,9 @@ func _ready() -> void:
 		garden.view_manager = get_parent().get_node_or_null("Views") as ViewManager
 		add_child(garden)
 	for plant in PLANTS:
-		if RestaurantGrounds.outdoors(plant[1]):  # (A stage's bigger kitchen may stand there now.)
-			WoodPiece.make(plant[0], self, plant[1], plant[2])
+		var at: Vector3 = DECK_MOVES.get(plant[1], plant[1]) if has_deck() else plant[1]
+		if RestaurantGrounds.outdoors(at):  # (A stage's bigger kitchen may stand there now.)
+			WoodPiece.make(plant[0], self, at, plant[2])
 	var areas := OutdoorAreas.new()
 	areas.name = "OutdoorAreas"
 	add_child(areas)
@@ -61,11 +83,12 @@ func _process(delta: float) -> void:
 
 func _build_path() -> void:
 	var to := STONES_TO
+	var from := STONES_FROM_DECK if has_deck() else BACK_DOOR_OUTSIDE
 	var stones := 14
 	for i in stones:
 		var t := (i + 0.5) / stones
 		var stone := _cylinder(_rng.randf_range(0.26, 0.34), 0.04, Color(0.62, 0.6, 0.56))
-		stone.position = BACK_DOOR_OUTSIDE.lerp(to, t) + Vector3(_rng.randf_range(-0.12, 0.12), -0.01, _rng.randf_range(-0.08, 0.08))
+		stone.position = from.lerp(to, t) + Vector3(_rng.randf_range(-0.12, 0.12), -0.01, _rng.randf_range(-0.08, 0.08))
 
 
 # Where things to forage might turn up (data/forage.json; see ForageSpot).
@@ -86,7 +109,7 @@ func _build_forage_spots() -> void:
 
 func _build_lantern() -> void:
 	var post := _cylinder(0.05, 1.7, Color(0.2, 0.18, 0.16))
-	post.position = LANTERN_SPOT + Vector3(0.0, 0.85, 0.0)
+	post.position = _lantern_spot() + Vector3(0.0, 0.85, 0.0)
 	var glass := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3(0.22, 0.28, 0.22)
@@ -95,13 +118,13 @@ func _build_lantern() -> void:
 	_lantern_glass.emission = Color(1.0, 0.75, 0.4)
 	mesh.material = _lantern_glass
 	glass.mesh = mesh
-	glass.position = LANTERN_SPOT + Vector3(0.0, 1.82, 0.0)
+	glass.position = _lantern_spot() + Vector3(0.0, 1.82, 0.0)
 	add_child(glass)
 	_lantern_light = OmniLight3D.new()
 	_lantern_light.light_color = Color(1.0, 0.8, 0.55)
 	_lantern_light.light_energy = 1.8
 	_lantern_light.omni_range = 7.0
-	_lantern_light.position = LANTERN_SPOT + Vector3(0.0, 1.9, 0.0)
+	_lantern_light.position = _lantern_spot() + Vector3(0.0, 1.9, 0.0)
 	add_child(_lantern_light)
 
 

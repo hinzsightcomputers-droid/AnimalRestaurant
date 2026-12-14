@@ -22,6 +22,10 @@
 		"door": "the table by the door",
 		"patio_corner": "the corner of the patio",
 		"patio": "a patio table",
-		"patio_door": "the patio table by the door"
+		"patio_door": "the patio table by the door",
+		"patio_middle": "the middle of the patio",
+		"deck_corner": "the corner of the deck",
+		"deck_pond": "the deck table by the pond",
+		"deck_door": "the deck table by the back door"
 	}
 }

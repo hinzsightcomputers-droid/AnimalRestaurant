@@ -15,6 +15,7 @@ const SAG := 0.32
 const LIT_HOURS := ["evening", "late_night", "early_morning"]
 const PLANTER := Vector2(0.42, 0.5)  # Across, tall.
 const OPEN_END := 1.6     # Meters left open at the door end, the way in.
+const POST_SPAN := 5.0    # At most this far between light posts.
 
 var record: Dictionary = {}
 var _bulb_material := StandardMaterial3D.new()
@@ -150,25 +151,28 @@ func _build_lights(middle: Vector3, half: Vector2) -> void:
 	_bulb_material.emission = Color(1.0, 0.78, 0.42)
 	var far_z := middle.z + half.y - 0.12
 	var wall_z := middle.z - half.y + 0.05
-	var posts: Array[Vector3] = []
-	for x in [middle.x - half.x + 0.12, middle.x + half.x - OPEN_END - 0.1]:
-		var post := Vector3(x, 0.0, far_z)
-		posts.append(post)
-		_post(post)
+	var first := middle.x - half.x + 0.12
+	var last := middle.x + half.x - OPEN_END - 0.1
+	var spans := maxi(ceili((last - first) / POST_SPAN), 1)  # A post every few meters, so the strings don't sag to the floor.
 	var tops: Array[Vector3] = []
-	for post in posts:
+	for i in spans + 1:
+		var post := Vector3(lerpf(first, last, float(i) / spans), 0.0, far_z)
+		_post(post)
 		tops.append(post + Vector3.UP * POST_HEIGHT)
-	_string(tops[0], tops[1])
+	for i in spans:
+		_string(tops[i], tops[i + 1])
 	for top in tops:
 		_string(top, Vector3(top.x, WALL_HOOK, wall_z))
-	var middle_top := Vector3(middle.x, WALL_HOOK, wall_z)  # One more down the middle.
-	_string(middle_top, Vector3(middle.x, POST_HEIGHT - SAG * 0.5, far_z))
-	for i in 3:  # A warm glow over the tables at night.
+	for i in spans:  # One more down the middle of each span.
+		var x := (tops[i].x + tops[i + 1].x) * 0.5
+		_string(Vector3(x, WALL_HOOK, wall_z), Vector3(x, POST_HEIGHT - SAG * 0.5, far_z))
+	var glows := spans + 1
+	for i in glows:  # A warm glow over the tables at night.
 		var light := OmniLight3D.new()
 		light.light_color = Color(1.0, 0.8, 0.5)
 		light.light_energy = 1.3
 		light.omni_range = 4.2
-		light.position = Vector3(middle.x + (i - 1) * half.x * 0.62, 2.3, middle.z + 0.2)
+		light.position = Vector3(lerpf(middle.x - half.x * 0.8, middle.x + half.x * 0.8, float(i) / maxi(glows - 1, 1)), 2.3, middle.z + 0.2)
 		add_child(light)
 		_lights.append(light)
 

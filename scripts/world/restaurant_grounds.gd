@@ -67,8 +67,11 @@ func _refresh(instant: bool) -> void:
 			barrier.disabled = doors_open
 		if SeatingLayout.for_stage(GameState.stage).has("patio"):
 			_barriers[0].disabled = true  # The front door: chefs serve the patio out there (stage 3).
+		var deck := SeatingLayout.for_stage(GameState.stage).has("back_deck")
+		if deck:
+			_barriers[1].disabled = true  # The back door: out to the deck's tables (stage 3), so it stands open.
 		var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		tween.tween_property(_back_door_hinge, "rotation:y", deg_to_rad(DOOR_OPEN_DEGREES) if doors_open else 0.0, 0.01 if instant else 0.7)
+		tween.tween_property(_back_door_hinge, "rotation:y", deg_to_rad(DOOR_OPEN_DEGREES) if doors_open or deck else 0.0, 0.01 if instant else 0.7)
 	if _name_board != null and GameState.stars != _shown_stars:  # A star just earned shows on the sign.
 		_shown_stars = GameState.stars
 		CottageDressing.sign_stars(_name_board, _shown_stars)
@@ -248,6 +251,13 @@ func _build_tall_front_wall() -> void:
 	var door_left := FRONT_DOOR.x - FRONT_DOOR_WIDTH / 2.0
 	var door_right := FRONT_DOOR.x + FRONT_DOOR_WIDTH / 2.0
 	var windows := 4 + roundi(Stages.grown_left() / 3.0)  # About 3 m a window, as before a stage.
+	var side_x := StageLayout.side_door()
+	if not is_nan(side_x):  # Stage 3's doorway onto the patio: wall, the doorway with a lintel, then the windows.
+		var side_left := side_x - StageLayout.SIDE_DOOR_WIDTH / 2.0
+		var side_right := side_x + StageLayout.SIDE_DOOR_WIDTH / 2.0
+		_front_panel(tall, Vector3((left_end + side_left) / 2.0, 0.0, FRONT_DOOR.z), Vector3(side_left - left_end, 3.0, 0.32))
+		_front_panel(tall, Vector3(side_x, 2.2, FRONT_DOOR.z), Vector3(StageLayout.SIDE_DOOR_WIDTH, 0.8, 0.32))
+		left_end = side_right
 	_front_panel(tall, Vector3((left_end + door_left) / 2.0, 0.0, FRONT_DOOR.z), Vector3(door_left - left_end, 3.0, 0.32), windows)
 	_front_panel(tall, Vector3((door_right + 7.3) / 2.0, 0.0, FRONT_DOOR.z), Vector3(7.3 - door_right, 3.0, 0.32))
 	_front_panel(tall, FRONT_DOOR + Vector3(0.0, 2.2, 0.0), Vector3(FRONT_DOOR_WIDTH, 0.8, 0.32))  # Over the doorway.
@@ -275,6 +285,12 @@ func _build_cottage() -> void:
 	var face := FRONT_DOOR.z + 0.16
 	var door_left := FRONT_DOOR.x - FRONT_DOOR_WIDTH / 2.0
 	var windows := 4 + roundi(grow / 3.0)  # As _build_tall_front_wall.
+	var side_door := StageLayout.side_door()
+	var wall_end := left_end
+	if not is_nan(side_door):  # The windows start past stage 3's side doorway, which gets an awning and a lantern of its own.
+		left_end = side_door + StageLayout.SIDE_DOOR_WIDTH / 2.0
+		CottageDressing.awning(cottage, Vector3(side_door, 2.88, face), StageLayout.SIDE_DOOR_WIDTH + 0.5, 0.7, 0.36)
+		CottageDressing.lantern(cottage, Vector3(left_end + 0.3, 2.05, face))
 	var step := (door_left - left_end) / windows
 	for i in windows:
 		var middle := left_end + (i + 0.5) * step
@@ -288,16 +304,17 @@ func _build_cottage() -> void:
 	for side in [-1.0, 1.0]:
 		CottageDressing.lantern(cottage, Vector3(FRONT_DOOR.x + side * (FRONT_DOOR_WIDTH / 2.0 + 0.35), 2.05, face))
 	CottageDressing.flower_barrel(cottage, Vector3(FRONT_DOOR.x + 1.55, 0.0, face + 0.5))
-	CottageDressing.flower_barrel(cottage, Vector3(left_end + 0.7, 0.0, face + 0.5))
+	if is_nan(side_door):  # (By the side doorway it would stand in the way.)
+		CottageDressing.flower_barrel(cottage, Vector3(left_end + 0.7, 0.0, face + 0.5))
 	CottageDressing.chalkboard(cottage, Vector3(FRONT_DOOR.x + 2.1, 0.0, face + 1.1), -0.5)
-	CottageDressing.ivy(cottage, Vector3(left_end + 0.05, 0.0, face), 2.7, 3)
+	CottageDressing.ivy(cottage, Vector3(wall_end + 0.05, 0.0, face), 2.7, 3)
 	CottageDressing.ivy(cottage, Vector3(7.2, 0.0, face), 2.5, 7)
 	CottageDressing.ivy(cottage, Vector3(door_left - 0.35, 0.0, face), 2.0, 11)
 	var top := 3.0
-	CottageDressing.roof(cottage, Vector3((left_end + 7.3) / 2.0, top, 0.0), Vector2(7.3 - left_end, 10.6), 2.0)
+	CottageDressing.roof(cottage, Vector3((wall_end + 7.3) / 2.0, top, 0.0), Vector2(7.3 - wall_end, 10.6), 2.0)
 	var kitchen_grow := Stages.kitchen_grown_left()
 	CottageDressing.roof(cottage, Vector3(4.0 - kitchen_grow / 2.0, top, -8.4), Vector2(6.6 + kitchen_grow, 6.4), 1.5, true)
-	CottageDressing.chimney(cottage, Vector3(left_end + 3.0, top + 0.6, -2.6), 1.7)
+	CottageDressing.chimney(cottage, Vector3(wall_end + 3.0, top + 0.6, -2.6), 1.7)
 	_put_on_layer(cottage, TALL_FRONT_LAYER)
 
 
