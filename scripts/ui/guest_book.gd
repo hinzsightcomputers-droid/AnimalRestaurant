@@ -18,6 +18,10 @@ var _page_label: Label
 var _prev: Button
 var _next: Button
 var _close: Button
+var _map_button: Button
+var _title: Label
+var _map: TownMapView
+var _on_map := false  # Showing the map page instead of the entries.
 var _shown_at := 0.0
 var _was_paused := false
 
@@ -141,6 +145,7 @@ func _ready() -> void:
 	_column.add_theme_constant_override("separation", 10)
 	cover.add_child(_column)
 	var title := Label.new()
+	_title = title
 	title.text = BusVisitors.text("title")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UiStyle.title(title)
@@ -151,6 +156,9 @@ func _ready() -> void:
 	_entries = VBoxContainer.new()
 	_entries.add_theme_constant_override("separation", 12)
 	_column.add_child(_entries)
+	_map = TownMapView.new()
+	_map.visible = false
+	_column.add_child(_map)
 	_page_label = Label.new()
 	_page_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_page_label.add_theme_font_size_override("font_size", 15)
@@ -161,6 +169,7 @@ func _ready() -> void:
 	buttons.add_theme_constant_override("separation", 18)
 	_column.add_child(buttons)
 	_prev = _button(buttons, "<  Newer", func(): _turn(-1))
+	_map_button = _button(buttons, BusVisitors.text("map_button"), _toggle_map)
 	_close = _button(buttons, "Close", _finish)
 	_next = _button(buttons, "Older  >", func(): _turn(1))
 	_show()
@@ -177,6 +186,12 @@ func _button(row: HBoxContainer, words: String, then: Callable) -> Button:
 	return button
 
 
+# The map page, or back to the entries.
+func _toggle_map() -> void:
+	_on_map = not _on_map
+	_show()
+
+
 func _turn(by: int) -> void:
 	page = clampi(page + by, 0, pages() - 1)
 	_show()
@@ -184,6 +199,16 @@ func _turn(by: int) -> void:
 
 # The page's entries, newest first.
 func _show() -> void:
+	_map.visible = _on_map
+	_entries.visible = not _on_map
+	_page_label.visible = not _on_map
+	_map_button.text = BusVisitors.text("book_button" if _on_map else "map_button")
+	_title.text = BusVisitors.text("map_title" if _on_map else "title")
+	if _on_map:
+		_map.queue_redraw()
+		_prev.disabled = true
+		_next.disabled = true
+		return
 	for child in _entries.get_children():
 		child.queue_free()
 	var book: Array = GameState.guest_book.duplicate()

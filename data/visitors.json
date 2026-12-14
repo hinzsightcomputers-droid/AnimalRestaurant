@@ -10,6 +10,7 @@
 	"book_keeps": 60,
 	"bus": { "stop_x": 1.0, "road_z": 11.75, "body": "#3E7CB1", "stripe": "#F6E7CF", "roof": "#2C5A82", "sign_at": [-1.6, 10.3], "drive_seconds": 4.0, "wait_seconds": 3.0 },
 	"lectern": { "at": [6.3, 3.9], "turn": 150 },
+	"map": { "_about": "The guest book's map page: each town at [across, down] from 0 to 1 on the map (home is the restaurant). A town gets a pin once its visitors sign the book.", "home": [0.5, 0.5], "towns": { "Pebble Bay": [0.13, 0.64], "Saltwick": [0.34, 0.86], "Mossmere": [0.18, 0.28], "Thistledown": [0.46, 0.13], "Brambleford": [0.8, 0.22], "Hollowmere": [0.85, 0.6], "Cindercrest": [0.67, 0.84] } },
 	"towns": ["Pebble Bay", "Mossmere", "Thistledown", "Saltwick", "Brambleford", "Hollowmere", "Cindercrest"],
 	"names": ["Pip", "Juniper", "Rowan", "Basil", "Clover", "Fennel", "Hazelnut", "Marigold", "Pebble", "Tansy", "Wren", "Bramble", "Sorrel", "Quill", "Tuppence", "Nutmeg"],
 	"book_lines": {
@@ -41,6 +42,12 @@
 		"title": "Guest Book",
 		"empty": "No one's signed it yet. Visitors from out of town sign it on their way out.",
 		"page": "Page {page} of {pages}",
-		"postcard_mark": "Sent a postcard:"
+		"postcard_mark": "Sent a postcard:",
+		"map_button": "Map",
+		"book_button": "Book",
+		"map_title": "Where our visitors come from",
+		"map_home": "Us!",
+		"map_visited": "{visitors}, {postcards}",
+		"map_not_yet": "no bus yet"
 	}
 }

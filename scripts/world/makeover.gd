@@ -71,6 +71,9 @@ func _process(delta: float) -> void:
 	_check_left = 1.0
 	if Player.find(get_tree(), 0) == null:
 		return
+	var chef := Player.find(get_tree(), 0)
+	if chef.movement_locked or chef.in_conversation():  # (Not over a talk or a ticket being written.)
+		return
 	if get_tree().root.find_children("*", "CanvasLayer", true, false).any(func(n): return n is StageReveal):
 		return
 	open_picker()

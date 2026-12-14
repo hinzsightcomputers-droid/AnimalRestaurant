@@ -96,6 +96,15 @@ func _ready() -> void:
 	book._turn(-1)
 	await get_tree().create_timer(0.4).timeout
 	await _shot("guest_book.png")
+	book._toggle_map()
+	await get_tree().create_timer(0.4).timeout
+	var tally := TownMapView.tally()
+	_check("the map page: %d towns pinned (%s)" % [tally.size(), ", ".join(PackedStringArray(tally.keys()))], book._map.visible and not book._entries.visible and tally.has("Saltwick") and int(tally["Saltwick"]["visitors"]) >= 9)
+	_check("  with the postcard counted", tally.values().any(func(c): return int(c["postcards"]) >= 1))
+	await _shot("town_map.png")
+	book._toggle_map()
+	await get_tree().process_frame
+	_check("and back to the book", not book._map.visible and book._entries.visible)
 	book._finish()
 	await get_tree().process_frame
 	_check("and closes", not get_tree().paused)
