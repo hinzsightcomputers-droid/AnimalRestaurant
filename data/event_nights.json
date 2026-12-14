@@ -1,0 +1,25 @@
+{
+	"_about": "Stage 5's event nights (EventNights), from the stage with 'event_nights' in data/stages.json. Once a week, on 'weekday' (0 Sunday to 6 Saturday, the real local day), the meal named 'meal' is a themed night. The themes take turns week by week through 'nights', skipping any with fewer than 'least_dishes' of its 'dishes' (menu ids, design/menu/dishes.json) on the menu yet. From the morning of the day, bunting in the night's 'colors' hangs across the dining room and a chalkboard sign by the front door says the night's 'name' and 'sign' line. During that meal: walk-ins order one of the night's dishes 'featured_chance' of the time, 'arrival_bonus' more customers can be in at once, and good tips are 'tip_percent' bigger. 'text': {name} is the night's name, {dishes} its dishes on the menu, {count} how many of them were served. PLACEHOLDER: the themes, their names and lines, the day and the numbers.",
+	"weekday": 6,
+	"meal": "Dinner",
+	"least_dishes": 2,
+	"featured_chance": 0.6,
+	"arrival_bonus": 2,
+	"tip_percent": 10,
+	"sign_at": [3.65, 6.6],
+	"sign_turn": 0,
+	"bunting": [[[-8.6, 2.7, -2.6], [6.6, 2.7, -2.6]], [[-8.6, 2.7, 0.6], [6.6, 2.7, 0.6]], [[-8.6, 2.7, 3.6], [6.6, 2.7, 3.6]]],
+	"nights": [
+		{ "id": "pancake_night", "name": "Pancake Night", "sign": "Stacks on stacks!", "dishes": ["honey_pancakes", "banana_pancakes", "berry_pancakes", "choc_chip_pancakes"], "colors": ["#E8C04A", "#F6E7CF", "#C9874A"] },
+		{ "id": "dumpling_night", "name": "Dumpling & Noodle Night", "sign": "Slurp, dip, repeat.", "dishes": ["pork_dumplings", "fire_noodles", "omurice"], "colors": ["#D9473F", "#F6E7CF", "#E8C04A"] },
+		{ "id": "sweet_night", "name": "Sweet Tooth Night", "sign": "Dessert first. Dessert second.", "dishes": ["cherry_pie", "egg_tarts", "apple_strudel", "churros", "mochi", "hotteok"], "colors": ["#F7C6D9", "#C9E4F5", "#F9E79F"] },
+		{ "id": "cozy_night", "name": "Cozy Supper Night", "sign": "Something warm for everyone.", "dishes": ["vegetable_soup", "four_cheese_mac", "fish_stew", "big_breakfast"], "colors": ["#C9874A", "#6F8F4A", "#F6E7CF"] },
+		{ "id": "bakery_night", "name": "Bakery Night", "sign": "Fresh from the oven.", "dishes": ["croissant", "soft_pretzel", "apple_strudel", "acorn_cookies"], "colors": ["#E8C04A", "#9A6440", "#F6E7CF"] }
+	],
+	"text": {
+		"morning": "Tonight is {name}! Bunting's up for dinner.",
+		"starts": "{name} is on! Lots of {dishes} tonight, and tips are bigger.",
+		"ends": "That's {name} done: {count} served. What a night!",
+		"none_yet": "No event night yet: put more of its dishes on the menu first."
+	}
+}

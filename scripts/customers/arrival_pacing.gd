@@ -100,7 +100,7 @@ static func counts_inside(meal: int, elapsed: float) -> bool:
 # What the hooks add to the cap: hired staff and the star rating.
 static func bonus() -> int:
 	var bonuses: Dictionary = settings().get("bonuses", {})
-	return staff_count() * int(bonuses.get("per_staff", 1)) + int(bonuses.get("stars", {}).get(str(GameState.stars), 0)) 		+ Stages.arrival_bonus()  # Each stage's own (data/stages.json).
+	return staff_count() * int(bonuses.get("per_staff", 1)) + int(bonuses.get("stars", {}).get(str(GameState.stars), 0)) 		+ Stages.arrival_bonus() + EventNights.arrival_bonus()  # Each stage's own (data/stages.json); more on an event night.
 
 
 # Hired staff members (see Staff): each lets one more customer wait.

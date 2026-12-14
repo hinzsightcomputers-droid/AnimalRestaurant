@@ -67,3 +67,11 @@ static func arrival_bonus() -> int:
 	for stage in range(2, GameState.stage + 1):
 		total += int(info(stage).get("arrival_bonus", 0))
 	return total
+
+
+# Whether any built stage so far has `key` set (e.g. "event_nights").
+static func has(key: String) -> bool:
+	for stage in range(1, GameState.stage + 1):
+		if bool(info(stage).get(key, false)):
+			return true
+	return false

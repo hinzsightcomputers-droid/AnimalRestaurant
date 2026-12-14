@@ -646,8 +646,19 @@ func _build() -> void:
 		else:
 			corner.play_now()
 		_changed = true)
+	var stage5_row := _add_row(box)
+	_add_button(stage5_row, "Event night on/off", func():  # Stage 5: this week's themed night starts now (or stops).
+		var nights := get_tree().current_scene.find_child("EventNights", true, false) as EventNights
+		if nights == null:
+			GameEvents.announce("No event nights yet (stage 5).")
+			return
+		if EventNights.on:
+			nights.stop_now()
+		else:
+			nights.start_now()
+		_changed = true)
 	var be_row := _add_row(box)
-	for stage in [1, 2, 3, 4]:  # Straight to a stage (built overnight as if bought), then a reload to see it.
+	for stage in [1, 2, 3, 4, 5]:  # Straight to a stage (built overnight as if bought), then a reload to see it.
 		_add_button(be_row, "Be stage %d" % stage, func():
 			GameState.stage = stage
 			GameState.stage_building = stage

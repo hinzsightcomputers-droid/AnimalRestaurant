@@ -315,6 +315,9 @@ func shop_dishes() -> Array[Dictionary]:
 
 
 func random_dish() -> Dictionary:
+	var featured := EventNights.featured_dish()  # Stage 5's event night: lots want the night's dishes.
+	if not featured.is_empty():
+		return featured
 	var on_menu := meal_menu()
 	var special := on_menu.filter(func(d): return d["id"] == EventCalendar.special_dish())
 	if not special.is_empty() and randf() < float(EventCalendar.data().get("special_chance", 0.2)):
