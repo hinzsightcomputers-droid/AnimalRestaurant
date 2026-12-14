@@ -29,6 +29,8 @@ static func pick_line(event: String, context: Dictionary) -> Dictionary:
 			continue
 		if line.get("once", false) and line_key(line) in context.get("seen_lines", []):
 			continue  # Said already, and it's a one-time line.
+		if line.has("gift") and Decor.owned(String(line["gift"])):
+			continue  # Hands over a keepsake (a decor id) you already have.
 		if not fits_mood(line, context):
 			continue
 		var priority: float = line.get("priority", 0)

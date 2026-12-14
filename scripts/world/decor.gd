@@ -49,6 +49,21 @@ static func get_item(item_id: String) -> Dictionary:
 	return {}
 
 
+# The chefs already have `decor_id`, in storage or out in the restaurant.
+static func owned(decor_id: String) -> bool:
+	return int(GameState.decor_stored.get(decor_id, 0)) > 0 or GameState.decor_placed.any(func(p): return p["id"] == decor_id)
+
+
+# A gift from `from_name`: `decor_id` goes into the decor storage, with the news.
+static func give_gift(decor_id: String, from_name: String) -> void:
+	var item := get_item(decor_id)
+	if item.is_empty():
+		push_warning("No decor item %s for %s's gift" % [decor_id, from_name])
+		return
+	GameState.decor_stored[decor_id] = int(GameState.decor_stored.get(decor_id, 0)) + 1
+	GameEvents.announce("%s gave you %s! It's in your decor storage." % [from_name, item.get("name", decor_id)])
+
+
 # Today's shop: shop_per_day of the items the stars allow, the same all day.
 static func stock() -> Array:
 	var open := items().filter(func(item): return int(item.get("tier", 1)) <= GameState.stars and not item.get("gift", false))  # Gifts come from people.

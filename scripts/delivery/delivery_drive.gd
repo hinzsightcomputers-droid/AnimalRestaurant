@@ -60,6 +60,7 @@ var _stopping := false
 var _stop_at := INF           # Meters along the street to pull up at (the delivery's lot).
 var _along := 0.0             # Meters along the current street.
 var _delivered: Array[String] = []
+var _door_gift := ""            # A keepsake the door line just handed over (a decor id), given once it's been said.
 var _parcels: Array[MeshInstance3D] = []
 
 
@@ -336,6 +337,9 @@ func _doorstep(stop: Array, door: Dictionary, caller: Dictionary) -> void:
 			GameEvents.announce("Delivered %s's basket across town. +$%d (tips and the trip included)" % [caller.get("name", "?"), amount])
 		else:
 			GameEvents.announce("Delivered %s's %s yourself. +$%d (tip included)" % [caller.get("name", "?"), bag.contents_name(), amount])
+	if not _door_gift.is_empty():
+		Decor.give_gift(_door_gift, caller.get("name", "?"))
+		_door_gift = ""
 	await create_tween().tween_property(walker, "position", start, seconds).finished
 	await _fade_to(1.0)
 	walker.queue_free()
@@ -347,15 +351,20 @@ func _doorstep(stop: Array, door: Dictionary, caller: Dictionary) -> void:
 
 
 # What they say at the door: their own "delivery_door" line when they have one
-# (the user writes these), or one of the placeholders in data/phone.json.
+# (the user writes these), or one of the placeholders in data/phone.json. A
+# regular's line with a "gift" (a decor id) hands it over: into decor storage.
 func _door_line(caller: Dictionary, bag: TakeoutBag, far := false) -> String:
 	var chef_id := Accounts.id_of(player_index)
 	var context := { "dish": bag.contents_name(), "restaurant": GameState.restaurant_name if not GameState.restaurant_name.is_empty() else "the restaurant" }
+	_door_gift = ""
 	var text := ""
 	var record: Dictionary = GameState.regulars.get(caller.get("regular_id", ""), {})
 	if not record.is_empty():
 		var regular_context := RegularMemory.dialogue_context(record, chef_id, context)
-		text = DialoguePicker.fill(RegularMemory.pick_line(record, "delivery_door", regular_context).get("text", ""), regular_context)
+		var line := RegularMemory.pick_line(record, "delivery_door", regular_context)
+		text = DialoguePicker.fill(line.get("text", ""), regular_context)
+		if line.has("gift"):
+			_door_gift = String(line["gift"])
 	elif caller.get("kind", "") == "townsfolk":
 		text = Townsfolk.line(caller.get("id", ""), "delivery_door", context, chef_id)
 	if text.is_empty():

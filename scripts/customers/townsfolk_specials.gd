@@ -178,7 +178,7 @@ static func leaving(townsfolk_id: String, chef_id: String, words: Dictionary) ->
 				if line.get("when", "") == "story_part":
 					return line
 	var drawings: Array = talk.get("leaves_gift", [])
-	var new_drawings := drawings.filter(func(d): return not _owns_decor(d))  # One of each: none again once you have them all.
+	var new_drawings := drawings.filter(func(d): return not Decor.owned(d))  # One of each: none again once you have them all.
 	if not new_drawings.is_empty():
 		state["gift"] = new_drawings[0]
 		state["left_gifts"] = int(state.get("left_gifts", 0)) + 1
@@ -218,12 +218,7 @@ static func passing(townsfolk_id: String) -> String:
 static func has_drawing(townsfolk_id: String) -> bool:
 	if not String(_state(townsfolk_id).get("gift", "")).is_empty():
 		return true
-	return _talk(townsfolk_id).get("leaves_gift", []).any(func(d): return not _owns_decor(d))
-
-
-# The chefs already have `decor_id`, in storage or out in the restaurant.
-static func _owns_decor(decor_id: String) -> bool:
-	return int(GameState.decor_stored.get(decor_id, 0)) > 0 or GameState.decor_placed.any(func(p): return p["id"] == decor_id)
+	return _talk(townsfolk_id).get("leaves_gift", []).any(func(d): return not Decor.owned(d))
 
 
 # A gift from what they just said (once), or "".
@@ -236,9 +231,4 @@ static func take_gift(townsfolk_id: String) -> String:
 
 # `decor_id` goes into your decor storage, with the news.
 static func give(townsfolk_id: String, decor_id: String) -> void:
-	var item := Decor.get_item(decor_id)
-	if item.is_empty():
-		push_warning("No decor item %s for %s's gift" % [decor_id, townsfolk_id])
-		return
-	GameState.decor_stored[decor_id] = int(GameState.decor_stored.get(decor_id, 0)) + 1
-	GameEvents.announce("%s gave you %s! It's in your decor storage." % [GameData.get_townsfolk(townsfolk_id).get("name", "?"), item.get("name", decor_id)])
+	Decor.give_gift(decor_id, GameData.get_townsfolk(townsfolk_id).get("name", "?"))

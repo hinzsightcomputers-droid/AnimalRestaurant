@@ -94,6 +94,83 @@
 				{ "box": [1.4, 0.9, 0.02], "color": "#2c3a5a", "at": [0, -0.45, 0] },
 				{ "box": [1.2, 0.35, 0.02], "color": "#f2d16b", "at": [0, -0.7, 0.01] }
 			] },
+		{ "id": "stitches_drawing", "name": "Stitches' Drawing", "description": "You, holding a pot. He said it's not very good. It's perfect.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#fdf3dc", "at": [0, -0.19, 0.03] },
+				{ "box": [0.12, 0.18, 0.01], "color": "#6b4a2b", "at": [0, -0.2, 0.045] },
+				{ "box": [0.16, 0.06, 0.01], "color": "#8a8f96", "at": [0.08, -0.26, 0.046] }
+			]
+		},
+		{ "id": "stitches_cookies", "name": "Stitches' Cookies", "description": "Crunchy. In a good way. He hopes.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.22, 0.26, 0.22], "color": "#e3edf0", "at": [0, 0.5, 0] },
+				{ "box": [0.24, 0.05, 0.24], "color": "#c46a3a", "at": [0, 0.76, 0] }
+			]
+		},
+		{ "id": "stitches_juice_box", "name": "Emergency Juice Box", "description": "Stitches keeps them for emergencies. You were one.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.12, 0.2, 0.08], "color": "#f2c14e", "at": [0, 0.5, 0] },
+				{ "box": [0.02, 0.1, 0.02], "color": "#ffffff", "at": [0.03, 0.7, 0] }
+			]
+		},
+		{ "id": "cheddar_button", "name": "Cheddar's Really Good Button", "description": "Framed, because he insisted it's art.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#2f3b5c", "at": [0, -0.19, 0.03] },
+				{ "box": [0.14, 0.14, 0.02], "color": "#e0b04a", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "cheddar_sign", "name": "Cheddar's Sign", "description": "WELCOME, BEST FREND. He knows. He's leaving it.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.8, 0.1],
+			"parts": [
+				{ "box": [0.8, 0.3, 0.04], "color": "#e0b04a", "at": [0, -0.15, 0] },
+				{ "box": [0.7, 0.2, 0.02], "color": "#fff3d6", "at": [0, -0.15, 0.03] }
+			]
+		},
+		{ "id": "evaroo_pick", "name": "Evaroo's Lucky Pick", "description": "His lucky one. He has others. He says.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#1f1f2b", "at": [0, -0.19, 0.03] },
+				{ "box": [0.08, 0.1, 0.01], "color": "#d94f4f", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "evaroo_mixtape", "name": "Evaroo's Mix Tape", "description": "All quiet songs. For late roads.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.26, 0.04, 0.17], "color": "#2b2b33", "at": [0, 0.5, 0] },
+				{ "box": [0.2, 0.01, 0.09], "color": "#f2e6c9", "at": [0, 0.54, 0] }
+			]
+		},
+		{ "id": "mabel_biscuits", "name": "Mabel's Oatmeal Biscuits", "description": "Good for you. Don't make that face.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.3, 0.14, 0.3], "color": "#4f7a8c", "at": [0, 0.5, 0] },
+				{ "box": [0.32, 0.03, 0.32], "color": "#c9a86a", "at": [0, 0.64, 0] }
+			]
+		},
+		{ "id": "mabel_scarf", "name": "Mabel's Scarf", "description": "For the cart. Wear it. Don't argue.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.3, 0.1],
+			"parts": [
+				{ "box": [0.06, 0.06, 0.1], "color": "#7f5634", "at": [0, -0.05, 0.05] },
+				{ "box": [0.18, 0.6, 0.04], "color": "#b5533c", "at": [0, -0.38, 0.08] },
+				{ "box": [0.19, 0.05, 0.045], "color": "#f2e6c9", "at": [0, -0.6, 0.08] }
+			]
+		},
+		{ "id": "mabel_jam", "name": "Mabel's Plum Jam", "description": "For the restaurant. Mostly for you.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.16, 0.18, 0.16], "color": "#6b2a4a", "at": [0, 0.5, 0] },
+				{ "box": [0.18, 0.04, 0.18], "color": "#d94f4f", "at": [0, 0.68, 0] }
+			]
+		},
+		{ "id": "zakk_shell", "name": "Zakk's Spoon Shell", "description": "Found at dawn. Shaped like a spoon. He thought of you.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.2, 0.04, 0.12], "color": "#f4d8c4", "at": [0, 0.5, 0] },
+				{ "box": [0.08, 0.03, 0.05], "color": "#e9b8a0", "at": [0.1, 0.5, 0] }
+			]
+		},
 		{ "id": "penny_book", "name": "Penny's Book", "description": "She'd like it to live somewhere happy.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
 			"parts": [
 				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },

@@ -1,0 +1,113 @@
+# The doorstep delivery lines: every regular has 10 of their own for each
+# friendship stage (1-4, -1, -2), all filled in with no [token] or {token} left;
+# a line with a "gift" hands that keepsake over once (into decor storage) and
+# is never picked again after; the keepsakes build. Run with APPDATA pointing at
+# a copy of a save with an account: godot res://tools/door_lines_check.tscn
+extends Node
+
+var main: Node
+
+func _ready() -> void:
+	GameState.stage = 4
+	GameState.stage_building = 4
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await get_tree().create_timer(3.0).timeout
+	for i in 10:
+		if Player.find(get_tree(), 0) != null:
+			break
+		await _key(KEY_ENTER, 0.1)
+		await get_tree().create_timer(0.5).timeout
+	await _pick_accounts()
+	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.0).timeout
+	var bad := 0
+	var chef_id := Accounts.id_of(0)
+	var gift_ids := {}
+	for id in ["cheddar", "evaroo", "mabel", "stitches", "zakk"]:
+		for line in GameData.characters.get(id, {}).get("lines", []):
+			if line.get("event", "") == "delivery_door" and line.has("gift"):
+				gift_ids[String(line["gift"])] = true
+	for gift in gift_ids:  # Start with none of the keepsakes.
+		GameState.decor_stored.erase(gift)
+		GameState.decor_placed = GameState.decor_placed.filter(func(p): return p["id"] != gift)
+	for gift in gift_ids:
+		var item := Decor.get_item(gift)
+		var node := Decor.build(item) if not item.is_empty() else null
+		if node == null:
+			bad += 1
+			print("DOOR FAIL keepsake ", gift, " doesn't build")
+		else:
+			node.free()
+	for id in ["cheddar", "evaroo", "mabel", "stitches", "zakk"]:
+		if not GameState.regulars.has(id):
+			print("DOOR no record for ", id)
+			bad += 1
+			continue
+		var record: Dictionary = GameState.regulars[id]
+		record["introduced"] = true
+		RegularMemory.learn_name(record, chef_id)  # By stage 2 they know you; [name] lines need it.
+		for stage in [1, 2, 3, 4, -1, -2]:
+			record["relationship"] = { 1: 10, 2: 30, 3: 60, 4: 90, -1: -10, -2: -30 }[stage]
+			record["seen_lines"] = []
+			var heard := {}
+			var gifts_given := []
+			for i in 60:
+				var context := RegularMemory.dialogue_context(record, chef_id, { "dish": "Fish Stew", "restaurant": "the restaurant" })
+				var line := RegularMemory.pick_line(record, "delivery_door", context)
+				var text := DialoguePicker.fill(line.get("text", ""), context)
+				if line.get("event", "") != "delivery_door" or text.is_empty() or "[" in text or "{" in text:
+					bad += 1
+					print("DOOR FAIL ", id, " stage ", stage, ": ", line.get("id", "?"), " -> ", text)
+					break
+				if int(line.get("conditions", {}).get("stage", 99)) != stage:
+					bad += 1
+					print("DOOR FAIL ", id, " stage ", stage, " picked a stage ", line.get("conditions", {}).get("stage", "?"), " line")
+				if line.has("gift"):
+					if Decor.owned(String(line["gift"])):
+						bad += 1
+						print("DOOR FAIL ", id, " gave ", line["gift"], " twice")
+					Decor.give_gift(String(line["gift"]), id)
+					gifts_given.append(line["gift"])
+				heard[line["id"]] = text
+			print("DOOR ", id, " stage ", stage, ": ", heard.size(), " different lines", (", gave " + ", ".join(gifts_given)) if not gifts_given.is_empty() else "", " | e.g. ", heard.values()[0])
+			if heard.size() < 7:
+				bad += 1
+				print("DOOR FAIL ", id, " stage ", stage, " only ", heard.size(), " lines heard")
+	for gift in gift_ids:
+		if int(GameState.decor_stored.get(gift, 0)) != 1:
+			bad += 1
+			print("DOOR FAIL keepsake ", gift, " in storage ", GameState.decor_stored.get(gift, 0), " times")
+	print("DOOR ", "ALL OK" if bad == 0 else "FAILED %d" % bad)
+	get_tree().quit(0)
+func _pick_accounts() -> void:
+	for round in 30:
+		var buttons := _find(get_tree().root, func(n): return n is Button and n.is_visible_in_tree() and ("played)" in n.text or n.text == "Done" or "rather not say" in n.text))
+		if buttons.is_empty():
+			var focus := get_viewport().gui_get_focus_owner()
+			if focus is Button and focus.is_visible_in_tree():
+				buttons = [focus]
+			else:
+				return
+		buttons[0].pressed.emit()
+		await get_tree().create_timer(0.5).timeout
+
+
+func _key(code: Key, hold: float) -> void:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.physical_keycode = code
+	e.pressed = true
+	Input.parse_input_event(e)
+	await get_tree().create_timer(hold).timeout
+	e = e.duplicate()
+	e.pressed = false
+	Input.parse_input_event(e)
+
+
+func _find(n: Node, f: Callable, out := []) -> Array:
+	if f.call(n):
+		out.append(n)
+	for c in n.get_children():
+		_find(c, f, out)
+	return out
