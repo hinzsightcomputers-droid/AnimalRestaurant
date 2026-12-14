@@ -365,6 +365,12 @@
 		{ "event": "party_toast", "id": "mabel_party_toast_1", "priority": 100, "text": "I'm not one for speeches. ...To friends who still come when you call. And to you, dear, for the cake.", "emotion": "happy" },
 		{ "event": "party_toast", "id": "mabel_party_toast_2", "priority": 100, "text": "Raise your cups. To the summer of '62. ...Never mind why. Drink.", "emotion": "happy" },
 		{ "event": "music_intro", "id": "mabel_music_intro_1", "priority": 100, "text": "I'll play one. Just the one. It's about a storm, a pot of soup, and a man who couldn't fix a roof. You'll see.", "emotion": "neutral" },
-		{ "event": "music_intro", "id": "mabel_music_intro_2", "priority": 100, "text": "Hush now. This is 'Storm Soup.' I wrote it the night the river came up. Mind the high note. I don't hit it anymore.", "emotion": "happy" }
+		{ "event": "music_intro", "id": "mabel_music_intro_2", "priority": 100, "text": "Hush now. This is 'Storm Soup.' I wrote it the night the river came up. Mind the high note. I don't hit it anymore.", "emotion": "happy" },
+		{ "event": "outing_greeting", "id": "mabel_outing_greeting_1", "priority": 100, "text": "Oh. It's you. Good. I was getting tired of my own company.", "emotion": "neutral" },
+		{ "event": "outing_chat", "id": "mabel_outing_chat_1", "priority": 100, "text": "I walk this path every day. Forty years. The trees keep changing, but don't tell them I noticed.", "emotion": "neutral" },
+		{ "event": "outing_chat", "id": "mabel_outing_chat_2", "priority": 100, "text": "Your lanterns were on late last night. Don't burn the candle at both ends, dear. It's a fire hazard.", "emotion": "neutral" },
+		{ "event": "outing_walk_start", "id": "mabel_outing_walk_start_1", "priority": 100, "text": "Keep up, then. I'm slow, but I'm not stopping.", "emotion": "neutral" },
+		{ "event": "outing_walk_end", "id": "mabel_outing_walk_end_1", "priority": 100, "text": "There. That's the good view. Most people turn back before it. Don't be most people.", "emotion": "happy" },
+		{ "event": "outing_farewell", "id": "mabel_outing_farewell_1", "priority": 100, "text": "Off you go. Your kitchen won't clean itself. I've checked.", "emotion": "neutral" }
 	]
 }

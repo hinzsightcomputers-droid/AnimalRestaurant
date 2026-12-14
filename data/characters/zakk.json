@@ -313,6 +313,12 @@
 		{ "event": "party_booking", "id": "zakk_party_booking_1", "priority": 100, "text": "Throwing a party upstairs, dude! Good food, good friends. Might bring the board. Just to look at.", "emotion": "excited" },
 		{ "event": "party_booking", "id": "zakk_party_booking_2", "priority": 100, "text": "Party upstairs tonight! No reason. Every day's a good reason, dude.", "emotion": "joyful" },
 		{ "event": "party_toast", "id": "zakk_party_toast_1", "priority": 100, "text": "To the crew, to the cook, and to cake. Best set of the day, dude.", "emotion": "joyful" },
-		{ "event": "party_toast", "id": "zakk_party_toast_2", "priority": 100, "text": "Big love, everybody. This is the good stuff. Right here.", "emotion": "happy" }
+		{ "event": "party_toast", "id": "zakk_party_toast_2", "priority": 100, "text": "Big love, everybody. This is the good stuff. Right here.", "emotion": "happy" },
+		{ "event": "outing_greeting", "id": "zakk_outing_greeting_1", "priority": 100, "text": "Shh, dude. ...Kidding. Fish don't care. Pull up some dock.", "emotion": "happy" },
+		{ "event": "outing_chat", "id": "zakk_outing_chat_1", "priority": 100, "text": "Fishing's like surfing, but the wave never comes. And that's fine. That's the whole thing.", "emotion": "neutral" },
+		{ "event": "outing_chat", "id": "zakk_outing_chat_2", "priority": 100, "text": "Caught a boot yesterday. Good boot, too. Wearing it.", "emotion": "happy" },
+		{ "event": "outing_chat", "id": "zakk_outing_chat_3", "priority": 100, "text": "Night water's the best water. Everything's quiet except the stuff that matters.", "emotion": "neutral" },
+		{ "event": "outing_catch", "id": "zakk_outing_catch_1", "priority": 100, "text": "Whoa! A {fish}! [name], you're a natural. Ocean likes you.", "emotion": "excited" },
+		{ "event": "outing_farewell", "id": "zakk_outing_farewell_1", "priority": 100, "text": "Later, [name]. If I catch something big, it's going in your soup pot.", "emotion": "happy" }
 	]
 }
