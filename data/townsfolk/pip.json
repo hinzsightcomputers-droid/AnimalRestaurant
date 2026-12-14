@@ -32,6 +32,12 @@
 		],
 		"farewell": [
 			"BYE!! thanks!! see you tomorrow!! or today!! later today!! BYE!!"
+		],
+		"delivery_door": [
+			"THAT WAS FAST!! not as fast as me!! but FAST!! thanks!!",
+			"YES!! {dish}!! i'm eating it in the doorway!! thanks!!",
+			"you made it!! i was about to come get it myself!! i'd have run!!",
+			"OKAY BYE!! wait!! THANK YOU!! okay bye!!"
 		]
 	},
 	"phone": {

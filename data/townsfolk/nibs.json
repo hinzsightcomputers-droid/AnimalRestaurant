@@ -32,6 +32,12 @@
 		],
 		"farewell": [
 			"Thank you so much! I'll come back! If that's allowed. It's a restaurant, so it's allowed. Okay! Bye!"
+		],
+		"delivery_door": [
+			"You found it! My house is hard to find. Is it? I think it is. Thank you! Sorry! Thank you!",
+			"Oh! Hi! It's you! I mean, of course it's you. You're the delivery. Thank you!",
+			"I tipped in the app! Did it go through? I think it went through. I'll tip again just in case.",
+			"I was watching out the window. Not in a weird way! I was just excited. Thank you!"
 		]
 	},
 	"phone": {

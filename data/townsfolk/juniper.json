@@ -32,6 +32,12 @@
 		],
 		"farewell": [
 			"thanks... going home to sleep. or wake up. one of those."
+		],
+		"delivery_door": [
+			"*opens door in a blanket* ...oh. food. you're my favourite person right now.",
+			"is it night or morning. doesn't matter. the {dish} is here. good.",
+			"you knocked. i was napping. it was worth waking up for.",
+			"*muffled yawn* thank you... i'm going to eat this and go back to sleep. a perfect plan."
 		]
 	},
 	"phone": {

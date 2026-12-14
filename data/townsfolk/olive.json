@@ -32,6 +32,12 @@
 		],
 		"farewell": [
 			"Thank you... for everything. ...See you... next time."
+		],
+		"delivery_door": [
+			"Oh... you came all this way. ...Thank you. ...And thank you again.",
+			"Is this... for me? ...It is. ...Thank you, dear.",
+			"Still warm... how kind. ...Drive safely. ...Thank you.",
+			"I'd invite you in... but you'd be here till morning. ...Thank you."
 		]
 	},
 	"phone": {

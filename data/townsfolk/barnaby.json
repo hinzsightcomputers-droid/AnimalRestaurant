@@ -32,6 +32,12 @@
 		],
 		"farewell": [
 			"Thanks, {chef}! I'd stay longer, but I've got to go. Bear-ly made it home last time!"
+		],
+		"delivery_door": [
+			"Delivery for the bear family! You really *delivered*. ...The cubs made me say that. They didn't.",
+			"Ah, the {dish}! I'd say you're a life saver, but you're more of a dinner saver.",
+			"Thanks, chef! You're doing a grizzly good job. ...I'll stop. I won't stop.",
+			"Cubs! Dinner's here! ...Don't worry, I'll tip extra. The cubs are paying. They don't know yet."
 		]
 	},
 	"phone": {
