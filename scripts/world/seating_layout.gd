@@ -88,6 +88,8 @@ static func build(main: Node) -> void:
 		furniture.add_child(CookingClass.make())
 	if TvShow.is_open():  # Stage 5's TV cooking show after hours.
 		furniture.add_child(TvShow.make())
+	if Makeover.is_open():  # Stage 5's signature look (picked once).
+		furniture.add_child(Makeover.make())
 	var decor_moves: Dictionary = layout.get("move_decor", {})  # The room's own decor (a plant in the way of the patio's side door).
 	for node_name in decor_moves.keys():
 		var piece := main.get_node_or_null("RestaurantRoom/Decor/" + String(node_name)) as Node3D

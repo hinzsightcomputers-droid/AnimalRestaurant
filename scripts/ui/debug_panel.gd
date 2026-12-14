@@ -687,6 +687,13 @@ func _build() -> void:
 		show.show_now()
 		_set_open(false)
 		_changed = true)
+	_add_button(stage5_row, "Makeover pick", func():  # Stage 5: pick (or change) the signature look.
+		var makeover := get_tree().current_scene.find_child("Makeover", true, false) as Makeover
+		if makeover == null:
+			GameEvents.announce("No makeover yet (stage 5).")
+			return
+		_set_open(false)
+		makeover.open_picker())
 	var be_row := _add_row(box)
 	for stage in [1, 2, 3, 4, 5]:  # Straight to a stage (built overnight as if bought), then a reload to see it.
 		_add_button(be_row, "Be stage %d" % stage, func():

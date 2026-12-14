@@ -1,0 +1,52 @@
+{
+	"_about": "Stage 5's signature makeover (Makeover, MakeoverPicker), from the stage with 'makeover' in data/stages.json. When stage 5 is first revealed (or any time it's open and none is picked) you pick one of 'looks': moving between the cards tries each on the room behind, choosing keeps it (GameState.makeover, saved). A look paints the room inside ('walls': the plaster, 'wood': the panelling, rail, beams and posts, each ['#colour', how much 0-1]; 'floor' [r, g, b] multiplies the dining floor, 1 = as built; the outside stays as built) and hangs its signature pieces over the dining room ('pieces': kind 'lanterns', 'plants', 'floats' or 'pennants', hung along 'from' [x, z] to 'to' [x, z], 'count' of them, 'colors' for pennants and floats), plus a name board hung at 'board' [x, z] facing the camera. 'swatches' are the card's colour chips. PLACEHOLDER: the looks' names, words, colours and pieces.",
+	"title": "Pick the restaurant's signature look",
+	"hint": "Left and right to try each look on the room, then choose.",
+	"chosen": "The restaurant's signature look: {name}!",
+	"hang_height": 2.55,
+	"board": [-1.1, 0.45],
+	"looks": {
+		"lodge": {
+			"name": "Woodland Lodge",
+			"words": "Dark beams, mossy walls and warm lanterns. Like a cabin deep in the woods.",
+			"board": "The Lodge",
+			"walls": ["#97B26F", 0.85],
+			"wood": ["#4A2F20", 0.6],
+			"floor": [0.72, 0.6, 0.5],
+			"swatches": ["#4E6B3A", "#5A3A26", "#E9A13B"],
+			"pieces": [
+				{ "kind": "lanterns", "from": [-8.8, -1.2], "to": [3.4, -1.2], "count": 5 },
+				{ "kind": "lanterns", "from": [-8.8, 2.1], "to": [3.4, 2.1], "count": 5 },
+				{ "kind": "pennants", "from": [-9.6, 3.7], "to": [3.6, 3.7], "count": 22, "colors": ["#B5362C", "#2F5A35", "#E8D3A8"] }
+			]
+		},
+		"greenhouse": {
+			"name": "Greenhouse Garden",
+			"words": "Whitewashed beams, pale walls and plants hanging everywhere. Bright as a spring morning.",
+			"board": "The Greenhouse",
+			"walls": ["#F4FBEC", 0.8],
+			"wood": ["#EFEDE3", 0.75],
+			"floor": [1.14, 1.1, 1.0],
+			"swatches": ["#F3F5EC", "#7FAF5A", "#E7B7C8"],
+			"pieces": [
+				{ "kind": "plants", "from": [-8.8, -1.2], "to": [3.4, -1.2], "count": 6 },
+				{ "kind": "plants", "from": [-8.8, 2.1], "to": [3.4, 2.1], "count": 6 },
+				{ "kind": "pennants", "from": [-9.6, 3.7], "to": [3.6, 3.7], "count": 22, "colors": ["#F4C6D4", "#BFE0A8", "#FFF2C2"] }
+			]
+		},
+		"seaside": {
+			"name": "Seaside Shack",
+			"words": "Driftwood beams, sea-blue walls and glass floats in rope nets. Smells like the beach.",
+			"board": "The Seaside",
+			"walls": ["#8EC3E0", 0.85],
+			"wood": ["#93A6B0", 0.65],
+			"floor": [1.1, 1.02, 0.86],
+			"swatches": ["#CFE6F2", "#2E6E9E", "#E9D7B0"],
+			"pieces": [
+				{ "kind": "floats", "from": [-8.8, -1.2], "to": [3.4, -1.2], "count": 6, "colors": ["#4FA3C7", "#7CC4A8", "#2E6E9E"] },
+				{ "kind": "floats", "from": [-8.8, 2.1], "to": [3.4, 2.1], "count": 6, "colors": ["#7CC4A8", "#4FA3C7", "#E9D27A"] },
+				{ "kind": "pennants", "from": [-9.6, 3.7], "to": [3.6, 3.7], "count": 22, "colors": ["#2E6E9E", "#F6F1E6", "#D9483B"] }
+			]
+		}
+	}
+}

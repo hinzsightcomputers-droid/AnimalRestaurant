@@ -44,6 +44,9 @@ uniform float inside_post_width = 0.16;
 uniform float door_aspect = 1.0;   // Cupboard texture's width over its height (a pair of doors, square).
 uniform float saturation = 1.0;    // Under 1 calms the colour (the room's warm light already adds plenty).
 uniform float brightness = 1.0;
+uniform vec3 tint = vec3(1.0);  // Multiplies the finished colour (stage 5's makeover: Makeover).
+uniform vec4 wall_paint = vec4(1.0, 1.0, 1.0, 0.0);  // The inside plaster painted rgb, by a (the makeover).
+uniform vec4 wood_paint = vec4(1.0, 1.0, 1.0, 0.0);  // The inside wainscot, rail, beams and posts painted rgb, by a.
 uniform float roughness : hint_range(0.0, 1.0) = 0.9;
 instance uniform vec3 outside_dir = vec3(0.0);  // The wall face that looks outdoors (none: zero).
 instance uniform float box_height = 1.0;        // A counter's height (its box), for its cupboard doors.
@@ -73,6 +76,15 @@ vec3 stone(vec2 p) {
 	float fine = speckle(p * 140.0) * 0.08 + speckle(p * 61.0 + 3.0) * 0.05;
 	float cloud = sin(p.x * 3.1 + sin(p.y * 2.3)) * 0.02;
 	return stone_color * (1.0 - fine + cloud);
+}
+
+// `c` painted `paint`.rgb by `paint`.a, keeping a little of its light and dark.
+vec3 painted(vec3 c, vec4 paint) {
+	if (paint.a <= 0.0) {
+		return c;
+	}
+	float g = dot(c, vec3(0.299, 0.587, 0.114));
+	return mix(c, paint.rgb * (0.85 + 0.35 * (g - 0.5)), paint.a);
 }
 
 // The outdoor face: stone footing, then plaster framed by timber.
@@ -121,12 +133,12 @@ void fragment() {
 	} else if (dot(n, outside_dir) > 0.5) {
 		color = cottage(along, y);
 	} else if (y < lower_height) {
-		color = texture(lower_texture, vec2(along / lower_tile, (lower_height - y) / lower_height)).rgb;
+		color = painted(texture(lower_texture, vec2(along / lower_tile, (lower_height - y) / lower_height)).rgb, wood_paint);
 	} else if (y < lower_height + trim_height) {
-		color = texture(trim_texture, vec2(along / (trim_height * trim_aspect), (lower_height + trim_height - y) / trim_height)).rgb;
+		color = painted(texture(trim_texture, vec2(along / (trim_height * trim_aspect), (lower_height + trim_height - y) / trim_height)).rgb, wood_paint);
 	} else {
-		color = texture(upper_texture, vec2(along, -y) / upper_tile).rgb;
-		vec3 timber = texture(lower_texture, vec2(along / lower_tile, y)).rgb * timber_tint * 1.15;
+		color = painted(texture(upper_texture, vec2(along, -y) / upper_tile).rgb, wall_paint);
+		vec3 timber = painted(texture(lower_texture, vec2(along / lower_tile, y)).rgb * timber_tint * 1.15, wood_paint);
 		float post_at = inside_post_spacing > 0.0 && abs(n.x) > abs(n.z) ? abs(fract(world_pos.z / inside_post_spacing + 0.5) - 0.5) * inside_post_spacing : 1e6;
 		if (y > wall_top - inside_beam || post_at < inside_post_width * 0.5) {
 			color = timber;
@@ -135,7 +147,7 @@ void fragment() {
 		}
 	}
 	float grey = dot(color, vec3(0.299, 0.587, 0.114));
-	ALBEDO = mix(vec3(grey), color, saturation) * brightness;
+	ALBEDO = mix(vec3(grey), color, saturation) * brightness * tint;
 	ROUGHNESS = roughness;
 	SPECULAR = 0.5;
 }
