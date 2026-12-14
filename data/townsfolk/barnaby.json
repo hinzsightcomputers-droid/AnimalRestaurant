@@ -8,7 +8,32 @@
 	"favorite_dish": "honey_pancakes",
 	"favorite_drink": "",
 	"seating": "",
-	"lines": {},
+	"lines": {
+		"host_stand": [
+			"Table for one, please! Well, one bear. I'm told I count as two."
+		],
+		"drink_order": [
+			"A {drink}, please! Make it a bear-y big one. ...Heh. Sorry. Not sorry."
+		],
+		"wrong_drink": [
+			"I didn't order this, but I'm not going to make a fuss. I'll just let it brew. ...Get it?"
+		],
+		"food_order": [
+			"The {dish}, please! I'd tell you a joke about it, but it's still cooking."
+		],
+		"served": [
+			"Oh, that looks paws-itively delicious. Thank you kindly!"
+		],
+		"served_perfect": [
+			"{chef}, this is un-bear-lievably good. ...The cubs groan at that one too. Worth it."
+		],
+		"served_burnt": [
+			"Well done! ...No, really, it's very well done. Ha! I'll eat it all, don't you worry."
+		],
+		"farewell": [
+			"Thanks, {chef}! I'd stay longer, but I've got to go. Bear-ly made it home last time!"
+		]
+	},
 	"phone": {
 		"usual_order": "honey_pancakes",
 		"lines": [
