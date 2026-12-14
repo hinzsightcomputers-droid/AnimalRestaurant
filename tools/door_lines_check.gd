@@ -26,7 +26,7 @@ func _ready() -> void:
 	var gift_ids := {}
 	for id in ["cheddar", "evaroo", "mabel", "stitches", "zakk"]:
 		for line in GameData.characters.get(id, {}).get("lines", []):
-			if line.get("event", "") == "delivery_door" and line.has("gift"):
+			if line.has("gift"):
 				gift_ids[String(line["gift"])] = true
 	for gift in gift_ids:  # Start with none of the keepsakes.
 		GameState.decor_stored.erase(gift)
@@ -63,23 +63,55 @@ func _ready() -> void:
 				if int(line.get("conditions", {}).get("stage", 99)) != stage:
 					bad += 1
 					print("DOOR FAIL ", id, " stage ", stage, " picked a stage ", line.get("conditions", {}).get("stage", "?"), " line")
-				if line.has("gift"):
-					if Decor.owned(String(line["gift"])):
+				if line.has("gift"):  # Picking it handed the keepsake over (RegularMemory.pick_line).
+					if not Decor.owned(String(line["gift"])):
 						bad += 1
-						print("DOOR FAIL ", id, " gave ", line["gift"], " twice")
-					Decor.give_gift(String(line["gift"]), id)
+						print("DOOR FAIL ", id, " said ", line["id"], " but ", line["gift"], " isn't in storage")
 					gifts_given.append(line["gift"])
 				heard[line["id"]] = text
 			print("DOOR ", id, " stage ", stage, ": ", heard.size(), " different lines", (", gave " + ", ".join(gifts_given)) if not gifts_given.is_empty() else "", " | e.g. ", heard.values()[0])
 			if heard.size() < 7:
 				bad += 1
 				print("DOOR FAIL ", id, " stage ", stage, " only ", heard.size(), " lines heard")
+	bad += await _stitches_visit(chef_id)
 	for gift in gift_ids:
 		if int(GameState.decor_stored.get(gift, 0)) != 1:
 			bad += 1
 			print("DOOR FAIL keepsake ", gift, " in storage ", GameState.decor_stored.get(gift, 0), " times")
 	print("DOOR ", "ALL OK" if bad == 0 else "FAILED %d" % bad)
 	get_tree().quit(0)
+# Stitches' restaurant lines: every moment has at least 3 (mostly 5) for each stage, all
+# filled in (as a regular who knows the chef, hot chocolate wanted, each quality).
+func _stitches_visit(chef_id: String) -> int:
+	var bad := 0
+	var record: Dictionary = GameState.regulars["stitches"]
+	record["times_visited"] = maxi(int(record.get("times_visited", 0)), 5)  # Not a first visit.
+	record["last_seen"] = Time.get_datetime_string_from_unix_time(GameClock.now_unix())  # Not back after time away.
+	for stage in [1, 2, 3, 4, -1, -2]:
+		record["relationship"] = { 1: 10, 2: 30, 3: 60, 4: 90, -1: -10, -2: -30 }[stage]
+		for event in ["greeting", "seating", "drink_order", "order", "served", "eating_chat", "farewell"]:
+			record["seen_lines"] = []
+			var heard := {}
+			for quality in ([0.9, 0.5, 0.2] if event == "served" else [0.6]):
+				for i in (8 if event == "served" else 16):
+					var context := RegularMemory.dialogue_context(record, chef_id, { "dish": "Fish Stew", "drink": "Lemonade", "wants_favorite": true, "served_quality": quality })
+					var line := RegularMemory.pick_line(record, event, context)
+					var text := DialoguePicker.fill(line.get("text", ""), context)
+					if line.is_empty() or "[" in text or "{" in text:
+						bad += 1
+						print("DOOR FAIL stitches ", event, " stage ", stage, ": ", line.get("id", "none"), " -> ", text)
+						break
+					if line.has("gift") and not Decor.owned(String(line["gift"])):
+						bad += 1
+						print("DOOR FAIL stitches ", line["id"], " didn't give ", line["gift"])
+					heard[DialoguePicker.line_key(line)] = text
+			print("DOOR stitches ", event, " stage ", stage, ": ", heard.size(), " lines", "" if heard.size() >= 5 or stage < 0 else " " + str(heard.size()) + " (thin)")
+			if stage > 0 and heard.size() < 3:
+				bad += 1
+				print("DOOR FAIL stitches ", event, " stage ", stage, " only ", heard.size())
+	return bad
+
+
 func _pick_accounts() -> void:
 	for round in 30:
 		var buttons := _find(get_tree().root, func(n): return n is Button and n.is_visible_in_tree() and ("played)" in n.text or n.text == "Done" or "rather not say" in n.text))

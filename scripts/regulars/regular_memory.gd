@@ -233,10 +233,13 @@ static func dialogue_context(record: Dictionary, chef_id: String, extra: Diction
 
 # The line this regular says for `event` (unfilled, with any choices), or {}.
 # Remembers it in seen_lines, so they say something else next time.
+# A line with a "gift" (a decor id) gives you that keepsake as it's picked.
 static func pick_line(record: Dictionary, event: String, context: Dictionary) -> Dictionary:
 	var line := DialoguePicker.pick_line(event, context)
 	if line.get("burner_tip", false):  # Mabel: now a chef can go and turn it down (CookingStation).
 		GameState.burner_tip = line
+	if line.has("gift"):  # The line hands you a keepsake (a decor id): into decor storage, once (DialoguePicker skips it after).
+		Decor.give_gift(String(line["gift"]), String(record.get("name", "?")))
 	if not line.is_empty():
 		var seen: Array = record.get_or_add("seen_lines", [])
 		var key := DialoguePicker.line_key(line)
