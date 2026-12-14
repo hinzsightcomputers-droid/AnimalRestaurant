@@ -8,7 +8,32 @@
 	"favorite_dish": "big_breakfast",
 	"favorite_drink": "",
 	"seating": "",
-	"lines": {},
+	"lines": {
+		"host_stand": [
+			"Hi! Um. Just one. Me. I'm the one. Is that okay? I can sit anywhere. Not anywhere-anywhere. A chair. A chair is fine."
+		],
+		"drink_order": [
+			"Could I have a {drink}? If you have it. You do have it, it's on the menu. Sorry. Yes. That."
+		],
+		"wrong_drink": [
+			"Oh, um, I don't think this is mine? Unless it is. No, I'm pretty sure. Sorry! Sorry. It's okay!"
+		],
+		"food_order": [
+			"The {dish}, please! I looked at the menu for twenty minutes. I've decided. I think. Yes."
+		],
+		"served": [
+			"Oh! Thank you! It looks really good. I mean that. I'm not just saying it. I'm saying it because it's true."
+		],
+		"served_perfect": [
+			"{chef}... this is perfect. I'm going to tell everyone. Well, my sister. She's everyone to me."
+		],
+		"served_burnt": [
+			"It's fine! It's great! It's... a little dark. But I like dark! I'm not saying that to be nice. I'm a bit. Saying it to be nice."
+		],
+		"farewell": [
+			"Thank you so much! I'll come back! If that's allowed. It's a restaurant, so it's allowed. Okay! Bye!"
+		]
+	},
 	"phone": {
 		"usual_order": "big_breakfast",
 		"lines": [
