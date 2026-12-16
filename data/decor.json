@@ -315,6 +315,42 @@
 				{ "box": [0.18, 0.04, 0.16], "color": "#f2d6c9", "at": [0, 0.52, 0] }
 			]
 		},
+		{ "id": "stitches_anniversary_banner", "name": "Stitches' Anniversary Banner", "description": "Happy Dinner Time Day. The 'y' is wobbly. It's fine.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.02, 0.3, 0.02], "color": "#5a3e24", "at": [-0.15, 0.65, 0] },
+				{ "box": [0.02, 0.3, 0.02], "color": "#5a3e24", "at": [0.15, 0.65, 0] },
+				{ "box": [0.3, 0.1, 0.01], "color": "#e8c04a", "at": [0, 0.74, 0] }
+			]
+		},
+		{ "id": "cheddar_anniversary_button", "name": "Cheddar's Anniversary Button", "description": "It has a little plate on it. Only on Dinner Time Day.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.2, 0.04, 0.2], "color": "#e8c04a", "at": [0, 0.52, 0] },
+				{ "box": [0.1, 0.01, 0.1], "color": "#f4f1ea", "at": [0, 0.545, 0] }
+			]
+		},
+		{ "id": "evaroo_anniversary_song", "name": "Evaroo's Anniversary Song", "description": "A CD. The song is actually happy. Don't tell anyone.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.3, 0.03, 0.3], "color": "#cfd6de", "at": [0, 0.515, 0] },
+				{ "box": [0.24, 0.01, 0.24], "color": "#e8c04a", "at": [0, 0.535, 0] }
+			]
+		},
+		{ "id": "mabel_tea_towel", "name": "Mabel's Embroidered Tea Towel", "description": "'Dinner Time, Est.' and the year. It's for looking at, not drying dishes.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.32, 0.03, 0.24], "color": "#f4f1ea", "at": [0, 0.515, 0] },
+				{ "box": [0.2, 0.01, 0.04], "color": "#c4566a", "at": [0, 0.535, 0] }
+			]
+		},
+		{ "id": "zakk_driftwood_sign", "name": "Zakk's Driftwood Sign", "description": "He carved 'Dinner Time' on it. Anywhere's rad.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.34, 0.14, 0.04], "color": "#b8a48a", "at": [0, 0.6, 0] },
+				{ "box": [0.24, 0.03, 0.01], "color": "#5a3e24", "at": [0, 0.6, 0.025] }
+			]
+		},
 		{ "id": "mabel_biscuits", "name": "Mabel's Oatmeal Biscuits", "description": "Good for you. Don't make that face.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
 			"parts": [
 				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
