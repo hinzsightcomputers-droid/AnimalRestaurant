@@ -1,0 +1,23 @@
+{
+	"_about": "The birthday cake (BirthdayCakes): when a regular sits down on their birthday, a ticket for a cake with their name on it goes on the wheel. It's optional. Bake it at the oven (data/recipes/birthday_cake.tres) and give it to them at their table: their 'birthday_cake' line, and friendship from min_friendship (a wobbly cake) to max_friendship (a perfect one). Once a year each. Words are placeholders.",
+	"min_friendship": 6,
+	"max_friendship": 15,
+	"dish": {
+		"id": "birthday_cake",
+		"name": "Birthday Cake",
+		"description": "A cake with their name on it, and a candle.",
+		"ingredients": [],
+		"base_price": 0,
+		"cook_time": 60,
+		"tags": ["sweet", "special"],
+		"recipe": "birthday_cake",
+		"station": "oven",
+		"ingredient": { "name": "Cake Batter", "color": "#f3dc9c", "model": "res://design/restaurant/crate_dough.glb" }
+	},
+	"words": {
+		"offered": "It's {name}'s birthday! A cake ticket is on the wheel: bake it at the oven and bring it to their table.",
+		"order_name": "{name}'s cake",
+		"prompt": "Give {name} the birthday cake",
+		"given": "{name} loved the cake! (+{points} friendship)"
+	}
+}

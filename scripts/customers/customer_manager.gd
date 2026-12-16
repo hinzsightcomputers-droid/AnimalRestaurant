@@ -1659,6 +1659,10 @@ func _on_customer_interacted(player_index: int, customer: Customer) -> void:
 	# Not while still held in a moment, so one extra press doesn't use up the next step.
 	if player == null or player.movement_locked or customer in _busy:
 		return
+	# Their birthday cake: handed over whatever they're waiting for.
+	if customer.is_seated() and not customer.talking and player.bring_to_hand(func(item): return BirthdayCakes.is_cake_for(item, customer)):
+		_give_cake(player, customer)
+		return
 	# Carrying a tray: what's theirs comes to hand first.
 	if customer.state == Customer.State.WAITING_FOR_DRINK:
 		if not player.bring_to_hand(func(item): return item is Drink and not customer.drink_secret and item.id() == customer.drink.get("id", "")):
@@ -1695,6 +1699,35 @@ func _on_customer_interacted(player_index: int, customer: Customer) -> void:
 		Customer.State.WAITING_BY_DOOR:
 			if held == null:
 				_return_scene(player, customer)
+
+
+# Their birthday cake (BirthdayCakes): handed over at their table, whatever
+# they're waiting for. Their "birthday_cake" line, then friendship.
+func _give_cake(player: Player, customer: Customer) -> void:
+	var plate := player.held_item as CookedDish
+	var record: Dictionary = GameState.regulars[customer.regular_id]
+	var chef_id := Accounts.id_of(player.player_index)
+	player.set_held_item(null)
+	order_board.remove_order(plate.order)
+	_busy.append(customer)
+	customer.talking = true
+	_lock_player(player, _at_table(customer), order_chat_zoom, customer.interactable)
+	var box := _open_box(player, customer)
+	var context := _visit_context(customer, chef_id)
+	var line := RegularMemory.pick_line(record, "birthday_cake", context)
+	var text := DialoguePicker.fill(line["text"], context) if not line.is_empty() else "A cake? For me? ...Thank you."
+	FloatText.pop(self, customer.global_position + Vector3(0.0, 1.8, 0.0), "Happy birthday!", Color(1.0, 0.8, 0.4))
+	await _say(box, customer, text, Conversation.emotion_of(line) if not line.is_empty() else &"joyful")
+	if not line.is_empty():
+		_after_line(customer, line, chef_id)
+	var points := BirthdayCakes.given(record, plate.quality)
+	FloatText.pop(self, customer.global_position + Vector3(0.0, 1.6, 0.0), "+%d" % points, CookingClass.FRIENDSHIP_COLOR)
+	GameEvents.announce(BirthdayCakes.text("given", { "name": record.get("name", customer.display_name), "points": points }))
+	box.close()
+	_unlock_player(player)
+	customer.talking = false
+	_busy.erase(customer)
+	SaveGame.save_game()
 
 
 # Step 6: serve them the plate the player's holding, if it's theirs.
@@ -2262,7 +2295,13 @@ func _who(customer: Customer) -> String:
 
 
 func _on_customer_state_changed(customer: Customer) -> void:
+	if customer.state == Customer.State.WAITING_DRINK_ORDER and customer.is_regular():
+		BirthdayCakes.offer(order_board, customer)  # Their birthday: a cake ticket goes on the wheel.
 	if customer.state == Customer.State.LEAVING:
+		if customer.is_regular():  # Gone before their birthday cake came: it's off the wheel.
+			var cake := BirthdayCakes.order_for(order_board, customer.regular_id)
+			if cake != null and cake.state != Order.State.READY:
+				order_board.remove_order(cake)
 		GameState.mark_done(customer.plan_index)  # Their part of today's plan is done.
 	if customer.state == Customer.State.GONE:
 		customer.queue_free()

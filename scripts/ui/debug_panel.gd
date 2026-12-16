@@ -157,6 +157,20 @@ func _next_special_day() -> void:
 	_skip_days(days)
 
 
+# As if a seated regular's birthday were today: their
+# cake's ticket goes on the wheel. Nobody regular seated: it says so.
+func _cake_ticket() -> void:
+	var day := get_tree().current_scene.find_child("DayManager", true, false) as DayManager
+	if day == null:
+		return
+	for customer in day.customer_manager.get_children():
+		if customer is Customer and customer.is_regular() and customer.is_seated():
+			BirthdayCakes.offer(day.customer_manager.order_board, customer, true)
+			_changed = true
+			return
+	GameEvents.announce("Seat a regular first, then press this for their cake ticket.")
+
+
 # Every chef gets asked their birthday again.
 func _forget_birthdays() -> void:
 	GameState.birthdays.clear()
@@ -558,6 +572,7 @@ func _build() -> void:
 	_add_button(event_row, "Next special day", _next_special_day)
 	_add_button(event_row, "Show today's banner", func(): EventBanner.show_today(get_tree().current_scene))
 	_add_button(event_row, "Forget birthdays", _forget_birthdays)
+	_add_button(event_row, "Birthday cake ticket", _cake_ticket)
 
 	_add_label(box, "Today", 18, true)
 	_schedule_label = _add_label(box, "")

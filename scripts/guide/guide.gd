@@ -127,6 +127,9 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 		var order: Order = held.order
 		if order.customer != null and is_instance_valid(order.customer):
 			return _step(order.customer.interactable, "serve", { "name": order.customer.display_name })
+		if order.caller.get("kind", "") == BirthdayCakes.KIND:  # A regular's birthday cake: to their table.
+			var birthday := customer_manager.get_children().filter(func(c): return c is Customer and c.regular_id == order.caller.get("regular_id", "") and c.is_seated())
+			return _step(birthday[0].interactable, "serve", { "name": birthday[0].display_name }) if not birthday.is_empty() else {}
 		if order.caller.get("kind", "") == "class":  # Stage 4's cooking class.
 			var lesson := get_tree().current_scene.find_child("CookingClass", true, false) as CookingClass
 			return _step(lesson.interactable, "class") if lesson != null else {}

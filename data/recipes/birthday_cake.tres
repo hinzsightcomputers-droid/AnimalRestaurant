@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="CookRecipe" format=3]
+
+[ext_resource type="Script" path="res://scripts/cooking/cook_recipe.gd" id="1_recipe"]
+[ext_resource type="Script" path="res://scripts/cooking/cook_action.gd" id="2_action"]
+[ext_resource type="Script" path="res://scripts/cooking/actions/cake_batter_action.gd" id="batter"]
+[ext_resource type="Script" path="res://scripts/cooking/actions/bake_action.gd" id="bake"]
+[ext_resource type="Script" path="res://scripts/cooking/actions/ice_action.gd" id="ice"]
+[ext_resource type="Script" path="res://scripts/cooking/actions/pipe_action.gd" id="pipe"]
+[ext_resource type="Script" path="res://scripts/cooking/actions/candle_action.gd" id="candle"]
+[ext_resource type="PackedScene" path="res://scenes/cooking/cookie_closeup.tscn" id="scene"]
+
+[sub_resource type="Resource" id="Resource_0"]
+script = ExtResource("batter")
+title = "Pour the batter"
+hint = "Hold [button] to pour the batter into the tin. Let go at the dashed line!"
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("bake")
+title = "Bake"
+hint = "Press [button] to take it out when it's golden!"
+rise = 0.4
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("ice")
+title = "Ice the cake"
+hint = "Hold [button] and sweep the knife over the cake with [stick] until it's all iced."
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("pipe")
+title = "Pipe their name"
+cue = "Pipe!"
+hint = "Hold [button] on the ring and follow the dots with [stick] to pipe each line of their name."
+weight = 1.5
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("candle")
+title = "The candle"
+hint = "Move the candle with [stick] and press [button] to push it in the middle. Then press [button] to light it."
+
+[resource]
+script = ExtResource("1_recipe")
+display_name = "Birthday Cake"
+pieces = 1
+serve_on = "Tray"
+scene = ExtResource("scene")
+steps = Array[ExtResource("2_action")]([SubResource("Resource_0"), SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4")])

@@ -153,7 +153,7 @@ func _next_order() -> Order:
 	var react := _speed("react_seconds", 8.0)
 	var prep_on := not get_tree().get_nodes_in_group(Staff.GROUP).filter(func(h): return h is PrepCook and not h.heading_home).is_empty()
 	for order in orders.orders:
-		if order.state != Order.State.WAITING or not order.on_wheel or float(_waiting_for.get(order, 0.0)) < react:
+		if order.state != Order.State.WAITING or not order.on_wheel or float(_waiting_for.get(order, 0.0)) < react or order.caller.get("kind", "") == BirthdayCakes.KIND:
 			continue
 		if not _stove.makes(order.dish) or (guide != null and guide.is_lesson_order(order)):
 			continue

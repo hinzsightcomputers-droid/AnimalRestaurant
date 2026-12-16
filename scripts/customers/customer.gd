@@ -153,6 +153,8 @@ func _prompt_for(player_index: int) -> String:
 	var player := Player.find(get_tree(), player_index)
 	if player == null:
 		return ""
+	if is_seated() and not talking and player.carried().any(func(item): return BirthdayCakes.is_cake_for(item, self)):
+		return BirthdayCakes.text("prompt", { "name": display_name })
 	var held := player.held_item
 	match state:
 		State.WAITING_TO_BE_SEATED:
