@@ -396,6 +396,14 @@
 		{ "event": "greeting", "id": "evaroo_greeting_newyear_x1", "priority": 240, "conditions": { "holiday": "new_years_day", "min_stage": 1 }, "text": "Resolutions are fake. ...Mine is to finish one song. Don't tell anyone.", "emotion": "happy" },
 		{ "event": "greeting", "id": "evaroo_greeting_newyear_x2", "priority": 240, "conditions": { "holiday": "new_years_day", "min_stage": 1 }, "text": "Year's almost done. Rating it a six. This place bumped it up from a four.", "emotion": "happy" },
 		{ "event": "farewell", "id": "evaroo_farewell_newyear_x1", "priority": 205, "conditions": { "holiday": "new_years_day", "min_stage": 1 }, "text": "See you next year. Or in two days. Same thing, apparently.", "emotion": "happy" },
-		{ "event": "greeting", "id": "evaroo_greeting_newyearday_x1", "priority": 250, "conditions": { "holiday_day": "new_years_day", "min_stage": 1 }, "text": "Happy New Year. Fireworks were loud. I wore my headphones. Best New Year's yet.", "emotion": "joyful" }
+		{ "event": "greeting", "id": "evaroo_greeting_newyearday_x1", "priority": 250, "conditions": { "holiday_day": "new_years_day", "min_stage": 1 }, "text": "Happy New Year. Fireworks were loud. I wore my headphones. Best New Year's yet.", "emotion": "joyful" },
+		{ "event": "greeting", "id": "evaroo_greeting_halloween_x1", "priority": 240, "conditions": { "holiday": "halloween", "min_stage": 1 }, "text": "ITS HALLOWEEEN my favourite time of year.", "emotion": "happy" },
+		{ "event": "greeting", "id": "evaroo_greeting_halloween_x2", "priority": 240, "conditions": { "holiday": "halloween", "min_stage": 1 }, "text": "I'm not dressing up. ...Okay, I'm going as a guy in headphones. Very convincing.", "emotion": "happy" },
+		{ "event": "served", "id": "evaroo_served_halloween_x1", "priority": 225, "conditions": { "holiday": "halloween", "min_stage": 1 }, "text": "Good. Better than candy corn. Everything is better than candy corn.", "emotion": "happy" },
+		{ "event": "served", "id": "evaroo_served_halloween_x2", "priority": 225, "conditions": { "holiday": "halloween", "min_stage": 1 }, "text": "Eight out of ten. Spooky season bonus. Nine.", "emotion": "happy" },
+		{ "event": "farewell", "id": "evaroo_farewell_halloween_x1", "priority": 205, "conditions": { "holiday": "halloween", "min_stage": 1 }, "text": "Bye. Got a playlist to finish. All minor keys. Perfect.", "emotion": "happy" },
+		{ "event": "farewell", "id": "evaroo_farewell_halloween_x2", "priority": 205, "conditions": { "holiday": "halloween", "min_stage": 1 }, "text": "Watch out for ghosts. ...I'm kidding. Mostly.", "emotion": "happy" },
+		{ "event": "greeting", "id": "evaroo_greeting_halloweenday_x1", "priority": 250, "conditions": { "holiday_day": "halloween", "min_stage": 1 }, "text": "Happy Halloween. Best holiday. Don't argue.", "emotion": "joyful" },
+		{ "event": "farewell", "id": "evaroo_farewell_halloweenday_x1", "priority": 208, "conditions": { "holiday_day": "halloween", "min_stage": 1 }, "text": "Here. Glow-in-the-dark guitar pick. It's spooky. Don't lose it in the dark. ...It glows, you won't.", "emotion": "joyful", "gift": "evaroo_glow_pick" }
 	]
 }

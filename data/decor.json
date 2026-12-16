@@ -209,6 +209,40 @@
 				{ "box": [0.24, 0.01, 0.24], "color": "#7a5cc4", "at": [0, 0.535, 0] }
 			]
 		},
+		{ "id": "stitches_little_ghost", "name": "Stitches' Little Ghost", "description": "A tiny sewn ghost. It's friendly. Its name is Gus.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.18, 0.24, 0.16], "color": "#f4f1ea", "at": [0, 0.62, 0] },
+				{ "box": [0.12, 0.03, 0.01], "color": "#2b2b33", "at": [0, 0.68, 0.085] }
+			]
+		},
+		{ "id": "cheddar_bat_button", "name": "Cheddar's Bat Button", "description": "Everyone gets a button. Bats too.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.2, 0.04, 0.2], "color": "#e8a33a", "at": [0, 0.52, 0] },
+				{ "box": [0.14, 0.01, 0.06], "color": "#2b2b33", "at": [0, 0.545, 0] }
+			]
+		},
+		{ "id": "evaroo_glow_pick", "name": "Evaroo's Glowing Pick", "description": "A glow-in-the-dark guitar pick. Don't lose it in the dark. It glows, you won't.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.12, 0.02, 0.14], "color": "#b8f28a", "at": [0, 0.51, 0] }
+			]
+		},
+		{ "id": "mabel_toffee_apple", "name": "Mabel's Toffee Apple", "description": "She made it for the children, but you're nicer.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.18, 0.18, 0.18], "color": "#a8452a", "at": [0, 0.6, 0] },
+				{ "box": [0.02, 0.16, 0.02], "color": "#d9c49a", "at": [0, 0.76, 0] }
+			]
+		},
+		{ "id": "zakk_pocket_pumpkin", "name": "Zakk's Pocket Pumpkin", "description": "A tiny pumpkin with shark teeth carved in. Pocket-sized.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.2, 0.16, 0.2], "color": "#e8792a", "at": [0, 0.58, 0] },
+				{ "box": [0.03, 0.06, 0.03], "color": "#4a6a2a", "at": [0, 0.69, 0] }
+			]
+		},
 		{ "id": "mabel_biscuits", "name": "Mabel's Oatmeal Biscuits", "description": "Good for you. Don't make that face.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
 			"parts": [
 				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },

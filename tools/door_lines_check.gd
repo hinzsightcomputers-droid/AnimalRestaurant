@@ -79,6 +79,7 @@ func _ready() -> void:
 		if GameData.characters.has(who) and GameData.characters[who].get("lines", []).any(func(l): return l.get("conditions", {}).has("holiday")):
 			bad += _christmas(chef_id, who)
 			bad += _new_year(chef_id, who)
+			bad += _christmas(chef_id, who, "halloween", "2026-10-25", "2026-10-31")
 	for gift in gift_ids:
 		if int(GameState.decor_stored.get(gift, 0)) != 1:
 			bad += 1
@@ -205,7 +206,9 @@ func _find(n: Node, f: Callable, out := []) -> Array:
 
 # A regular's Christmas lines: in the weeks before he talks about Christmas at
 # every moment, and on the day he greets you for it and hands over his stocking.
-func _christmas(chef_id: String, who: String) -> int:
+func _christmas(chef_id: String, who: String, holiday := "christmas", season_date := "2026-12-15", day_date := "2026-12-25") -> int:
+	if not GameData.characters[who]["lines"].any(func(l): return l.get("conditions", {}).get("holiday_day", "") == holiday):
+		return 0
 	var bad := 0
 	var record: Dictionary = GameState.regulars[who]
 	var date_was := GameState.date
@@ -216,31 +219,31 @@ func _christmas(chef_id: String, who: String) -> int:
 	record["last_seen"] = Time.get_datetime_string_from_unix_time(GameClock.now_unix())  # Not back from a long time away.
 	record["times_visited"] = maxi(int(record.get("times_visited", 0)), 5)  # Not a first visit.
 	record["relationship"] = 60
-	GameState.date = "2026-12-15"
+	GameState.date = season_date
 	for event in ["greeting", "served", "farewell"]:
 		record["seen_lines"] = []
 		var heard := {}
 		for i in 12:
 			var context := RegularMemory.dialogue_context(record, chef_id, { "dish": "Fish Stew", "served_quality": 0.8 })
 			var line := RegularMemory.pick_line(record, event, context)
-			if line.get("conditions", {}).get("holiday", "") != "christmas":
+			if line.get("conditions", {}).get("holiday", "") != holiday:
 				bad += 1
-				print("DOOR FAIL christmas season ", event, ": ", line.get("text", "none"))
+				print("DOOR FAIL ", holiday, " season ", who, " ", event, ": ", line.get("text", "none"))
 				break
 			heard[line["id"]] = line["text"]
-		print("DOOR ", who, " christmas season ", event, ": ", heard.size(), " lines")
-	GameState.date = "2026-12-25"
+		print("DOOR ", who, " ", holiday, " season ", event, ": ", heard.size(), " lines")
+	GameState.date = day_date
 	for event in ["greeting", "farewell"]:
 		record["seen_lines"] = []
 		var context := RegularMemory.dialogue_context(record, chef_id)
 		var line := RegularMemory.pick_line(record, event, context)
-		if line.get("conditions", {}).get("holiday_day", "") != "christmas":
+		if line.get("conditions", {}).get("holiday_day", "") != holiday:
 			bad += 1
-			print("DOOR FAIL christmas day ", event, ": ", line.get("text", "none"))
+			print("DOOR FAIL ", holiday, " day ", who, " ", event, ": ", line.get("text", "none"))
 		else:
-			print("DOOR ", who, " christmas day ", event, ": ", line["text"])
+			print("DOOR ", who, " ", holiday, " day ", event, ": ", line["text"])
 	for l in GameData.characters[who]["lines"]:
-		if l.has("gift") and l.get("conditions", {}).has("holiday_day") and not Decor.owned(l["gift"]):
+		if l.has("gift") and l.get("conditions", {}).get("holiday_day", "") == holiday and not Decor.owned(l["gift"]):
 			bad += 1
 			print("DOOR FAIL christmas: ", who, " never gave ", l["gift"])
 	GameState.date = date_was
