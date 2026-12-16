@@ -181,6 +181,13 @@
 				{ "box": [0.2, 0.01, 0.09], "color": "#f2e6c9", "at": [0, 0.54, 0] }
 			]
 		},
+		{ "id": "evaroo_birthday_playlist", "name": "Evaroo's Birthday Playlist", "description": "A burned CD in a plain case. Don't skip track four.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.3, 0.03, 0.3], "color": "#cfd6de", "at": [0, 0.515, 0] },
+				{ "box": [0.24, 0.01, 0.24], "color": "#7a5cc4", "at": [0, 0.535, 0] }
+			]
+		},
 		{ "id": "mabel_biscuits", "name": "Mabel's Oatmeal Biscuits", "description": "Good for you. Don't make that face.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
 			"parts": [
 				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },

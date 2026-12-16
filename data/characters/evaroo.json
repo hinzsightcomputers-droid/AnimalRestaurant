@@ -365,6 +365,21 @@
 		{ "event": "delivery_door", "id": "evaroo_delivery_door_m2_7", "priority": 100, "conditions": {"stage": -2}, "text": "(Both headphones on. He nods and closes the door.)", "emotion": "sad" },
 		{ "event": "delivery_door", "id": "evaroo_delivery_door_m2_8", "priority": 100, "conditions": {"stage": -2}, "text": "Thanks. Goodnight.", "emotion": "sad" },
 		{ "event": "delivery_door", "id": "evaroo_delivery_door_m2_9", "priority": 100, "conditions": {"stage": -2}, "text": "Thank you. Drive safely.", "emotion": "sad" },
-		{ "event": "delivery_door", "id": "evaroo_delivery_door_m2_10", "priority": 100, "conditions": {"stage": -2}, "text": "...Thank you.", "emotion": "sad" }
+		{ "event": "delivery_door", "id": "evaroo_delivery_door_m2_10", "priority": 100, "conditions": {"stage": -2}, "text": "...Thank you.", "emotion": "sad" },
+		{ "event": "greeting", "id": "evaroo_greeting_bday_x1", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "It's my birthday. Don't sing. ...Okay, you can hum. Quietly.", "emotion": "neutral" },
+		{ "event": "greeting", "id": "evaroo_greeting_bday_x2", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Birthday three days before Christmas. Everyone forgets. ...You didn't. Weird. Thanks.", "emotion": "happy" },
+		{ "event": "greeting", "id": "evaroo_greeting_bday_x3", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Another year older. Same headphones. Table for one.", "emotion": "neutral" },
+		{ "event": "served", "id": "evaroo_served_bday_x1", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Birthday dinner. Eight out of ten. ...Fine. Nine. It's my birthday, I'm generous.", "emotion": "happy" },
+		{ "event": "served", "id": "evaroo_served_bday_x2", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "You made it look nice. For me. ...Don't make it a thing.", "emotion": "happy" },
+		{ "event": "served", "id": "evaroo_served_bday_x3", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "This is better than the combined birthday-Christmas present I usually get. Low bar. You cleared it.", "emotion": "happy" },
+		{ "event": "farewell", "id": "evaroo_farewell_bday_x1", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Thanks. Best birthday in a while. ...That's not saying much. But it's saying something.", "emotion": "happy" },
+		{ "event": "farewell", "id": "evaroo_farewell_bday_x2", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Here. I burned you a CD. It's songs from my birthday playlist. Don't skip track four.", "emotion": "happy", "gift": "evaroo_birthday_playlist" },
+		{ "event": "farewell", "id": "evaroo_farewell_bday_x3", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Bye. ...Thanks for remembering. Most people don't.", "emotion": "happy" },
+		{ "event": "greeting", "id": "evaroo_greeting_chefbday_x1", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "Happy birthday. ...That's it. That's the whole thing. I mean it, though.", "emotion": "happy" },
+		{ "event": "greeting", "id": "evaroo_greeting_chefbday_x2", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "It's your birthday? I'd play you a song, but I left my guitar at home. On purpose.", "emotion": "neutral" },
+		{ "event": "greeting", "id": "evaroo_greeting_chefbday_x3", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "Happy birthday, [name]. Ten out of ten for existing. Don't tell anyone I said that.", "emotion": "happy" },
+		{ "event": "birthday_cake", "id": "evaroo_birthday_cake_cake_x1", "priority": 200, "conditions": {}, "text": "You made me a cake. With my name. Spelled right. ...Nobody does that. Thanks.", "emotion": "happy" },
+		{ "event": "birthday_cake", "id": "evaroo_birthday_cake_cake_x2", "priority": 200, "conditions": {}, "text": "(He stares at the candle for a long moment.) ...Okay. I'm making a wish. Don't look.", "emotion": "happy" },
+		{ "event": "birthday_cake", "id": "evaroo_birthday_cake_cake_x3", "priority": 200, "conditions": {}, "text": "A real birthday cake. Not a Christmas one with a candle stuck in. ...This is the best present I've had. Shut up. Don't say anything.", "emotion": "joyful" }
 	]
 }
