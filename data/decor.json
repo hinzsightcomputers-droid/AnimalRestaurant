@@ -195,6 +195,13 @@
 				{ "box": [0.32, 0.03, 0.32], "color": "#c9a86a", "at": [0, 0.64, 0] }
 			]
 		},
+		{ "id": "mabel_tea_cosy", "name": "Mabel's Tea Cosy", "description": "Hand-knitted, all of October. Don't put it on a cold pot.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.3, 0.26, 0.26], "color": "#c4566a", "at": [0, 0.63, 0] },
+				{ "box": [0.08, 0.08, 0.08], "color": "#f2e6c9", "at": [0, 0.8, 0] }
+			]
+		},
 		{ "id": "mabel_scarf", "name": "Mabel's Scarf", "description": "For the cart. Wear it. Don't argue.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.3, 0.1],
 			"parts": [
 				{ "box": [0.06, 0.06, 0.1], "color": "#7f5634", "at": [0, -0.05, 0.05] },

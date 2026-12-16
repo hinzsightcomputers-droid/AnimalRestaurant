@@ -431,6 +431,21 @@
 		{ "event": "delivery_door", "id": "mabel_delivery_door_m2_7", "priority": 100, "conditions": {"stage": -2}, "text": "Thank you for coming out.", "emotion": "sad" },
 		{ "event": "delivery_door", "id": "mabel_delivery_door_m2_8", "priority": 100, "conditions": {"stage": -2}, "text": "(The kettle isn't on tonight.)", "emotion": "sad" },
 		{ "event": "delivery_door", "id": "mabel_delivery_door_m2_9", "priority": 100, "conditions": {"stage": -2}, "text": "Thank you, chef. Goodnight.", "emotion": "sad" },
-		{ "event": "delivery_door", "id": "mabel_delivery_door_m2_10", "priority": 100, "conditions": {"stage": -2}, "text": "...Thank you.", "emotion": "sad" }
+		{ "event": "delivery_door", "id": "mabel_delivery_door_m2_10", "priority": 100, "conditions": {"stage": -2}, "text": "...Thank you.", "emotion": "sad" },
+		{ "event": "greeting", "id": "mabel_greeting_bday_x1", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Don't make a fuss. I'm only another year older, not another year wiser. ...Well. Maybe a little wiser.", "emotion": "neutral" },
+		{ "event": "greeting", "id": "mabel_greeting_bday_x2", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "My birthday, dear. In my day you got an orange and a handshake. I'll expect a bit more from you.", "emotion": "happy" },
+		{ "event": "greeting", "id": "mabel_greeting_bday_x3", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Eighty-something. I stopped counting. The candles started costing more than the cake.", "emotion": "neutral" },
+		{ "event": "served", "id": "mabel_served_bday_x1", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Hm. A birthday dinner made properly. I'd almost forgotten what that tastes like.", "emotion": "happy" },
+		{ "event": "served", "id": "mabel_served_bday_x2", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "My late husband always burnt the birthday toast. ...This isn't burnt. He'd be jealous.", "emotion": "happy" },
+		{ "event": "served", "id": "mabel_served_bday_x3", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Very good. Don't let it go to your head. ...Alright, let it go a little. It's my birthday.", "emotion": "happy" },
+		{ "event": "farewell", "id": "mabel_farewell_bday_x1", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Thank you, dear. That was a proper birthday. I'll tell the knitting circle. They'll be green.", "emotion": "happy" },
+		{ "event": "farewell", "id": "mabel_farewell_bday_x2", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Here. I knitted you a tea cosy. Took me all of October. Don't put it on a cold pot.", "emotion": "happy", "gift": "mabel_tea_cosy" },
+		{ "event": "farewell", "id": "mabel_farewell_bday_x3", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Off I go. Another year. ...Glad I spent a bit of it here.", "emotion": "happy" },
+		{ "event": "greeting", "id": "mabel_greeting_chefbday_x1", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "Happy birthday, dear. Eat something warm and call your mother.", "emotion": "happy" },
+		{ "event": "greeting", "id": "mabel_greeting_chefbday_x2", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "Your birthday? You're still a baby. Enjoy it. It goes faster than you think.", "emotion": "happy" },
+		{ "event": "greeting", "id": "mabel_greeting_chefbday_x3", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "Happy birthday, [name]. I'd bake you something, but you're the cook. ...I'll bring biscuits anyway.", "emotion": "happy" },
+		{ "event": "birthday_cake", "id": "mabel_birthday_cake_cake_x1", "priority": 200, "conditions": {}, "text": "A cake. With my name on it. In icing. ...Nobody's done that since my husband. Give me a moment, dear.", "emotion": "sad" },
+		{ "event": "birthday_cake", "id": "mabel_birthday_cake_cake_x2", "priority": 200, "conditions": {}, "text": "(She leans in and blows out the candle in one go.) Still got it. Don't look so surprised.", "emotion": "happy" },
+		{ "event": "birthday_cake", "id": "mabel_birthday_cake_cake_x3", "priority": 200, "conditions": {}, "text": "Well. You've made an old woman cry in a restaurant. I hope you're pleased with yourself. ...Thank you.", "emotion": "joyful" }
 	]
 }
