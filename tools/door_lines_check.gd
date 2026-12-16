@@ -73,7 +73,8 @@ func _ready() -> void:
 			if heard.size() < 7:
 				bad += 1
 				print("DOOR FAIL ", id, " stage ", stage, " only ", heard.size(), " lines heard")
-	bad += await _stitches_visit(chef_id)
+	for who in ["stitches", "cheddar", "evaroo", "mabel", "zakk"]:
+		bad += _visit(chef_id, who, who == "stitches")
 	bad += _birthdays(chef_id)
 	bad += _townsfolk_gifts(chef_id)
 	for who in GameState.regulars:
@@ -93,9 +94,16 @@ func _ready() -> void:
 	get_tree().quit(0)
 # Stitches' restaurant lines: every moment has at least 3 (mostly 5) for each stage, all
 # filled in (as a regular who knows the chef, hot chocolate wanted, each quality).
-func _stitches_visit(chef_id: String) -> int:
+func _visit(chef_id: String, who: String, strict: bool) -> int:
 	var bad := 0
-	var record: Dictionary = GameState.regulars["stitches"]
+	var record: Dictionary = GameState.regulars[who]
+	var date_was := GameState.date
+	var bday_was: String = record.get("birthday", "")
+	var chef_was: String = GameState.birthdays.get(chef_id, "")
+	GameState.date = "2026-07-07"  # No holiday season, nobody's birthday.
+	record["birthday"] = "07-08"
+	GameState.birthdays[chef_id] = "07-08"
+	RegularMemory.learn_name(record, chef_id)
 	record["times_visited"] = maxi(int(record.get("times_visited", 0)), 5)  # Not a first visit.
 	record["last_seen"] = Time.get_datetime_string_from_unix_time(GameClock.now_unix())  # Not back after time away.
 	for stage in [1, 2, 3, 4, -1, -2]:
@@ -109,17 +117,20 @@ func _stitches_visit(chef_id: String) -> int:
 					var line := RegularMemory.pick_line(record, event, context)
 					var text := DialoguePicker.fill(line.get("text", ""), context)
 					if line.is_empty() or "[" in text or "{" in text:
-						bad += 1
-						print("DOOR FAIL stitches ", event, " stage ", stage, ": ", line.get("id", "none"), " -> ", text)
+						bad += 1 if strict or not line.is_empty() else 0
+						print("DOOR FAIL ", who, " ", event, " stage ", stage, ": ", line.get("id", "none"), " -> ", text)
 						break
 					if line.has("gift") and not Decor.owned(String(line["gift"])):
 						bad += 1
-						print("DOOR FAIL stitches ", line["id"], " didn't give ", line["gift"])
+						print("DOOR FAIL ", who, " ", line["id"], " didn't give ", line["gift"])
 					heard[DialoguePicker.line_key(line)] = text
-			print("DOOR stitches ", event, " stage ", stage, ": ", heard.size(), " lines", "" if heard.size() >= 5 else " " + str(heard.size()) + " (thin)")
-			if heard.size() < 3:
+			print("DOOR VISIT ", who, " ", event, " stage ", stage, ": ", heard.size(), " lines")
+			if strict and heard.size() < 3:
 				bad += 1
-				print("DOOR FAIL stitches ", event, " stage ", stage, " only ", heard.size())
+				print("DOOR FAIL ", who, " ", event, " stage ", stage, " only ", heard.size())
+	GameState.date = date_was
+	record["birthday"] = bday_was
+	GameState.birthdays[chef_id] = chef_was
 	return bad
 
 
