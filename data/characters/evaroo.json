@@ -436,6 +436,25 @@
 		{ "event": "farewell", "id": "evaroo_farewell_harvest_x1", "priority": 205, "conditions": { "holiday": "harvest", "min_stage": 1 }, "text": "Bye. Going to sit under a tree and write. Very autumn of me.", "emotion": "happy" },
 		{ "event": "farewell", "id": "evaroo_farewell_harvest_x2", "priority": 205, "conditions": { "holiday": "harvest", "min_stage": 1 }, "text": "Happy harvest, I guess. ...I'm glad I found this place. There. Thankful.", "emotion": "happy" },
 		{ "event": "greeting", "id": "evaroo_greeting_harvestday_x1", "priority": 250, "conditions": { "holiday_day": "harvest", "min_stage": 1 }, "text": "Happy Harvest Day. I learned a fiddle song. Don't ask me to play it.", "emotion": "joyful" },
-		{ "event": "farewell", "id": "evaroo_farewell_harvestday_x1", "priority": 208, "conditions": { "holiday_day": "harvest", "min_stage": 1 }, "text": "Here. A pressed leaf. From the tree I sit under. It's in a little frame. ...It's nice. Okay?", "emotion": "joyful", "gift": "evaroo_pressed_leaf" }
+		{ "event": "farewell", "id": "evaroo_farewell_harvestday_x1", "priority": 208, "conditions": { "holiday_day": "harvest", "min_stage": 1 }, "text": "Here. A pressed leaf. From the tree I sit under. It's in a little frame. ...It's nice. Okay?", "emotion": "joyful", "gift": "evaroo_pressed_leaf" },
+		{ "event": "greeting", "id": "evaroo_greeting_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "Hi. Table for one. Low volume, if possible.", "emotion": "neutral" },
+		{ "event": "greeting", "id": "evaroo_greeting_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "Back again. Don't read into it.", "emotion": "neutral" },
+		{ "event": "greeting", "id": "evaroo_greeting_1_x3", "priority": 200, "conditions": { "stage": 1 }, "text": "The sign outside's crooked. Three out of ten. The food's better.", "emotion": "neutral" },
+		{ "event": "greeting", "id": "evaroo_greeting_1_x4", "priority": 200, "conditions": { "stage": 1 }, "text": "I'm here. Try to contain your excitement. I'm containing mine.", "emotion": "neutral" },
+		{ "event": "seating", "id": "evaroo_seating_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "Corner. Always the corner. Best acoustics.", "emotion": "neutral" },
+		{ "event": "seating", "id": "evaroo_seating_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "I'll sit where nobody can see me eat. Professional reasons.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "evaroo_drink_order_1_x1", "priority": 100, "conditions": { "stage": 1 }, "text": "A {drink}. Room temperature. Kidding. Cold. Obviously.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "evaroo_drink_order_1_x2", "priority": 100, "conditions": { "stage": 1 }, "text": "Just a {drink}. Don't put a little umbrella in it.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "evaroo_drink_order_1_x3", "priority": 100, "conditions": { "stage": 1 }, "text": "Whatever's not fizzy. A {drink}. Fine.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "evaroo_drink_order_1_x4", "priority": 100, "conditions": { "stage": 1 }, "text": "{drink}. And if anyone asks, I ordered something cooler.", "emotion": "neutral" },
+		{ "event": "order", "id": "evaroo_order_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "The {dish}. I read the menu twice. That's a compliment.", "emotion": "neutral" },
+		{ "event": "order", "id": "evaroo_order_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "I'll have the {dish}. If it's bad, I'm writing a song about it.", "emotion": "neutral" },
+		{ "event": "served", "id": "evaroo_served_1_x1", "priority": 220, "conditions": { "stage": 1, "served_quality_min": 0.7 }, "text": "Huh. That's... good. Seven. Okay, eight. Don't push it.", "emotion": "neutral" },
+		{ "event": "served", "id": "evaroo_served_1_x2", "priority": 220, "conditions": { "stage": 1, "served_quality_min": 0.4, "served_quality_max": 0.7 }, "text": "It's fine. I've had worse. At home. I can't cook either.", "emotion": "neutral" },
+		{ "event": "eating_chat", "id": "evaroo_eating_chat_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "(He taps out a rhythm on the table with his fork. When he notices you, he stops.) ...What.", "emotion": "neutral" },
+		{ "event": "eating_chat", "id": "evaroo_eating_chat_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "This would be better with different music. Everything would. Not the food. The food's fine.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "evaroo_farewell_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "Bye. ...It was alright. That's high praise.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "evaroo_farewell_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "Okay. Going. Six out of ten for the visit. That's up from five.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "evaroo_farewell_1_x3", "priority": 200, "conditions": { "stage": 1 }, "text": "See you. Probably. Depends on the music next time.", "emotion": "neutral" }
 	]
 }
