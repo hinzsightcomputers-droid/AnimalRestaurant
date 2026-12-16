@@ -35,7 +35,11 @@ static func count(kind: String) -> int:
 
 
 # What a dish needs from the pantry, e.g. { "fish": 1 } ({} for most dishes).
+# What a dish takes from the pantry. Not the holiday special: it comes with
+# its own ingredients for the season (decided 2026-12-16), foraged or not.
 static func needs_of(dish: Dictionary) -> Dictionary:
+	if not dish.is_empty() and String(dish.get("id", "")) == EventCalendar.special_dish():
+		return {}
 	return dish.get("uses", {})
 
 
