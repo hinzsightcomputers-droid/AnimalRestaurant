@@ -273,7 +273,7 @@
 		{ "event": "drink_order", "id": "zakk_drink_lower", "priority": 100, "invented": true, "conditions": { "max_stage": -2 }, "drink": "favorite", "text": "Lemonade's fine.", "emotion": "neutral" },
 
 		{ "event": "farewell", "priority": 200, "conditions": { "stage": 1 }, "text": "Catch you on the next wave, dude.", "emotion": "happy" },
-		{ "event": "farewell", "id": "zakk_bye_shell", "priority": 200, "conditions": { "stage": 1 }, "text": "Catch you on the next wave, dude. (He leaves a seashell next to his tip.)", "emotion": "happy" },
+		{ "event": "farewell", "id": "zakk_bye_shell", "priority": 200, "gift": "zakk_seashell", "conditions": { "stage": 1 }, "text": "Catch you on the next wave, dude. (He leaves a seashell next to his tip.)", "emotion": "happy" },
 		{ "event": "farewell", "priority": 200, "conditions": { "stage": 2 }, "text": "Later, [name]. Same wave, same time.", "emotion": "happy" },
 		{ "event": "farewell", "priority": 200, "conditions": { "stage": 3 }, "text": "See you tomorrow, [name]. ...Huh. 'Tomorrow.' I never used to know where I'd be tomorrow.", "emotion": "happy" },
 		{ "event": "farewell", "priority": 200, "conditions": { "stage": 4 }, "text": "Later, dude. I'll be here tomorrow. And the day after. Get used to it.", "emotion": "joyful" },
@@ -450,6 +450,23 @@
 		{ "event": "farewell", "id": "zakk_farewell_harvest_x1", "priority": 205, "conditions": { "holiday": "harvest", "min_stage": 1 }, "text": "Later, man! Gonna help the farmers. Or eat their apples. Probably both.", "emotion": "happy" },
 		{ "event": "farewell", "id": "zakk_farewell_harvest_x2", "priority": 205, "conditions": { "holiday": "harvest", "min_stage": 1 }, "text": "Happy harvest, dude! I'm thankful for waves, fish, and this place. In no order.", "emotion": "happy" },
 		{ "event": "greeting", "id": "zakk_greeting_harvestday_x1", "priority": 250, "conditions": { "holiday_day": "harvest", "min_stage": 1 }, "text": "Happy Harvest Day, man! I carved a pumpkin with a surfer on it. It's me.", "emotion": "joyful" },
-		{ "event": "farewell", "id": "zakk_farewell_harvestday_x1", "priority": 208, "conditions": { "holiday_day": "harvest", "min_stage": 1 }, "text": "Here, dude! A little corn husk surfer. I made it. It surfs on nothing. But it's trying.", "emotion": "joyful", "gift": "zakk_corn_surfer" }
+		{ "event": "farewell", "id": "zakk_farewell_harvestday_x1", "priority": 208, "conditions": { "holiday_day": "harvest", "min_stage": 1 }, "text": "Here, dude! A little corn husk surfer. I made it. It surfs on nothing. But it's trying.", "emotion": "joyful", "gift": "zakk_corn_surfer" },
+		{ "event": "seating", "id": "zakk_seating_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "Anywhere's cool, man. Every seat's a good seat if the food's good.", "emotion": "neutral" },
+		{ "event": "seating", "id": "zakk_seating_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "This one? Rad. I can see the kitchen. Like a cooking show, but real.", "emotion": "neutral" },
+		{ "event": "seating", "id": "zakk_seating_1_x3", "priority": 200, "conditions": { "stage": 1 }, "text": "Sweet. Sitting down feels amazing after a morning of paddling.", "emotion": "neutral" },
+		{ "event": "seating", "id": "zakk_seating_1_x4", "priority": 200, "conditions": { "stage": 1 }, "text": "Cool, cool. I'll try not to get sand on it. No promises.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "zakk_drink_order_1_x1", "priority": 100, "conditions": { "stage": 1 }, "text": "Lemonade, dude. Lots of ice. Like, an iceberg.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "zakk_drink_order_1_x2", "priority": 100, "conditions": { "stage": 1 }, "text": "A {drink}? Never had one here. Let's ride it.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "zakk_drink_order_1_x3", "priority": 100, "conditions": { "stage": 1 }, "text": "Something cold, man. I've been in the sun since sunrise. A {drink}'s perfect.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "zakk_drink_order_1_x4", "priority": 100, "conditions": { "stage": 1 }, "text": "Whatever you'd drink, dude. I trust you. You seem like a {drink} kind of person.", "emotion": "neutral" },
+		{ "event": "order", "id": "zakk_order_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "The {dish}, please. I'm so hungry I could eat a surfboard. Not my surfboard. A different one.", "emotion": "neutral" },
+		{ "event": "order", "id": "zakk_order_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "I'll have the {dish}. My buddy Evaroo said it's a seven. That's huge for him, man.", "emotion": "neutral" },
+		{ "event": "served", "id": "zakk_served_1_x1", "priority": 220, "conditions": { "stage": 1, "served_quality_min": 0.7 }, "text": "Whoa. That looks like a sunset on a plate, dude.", "emotion": "neutral" },
+		{ "event": "served", "id": "zakk_served_1_x2", "priority": 220, "conditions": { "stage": 1, "served_quality_min": 0.4, "served_quality_max": 0.7 }, "text": "Nice, man. Food's food, and food's awesome.", "emotion": "neutral" },
+		{ "event": "eating_chat", "id": "zakk_eating_chat_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "My band's called... well, we don't have a name yet. Evaroo vetoes everything. I made shirts anyway.", "emotion": "neutral" },
+		{ "event": "eating_chat", "id": "zakk_eating_chat_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "You ever just sit and listen to the ocean? This stew sounds like the ocean. ...Is that weird? That's weird.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "zakk_farewell_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "Later, dude! Stay salty. Like, the ocean kind. Not the mad kind.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "zakk_farewell_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "Thanks, man. I'm gonna go lie on the beach and think about that stew.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "zakk_farewell_1_x3", "priority": 200, "conditions": { "stage": 1 }, "text": "Peace! Same time tomorrow, if the waves let me.", "emotion": "neutral" }
 	]
 }

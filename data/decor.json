@@ -520,6 +520,12 @@
 				{ "box": [0.11, 0.03, 0.11], "color": "#5a3e24", "at": [0, 0.67, 0] }
 			]
 		},
+		{ "id": "zakk_seashell", "name": "Zakk's Seashell", "description": "Left next to his tip. Still a little sandy.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.16, 0.06, 0.12], "color": "#f2d8c4", "at": [0, 0.53, 0] }
+			]
+		},
 		{ "id": "mabel_biscuits", "name": "Mabel's Oatmeal Biscuits", "description": "Good for you. Don't make that face.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
 			"parts": [
 				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
