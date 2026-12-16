@@ -150,6 +150,12 @@
 			{ "text": "See you tomorrow! Probably! Definitely! Bye!" }
 		],
 		"seasons": {
+			"valentines": "Happy Valentine's! I made you a card! I dropped it in a puddle. It's mostly fine.",
+			"easter": "Egg-and-spoon race at the college! I won! Okay, I dropped it. But I was winning!",
+			"dinner_time_day": "Happy anniversary! Another year! ...Are you hiring for another year? Asking for a friend. The friend is me.",
+			"harvest": "I helped the farmers with the harvest! I dropped three pumpkins. They said I can come back. Next year.",
+			"christmas": "Merry Christmas! I'm home for the holidays! ...Hiring for the holidays? Asking for me.",
+			"chef_birthday": "Happy birthday! I'd juggle for you, but... (She juggles three spoons. Drops two.) ...Happy birthday!",
 			"autumn": "School's starting soon. I'm going to miss the dumplings more than my family. Don't tell them.",
 			"halloween": "I'm a chef! See? ...It's your outfit. Is that weird? That's a little weird.",
 			"new_year": "My resolution is to drop things less. Starting... now. (She drops her napkin.)",

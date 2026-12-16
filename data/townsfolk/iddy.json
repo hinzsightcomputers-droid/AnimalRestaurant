@@ -152,6 +152,10 @@
 			{ "text": "Gotta go. Amy needs me to carry something. Something light. I'm very small." }
 		],
 		"seasons": {
+			"valentines": "Amy wanted a romantic dinner. I said, 'We're at one.' She said, 'Somewhere else.' ...Where else? This is the best one!",
+			"easter": "I found an egg. Amy says it's a rock. It's an egg. A very tough egg. I'm keeping it.",
+			"dinner_time_day": "Happy birthday to the restaurant! I'd make a speech, but Amy says I talk too much. ...She's here, isn't she.",
+			"harvest": "Corn maze! I got out in four minutes! Amy's still in there! ...I should go back for her.",
 			"chef_birthday": "HAPPY BIRTHDAY, [name]! EVERYBODY SING! ...Okay, just me then.",
 			"christmas": "Amy wants matching sweaters. I said no. We're wearing matching sweaters.",
 			"halloween": "I came as a tiny lion. Amy said I look like a dandelion. She's not wrong.",

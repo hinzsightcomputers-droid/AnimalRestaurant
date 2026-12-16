@@ -147,6 +147,12 @@
 			{ "text": "Goodbye, [name]. Don't work too hard. You will, but don't." }
 		],
 		"seasons": {
+			"valentines": "I baked heart biscuits for the whole street, dear. A touch too much sugar. It's Valentine's, I allowed it.",
+			"easter": "Hot cross buns are all about the cross, dear. Pipe it straight. Mine were a little wobbly this year. Don't tell.",
+			"dinner_time_day": "Another year, dear. I ran my bakery for thirty. You'll beat me. I can tell.",
+			"harvest": "Harvest pies, dear. Apple, pumpkin, blackberry. Eat all three. That's the rule.",
+			"new_year": "My resolution is to knit less. ...I've already started a new scarf. Next year, then.",
+			"chef_birthday": "Happy birthday, dear. I'd bake you a cake, but I'd only fuss over yours. Have a lovely day.",
 			"autumn": "Apple season. My favourite. Nothing beats an autumn pie.",
 			"christmas": "For you, dear. (A hand-knitted sweater with a little whisk on the front.)",
 			"halloween": "I'm handing out cookies, not sweets. The children are very disappointed and very full.",

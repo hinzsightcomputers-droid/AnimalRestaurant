@@ -150,6 +150,12 @@
 			{ "voice": "familiar", "text": "♪ Goodbye, [name] ♪ (He doesn't look back. He's smiling.)" }
 		],
 		"seasons": {
+			"valentines": "Happy Valentine's. (He sings one line of a love song, very loudly, then stops.) ...That's all.",
+			"easter": "Found an egg. Ate the egg. It was chocolate. Good outcome.",
+			"dinner_time_day": "Happy restaurant birthday. (A trumpet noise.) ...That was the fanfare.",
+			"harvest": "Harvest. I carried a pumpkin home. Named it. It's Gerald now.",
+			"new_year": "New year. Same me. (A tiny party-horn noise.) ...Okay. Bit new.",
+			"chef_birthday": "Happy birthday. (He sings the whole birthday song, very seriously, perfectly in tune.) ...You're welcome.",
 			"christmas": "(He sings an entire carol at the host stand, solemnly, then orders.)",
 			"halloween": "I'm a cactus. (He is just a hedgehog.) Very convincing.",
 			"spring": "Birds are singing. (Pause.) Competition.",
