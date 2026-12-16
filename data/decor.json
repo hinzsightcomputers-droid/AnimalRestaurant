@@ -94,6 +94,13 @@
 				{ "box": [1.4, 0.9, 0.02], "color": "#2c3a5a", "at": [0, -0.45, 0] },
 				{ "box": [1.2, 0.35, 0.02], "color": "#f2d16b", "at": [0, -0.7, 0.01] }
 			] },
+		{ "id": "stitches_stocking", "name": "Stitches' Christmas Stocking", "description": "He sewed your name on it. The 'e' is a little wonky.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.3, 0.42, 0.06], "color": "#c4343c", "at": [0, -0.3, 0.02] },
+				{ "box": [0.3, 0.1, 0.07], "color": "#f4f1ea", "at": [0, -0.1, 0.03] },
+				{ "box": [0.2, 0.14, 0.06], "color": "#c4343c", "at": [0.1, -0.5, 0.02] }
+			]
+		},
 		{ "id": "stitches_drawing", "name": "Stitches' Drawing", "description": "You, holding a pot. He said it's not very good. It's perfect.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
 			"parts": [
 				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },

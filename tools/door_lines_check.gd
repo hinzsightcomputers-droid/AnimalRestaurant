@@ -75,6 +75,7 @@ func _ready() -> void:
 				print("DOOR FAIL ", id, " stage ", stage, " only ", heard.size(), " lines heard")
 	bad += await _stitches_visit(chef_id)
 	bad += _birthdays(chef_id)
+	bad += _christmas(chef_id)
 	for gift in gift_ids:
 		if int(GameState.decor_stored.get(gift, 0)) != 1:
 			bad += 1
@@ -197,3 +198,47 @@ func _find(n: Node, f: Callable, out := []) -> Array:
 	for c in n.get_children():
 		_find(c, f, out)
 	return out
+
+
+# Stitches' Christmas lines: in the weeks before he talks about Christmas at
+# every moment, and on the day he greets you for it and hands over his stocking.
+func _christmas(chef_id: String) -> int:
+	var bad := 0
+	var record: Dictionary = GameState.regulars["stitches"]
+	var date_was := GameState.date
+	var bday_was: String = record.get("birthday", "")
+	var chef_was: String = GameState.birthdays.get(chef_id, "")
+	record["birthday"] = "07-07"
+	GameState.birthdays[chef_id] = "07-07"
+	record["last_seen"] = Time.get_datetime_string_from_unix_time(GameClock.now_unix())  # Not back from a long time away.
+	record["relationship"] = 60
+	GameState.date = "2026-12-15"
+	for event in ["greeting", "served", "farewell"]:
+		record["seen_lines"] = []
+		var heard := {}
+		for i in 12:
+			var context := RegularMemory.dialogue_context(record, chef_id, { "dish": "Fish Stew", "served_quality": 0.8 })
+			var line := RegularMemory.pick_line(record, event, context)
+			if line.get("conditions", {}).get("holiday", "") != "christmas":
+				bad += 1
+				print("DOOR FAIL christmas season ", event, ": ", line.get("text", "none"))
+				break
+			heard[line["id"]] = line["text"]
+		print("DOOR christmas season ", event, ": ", heard.size(), " lines")
+	GameState.date = "2026-12-25"
+	for event in ["greeting", "farewell"]:
+		record["seen_lines"] = []
+		var context := RegularMemory.dialogue_context(record, chef_id)
+		var line := RegularMemory.pick_line(record, event, context)
+		if line.get("conditions", {}).get("holiday_day", "") != "christmas":
+			bad += 1
+			print("DOOR FAIL christmas day ", event, ": ", line.get("text", "none"))
+		else:
+			print("DOOR christmas day ", event, ": ", line["text"])
+	if not Decor.owned("stitches_stocking"):
+		bad += 1
+		print("DOOR FAIL christmas: no stocking")
+	GameState.date = date_was
+	record["birthday"] = bday_was
+	GameState.birthdays[chef_id] = chef_was
+	return bad
