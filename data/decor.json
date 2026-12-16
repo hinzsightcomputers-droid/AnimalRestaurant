@@ -526,6 +526,32 @@
 				{ "box": [0.16, 0.06, 0.12], "color": "#f2d8c4", "at": [0, 0.53, 0] }
 			]
 		},
+		{ "id": "ziggy_evidence_spoon", "name": "Evidence Bag: The Spoon", "description": "The bakery's best spoon. Case closed. Some worm dirt remains.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.2, 0.02, 0.28], "color": "#e8eef2", "at": [0, 0.51, 0] },
+				{ "box": [0.04, 0.02, 0.2], "color": "#b8bcc2", "at": [0, 0.53, 0] }
+			]
+		},
+		{ "id": "ziggy_evidence_string", "name": "Evidence Bag: The Guitar String", "description": "Snapped at midnight on the beach. You promised not to tell.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.2, 0.02, 0.28], "color": "#e8eef2", "at": [0, 0.51, 0] },
+				{ "box": [0.12, 0.02, 0.12], "color": "#c9a24a", "at": [0, 0.53, 0] }
+			]
+		},
+		{ "id": "ziggy_case_file", "name": "Framed Case File", "description": "The Case of the Wandering Bench. Solved. Ziggy's best work.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#3e3a36", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#e6d6b0", "at": [0, -0.19, 0.03] }
+			] },
+		{ "id": "ziggy_magnifying_glass", "name": "Ziggy's Magnifying Glass", "description": "Thirty years on the Christmas case. Still no suspects.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.2, 0.03, 0.2], "color": "#c9a24a", "at": [0, 0.52, 0.05] },
+				{ "box": [0.04, 0.03, 0.14], "color": "#5a3e24", "at": [0, 0.52, -0.12] }
+			]
+		},
 		{ "id": "mabel_biscuits", "name": "Mabel's Oatmeal Biscuits", "description": "Good for you. Don't make that face.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
 			"parts": [
 				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },

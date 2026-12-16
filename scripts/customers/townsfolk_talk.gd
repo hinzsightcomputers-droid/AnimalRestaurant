@@ -647,6 +647,9 @@ static func eating(townsfolk_id: String, chef_id: String, dish: Dictionary) -> D
 	var now := _now_and_then(townsfolk_id, chef_id, "eating", words, dish_id)
 	if not now.is_empty():
 		return now
+	var clue := TownsfolkSpecials.case_note(townsfolk_id, words)
+	if not clue.is_empty():
+		return clue
 	var hunch := TownsfolkSpecials.intuition(townsfolk_id, chef_id, words)
 	if not hunch.is_empty():
 		return hunch
@@ -684,6 +687,8 @@ static func leaving(townsfolk_id: String, chef_id: String, dish: Dictionary) -> 
 		line = _now_and_then(townsfolk_id, chef_id, "leaving", words, dish_id)
 	if line.is_empty():
 		line = TownsfolkSpecials.leaving(townsfolk_id, chef_id, words)
+	if line.is_empty():
+		line = TownsfolkSpecials.case_goodbye(townsfolk_id, words)
 	var until := int(state.get("until", 0))
 	if line.is_empty() and until > 0 and until <= GameState.day_number + 1:
 		line = _for_moment(townsfolk_id, chef_id, lines, "leaving_town", words, dish_id)

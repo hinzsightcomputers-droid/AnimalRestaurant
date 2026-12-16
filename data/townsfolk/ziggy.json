@@ -1,0 +1,337 @@
+{
+	"id": "ziggy",
+	"name": "Ziggy",
+	"species": "wolf",
+	"name_color": "#4f5d7a",
+	"personality": "Ziggy the Wolf. A self-appointed town detective with no actual cases. Trench coat in all weather, always scribbling in a notebook. Cheerfully suspicious of everyone; takes tiny mysteries extremely seriously (who moves the pond bench, where the bakery's spoon went). Talks like a noir film narrator, but harmless and sweet underneath: he just wants something exciting to happen in a town where nothing does. Loves Squared Steak (\"it's for the stakeout\") and black coffee. Features: running cases (a clue each visit, then case closed with the mundane answer, and he gives you the evidence as a keepsake).",
+	"resident": true,
+	"favorite_dish": "squared_steak",
+	"favorite_drink": "coffee",
+	"seating": "",
+	"pairs": [],
+	"lines": {},
+	"talk": {
+		"favorite_chance": 0.9,
+		"case_note": "Case notes, [name]: [case]",
+		"cases": [
+			{
+				"title": "The Missing Spoon",
+				"gift": "ziggy_evidence_spoon",
+				"parts": [
+					"The bakery's best spoon is gone. No ransom note. No witnesses. Just... crumbs.",
+					"Found a trail of dirt near the bakery. Small footprints. Very small. Someone short is behind this.",
+					"Dug-up flowerbeds all over town. Someone's digging. With a spoon? ...With a SPOON."
+				],
+				"solved": "Solved. Clover borrowed it to dig for worms. Returned with a sincere apology and a worm. The bakery said I could keep the spoon. Here. Evidence."
+			},
+			{
+				"title": "The Midnight Music",
+				"gift": "ziggy_evidence_string",
+				"parts": [
+					"Strange music by the beach after midnight. Sad songs. Very good sad songs.",
+					"Found footprints in the sand. And a guitar pick. ...And a banana milk carton. This is a professional.",
+					"I hid behind a rock for three hours. My legs are asleep. The music stopped as soon as I sneezed."
+				],
+				"solved": "Solved. It was Evaroo. Practising alone where nobody could hear. I promised not to tell. ...I've told you. Don't tell. Here, he snapped a string. Evidence."
+			},
+			{
+				"title": "The Wandering Bench",
+				"gift": "ziggy_case_file",
+				"parts": [
+					"The bench by the pond moves. Every day. A few feet. No one sees it happen.",
+					"I measured it. Eleven feet in a week. Always toward the big tree. Always.",
+					"Stakeout at dawn. Saw a figure. Small. Slow. Carrying a cup of tea."
+				],
+				"solved": "Solved. It was Mabel. She drags it into the shade every morning. 'My knees like shade, dear.' Case file's yours. Frame it. My best work."
+			}
+		],
+		"friends": [
+			{
+				"about": "penny",
+				"text": "Penny lends me mysteries. I solve them by chapter three. She says that's 'not the point.' I don't know what the point is."
+			},
+			{
+				"with": "odette",
+				"beats": [
+					{
+						"narration": "They sit two tables apart. Both write in notebooks. Both look up at the same time."
+					},
+					{
+						"who": "odette",
+						"text": "...Are you writing about me?"
+					},
+					{
+						"who": "ziggy",
+						"text": "Are YOU?"
+					}
+				]
+			},
+			{
+				"about": "violet",
+				"text": "Violet sees everything. She'd be a great detective. She says 'no.' That's all she says."
+			}
+		],
+		"arrival": [
+			{
+				"when": "first",
+				"text": "Evening. Name's Ziggy. Detective. ...Unofficial. Very unofficial. And you are? [name]. Noted. (He writes it down.)"
+			},
+			{
+				"text": "The door creaked when I came in. Could be nothing. Could be everything. Table for one."
+			},
+			{
+				"text": "[name]. Don't look now, but someone's been sitting in my seat. ...It's warm. Suspicious."
+			},
+			{
+				"text": "Rain on the window, coffee on the stove. This town's hiding something. Probably nothing. Table, please."
+			},
+			{
+				"text": "I'm not here. You didn't see me. ...Okay, you can see me. I'd like a menu."
+			},
+			{
+				"when": "away",
+				"text": "You were closed. I checked the windows. Twice. For professional reasons."
+			},
+			{
+				"when": "last_great",
+				"text": "Last time's steak was perfect. Too perfect. I'm keeping an eye on you, [name]. Admiringly."
+			},
+			{
+				"when": "last_burnt",
+				"text": "Last time, something burnt. I've ruled out arson. I think it was just you."
+			}
+		],
+		"order": [
+			{
+				"fav": true,
+				"text": "The Squared Steak. Medium. Always medium. It's for the stakeout.",
+				"choices": [
+					{
+						"tone": "warm",
+						"text": "Coming right up. Good luck with the stakeout.",
+						"reply": "Thanks, [name]. Luck's for amateurs. ...I'll take it though.",
+						"mood": 0.05
+					},
+					{
+						"tone": "playful",
+						"text": "Who are we staking out tonight?",
+						"reply": "(He leans in.) Everyone. ...Mostly the pigeon outside.",
+						"mood": 0.05
+					},
+					{
+						"tone": "straight",
+						"text": "One Squared Steak.",
+						"reply": "Correct.",
+						"mood": 0
+					},
+					{
+						"tone": "rude",
+						"text": "There's no stakeout. You're just eating.",
+						"reply": "...That's exactly what someone on a stakeout would say. (He writes something down.)",
+						"mood": -0.05
+					}
+				]
+			},
+			{
+				"text": "What's the special? ...Don't answer too fast. I'll know you're hiding something.",
+				"choices": [
+					{
+						"tone": "warm",
+						"text": "Nothing to hide. It's good tonight.",
+						"reply": "An honest face. Rare in this business. I'll have it.",
+						"mood": 0.05
+					},
+					{
+						"tone": "playful",
+						"text": "I can't tell you. It's classified.",
+						"reply": "(Delighted.) I KNEW it. One classified special, please.",
+						"mood": 0.05
+					},
+					{
+						"tone": "straight",
+						"text": "It's the [dish].",
+						"reply": "Hm. Simple. Direct. ...I'll have that.",
+						"mood": 0
+					},
+					{
+						"tone": "rude",
+						"text": "Just order, please.",
+						"reply": "Touchy. Noted. The [dish].",
+						"mood": -0.05
+					}
+				]
+			}
+		],
+		"drink": {
+			"favourite": [
+				"Black coffee. Like the night. Like my trench coat. Like my... okay, just coffee."
+			],
+			"fallback": "No coffee? Then something dark and mysterious. Or water.",
+			"fallback_drink": "water",
+			"other": "Something dark and mysterious tonight. A [drink]."
+		},
+		"served": {
+			"perfect": [
+				{
+					"text": "(He studies it closely.) No fingerprints. No flaws. This is a perfect crime. ...A perfect meal. Same thing."
+				}
+			],
+			"great": [
+				{
+					"text": "Excellent work, [name]. I'll put it in my report."
+				}
+			],
+			"okay": [
+				{
+					"text": "Solid. Unremarkable. Just how I like my evidence."
+				}
+			],
+			"burnt": [
+				{
+					"text": "Charred. Like a crime scene. I'm going to eat it anyway. For the investigation."
+				}
+			]
+		},
+		"eating": [
+			{
+				"text": "(He watches the door over the top of his menu.)"
+			},
+			{
+				"text": "Odette writes in a notebook too. Coincidence? ...Probably. But I'm writing it down."
+			},
+			{
+				"text": "Do you ever get the feeling someone's watching you? ...It's me. I'm watching you. In a friendly way."
+			},
+			{
+				"text": "(He holds his steak knife up to the light like it's evidence.)"
+			},
+			{
+				"text": "This town has never had a real crime. Not one. It's a nightmare."
+			}
+		],
+		"eating_chat": [
+			{
+				"text": "Be honest, [name]. Do I look like a detective?",
+				"choices": [
+					{
+						"tone": "warm",
+						"text": "The best one in town.",
+						"reply": "(He sits up straighter.) The only one in town. But I'll take it.",
+						"mood": 0.05
+					},
+					{
+						"tone": "playful",
+						"text": "You look like a wolf in a coat.",
+						"reply": "That's... the disguise. It's working, then.",
+						"mood": 0.05
+					},
+					{
+						"tone": "straight",
+						"text": "You've got the coat for it.",
+						"reply": "The coat does most of the work. Don't tell anyone.",
+						"mood": 0
+					},
+					{
+						"tone": "rude",
+						"text": "You look like you need a hobby.",
+						"reply": "This IS my hobby. (Quietly, to his notebook.) Rude.",
+						"mood": -0.05
+					}
+				]
+			},
+			{
+				"text": "If you ever see anything suspicious, you tell me first. Deal?",
+				"choices": [
+					{
+						"tone": "warm",
+						"text": "Deal. You'll be the first to know.",
+						"reply": "Partners. (He offers a paw.) Unofficial partners.",
+						"mood": 0.05
+					},
+					{
+						"tone": "playful",
+						"text": "Someone keeps eating the leftovers.",
+						"reply": "(He gasps and writes furiously.) A new case. A NEW CASE.",
+						"mood": 0.05
+					},
+					{
+						"tone": "straight",
+						"text": "Sure.",
+						"reply": "Good. Eyes open.",
+						"mood": 0
+					},
+					{
+						"tone": "rude",
+						"text": "Nothing suspicious ever happens here.",
+						"reply": "That's what they want you to think, [name].",
+						"mood": -0.05
+					}
+				]
+			},
+			{
+				"text": "Why did I become a detective? ...I read a mystery book once. Then four hundred more. Then I bought the coat.",
+				"choices": [
+					{
+						"tone": "warm",
+						"text": "It suits you. The town's lucky.",
+						"reply": "Nobody's ever said that. (He writes it down, then underlines it.)",
+						"mood": 0.05
+					},
+					{
+						"tone": "playful",
+						"text": "Which one was the best?",
+						"reply": "Penny lent me 'The Walrus Who Knew Too Much.' The walrus did it. Of course the walrus did it.",
+						"mood": 0.05
+					},
+					{
+						"tone": "straight",
+						"text": "Makes sense.",
+						"reply": "It does, doesn't it.",
+						"mood": 0
+					},
+					{
+						"tone": "rude",
+						"text": "So you're not a real detective.",
+						"reply": "...Real enough. (He looks at his coat for a long time.)",
+						"mood": -0.05
+					}
+				]
+			}
+		],
+		"leaving": [
+			{
+				"text": "Ziggy, out. (He flips up his collar. It's not cold.)"
+			},
+			{
+				"text": "Thanks for the steak, [name]. If anyone asks, I was never here."
+			},
+			{
+				"text": "I'm off. The night is young and full of small mysteries."
+			},
+			{
+				"text": "Good work tonight. Keep your eyes open. And your stove on medium."
+			},
+			{
+				"when": "case_open",
+				"text": "The case continues. Same time tomorrow. Bring your best memory."
+			}
+		],
+		"seasons": {
+			"new_year": "New year, new cases. ...Please let there be new cases.",
+			"valentines": "Valentine's. A day of secret admirers. Secrets. Admirers. I'm working all day.",
+			"easter": "Egg hunt. Hidden objects. Clues. This is the best day of the year. I found forty eggs. I hid none.",
+			"dinner_time_day": "Your restaurant's anniversary. I've been here from the start. ...I've been watching from the start. In a nice way.",
+			"harvest": "Harvest. Somebody's pumpkin went missing. Probably rolled away. ...I'm looking into it anyway.",
+			"halloween": "I'm dressed as a detective. ...No, this is just my coat. Every day. Still counts.",
+			"christmas": {
+				"text": "Somebody gets into every house in one night and nobody sees a thing. I've been on this case for thirty years.",
+				"gift": "ziggy_magnifying_glass"
+			},
+			"chef_birthday": "It's your birthday. I found out. Detective work. ...It was on the calendar. Happy birthday, [name].",
+			"spring": "Spring. Footprints in the mud everywhere. Too many suspects.",
+			"summer": "Summer. Hot. My coat is a mistake. I'm keeping it on.",
+			"autumn": "Autumn. Fog. Finally, some atmosphere.",
+			"winter": "Snow shows every footprint. It's a detective's dream. ...Mostly mine are mine."
+		}
+	}
+}

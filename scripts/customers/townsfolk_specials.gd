@@ -28,6 +28,12 @@
 #   passing        Iddy: { chance, text, rough }: some visits, said once as a
 #                  chef walks past his table (rough after a bad day).
 #   oops           Makayla: said, eyes covered, when a burnt dish lands near her.
+#   cases          Ziggy: [{ title, parts, solved, gift }]. Once a visit, while
+#                  eating, he tells the open case's next clue ("case_note", where
+#                  [case] fills in). After the last clue, the next visit he says
+#                  how it was "solved" and gives you its "gift". Then the next
+#                  case; nothing once every case is closed. His "case_open"
+#                  goodbye sometimes follows a clue.
 #   critic         Odette: { arrival, passed, not_yet, five_stars } for her
 #                  critic visits (see Rating).
 # Any line with "gift": a decor id gives it to you when said (see give).
@@ -232,3 +238,42 @@ static func take_gift(townsfolk_id: String) -> String:
 # `decor_id` goes into your decor storage, with the news.
 static func give(townsfolk_id: String, decor_id: String) -> void:
 	Decor.give_gift(decor_id, GameData.get_townsfolk(townsfolk_id).get("name", "?"))
+
+
+# Ziggy's case line for this visit (see "cases" above), or {}.
+static func case_note(townsfolk_id: String, words: Dictionary) -> Dictionary:
+	var talk := _talk(townsfolk_id)
+	var cases: Array = talk.get("cases", [])
+	var state := _state(townsfolk_id)
+	var open: Dictionary = state.get_or_add("case", { "n": 0, "part": 0 })
+	var visit := int(state.get("visits", 0))
+	if cases.is_empty() or int(open["n"]) >= cases.size() or int(open.get("told_visit", -1)) == visit:
+		return {}
+	open["told_visit"] = visit
+	var case: Dictionary = cases[int(open["n"])]
+	var parts: Array = case.get("parts", [])
+	if int(open["part"]) < parts.size():
+		var said := words.duplicate()
+		said["case"] = parts[int(open["part"])]
+		open["part"] = int(open["part"]) + 1
+		open["clue_today"] = true
+		return { "text": TownsfolkTalk.fill(String(talk.get("case_note", "[case]")), said) }
+	open["n"] = int(open["n"]) + 1  # Case closed.
+	open["part"] = 0
+	var gift: String = case.get("gift", "")
+	if gift != "" and not Decor.owned(gift):
+		give(townsfolk_id, gift)
+	return { "text": TownsfolkTalk.fill(String(case.get("solved", "")), words) }
+
+
+# His goodbye after a clue, some visits ({} otherwise).
+static func case_goodbye(townsfolk_id: String, words: Dictionary) -> Dictionary:
+	var open: Dictionary = _state(townsfolk_id).get("case", {})
+	if not open.get("clue_today", false):
+		return {}
+	open.erase("clue_today")
+	if randf() < 0.5:
+		for line in _talk(townsfolk_id).get("leaving", []):
+			if line.get("when", "") == "case_open":
+				return line
+	return {}

@@ -77,6 +77,7 @@ func _ready() -> void:
 		bad += _visit(chef_id, who, who == "stitches")
 	bad += _birthdays(chef_id)
 	bad += _townsfolk_gifts(chef_id)
+	bad += _ziggy_cases(chef_id)
 	for who in GameState.regulars:
 		if GameData.characters.has(who) and GameData.characters[who].get("lines", []).any(func(l): return l.get("conditions", {}).has("holiday")):
 			bad += _christmas(chef_id, who)
@@ -357,4 +358,33 @@ func _townsfolk_gifts(chef_id: String) -> int:
 			print("DOOR townsfolk christmas ", entry["id"], ": ", said)
 	GameClock._offset_days = 0
 	GameState.birthdays[chef_id] = chef_was
+	return bad
+
+
+# Ziggy's cases: a clue each visit, then case closed with its evidence.
+func _ziggy_cases(chef_id: String) -> int:
+	var bad := 0
+	var cases: Array = GameData.get_townsfolk("ziggy").get("talk", {}).get("cases", [])
+	var state := TownsfolkTalk._state("ziggy")
+	state.erase("case")
+	for c in cases:
+		for part in c["parts"]:
+			var said := TownsfolkSpecials.case_note("ziggy", TownsfolkTalk.context("ziggy", chef_id))
+			if not String(said.get("text", "")).ends_with(part):
+				bad += 1
+				print("DOOR FAIL ziggy clue: '", said.get("text", ""), "'")
+			if not TownsfolkSpecials.case_note("ziggy", {}).is_empty():
+				bad += 1
+				print("DOOR FAIL ziggy told two clues in one visit")
+			state["visits"] = int(state.get("visits", 0)) + 1
+		var closed := TownsfolkSpecials.case_note("ziggy", TownsfolkTalk.context("ziggy", chef_id))
+		state["visits"] = int(state.get("visits", 0)) + 1
+		if closed.get("text", "") != TownsfolkTalk.fill(c["solved"], TownsfolkTalk.context("ziggy", chef_id)) or not Decor.owned(c["gift"]):
+			bad += 1
+			print("DOOR FAIL ziggy case ", c["title"], ": '", closed.get("text", ""), "' owned=", Decor.owned(c["gift"]))
+		else:
+			print("DOOR ziggy case closed: ", c["title"], " -> ", c["gift"])
+	if not TownsfolkSpecials.case_note("ziggy", {}).is_empty():
+		bad += 1
+		print("DOOR FAIL ziggy has a case after all are closed")
 	return bad
