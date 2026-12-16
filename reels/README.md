@@ -230,3 +230,25 @@ go): while the dialogue box is up, the picture moves up 64 pixels and a soft
 blur of it fills the gap below.
 
 It warns when the result isn't 15 to 25 seconds.
+
+### Voiceover and captions
+
+    py tools/reels/make_reel.py big_breakfast --voiceover "C:\path\to\my voice.m4a"
+
+(add `--no-record` to keep the last recording). Your recording (m4a, mp3 or
+wav) is copied in as `voiceover.<ext>` and transcribed on this PC
+(faster-whisper's small model; the first time downloads it, about 500 MB) into
+`transcript.json`: every word with its start and end. It starts 0.3 s in, on
+top of the mix: the game's sound and the music duck under it while you talk.
+If it runs past the edit, the end holds longer (it says by how much); if it's
+shorter, the edit stays as it is. Captions are burned into `_final.mp4`
+(also saved as `captions.srt`): Fredoka SemiBold 80 px, cream with a dark
+brown outline, the word being said in gold, 2 to 4 words at a time, about 64%
+down (higher while the dialogue box is up). With captions the hook only shows
+for the first 3 seconds.
+
+Misheard a word? Fix it in `recordings/<scenario>/transcript.json`, then
+
+    py tools/reels/make_reel.py big_breakfast --captions-only
+
+which redoes the video from it without recording or transcribing again.

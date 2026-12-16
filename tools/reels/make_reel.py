@@ -11,6 +11,7 @@ recordings/<scenario>/:
     <scenario>_final.mp4          the finished video, 1080x1920, H.264 + AAC, 60 fps
     <scenario>_clean.mp4          the same edit with no text, for reusing footage
     <scenario>_cover.jpg          a cover frame with the hook
+    transcript.json, captions.srt your voiceover's words and times, and its captions (with --voiceover)
 
 --no-record edits the last recording again (after changing the "edit" section).
 
@@ -63,6 +64,12 @@ END_CARD_SECONDS = 1.5
 MAIN_THEME = ROOT / "design" / "sound" / "music" / "Dinner Time Main Theme.wav"
 MUSIC_VOLUME = 0.22                  # the music's level under the game's sounds
 MUSIC_FADE_IN, MUSIC_FADE_OUT = 1.0, 1.5
+VOICE_AT = 0.3                       # the voiceover starts this far in
+HOOK_WITH_CAPTIONS = 3.0             # with voiceover captions the hook shows only this long
+CAPTION_FONT_NAME, CAPTION_SIZE, CAPTION_MARGIN = "Fredoka SemiBold", 80, 90
+CAPTION_CREAM, CAPTION_GOLD, CAPTION_OUTLINE, CAPTION_OUTLINE_PX = "FFF3D6", "FFD15C", "3B1D10", 8
+CAPTION_Y = 0.64                     # the captions' middle, from the top
+CAPTION_Y_ABOVE_DIALOGUE = 1060      # ... while the dialogue box is up (it's at 1301-1506, moved up)
 
 
 # --- Setup checks ---------------------------------------------------------------------
@@ -176,8 +183,8 @@ class Beats:
 
 # --- Editing --------------------------------------------------------------------------
 
-def run_ffmpeg(ffmpeg: str, args: list[str]) -> None:
-    result = subprocess.run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", *args])
+def run_ffmpeg(ffmpeg: str, args: list[str], cwd: Path | None = None) -> None:
+    result = subprocess.run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", *args], cwd=cwd)
     if result.returncode != 0:
         sys.exit("ffmpeg failed (see above).")
 
@@ -224,6 +231,23 @@ class Edit:
         self.length = self.cut_length + self.hold   # the edit, before the end card
         self.end_card = bool(self.data.get("end_card"))
         self.total = self.length + (END_CARD_SECONDS if self.end_card else 0.0)
+
+    def extend_hold(self, seconds: float) -> None:
+        self.hold += seconds
+        self.length += seconds
+        self.total += seconds
+
+    def dialogue_out(self) -> list[tuple[float, float]]:
+        """When the dialogue box is on screen, in the edit's seconds."""
+        spans, offset = [], 0.0
+        for start, end, speed in self.pieces:
+            for a, b in self.dialogue_up():
+                if a < end and b > start:
+                    spans.append((offset + (max(a, start) - start) / speed, offset + (min(b, end) - start) / speed))
+            offset += (end - start) / speed
+        if spans and spans[-1][1] >= self.cut_length - 0.05:
+            spans.append((self.cut_length, self.length))   # Still up through the hold.
+        return spans
 
     def out_time(self, ref) -> float:
         """Where a beat lands in the edit (the first piece that shows it; else the next piece's start)."""
@@ -404,7 +428,8 @@ def end_card_image(label: str | None):
 
 # --- The finished video ---------------------------------------------------------------
 
-def finish(ffmpeg: str, clean: Path, edit: Edit, has_audio: bool, work: Path, out: Path, hook_until: float | None = None) -> list[tuple[str, float, float]]:
+def finish(ffmpeg: str, clean: Path, edit: Edit, has_audio: bool, work: Path, out: Path,
+           voice: Path | None = None, captions: Path | None = None) -> list[tuple[str, float, float]]:
     """The clean edit with the hook and labels over it, then the end card. Returns what shows when."""
     work.mkdir(exist_ok=True)
     inputs = ["-i", str(clean)]
@@ -417,7 +442,7 @@ def finish(ffmpeg: str, clean: Path, edit: Edit, has_audio: bool, work: Path, ou
         hook_bottom = top + box.height
         box.save(work / "hook.png")
         inputs += ["-loop", "1", "-i", str(work / "hook.png")]
-        until = edit.length if hook_until is None else min(hook_until, edit.length)
+        until = edit.length if captions is None else min(HOOK_WITH_CAPTIONS, edit.length)
         chains.append(f"[{last}][1:v]overlay=(W-w)/2:{top}:enable='lte(t,{until:.3f})'[h]")
         last = "h"
         shown.append(("hook", 0.0, until))
@@ -440,6 +465,11 @@ def finish(ffmpeg: str, clean: Path, edit: Edit, has_audio: bool, work: Path, ou
         chains.append(f"[{last}][l{n}]overlay=(W-w)/2:{hook_bottom + 22}:enable='between(t,{start:.3f},{stop:.3f})'[o{n}]")
         last = f"o{n}"
         shown.append((label["text"], start, stop))
+    if captions:
+        fonts = os.path.relpath(FONT.parent, captions.parent).replace("\\", "/")
+        chains.append(f"[{last}]subtitles=filename={captions.name}:fontsdir={fonts}[cap]")
+        last = "cap"
+        shown.append(("captions", 0.0, edit.length))
     chains.append(f"[{last}]format=yuv420p,setsar=1[main]")
     if edit.end_card:
         end_card_image(end_label).convert("RGB").save(work / "end_card.png")
@@ -456,13 +486,19 @@ def finish(ffmpeg: str, clean: Path, edit: Edit, has_audio: bool, work: Path, ou
         index = sum(1 for a in inputs if a == "-i")
         inputs += ["-stream_loop", "-1", "-i", str(music)]
         shown.append((f"music: {music.name}", 0.0, edit.total))
-    audio = mix(edit, has_audio, index if music else None)
+    music_input = index if music else None
+    voice_input = None
+    if voice:
+        voice_input = sum(1 for a in inputs if a == "-i")
+        inputs += ["-i", str(voice)]
+        shown.append(("voiceover", VOICE_AT, edit.total))
+    audio = mix(edit, has_audio, music_input, voice_input)
     if audio:
         chains += audio
     args = inputs + ["-filter_complex", ";".join(chains), "-map", "[v]"]
     if audio:
         args += ["-map", "[a]"]
-    run_ffmpeg(ffmpeg, args + encode_args(edit.total, bool(audio)) + [str(out)])
+    run_ffmpeg(ffmpeg, args + encode_args(edit.total, bool(audio)) + [str(out)], cwd=captions.parent if captions else None)
     return shown
 
 
@@ -477,9 +513,28 @@ def music_track(edit: Edit) -> Path | None:
     return track
 
 
-def mix(edit: Edit, has_audio: bool, music_input: int | None) -> list[str]:
-    """The finished video's sound: the game's (sound effects, lines) on top, the music low under it,
-    dipping a little more whenever the game makes a sound, fading in at the start and out at the end."""
+def mix(edit: Edit, has_audio: bool, music_input: int | None, voice_input: int | None = None) -> list[str]:
+    """The finished video's sound: your voiceover on top (game and music ducked under it while you talk),
+    then the game's (sound effects, lines), the music low under it, dipping a little more whenever the
+    game makes a sound, fading in at the start and out at the end."""
+    total = edit.total
+    chains = bed(edit, has_audio, music_input)
+    if voice_input is None:
+        return chains
+    delay = int(VOICE_AT * 1000)
+    voice = (f"[{voice_input}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=80,"
+             f"loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,adelay={delay}|{delay},apad=whole_dur={total:.3f},atrim=0:{total:.3f}")
+    if not chains:
+        return [voice + ",alimiter=limit=0.95[a]"]
+    chains[-1] = chains[-1].replace("[a]", "[bed]")
+    chains.append(voice + ",asplit=2[voice][vkey]")
+    chains.append("[bed][vkey]sidechaincompress=threshold=0.015:ratio=8:attack=20:release=450:makeup=1[ducked]")
+    chains.append("[ducked][voice]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]")
+    return chains
+
+
+def bed(edit: Edit, has_audio: bool, music_input: int | None) -> list[str]:
+    """The game's sound and the music, ending in [a]."""
     total = edit.total
     if music_input is None:
         return [f"[0:a]apad=whole_dur={total:.3f},atrim=0:{total:.3f}[a]"] if has_audio else []
@@ -516,6 +571,103 @@ def cover(ffmpeg: str, clean: Path, edit: Edit, work: Path, out: Path) -> float:
     return at
 
 
+# --- Voiceover and captions -----------------------------------------------------------
+
+def transcribe(ffmpeg: str, voice: Path, out: Path) -> dict:
+    """Your voiceover, word by word with times (faster-whisper's small model, on the CPU)."""
+    os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+    try:
+        import numpy
+        from faster_whisper import WhisperModel
+    except ImportError:
+        sys.exit("faster-whisper is missing from tools/reels/.venv.\n" + SETUP)
+    print("Transcribing the voiceover (the first time downloads the model, about 500 MB)...")
+    model = WhisperModel("small", device="cpu", compute_type="int8")
+    # Decoded here (16 kHz mono) rather than by faster-whisper, whose reader trips on newer PyAV.
+    pcm = subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "error", "-i", str(voice), "-f", "f32le", "-ac", "1",
+                          "-ar", "16000", "-"], capture_output=True, check=True).stdout
+    segments, info = model.transcribe(numpy.frombuffer(pcm, dtype=numpy.float32), word_timestamps=True, vad_filter=True)
+    words = [{"word": w.word.strip(), "start": round(w.start, 3), "end": round(w.end, 3)}
+             for segment in segments for w in (segment.words or []) if w.word.strip()]
+    transcript = {"voiceover": voice.name, "language": info.language, "words": words}
+    out.write_text(json.dumps(transcript, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"  {len(words)} words: {' '.join(w['word'] for w in words)}")
+    return transcript
+
+
+def caption_groups(words: list[dict]) -> list[list[dict]]:
+    """2 to 4 words a caption, breaking at pauses and the ends of sentences."""
+    groups: list[list[dict]] = []
+    for word in words:
+        group = groups[-1] if groups else None
+        if group:
+            gap = word["start"] - group[-1]["end"]
+            sentence_end = group[-1]["word"][-1:] in ".?!,;:…"
+            if len(group) < 4 and not (len(group) >= 2 and (gap >= 0.3 or sentence_end)) and gap < 0.7:
+                group.append(word)
+                continue
+        groups.append([word])
+    # A lone word left at the end joins the caption before it, when that has room.
+    if len(groups) > 1 and len(groups[-1]) == 1 and len(groups[-2]) < 4 and groups[-1][0]["start"] - groups[-2][-1]["end"] < 0.7:
+        groups[-2] += groups.pop()
+    return groups
+
+
+def _ass_time(t: float) -> str:
+    cs = max(0, int(round(t * 100)))
+    return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
+
+
+def _srt_time(t: float) -> str:
+    ms = max(0, int(round(t * 1000)))
+    return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+
+def _bgr(rgb: str) -> str:
+    return f"&H00{rgb[4:6]}{rgb[2:4]}{rgb[0:2]}&".upper()
+
+
+def write_captions(transcript: dict, at: float, edit: Edit, ass: Path, srt: Path) -> int:
+    """The captions as an ASS file (burned in by libass: the spoken word in gold) and an SRT."""
+    groups = caption_groups(transcript["words"])
+    dialogue = edit.dialogue_out()
+    events, srt_lines = [], []
+    for n, group in enumerate(groups):
+        start = group[0]["start"] + at
+        end = group[-1]["end"] + at + 0.5
+        if n + 1 < len(groups):
+            end = min(end, groups[n + 1][0]["start"] + at)
+        end = min(end, edit.length)
+        if end <= start:
+            continue
+        up = any(a < end and b > start for a, b in dialogue)
+        y = CAPTION_Y_ABOVE_DIALOGUE if up else int(HEIGHT * CAPTION_Y)
+        texts = [w["word"].replace("{", "(").replace("}", ")").replace("\\", "/") for w in group]
+        for i, word in enumerate(group):
+            word_start = start if i == 0 else word["start"] + at
+            word_end = end if i + 1 == len(group) else group[i + 1]["start"] + at
+            if word_end <= word_start:
+                continue
+            line = " ".join((f"{{\\c{_bgr(CAPTION_GOLD)}}}{t}{{\\c{_bgr(CAPTION_CREAM)}}}" if j == i else t)
+                            for j, t in enumerate(texts))
+            events.append(f"Dialogue: 0,{_ass_time(word_start)},{_ass_time(word_end)},Caption,,0,0,0,,"
+                          f"{{\\an5\\pos({WIDTH // 2},{y})}}{line}")
+        srt_lines.append(f"{len(srt_lines) + 1}\n{_srt_time(start)} --> {_srt_time(end)}\n{' '.join(texts)}\n")
+    ass.write_text("\n".join([
+        "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {WIDTH}", f"PlayResY: {HEIGHT}",
+        "WrapStyle: 0", "ScaledBorderAndShadow: yes", "",
+        "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
+        "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
+        "MarginR, MarginV, Encoding",
+        f"Style: Caption,{CAPTION_FONT_NAME},{CAPTION_SIZE},{_bgr(CAPTION_CREAM)},{_bgr(CAPTION_CREAM)},"
+        f"{_bgr(CAPTION_OUTLINE)},&H8C000000&,0,0,0,0,100,100,0,0,1,{CAPTION_OUTLINE_PX},5,5,{CAPTION_MARGIN},{CAPTION_MARGIN},0,1",
+        "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+        *events, ""]), encoding="utf-8-sig")
+    srt.write_text("\n".join(srt_lines), encoding="utf-8")
+    return len(srt_lines)
+
+
 # --- Main -----------------------------------------------------------------------------
 
 def main() -> None:
@@ -523,8 +675,9 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # (Hooks and labels can have emoji.)
     parser = argparse.ArgumentParser(description="Record and edit a Dinner Time reel.")
     parser.add_argument("scenario", help="a scenario in reels/, without .json")
-    parser.add_argument("--voiceover", help="(step 5, not built yet) an audio file of your voiceover")
-    parser.add_argument("--captions-only", action="store_true", help="(step 5, not built yet)")
+    parser.add_argument("--voiceover", help="your voiceover (m4a, mp3 or wav): transcribed, mixed in and captioned")
+    parser.add_argument("--captions-only", action="store_true",
+                        help="redo the captions from transcript.json (fix a misheard word there first), no recording")
     parser.add_argument("--no-record", action="store_true", help="edit the last recording again")
     args = parser.parse_args()
     check_packages()
@@ -536,6 +689,24 @@ def main() -> None:
     ffmpeg = find_ffmpeg()
     folder = ROOT / "recordings" / args.scenario
     raw = folder / f"{args.scenario}_raw.mp4"
+    transcript_path = folder / "transcript.json"
+    voice = None
+    if args.captions_only:
+        args.no_record = True
+        if not transcript_path.exists():
+            sys.exit(f"No {transcript_path} yet: run it with --voiceover first.")
+        transcript = json.loads(transcript_path.read_text(encoding="utf-8"))
+        voice = folder / transcript["voiceover"]
+        if not voice.exists():
+            sys.exit(f"The voiceover {voice} is gone: run it with --voiceover again.")
+    elif args.voiceover:
+        source = Path(args.voiceover).expanduser().resolve()
+        if not source.exists():
+            sys.exit(f"No voiceover at {source}.")
+        folder.mkdir(parents=True, exist_ok=True)
+        voice = folder / f"voiceover{source.suffix.lower()}"
+        if source != voice:
+            shutil.copyfile(source, voice)
     if not args.no_record:
         record(args.scenario, folder, find_godot(), ffmpeg)
     elif not raw.exists():
@@ -549,15 +720,31 @@ def main() -> None:
         start, end, speed = piece
         print(f"  {start:6.2f}s to {end:6.2f}s at {speed:g}x  -> {(end - start) / speed:5.2f}s"
               + ("  (moved up: dialogue)" if edit.shifted(piece) else ""))
+    work = folder / "work"
+    work.mkdir(parents=True, exist_ok=True)
+    captions = None
+    if voice:
+        if not args.captions_only:
+            transcript = transcribe(ffmpeg, voice, transcript_path)
+        voice_length, _ = probe(ffmpeg, voice)
+        words = transcript["words"]
+        spoken_end = VOICE_AT + (words[-1]["end"] if words else voice_length)
+        if spoken_end + 0.5 > edit.length:
+            extra = spoken_end + 0.5 - edit.length
+            edit.extend_hold(extra)
+            print(f"The voiceover runs {extra:.1f} s past the edit, so the end holds {extra:.1f} s longer ({edit.hold:.1f} s).")
+        captions = work / "captions.ass"
+        count = write_captions(transcript, VOICE_AT, edit, captions, folder / "captions.srt")
+        print(f"  {count} captions: {folder / 'captions.srt'}")
     clean = folder / f"{args.scenario}_clean.mp4"
     final = folder / f"{args.scenario}_final.mp4"
     cut(ffmpeg, raw, edit, has_audio, clean)
-    shown = finish(ffmpeg, clean, edit, has_audio, folder / "work", final)
+    shown = finish(ffmpeg, clean, edit, has_audio, work, final, voice, captions)
     for what, start, stop in shown:
         print(f"  {start:5.2f}s to {stop:5.2f}s: {what}")
     cover_path = folder / f"{args.scenario}_cover.jpg"
     at = cover(ffmpeg, clean, edit, folder / "work", cover_path)
-    print(f"Edited: {edit.total:.1f} s (hold {edit.hold:g} s{', end card' if edit.end_card else ''})\n"
+    print(f"Edited: {edit.total:.1f} s (hold {edit.hold:.1f} s{', end card' if edit.end_card else ''})\n"
           f"  {final}\n  {clean}\n  {cover_path} (from {at:.1f} s)")
     if not TARGET_SECONDS[0] <= edit.total <= TARGET_SECONDS[1]:
         print(f"WARNING: {edit.total:.1f} s is outside the {TARGET_SECONDS[0]:g} to {TARGET_SECONDS[1]:g} s target.")
