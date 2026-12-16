@@ -83,6 +83,7 @@ func _ready() -> void:
 			bad += _christmas(chef_id, who, "easter", "2026-04-01", "2026-04-05")
 			bad += _christmas(chef_id, who, "valentines", "2027-02-10", "2027-02-14")
 			bad += _christmas(chef_id, who, "dinner_time_day", "2027-04-09", "2027-04-11")
+			bad += _christmas(chef_id, who, "harvest", "2027-09-19", "2027-09-22")
 	for gift in gift_ids:
 		if int(GameState.decor_stored.get(gift, 0)) != 1:
 			bad += 1

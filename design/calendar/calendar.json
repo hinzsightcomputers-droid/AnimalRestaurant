@@ -22,6 +22,8 @@
 			] },
 		{ "id": "dinner_time_day", "name": "Dinner Time Day", "date": "04-11", "banner": "Happy Dinner Time Day! The restaurant's anniversary!",
 			"season": { "before": 3, "after": 0 } },
+		{ "id": "harvest", "name": "Harvest Day", "date": "09-22", "banner": "Happy Harvest Day!",
+			"season": { "before": 5, "after": 0 } },
 		{ "id": "halloween", "name": "Halloween", "date": "10-31", "banner": "Happy Halloween!",
 			"season": { "before": 13, "after": 0 }, "special": "churros",
 			"decor": [

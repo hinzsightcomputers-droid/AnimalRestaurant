@@ -351,6 +351,42 @@
 				{ "box": [0.24, 0.03, 0.01], "color": "#5a3e24", "at": [0, 0.6, 0.025] }
 			]
 		},
+		{ "id": "stitches_felt_leaf", "name": "Stitches' Felt Leaf", "description": "It won't crunch. But it won't fall off either.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.18, 0.02, 0.14], "color": "#d97a2a", "at": [0, 0.52, 0] },
+				{ "box": [0.02, 0.01, 0.12], "color": "#8a4a1a", "at": [0, 0.535, 0] }
+			]
+		},
+		{ "id": "cheddar_apple_button", "name": "Cheddar's Apple Button", "description": "Everyone gets a button. Even apples.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.2, 0.04, 0.2], "color": "#d97a2a", "at": [0, 0.52, 0] },
+				{ "box": [0.08, 0.01, 0.08], "color": "#c4343c", "at": [0, 0.545, 0] }
+			]
+		},
+		{ "id": "evaroo_pressed_leaf", "name": "Evaroo's Pressed Leaf", "description": "From the tree he sits under. In a little frame. It's nice. Okay?", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.22, 0.28, 0.03], "color": "#5a3e24", "at": [0, 0.64, 0] },
+				{ "box": [0.16, 0.22, 0.01], "color": "#f4f1ea", "at": [0, 0.64, 0.02] },
+				{ "box": [0.08, 0.1, 0.01], "color": "#c4562a", "at": [0, 0.64, 0.027] }
+			]
+		},
+		{ "id": "mabel_chutney", "name": "Mabel's Harvest Chutney", "description": "The eleventh jar. The best one. She saved it for you.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.14, 0.18, 0.14], "color": "#8a3a1a", "at": [0, 0.59, 0] },
+				{ "box": [0.16, 0.04, 0.16], "color": "#c4a05a", "at": [0, 0.7, 0] }
+			]
+		},
+		{ "id": "zakk_corn_surfer", "name": "Zakk's Corn Husk Surfer", "description": "It surfs on nothing. But it's trying.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.24, 0.02, 0.08], "color": "#4ab0c4", "at": [0, 0.52, 0] },
+				{ "box": [0.06, 0.16, 0.04], "color": "#e8d49a", "at": [0, 0.61, 0] }
+			]
+		},
 		{ "id": "mabel_biscuits", "name": "Mabel's Oatmeal Biscuits", "description": "Good for you. Don't make that face.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
 			"parts": [
 				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
