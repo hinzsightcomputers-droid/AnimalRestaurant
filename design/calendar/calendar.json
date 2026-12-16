@@ -10,6 +10,8 @@
 				{ "piece": "bunting", "at": [-6.8, 2.75, 1.0], "to": [6.8, 2.75, 1.0], "colors": ["#E8C04A", "#D9DDE3", "#D9473F"] },
 				{ "piece": "bunting", "at": [-6.8, 2.75, -2.0], "to": [6.8, 2.75, -2.0], "colors": ["#D9DDE3", "#E8C04A"] }
 			] },
+		{ "id": "valentines", "name": "Valentine's Day", "date": "02-14", "banner": "Happy Valentine's Day!",
+			"season": { "before": 6, "after": 0 } },
 		{ "id": "easter", "name": "Easter", "date": "easter", "banner": "Happy Easter!",
 			"season": { "before": 7, "after": 1 }, "special": "egg_tarts",
 			"decor": [

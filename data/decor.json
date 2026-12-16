@@ -280,6 +280,41 @@
 				{ "box": [0.15, 0.04, 0.15], "color": "#f4f1ea", "at": [0, 0.6, 0] }
 			]
 		},
+		{ "id": "stitches_felt_heart", "name": "Stitches' Felt Heart", "description": "A felt heart with your initial on it. For a friend. A good one.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.2, 0.18, 0.04], "color": "#d9473f", "at": [0, 0.6, 0] },
+				{ "box": [0.06, 0.06, 0.01], "color": "#f4f1ea", "at": [0, 0.6, 0.025] }
+			]
+		},
+		{ "id": "cheddar_heart_button", "name": "Cheddar's Heart Button", "description": "Red and shiny. Everyone gets a button, but this one's from the heart.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.2, 0.04, 0.2], "color": "#d9473f", "at": [0, 0.52, 0] },
+				{ "box": [0.06, 0.01, 0.06], "color": "#f7c6d9", "at": [0, 0.545, 0] }
+			]
+		},
+		{ "id": "evaroo_guitar_card", "name": "Evaroo's Guitar Card", "description": "A drawing of a guitar. The heart is the hole. It's art.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.22, 0.28, 0.02], "color": "#f7c6d9", "at": [0, 0.64, 0] },
+				{ "box": [0.1, 0.12, 0.01], "color": "#2b2b33", "at": [0, 0.6, 0.015] }
+			]
+		},
+		{ "id": "mabel_daffodil", "name": "Mabel's Daffodil", "description": "Wrong flower. It's tradition.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.1, 0.14, 0.1], "color": "#c9e4f5", "at": [0, 0.57, 0] },
+				{ "box": [0.02, 0.2, 0.02], "color": "#4a8a3a", "at": [0, 0.74, 0] },
+				{ "box": [0.12, 0.06, 0.12], "color": "#f9d74a", "at": [0, 0.86, 0] }
+			]
+		},
+		{ "id": "zakk_heart_shell", "name": "Zakk's Heart Shell", "description": "A heart-shaped shell. The ocean wanted you to have it.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.18, 0.04, 0.16], "color": "#f2d6c9", "at": [0, 0.52, 0] }
+			]
+		},
 		{ "id": "mabel_biscuits", "name": "Mabel's Oatmeal Biscuits", "description": "Good for you. Don't make that face.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
 			"parts": [
 				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
