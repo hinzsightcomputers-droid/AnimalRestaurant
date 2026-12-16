@@ -168,6 +168,13 @@
 				{ "box": [0.14, 0.14, 0.02], "color": "#7fc4e8", "at": [0, -0.19, 0.045] }
 			]
 		},
+		{ "id": "cheddar_xmas_button", "name": "Cheddar's Christmas Button", "description": "Everyone gets a button. This one's the Christmas one. It has a little tree on it.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#c4343c", "at": [0, -0.19, 0.03] },
+				{ "box": [0.14, 0.18, 0.02], "color": "#3a8a4a", "at": [0, -0.19, 0.045] }
+			]
+		},
 		{ "id": "cheddar_sign", "name": "Cheddar's Sign", "description": "WELCOME, BEST FREND. He knows. He's leaving it.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.8, 0.1],
 			"parts": [
 				{ "box": [0.8, 0.3, 0.04], "color": "#e0b04a", "at": [0, -0.15, 0] },

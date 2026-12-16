@@ -75,7 +75,9 @@ func _ready() -> void:
 				print("DOOR FAIL ", id, " stage ", stage, " only ", heard.size(), " lines heard")
 	bad += await _stitches_visit(chef_id)
 	bad += _birthdays(chef_id)
-	bad += _christmas(chef_id)
+	for who in GameState.regulars:
+		if GameData.characters.has(who) and GameData.characters[who].get("lines", []).any(func(l): return l.get("conditions", {}).has("holiday")):
+			bad += _christmas(chef_id, who)
 	for gift in gift_ids:
 		if int(GameState.decor_stored.get(gift, 0)) != 1:
 			bad += 1
@@ -200,11 +202,11 @@ func _find(n: Node, f: Callable, out := []) -> Array:
 	return out
 
 
-# Stitches' Christmas lines: in the weeks before he talks about Christmas at
+# A regular's Christmas lines: in the weeks before he talks about Christmas at
 # every moment, and on the day he greets you for it and hands over his stocking.
-func _christmas(chef_id: String) -> int:
+func _christmas(chef_id: String, who: String) -> int:
 	var bad := 0
-	var record: Dictionary = GameState.regulars["stitches"]
+	var record: Dictionary = GameState.regulars[who]
 	var date_was := GameState.date
 	var bday_was: String = record.get("birthday", "")
 	var chef_was: String = GameState.birthdays.get(chef_id, "")
@@ -224,7 +226,7 @@ func _christmas(chef_id: String) -> int:
 				print("DOOR FAIL christmas season ", event, ": ", line.get("text", "none"))
 				break
 			heard[line["id"]] = line["text"]
-		print("DOOR christmas season ", event, ": ", heard.size(), " lines")
+		print("DOOR ", who, " christmas season ", event, ": ", heard.size(), " lines")
 	GameState.date = "2026-12-25"
 	for event in ["greeting", "farewell"]:
 		record["seen_lines"] = []
@@ -234,10 +236,11 @@ func _christmas(chef_id: String) -> int:
 			bad += 1
 			print("DOOR FAIL christmas day ", event, ": ", line.get("text", "none"))
 		else:
-			print("DOOR christmas day ", event, ": ", line["text"])
-	if not Decor.owned("stitches_stocking"):
-		bad += 1
-		print("DOOR FAIL christmas: no stocking")
+			print("DOOR ", who, " christmas day ", event, ": ", line["text"])
+	for l in GameData.characters[who]["lines"]:
+		if l.has("gift") and l.get("conditions", {}).has("holiday_day") and not Decor.owned(l["gift"]):
+			bad += 1
+			print("DOOR FAIL christmas: ", who, " never gave ", l["gift"])
 	GameState.date = date_was
 	record["birthday"] = bday_was
 	GameState.birthdays[chef_id] = chef_was
