@@ -78,6 +78,8 @@ static func build(main: Node) -> void:
 		main.add_child.call_deferred(PartyRoom.make())
 	if Rooftop.is_open():  # Stage 5's roof terrace, up the stairs off the back deck.
 		main.add_child.call_deferred(Rooftop.make())
+	if Apprentice.is_open():  # Stage 5's apprentice, by the pass.
+		main.add_child.call_deferred(Apprentice.make())
 	if MusicCorner.is_open():  # Stage 4's music corner.
 		furniture.add_child(MusicCorner.make())
 	if EventNights.is_open():  # Stage 5's event nights.

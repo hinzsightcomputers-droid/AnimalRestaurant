@@ -45,6 +45,7 @@ var _roof: Node3D
 var _moving := {}
 var _figures: Array[RegularFigure] = []
 var _figure_spots: Array[Interactable] = []
+var party := false                    # The apprentice's surprise party is up here: no hangout tonight.
 var _forced_hangout := false
 var _forced_dining := false
 var _dining := false
@@ -140,7 +141,7 @@ func _process(delta: float) -> void:
 	if _check_left > 0.0:
 		return
 	_check_left = CHECK_SECONDS
-	var should := _forced_hangout or DayCycle.doors_open()
+	var should := (_forced_hangout or DayCycle.doors_open()) and not party
 	if should and _figures.is_empty():
 		_hangout_arrive()
 	elif not should and not _figures.is_empty():

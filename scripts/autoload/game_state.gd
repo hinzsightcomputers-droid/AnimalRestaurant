@@ -87,6 +87,8 @@ var postcards_due: Array = []  # Postcards on their way: { entry (index in guest
 var bus_last_day := -1  # The day the visitors' bus last came (BusVisitors): once a day at most. Saved.
 var famous_visits: Array = []  # Each season's famous guest (FamousGuests): { id, season (e.g. "spring-2027"), quality (-1 never served), day }. Saved.
 var cooking_class := {}  # The last cooking class: { date, done } (CookingClass). Saved.
+var apprentice := {}  # The apprentice's training and the party: { started, days, last_day, growth, scolds_in_row, mishaps_today, trained, party_done, photos } (Apprentice). Saved.
+var away_days := 0  # Restaurant days missed between the last day open and today (set as the day opens; the apprentice ran them once she's trained).
 var tv_show := {}  # The last TV show: { date, started?, done?, viewers?, buzz_day?, buzz? } (TvShow). Saved.
 var makeover := ""  # Stage 5's signature look, a key of data/makeovers.json ("" not picked yet) (Makeover). Saved.
 var star_letter_read := ""  # The date the star letter was last read (StageFlow): it shows once. Saved.
@@ -198,6 +200,10 @@ func begin_day() -> void:
 	if today == date:
 		return
 	KitchenGarden.grow_overnight(date)  # Beds watered yesterday grow a day.
+	away_days = 0
+	if date.length() >= 10:  # Days nobody opened up, between the last day and today.
+		away_days = maxi(0, roundi((Time.get_unix_time_from_datetime_string(today.left(10) + "T12:00:00") - Time.get_unix_time_from_datetime_string(date.left(10) + "T12:00:00")) / 86400.0) - 1)
+	Apprentice.cover_missed_days(away_days)  # Once she's trained, she ran them.
 	date = today
 	day_number += 1
 	if opened_on.is_empty():
@@ -486,6 +492,7 @@ func to_save_data() -> Dictionary:
 		"bus_last_day": bus_last_day,
 		"famous_visits": famous_visits,
 		"cooking_class": cooking_class,
+		"apprentice": apprentice,
 		"tv_show": tv_show,
 		"makeover": makeover,
 		"garden": garden,
@@ -551,6 +558,7 @@ func apply_save_data(data: Dictionary) -> void:
 	bus_last_day = int(data.get("bus_last_day", -1))
 	famous_visits = data.get("famous_visits", []) if data.get("famous_visits", []) is Array else []
 	cooking_class = data.get("cooking_class", {}) if data.get("cooking_class", {}) is Dictionary else {}
+	apprentice = data.get("apprentice", {}) if data.get("apprentice", {}) is Dictionary else {}
 	tv_show = data.get("tv_show", {}) if data.get("tv_show", {}) is Dictionary else {}
 	makeover = String(data.get("makeover", ""))
 	garden = data.get("garden", []) if data.get("garden", []) is Array else []

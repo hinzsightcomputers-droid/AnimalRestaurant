@@ -1,0 +1,149 @@
+{
+	"_about": "Stage 5's apprentice (Apprentice, scripts/world/apprentice.gd): the main story's ending. PLACEHOLDER: her name, animal, look and every word here are Claude's drafts (decided 2026-12-14) for Alex to rewrite. Training: from the first stage 5 day she stands by the pass while the restaurant's open; every so often she has a mishap ('mishaps', one picked at random, not twice in a row). Talk to her and pick how you react: kind, playful, straight or scold. Each reaction adds its 'growth' (hidden) and plays her reply. Scolding makes the next mishap come sooner (mishap_seconds times scold_speedup for each scold in a row) and after 'scold_warning_after' scolds in a row the warning pop-up shows. She's trained once growth reaches 'goal' and she's trained on at least 'min_days' days; that night she asks you up to the roof for the surprise party. After the party she runs the restaurant on days you miss ('away': money per day, at most max_days, told in the morning).",
+	"name": "Pip",
+	"species": "piglet",
+	"model": { "path": "res://design/characters/Extras/juniper-the-pig.glb", "height": 1.1 },
+	"spot_from_pass": [0.0, 0.0, 1.1],
+	"training": {
+		"mishap_seconds": [70, 110],
+		"first_mishap_seconds": 25,
+		"most_a_day": 5,
+		"goal": 18,
+		"min_days": 2,
+		"scold_speedup": 0.75,
+		"scold_warning_after": 3,
+		"growth": { "kind": 3, "playful": 2, "straight": 1, "scold": -1 }
+	},
+	"reactions": {
+		"kind": "It's okay, everyone starts somewhere.",
+		"playful": "Make a joke of it",
+		"straight": "Just show her how",
+		"scold": "Scold her"
+	},
+	"mishaps": [
+		{ "id": "plates", "announce": "CRASH. Pip dropped a stack of plates.", "says": "I— they were SO slippery. Are plates always this slippery? Nobody warned me about the plates.", "mess": "spill",
+			"replies": {
+				"kind": "You're... not mad? Okay. Okay! I'll carry fewer next time. Like, two. One. I'll carry one.",
+				"playful": "Ha! 'A smashing start.' Okay, that's actually funny. I'm keeping that.",
+				"straight": "Hold them low, two hands, eyes up. Got it. Low, two, up.",
+				"scold": "...Sorry. I'll sweep it up. Sorry."
+			} },
+		{ "id": "salt_sugar", "announce": "Pip put sugar in the salt shakers. All of them.", "says": "In my defense they are BOTH white and BOTH tiny and BOTH in jars?", "mess": "",
+			"replies": {
+				"kind": "I'll label them. With big letters. Thank you for not laughing. ...You can laugh a little.",
+				"playful": "Sweet fries could be a whole new menu item, though. No? No. Okay.",
+				"straight": "Taste a grain first. Every time. Right.",
+				"scold": "I know. I know. I'll fix every one."
+			} },
+		{ "id": "wrong_table", "announce": "Pip took an order to the wrong table. They ate it anyway.", "says": "Table four and table... the other four. There are two fours, right? There aren't two fours.", "mess": "",
+			"replies": {
+				"kind": "You think they liked it, though? They did clean the plate. That's a win? That's a tiny win.",
+				"playful": "A surprise meal! Free mystery dish! ...We should NOT do that on purpose. Got it.",
+				"straight": "Check the ticket, check the number, then walk. Ticket, number, walk.",
+				"scold": "I'll go say sorry to both tables."
+			} },
+		{ "id": "flour", "announce": "Pip opened the flour bag the wrong way up. She is now very white.", "says": "*cough* I can taste the flour. In my EARS.", "mess": "crumbs",
+			"replies": {
+				"kind": "You're helping me brush it off? You're the best chef in the whole world. *cough*",
+				"playful": "I'm a ghost! Wooo. A ghost who bakes. Okay okay I'll clean up.",
+				"straight": "Scissors, top seam, then pour. I'll remember. My ears will remember.",
+				"scold": "Sorry. I'll mop it."
+			} },
+		{ "id": "burnt_toast", "announce": "Something's smoking. Pip forgot the toast.", "says": "I was watching it! Then I wasn't. Then it was charcoal.", "mess": "",
+			"replies": {
+				"kind": "Next time I'll stand right next to it and stare. Like a hawk. A toast hawk.",
+				"playful": "Extra crispy is a style! A very... dark style.",
+				"straight": "Set a timer, stay close. Okay.",
+				"scold": "I'm sorry. I'm really trying."
+			} },
+		{ "id": "order_mixup", "announce": "Pip wrote down 'pancakes' as 'pankakes'. Then 'pnacakes'. The wheel is a mess.", "says": "The pen goes faster than my brain. Or slower. One of them is wrong.", "mess": "",
+			"replies": {
+				"kind": "Slow and neat. You're right. I don't have to be fast yet.",
+				"playful": "Pnacakes. Say it out loud. PNACAKES. Okay I'm done, I'm done.",
+				"straight": "Read it back to them before I go. Okay!",
+				"scold": "I'll rewrite them. All of them."
+			} },
+		{ "id": "lost_spoon", "announce": "Pip lost the big spoon. It was in her apron pocket.", "says": "It was in my pocket. The WHOLE TIME. Why do I have pockets.", "mess": "",
+			"replies": {
+				"kind": "Thank you for helping me look. Even though it was on me. That's embarrassing. Thanks.",
+				"playful": "The spoon was hiding! It's a sneaky spoon. We should name it.",
+				"straight": "Everything back on its hook. Okay. Hook.",
+				"scold": "Sorry. I'll keep better track."
+			} }
+	],
+	"scold_warning": {
+		"title": "Hmm...",
+		"text": "Pip's hands are shaking. She'll never be able to take over for you with this kind of treatment. Maybe try a different approach?"
+	},
+	"lines": {
+		"_about": "Drafts. intro: her first day (once). idle: talking to her with no mishap waiting. trained: the night she's ready, before the party. after: chatting once she's trained. away: the morning after days you missed ({days}, {money}).",
+		"intro": [
+			"H-hi Chef! I'm Pip! I'm your apprentice. I've read every cookbook in the library. Twice. I have never cooked anything. Ever.",
+			"But I'm a really fast learner! Probably. Let's find out!"
+		],
+		"idle": [
+			"I'm watching everything you do. Not in a weird way. In a learning way.",
+			"You hold the spatula like it's part of your hand. How?",
+			"I wrote 'be more like Chef' on my hand so I don't forget.",
+			"Is it normal to be this nervous? It's normal. Tell me it's normal."
+		],
+		"trained": [
+			"Chef? Um. Before you go home... could you come up to the roof with me? There's... something up there. A thing. Not a bad thing! Just come."
+		],
+		"after": [
+			"Don't worry about a thing when you're gone. I've got the kitchen. And the plates. One at a time.",
+			"I made the pancakes this morning. Stitches said they were 'almost as good as yours'. ALMOST!",
+			"Every time I'm scared, I think: what would Chef do? Then I do that, but slower."
+		],
+		"away": "While you were gone ({days}), Pip ran the restaurant. She left you a note: \"Everyone's fed, nothing's on fire, made {money}! Missed you. — P\""
+	},
+	"party": {
+		"_about": "The surprise party on the roof, in order: everyone shouts, then her lines, the speech, the tears (one each for whoever's in the game), the scrapbook (a page for each regular you've met: their photo, their visits and favorite, and their 'scrapbook' message), and the last line ({restaurant}). Then the party stays up there for the rest of the night.",
+		"guests_from_town": 6,
+		"surprise": "SURPRISE!",
+		"before_speech": [
+			"Okay okay okay. Everyone's here. Chef, this is for you.",
+			"I told the whole town you taught me everything. And that I'll keep the kitchen warm when you're away. So you never have to worry."
+		],
+		"speech": [
+			"Thank you for teaching me. For every dropped plate and every pnacake. You never once made me feel small.",
+			"I'll run things while you're away. But I couldn't have done any of it without you. Not one bit.",
+			"Life gets busy. We know. When it does, the town will miss you. And when you come back, we'll be so, so happy to see you.",
+			"Whether it's days, or months, or years... we'll remember you. Always."
+		],
+		"tears": {
+			"stitches": "I'm not crying. It's the onions. There are no onions. ...Shut up.",
+			"zakk": "Bro. BRO. I'm like... so happy right now, man. *sniff*",
+			"cheddar": "I'd take my sunglasses off, but then the tears would just FLOOD out. You don't want that. Nobody wants that.",
+			"apprentice": "*sniff* Sorry. I said I wouldn't cry. I practiced not crying. It didn't work."
+		},
+		"scrapbook_intro": "We made you something. Everyone helped.",
+		"scrapbook_title": "Our Best Memories",
+		"scrapbook_caption": "{visits} · loves {favorite}",
+		"scrapbook_caption_no_favorite": "{visits}",
+		"scrapbook_default": "Thanks for every meal, Chef. You made this town feel like home. — {name}",
+		"scrapbook": {
+			"_about": "A message per regular by id (drafts; the user's characters, so rewrite freely). Anyone not here gets scrapbook_default.",
+			"stitches": "Same order, every time. You never once rolled your eyes. Thanks, kid. — Stitches",
+			"cheddar": "You're the second coolest person I know. First is me. — Cheddar",
+			"zakk": "Best food in the whole woods, dude. Like, ever. — Zakk",
+			"mabel": "You fed an old lady's heart as well as her tummy, dear. — Mabel",
+			"evaroo": "Thank you for every warm plate and every kind word. — Evaroo"
+		},
+		"last_line": "You changed our lives forever Chef. {restaurant} will always be home to us.",
+		"no_name": "this place",
+		"after": "The party goes on under the string lights."
+	},
+	"away": {
+		"money_per_day": 120,
+		"max_days": 7
+	},
+	"text": {
+		"mishap_prompt": "What happened, {name}?",
+		"talk": "Talk to {name}",
+		"ask": "How do you react?",
+		"trained_announce": "{name} wants to show you something on the roof tonight.",
+		"party_prompt": "Go up with {name}",
+		"grew": "{name} is getting the hang of it!"
+	}
+}

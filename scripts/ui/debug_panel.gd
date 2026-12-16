@@ -720,6 +720,25 @@ func _build() -> void:
 		if Rooftop.current != null and is_instance_valid(Rooftop.current):
 			_set_open(false)
 			Rooftop.current._go(0, true))
+	var pip_row := _add_row(box)  # Stage 5: the apprentice (Apprentice).
+	for pair in [["Apprentice: mishap now", "mishap"], ["Apprentice: fully trained", "train"], ["Apprentice: party now", "party"], ["Apprentice: away 3 days", "away"]]:
+		_add_button(pip_row, pair[0], func():
+			var pip := Apprentice.current
+			if pip == null or not is_instance_valid(pip):
+				GameEvents.announce("No apprentice yet (stage 5).")
+				return
+			if pair[1] == "mishap":
+				pip.mishap = {}
+				pip.start_mishap()
+			elif pair[1] == "train":
+				pip.debug_train()
+				GameEvents.announce("%s is fully trained: talk to her after hours." % Apprentice.name_of())
+			elif pair[1] == "party":
+				_set_open(false)
+				pip.debug_party(0)
+			else:  # As if three days went by with nobody playing (needs the party done).
+				GameState.apprentice["party_done"] = true
+				Apprentice.cover_missed_days(3))
 	var be_row := _add_row(box)
 	for stage in [1, 2, 3, 4, 5]:  # Straight to a stage (built overnight as if bought), then a reload to see it.
 		_add_button(be_row, "Be stage %d" % stage, func():
