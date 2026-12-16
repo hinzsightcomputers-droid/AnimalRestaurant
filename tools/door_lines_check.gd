@@ -213,6 +213,7 @@ func _christmas(chef_id: String, who: String) -> int:
 	record["birthday"] = "07-07"
 	GameState.birthdays[chef_id] = "07-07"
 	record["last_seen"] = Time.get_datetime_string_from_unix_time(GameClock.now_unix())  # Not back from a long time away.
+	record["times_visited"] = maxi(int(record.get("times_visited", 0)), 5)  # Not a first visit.
 	record["relationship"] = 60
 	GameState.date = "2026-12-15"
 	for event in ["greeting", "served", "farewell"]:

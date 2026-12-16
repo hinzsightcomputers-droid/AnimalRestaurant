@@ -188,6 +188,13 @@
 				{ "box": [0.08, 0.1, 0.01], "color": "#d94f4f", "at": [0, -0.19, 0.045] }
 			]
 		},
+		{ "id": "evaroo_xmas_tape", "name": "Evaroo's Christmas Tape", "description": "A sad Christmas song. It's actually kind of happy at the end. Don't tell anyone.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.26, 0.04, 0.17], "color": "#2b2b33", "at": [0, 0.52, 0] },
+				{ "box": [0.2, 0.01, 0.09], "color": "#c4343c", "at": [0, 0.545, 0] }
+			]
+		},
 		{ "id": "evaroo_mixtape", "name": "Evaroo's Mix Tape", "description": "All quiet songs. For late roads.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
 			"parts": [
 				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
