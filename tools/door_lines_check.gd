@@ -106,6 +106,9 @@ func _visit(chef_id: String, who: String, strict: bool) -> int:
 	RegularMemory.learn_name(record, chef_id)
 	var quality_was = record.get("last_service_quality", -1.0)
 	record["last_service_quality"] = 0.55  # An ordinary last meal: neither the "last time was great" nor "burnt" greeting.
+	var story_was = record.get("story_part")
+	if story_was != null:
+		record["story_part"] = 99  # Past Mabel's storm story, which otherwise fills her eating chat.
 	record["times_visited"] = maxi(int(record.get("times_visited", 0)), 5)  # Not a first visit.
 	record["last_seen"] = Time.get_datetime_string_from_unix_time(GameClock.now_unix())  # Not back after time away.
 	for stage in [1, 2, 3, 4, -1, -2]:
@@ -131,6 +134,8 @@ func _visit(chef_id: String, who: String, strict: bool) -> int:
 				bad += 1
 				print("DOOR FAIL ", who, " ", event, " stage ", stage, " only ", heard.size())
 	record["last_service_quality"] = quality_was
+	if story_was != null:
+		record["story_part"] = story_was
 	GameState.date = date_was
 	record["birthday"] = bday_was
 	GameState.birthdays[chef_id] = chef_was

@@ -513,6 +513,13 @@
 				{ "box": [0.17, 0.04, 0.17], "color": "#e8c04a", "at": [0, 0.6, 0] }
 			]
 		},
+		{ "id": "mabel_seasoning", "name": "Mabel's Seasoning Blend", "description": "A pinch of her own blend. Don't tell anyone where you got it.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.1, 0.16, 0.1], "color": "#c4a05a", "at": [0, 0.58, 0] },
+				{ "box": [0.11, 0.03, 0.11], "color": "#5a3e24", "at": [0, 0.67, 0] }
+			]
+		},
 		{ "id": "mabel_biscuits", "name": "Mabel's Oatmeal Biscuits", "description": "Good for you. Don't make that face.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
 			"parts": [
 				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },

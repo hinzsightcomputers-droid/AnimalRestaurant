@@ -151,7 +151,7 @@
 
 		{ "event": "greeting", "priority": 250, "conditions": { "stage": 3, "returned_after_away": true }, "text": "There you are. I came by twice. The second time I just sat on the bench outside. It's a nice bench.", "emotion": "happy" },
 		{ "event": "greeting", "priority": 200, "conditions": { "stage": 3 }, "text": "[name]. Sit with me a minute when you're free. I'm in a talking mood.", "emotion": "happy" },
-		{ "event": "greeting", "priority": 200, "conditions": { "stage": 3 }, "text": "I brought you something. A pinch of my own seasoning blend. Don't tell anyone where you got it.", "emotion": "happy" },
+		{ "event": "greeting", "priority": 200, "conditions": { "stage": 3 }, "gift": "mabel_seasoning", "text": "I brought you something. A pinch of my own seasoning blend. Don't tell anyone where you got it.", "emotion": "happy" },
 
 		{ "event": "greeting", "priority": 250, "conditions": { "stage": 4, "returned_after_away": true }, "text": "You disappeared on me. At my age, dear, you don't do that to people.", "emotion": "sad" },
 		{ "event": "greeting", "priority": 200, "conditions": { "stage": 4 }, "text": "There's my favorite cook. Don't tell Walter. ...He'd agree, actually.", "emotion": "joyful" },
@@ -546,6 +546,30 @@
 		{ "event": "farewell", "id": "mabel_farewell_2_x1", "priority": 200, "conditions": { "stage": 2 }, "text": "Goodbye, [name]. Wear a coat. It's cold. I don't care if it isn't.", "emotion": "happy" },
 		{ "event": "farewell", "id": "mabel_farewell_2_x2", "priority": 200, "conditions": { "stage": 2 }, "text": "Off I go. Mind the kitchen. And yourself.", "emotion": "happy" },
 		{ "event": "farewell", "id": "mabel_farewell_2_x3", "priority": 200, "conditions": { "stage": 2 }, "text": "Thank you, dear. That was the best part of my day. The rest was mostly the post.", "emotion": "happy" },
-		{ "event": "farewell", "id": "mabel_farewell_2_x4", "priority": 200, "conditions": { "stage": 2 }, "text": "See you tomorrow. Unless my knees disagree. They usually do.", "emotion": "happy" }
+		{ "event": "farewell", "id": "mabel_farewell_2_x4", "priority": 200, "conditions": { "stage": 2 }, "text": "See you tomorrow. Unless my knees disagree. They usually do.", "emotion": "happy" },
+		{ "event": "greeting", "id": "mabel_greeting_3_x1", "priority": 200, "conditions": { "stage": 3 }, "text": "Hello, [name]. I made too much jam again. You'll get a jar eventually. When I decide you've earned it.", "emotion": "happy" },
+		{ "event": "greeting", "id": "mabel_greeting_3_x2", "priority": 200, "conditions": { "stage": 3 }, "text": "There's my favourite cook. Don't let it go to your head. You're also the only cook I know.", "emotion": "happy" },
+		{ "event": "seating", "id": "mabel_seating_3_x1", "priority": 100, "conditions": { "stage": 3 }, "text": "The window. Walter's seat was the one across. I leave it empty. ...You can sit in it, if you're on a break.", "emotion": "happy" },
+		{ "event": "seating", "id": "mabel_seating_3_x2", "priority": 100, "conditions": { "stage": 3 }, "text": "My chair. It's warm already. Someone's been keeping it for me, I hope.", "emotion": "happy" },
+		{ "event": "seating", "id": "mabel_seating_3_x3", "priority": 100, "conditions": { "stage": 3 }, "text": "I'll sit here. Close to the kitchen. I like hearing you work. It reminds me of the diner.", "emotion": "happy" },
+		{ "event": "seating", "id": "mabel_seating_3_x4", "priority": 100, "conditions": { "stage": 3 }, "text": "Help me with the chair, dear. ...Thank you. Walter always did that. Somebody should.", "emotion": "happy" },
+		{ "event": "drink_order", "id": "mabel_drink_order_3_x1", "priority": 100, "conditions": { "stage": 3 }, "text": "Black tea. You know how I take it by now. Good. I won't have to say it.", "emotion": "happy" },
+		{ "event": "drink_order", "id": "mabel_drink_order_3_x2", "priority": 100, "conditions": { "stage": 3 }, "text": "Tea, [name]. And sit for one minute. One. I'll time you.", "emotion": "happy" },
+		{ "event": "drink_order", "id": "mabel_drink_order_3_x3", "priority": 100, "conditions": { "stage": 3 }, "text": "A {drink}, please. And tell me how your week's been. The truth, not the polite one.", "emotion": "happy" },
+		{ "event": "drink_order", "id": "mabel_drink_order_3_x4", "priority": 100, "conditions": { "stage": 3 }, "text": "Tea. Walter liked his coffee. I liked watching him drink it. Funny what you miss.", "emotion": "happy" },
+		{ "event": "order", "id": "mabel_order_3_x1", "priority": 200, "conditions": { "stage": 3 }, "text": "The {dish}. Make it how you'd make it for your own grandmother.", "emotion": "happy" },
+		{ "event": "order", "id": "mabel_order_3_x2", "priority": 200, "conditions": { "stage": 3 }, "text": "{dish}, please. Walter's was too salty. Yours is better. Don't tell him. Well. You can't.", "emotion": "happy" },
+		{ "event": "order", "id": "mabel_order_3_x3", "priority": 200, "conditions": { "stage": 3 }, "text": "I'll have the {dish}. You've got a good hand for it now, [name]. I can tell.", "emotion": "happy" },
+		{ "event": "order", "id": "mabel_order_3_x4", "priority": 200, "conditions": { "stage": 3 }, "text": "The {dish}. And if you've got a minute after, I've got a story. It's a long one.", "emotion": "happy" },
+		{ "event": "served", "id": "mabel_served_3_x1", "priority": 200, "conditions": { "stage": 3, "served_quality_min": 0.7 }, "text": "Oh, that's lovely. That's... Walter-good. I don't say that lightly.", "emotion": "happy" },
+		{ "event": "served", "id": "mabel_served_3_x2", "priority": 200, "conditions": { "stage": 3, "served_quality_min": 0.7 }, "text": "You've learned. I can taste it. I'm proud of you, dear. There. I said it.", "emotion": "happy" },
+		{ "event": "served", "id": "mabel_served_3_x3", "priority": 200, "conditions": { "stage": 3, "served_quality_min": 0.4, "served_quality_max": 0.7 }, "text": "Not your best. Still, I'd eat your not-best over most people's best.", "emotion": "happy" },
+		{ "event": "served", "id": "mabel_served_3_x4", "priority": 200, "conditions": { "stage": 3, "served_quality_min": 0.4, "served_quality_max": 0.7 }, "text": "A touch off. Tired? Go home early tonight. The food will thank you.", "emotion": "happy" },
+		{ "event": "eating_chat", "id": "mabel_eating_chat_3_x1", "priority": 200, "conditions": { "stage": 3 }, "text": "I kept Walter's apron. It's still on the hook in my kitchen. I don't cook in it. I just like it there.", "emotion": "happy" },
+		{ "event": "eating_chat", "id": "mabel_eating_chat_3_x2", "priority": 200, "conditions": { "stage": 3 }, "text": "You remind me of myself at your age. Stubborn. Good with a pan. Terrible at resting.", "emotion": "happy" },
+		{ "event": "farewell", "id": "mabel_farewell_3_x1", "priority": 200, "conditions": { "stage": 3 }, "text": "Goodnight, [name]. Lock up properly. I worry.", "emotion": "happy" },
+		{ "event": "farewell", "id": "mabel_farewell_3_x2", "priority": 200, "conditions": { "stage": 3 }, "text": "Thank you, dear. You've made an old woman's week. Again.", "emotion": "happy" },
+		{ "event": "farewell", "id": "mabel_farewell_3_x3", "priority": 200, "conditions": { "stage": 3 }, "text": "I'm off. Same time tomorrow. Save me the window.", "emotion": "happy" },
+		{ "event": "farewell", "id": "mabel_farewell_3_x4", "priority": 200, "conditions": { "stage": 3 }, "text": "Goodbye, dear. Don't work too late. I mean it. I'll know.", "emotion": "happy" }
 	]
 }
