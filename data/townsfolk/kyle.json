@@ -147,6 +147,12 @@
 			{ "text": "I'll see you soon. If that's okay. It's okay? Okay." }
 		],
 		"seasons": {
+			"valentines": "I, um, made valentines for everyone at the library. Statistically someone had to. ...Here's yours. It's a pun about crocodiles. Sorry.",
+			"easter": "I looked it up. The Easter egg tradition goes back centuries. ...I also found eleven eggs. Both facts are true.",
+			"dinner_time_day": "Happy anniversary. I calculated it. You've served a lot of meals. A very good number. I won't say it. It's awkward.",
+			"harvest": "Harvest Day. Did you know a pumpkin is technically a fruit? ...Sorry. I always say that. Every year.",
+			"new_year": "My resolution is to be less awkward. (He waves. It's awkward.) ...I'll keep working on it.",
+			"chef_birthday": "Happy birthday! I, um, wrote a poem. It's four lines. Three of them rhyme. ...I'll read it another time.",
 			"christmas": "(He gives you a book, carefully wrapped.) It's about the history of soup. I thought... you'd like it?",
 			"halloween": "Everyone thinks I'm wearing a costume. I'm not. This is just me.",
 			"spring": "Spring. Lots of pollen. My glasses get very yellow.",

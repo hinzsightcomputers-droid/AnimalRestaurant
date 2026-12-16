@@ -147,6 +147,11 @@
 			{ "text": "(She nods once at the door. For Odette, that is a standing ovation.)" }
 		],
 		"seasons": {
+			"valentines": "Valentine's menus are always too sweet. This one isn't. ...I approve. Do not repeat that.",
+			"easter": "Egg tarts at Easter are a test. Most restaurants fail it. ...You are not most restaurants.",
+			"dinner_time_day": "Another year. I have reviewed this place more than any other. It is not because I like it. ...It is because I like it.",
+			"harvest": "Harvest food is honest food. It is very hard to hide a bad apple. ...Yours are good.",
+			"chef_birthday": "Happy birthday. ...I wrote you a review. Five stars. It is not for publishing. It is only for you.",
 			"autumn": "Autumn is the best season for pastry. I expect great things.",
 			"christmas": "For you. A recipe from my grandmother. Do not ruin it.",
 			"halloween": "I do not wear costumes. (She is wearing a tiny witch hat. She does not mention it.)",

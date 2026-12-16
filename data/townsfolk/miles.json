@@ -153,6 +153,12 @@
 			{ "text": "Uh, see you soon! Unless I go on a trip! Then see you later! Ha!" }
 		],
 		"seasons": {
+			"valentines": "I took a photo of every couple in the park! They were not expecting it! ...They loved it! Mostly!",
+			"easter": "What do you call a sleeping Easter egg? Egg-hausted! Ha! ...Okay, that one's bad. I took a great photo though.",
+			"dinner_time_day": "Happy anniversary! Let me get a photo! Everybody squish in! Say 'dinner time'!",
+			"harvest": "Got the best photo of the harvest moon last night! It's ginormous! I'll frame you a copy someday!",
+			"new_year": "New year! New trips! New photos! Same bad jokes! What do you call a year that's just started? A rookie year! HA!",
+			"chef_birthday": "Happy birthday! Smile! (Click.) Got it! That's going on my wall.",
 			"autumn": "Uh, leaves! Acorns! Cider! It's my season, [name]. It's officially my season.",
 			"christmas": "Uh, I made everyone calendars with my photos. Here's yours! January is a very nice rock.",
 			"halloween": "Uh, I dressed up as a ghost. A ghost photographer. Boo! ...Say cheese!",

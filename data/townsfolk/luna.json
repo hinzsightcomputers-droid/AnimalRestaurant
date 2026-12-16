@@ -147,6 +147,12 @@
 			{ "text": "I'll bring you a drawing next time. Probably. If I remember. I won't remember. I'll try." }
 		],
 		"seasons": {
+			"valentines": "I painted hearts on the mural last night. Pink ones. At three in the morning. ...They're a bit crooked. Still pretty.",
+			"easter": "Easter colours are the best colours. Pastel. Soft. Like a sleepy sunrise. ...Coffee, please.",
+			"dinner_time_day": "I drew the restaurant for its birthday. From the patio. At night. It looks happy. ...So do you.",
+			"harvest": "Autumn's the best mural. All the oranges. I'm painting all night. ...Extra coffee today.",
+			"new_year": "I watched the fireworks. Then I painted them. Then it was morning. ...Happy New Year.",
+			"chef_birthday": "Happy birthday. I sketched you. ...You're stirring a pot. You look very serious. It's a good one.",
 			"autumn": "Longer nights. Finally. Autumn is an owl's season.",
 			"christmas": "I drew you. Framed and everything. Hang it somewhere. Or don't. ...Hang it.",
 			"halloween": "I'm a vampire. I mean, I'm always up at night. It's not really a costume.",
