@@ -150,6 +150,11 @@
 			{ "text": "(She waves the whole way out the door.) Byeeeee!" }
 		],
 		"seasons": {
+			"valentines": "I made you a valentine! It's a drawing of you! Why is your hat so tall? I made it taller.",
+			"easter": "Is the Easter Bunny real? Have you seen him? Does he eat here? What does he order?",
+			"dinner_time_day": "It's the restaurant's birthday? How old is it? Does it get presents? Can I give it a drawing?",
+			"harvest": "Why do pumpkins get so big? Can I grow one? Can I grow one THAT big? Bigger?",
+			"new_year": "I stayed up till midnight! Almost! I fell asleep at nine! But I was going to!",
 			"chef_birthday": "It's your BIRTHDAY? How old are you? A hundred?",
 			"christmas": "I made you a card! It has glitter! It's gonna get everywhere. Sorry.",
 			"halloween": "I'm a dinosaur! RAWR! ...Did I scare you? Say I scared you.",

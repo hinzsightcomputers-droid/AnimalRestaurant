@@ -151,6 +151,11 @@
 			{ "text": "See ya! I'll come back when I'm hungry. So, soon." }
 		],
 		"seasons": {
+			"valentines": "Valentine's? Is that a team? ...Oh. The heart one. Cool. Hearts are cool.",
+			"easter": "I found an egg in my jersey. I think I put it there. Last year.",
+			"dinner_time_day": "Happy restaurant birthday. Does the restaurant get cake? ...Do I get cake?",
+			"harvest": "Harvest means football season. ...Wait, that's every season. Harvest is good though.",
+			"chef_birthday": "Happy birthday. I'd sing, but I only know the football songs. ...Go team?",
 			"autumn": "It's football season! It's always football season but now it's REALLY football season.",
 			"christmas": "I asked for a new jersey. I'm gonna get a jersey. I can feel it.",
 			"halloween": "I dressed up as a football player. (He's wearing his usual jersey.)",

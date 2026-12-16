@@ -153,6 +153,12 @@
 			{ "voice": "familiar", "text": "Thanks, man. Means a lot. (He means it.)" }
 		],
 		"seasons": {
+			"valentines": "Painted a little heart on the car door. ...For the car. We've been together a long time.",
+			"easter": "Hid eggs in the car for my cousins. Found one in the glovebox from last year. Not great.",
+			"dinner_time_day": "Another year of this place. ...Good. Glad it stuck around. Like me.",
+			"harvest": "Harvest drive's the best drive. Leaves everywhere. Windows down. Cold air. Perfect.",
+			"new_year": "New year. Gonna finally finish the car. ...Said that last year. Still true.",
+			"chef_birthday": "Happy birthday. ...Want to sit by the fire later? Tell me about it. The year.",
 			"autumn": "Bonfire season. Finally.",
 			"christmas": "Got you an air freshener. For your car. You don't have a car? ...Hang it in the kitchen.",
 			"halloween": "I'm a mechanic. (He is wearing his usual clothes, with extra grease.)",

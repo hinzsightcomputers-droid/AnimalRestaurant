@@ -153,6 +153,11 @@
 			{ "text": "Hug from across the room! (She waves both wings.) Okay, bye!" }
 		],
 		"seasons": {
+			"valentines": "Iddy got me flowers! He said they were from the garden! They were from MY garden! I love him!",
+			"easter": "I found SIX eggs! Iddy found one! It was a rock! He was so proud!",
+			"dinner_time_day": "Happy anniversary to my favourite restaurant! Is that weird? It's not weird! Okay, a little weird!",
+			"harvest": "Apple picking! Hayrides! Pumpkin everything! I can't pick a favourite! I pick ALL of them!",
+			"new_year": "New year! My resolution is to plan the whole wedding! Okay, half! Okay, pick the cake!",
 			"chef_birthday": "HAPPY BIRTHDAY! Oh my gosh, why didn't you TELL me?! I would've brought balloons!",
 			"christmas": "I got you something! It's a mug! It says 'world's best chef'! Well, it says 'world's best,' I ran out of room for 'chef.'",
 			"halloween": "Iddy and I did a couples costume! He's a cheese, I'm a mouse! He didn't want to be the cheese!",
