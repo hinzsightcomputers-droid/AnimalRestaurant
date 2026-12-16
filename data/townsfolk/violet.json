@@ -153,6 +153,11 @@
 			{ "text": "(A small nod at the door.)" }
 		],
 		"seasons": {
+			"valentines": "Happy Valentine's. ...Nice.",
+			"easter": "Eggs. Found three. Good.",
+			"dinner_time_day": "Another year. ...Glad.",
+			"harvest": "Leaves. Quiet. Perfect.",
+			"chef_birthday": "Happy birthday. ...Really.",
 			"autumn": "Leaves.",
 			"christmas": "(She hands you a small, perfectly wrapped box.) For you. (It's a really nice pen.)",
 			"halloween": "Costume? (She points at herself.) Frog.",

@@ -150,6 +150,11 @@
 			{ "text": "Thanks, chef! Five stars! I'll tell everyone! I tell everyone everything!" }
 		],
 		"seasons": {
+			"valentines": "VALENTINE'S! Story time! Once I sold forty boxes of chocolates in ONE hour. Then I ate one. Okay, four.",
+			"easter": "Egg hunt champion, three years running! ...It's a hunt for adults. At work. I organised it. Still counts!",
+			"dinner_time_day": "Happy anniversary! If I sold restaurants, I'd sell this one! ...Actually, I'd keep it. Too good.",
+			"harvest": "Harvest card night! Lucky streak! Won a whole pumpkin pie! ...Shared it. Mostly.",
+			"chef_birthday": "HAPPY BIRTHDAY! Story time! On MY birthday I— ...no, today's about you. Happy birthday!",
 			"christmas": "I got you a gift. It's a free subscription to my newsletter. There's no newsletter. I'll start one.",
 			"halloween": "I'm a salesman. (He is dressed exactly as usual.) The scariest costume of all.",
 			"new_year": "My resolution is to sleep. At night. Like a normal person. We'll see.",
