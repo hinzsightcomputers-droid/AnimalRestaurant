@@ -144,9 +144,10 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 		return _step(courier.interactable, "courier") if courier != null else {}
 	if held is Ingredients:
 		if held.needs_chopping():
-			return _nearest(player, _free(_all(ChoppingBoard)), "chop", { "verb": held.prep_verb() })
+			var boards := _all(ChoppingBoard)
+			return _nearest(player, _free(boards), "chop" if _any_free(boards) else "chop_wait", { "verb": held.prep_verb() })
 		var stations := _all(CookingStation).filter(func(s): return s.makes(held.order.dish))
-		return _nearest(player, _free(stations), "cook", { "station": CookingStation.station_of(held.order.dish), "dish": held.order.dish.get("name", "it") })
+		return _nearest(player, _free(stations), "cook" if _any_free(stations) else "cook_wait", { "station": CookingStation.station_of(held.order.dish), "dish": held.order.dish.get("name", "it") })
 	if held is Drink:
 		var drink_id: String = held.drink.get("id", "")
 		return _nearest(player, _customers(Customer.State.WAITING_FOR_DRINK).filter(func(c): return c.drink.get("id", "") == drink_id), "give_drink")
@@ -455,8 +456,19 @@ func _nearest(player: Player, nodes: Array, hint: String, words := {}) -> Dictio
 # in use); all of them if every one is, to wait by.
 func _free(nodes: Array) -> Array:
 	nodes = nodes.filter(func(n): return is_instance_valid(n) and n.is_inside_tree())  # (One not bought yet is out of the kitchen.)
-	var free := nodes.filter(func(n): return n.session == null and (not "minigame" in n or n.minigame == null) and not _prep_cooks(n))
+	var free := _open(nodes)
 	return free if not free.is_empty() else nodes
+
+
+# The ones of `nodes` (stoves or boards) someone could start at right now.
+func _open(nodes: Array) -> Array:
+	return nodes.filter(func(n): return is_instance_valid(n) and n.is_inside_tree() and n.session == null and (not "minigame" in n or n.minigame == null) and not _prep_cooks(n))
+
+
+# Whether any is free (or there are none: then there's nothing to wait for).
+func _any_free(nodes: Array) -> bool:
+	var here := nodes.filter(func(n): return is_instance_valid(n) and n.is_inside_tree())
+	return here.is_empty() or not _open(here).is_empty()
 
 
 # A board the prep cook is at, or has left something on (see PrepCook).

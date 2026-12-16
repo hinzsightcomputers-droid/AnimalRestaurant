@@ -435,7 +435,7 @@ func play_step(p := 0) -> void:
 		s["stuck"] = 0.0
 	else:
 		s["stuck"] += 0.3
-		if s["stuck"] > 3.0:
+		if s["stuck"] > 3.0 and not k.ends_with("_wait"):
 			note("%scan't reach %s (focused %s)" % [who, target.get_parent().name, me.interactor.focused.get_parent().name if me.interactor.focused else "nothing"])
 			s["stuck"] = -6.0
 			me.global_position = Vector3(to.x, from.y, to.z) - away.normalized() * 0.8
