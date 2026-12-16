@@ -506,6 +506,26 @@
 		{ "event": "farewell", "id": "cheddar_farewell_harvest_x1", "priority": 205, "conditions": { "holiday": "harvest", "min_stage": 1 }, "text": "Gotta go! Corn maze! I got lost last year for three hours. Personal best!", "emotion": "happy" },
 		{ "event": "farewell", "id": "cheddar_farewell_harvest_x2", "priority": 205, "conditions": { "holiday": "harvest", "min_stage": 1 }, "text": "Bye! I'm thankful for you! And me! Mostly you! A bit me.", "emotion": "happy" },
 		{ "event": "greeting", "id": "cheddar_greeting_harvestday_x1", "priority": 250, "conditions": { "holiday_day": "harvest", "min_stage": 1 }, "text": "HAPPY HARVEST! I'm wearing a crown made of corn! Bow to the Corn King!", "emotion": "joyful" },
-		{ "event": "farewell", "id": "cheddar_farewell_harvestday_x1", "priority": 208, "conditions": { "holiday_day": "harvest", "min_stage": 1 }, "text": "Here! A harvest button! It's got a little apple on it! Everyone gets a button! Even apples!", "emotion": "joyful", "gift": "cheddar_apple_button" }
+		{ "event": "farewell", "id": "cheddar_farewell_harvestday_x1", "priority": 208, "conditions": { "holiday_day": "harvest", "min_stage": 1 }, "text": "Here! A harvest button! It's got a little apple on it! Everyone gets a button! Even apples!", "emotion": "joyful", "gift": "cheddar_apple_button" },
+		{ "event": "greeting", "id": "cheddar_greeting_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "Cheddar's back! Second-best day of your week. First was when I came in last time.", "emotion": "neutral" },
+		{ "event": "greeting", "id": "cheddar_greeting_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "Table for one! One legend, that is. ...Me. I'm the legend.", "emotion": "neutral" },
+		{ "event": "greeting", "id": "cheddar_greeting_1_x3", "priority": 200, "conditions": { "stage": 1 }, "text": "Did you miss me? Don't answer. I know. Everybody does.", "emotion": "neutral" },
+		{ "event": "greeting", "id": "cheddar_greeting_1_x4", "priority": 200, "conditions": { "stage": 1 }, "text": "I told my thirteen siblings about this place. Only three believed me. Their loss.", "emotion": "neutral" },
+		{ "event": "seating", "id": "cheddar_seating_1_x1", "priority": 100, "conditions": { "stage": 1 }, "text": "I'll take the table with the best view. ...Of me. Every table. Easy.", "emotion": "neutral" },
+		{ "event": "seating", "id": "cheddar_seating_1_x2", "priority": 100, "conditions": { "stage": 1 }, "text": "This seat's lucky. I can feel it in my whiskers.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "cheddar_drink_order_1_x1", "priority": 100, "conditions": { "stage": 1 }, "text": "Koala-Cola, please! The fizzier the better. I like my drinks like my jokes. Bubbly.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "cheddar_drink_order_1_x2", "priority": 100, "conditions": { "stage": 1 }, "text": "A {drink}! Big one! Medium one! Okay, any size. I'm flexible.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "cheddar_drink_order_1_x3", "priority": 100, "conditions": { "stage": 1 }, "text": "What's the drink special? ...There isn't one? Then I'm the special. And a {drink}.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "cheddar_drink_order_1_x4", "priority": 100, "conditions": { "stage": 1 }, "text": "Cola me, chef. Extra ice. I'm cool like that.", "emotion": "neutral" },
+		{ "event": "order", "id": "cheddar_order_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "The {dish}, please! I've heard rumours. Good rumours. I started some of them.", "emotion": "neutral" },
+		{ "event": "order", "id": "cheddar_order_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "I'll have the {dish}. And if it's amazing, I'm telling everyone it was my idea.", "emotion": "neutral" },
+		{ "event": "order", "id": "cheddar_order_1_x3", "priority": 200, "conditions": { "stage": 1 }, "text": "Hit me with the {dish}. Gently. I bruise easily.", "emotion": "neutral" },
+		{ "event": "served", "id": "cheddar_served_1_x1", "priority": 220, "conditions": { "stage": 1, "served_quality_min": 0.7 }, "text": "Wow! Okay! Plot twist: you're actually good at this!", "emotion": "neutral" },
+		{ "event": "served", "id": "cheddar_served_1_x2", "priority": 220, "conditions": { "stage": 1, "served_quality_min": 0.4, "served_quality_max": 0.7 }, "text": "It's food! On a plate! With love! ...Mostly with food.", "emotion": "neutral" },
+		{ "event": "eating_chat", "id": "cheddar_eating_chat_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "Did you know mice can laugh? Science says so. I'm the proof. Ha!", "emotion": "neutral" },
+		{ "event": "eating_chat", "id": "cheddar_eating_chat_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "Thirteen siblings, one dinner table, zero leftovers. Ever. I eat fast. Survival thing.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "cheddar_farewell_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "Cheddar has left the building! ...Almost. Where's the door? There it is. Bye!", "emotion": "neutral" },
+		{ "event": "farewell", "id": "cheddar_farewell_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "Five stars! Well, four. I'm saving one for next time. Gotta keep you hungry.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "cheddar_farewell_1_x3", "priority": 200, "conditions": { "stage": 1 }, "text": "See you tomorrow! Or today, later! I'm flexible! Bye!", "emotion": "neutral" }
 	]
 }
