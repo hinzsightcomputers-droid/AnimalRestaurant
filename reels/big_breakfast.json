@@ -1,0 +1,17 @@
+{ "title": "Sunday big breakfast", "meal": "breakfast", "stage": 2, "date": "2026-12-13", "music": false,
+  "regular": { "id": "stitches", "relationship": 45 },
+  "beats": [
+    { "do": "busy", "count": 8, "leave": ["aisle"] },
+    { "do": "camera", "game": true, "fov": 44 },
+    { "do": "job", "chef": 0, "job": "serve", "regular": "stitches", "table": "aisle", "wait_at": [1.8, 2.4], "from": "cooking", "dish": "big_breakfast", "served_line": "Thank you, [name]. It looks so good", "table_shot": true, "fov": 44, "after": 6, "wait": true },
+    { "do": "end" } ],
+  "edit": {
+    "cold_open": ["step_squeeze", "plated+1.5"],
+    "segments": [
+      ["seating", "seated", 3],
+      ["cooking_started", "step_place#2", 2.5],
+      ["step_place#2", "plated+1.5", 1],
+      ["served:Stitches-0.5", "line_finished:Stitches+0.6", 1] ],
+    "hold_end": 2.5,
+    "hook": "POV: your game is finally starting to look like how you imagined it",
+    "label": { "text": "a cozy restaurant game where every customer remembers you", "at": "line_started:Stitches" } } }

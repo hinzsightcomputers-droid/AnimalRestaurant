@@ -14,3 +14,6 @@ __pycache__/
 
 # A reel recording's movie size, for that run only (reels/record.sh).
 override.cfg
+
+# make_reel.py output (big; kept out of git)
+/recordings/

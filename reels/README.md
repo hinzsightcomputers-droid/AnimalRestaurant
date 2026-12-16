@@ -186,3 +186,24 @@ there) and `keep_camera` (the reel's own shot stays on).
 Tables are the stage's own spots in `data/seating.json`: at stage 1 `corner`,
 `window`, `middle` and `kitchen`; stage 2 adds booths (`nook`, `bay`), the `bar`
 and `back`, `aisle`, `door`; stage 3 the patio's.
+
+## Making a finished reel (make_reel.py)
+
+From the project folder:
+
+    py tools/reels/make_reel.py big_breakfast
+
+It records the scenario (as above, video, game sound and markers), then edits it
+with ffmpeg into `recordings/<scenario>/`: `<scenario>_final.mp4` (1080x1920,
+H.264 + AAC, 60 fps) and `<scenario>_clean.mp4` (the same with no text), keeping
+the recording as `<scenario>_raw.mp4` with its markers. `--no-record` edits the
+last recording again, after you change the `edit` section.
+
+The `edit` section, in beat names (see Markers; `start` and `end` are the
+recording's ends, and `+1.5` / `-0.5` moves a beat by seconds):
+
+- `segments`: `[from, to, speed]` in order, e.g. `["cooking_started", "plated", 2]`.
+- `cold_open`: `[from, to]`, one short piece shown first.
+- `hold_end`: seconds the last frame stays (2.5).
+
+It warns when the result isn't 15 to 25 seconds.
