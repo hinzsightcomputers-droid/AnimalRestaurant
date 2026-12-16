@@ -9,6 +9,16 @@
 	"favorite_drink": "",
 	"seating": "",
 	"lines": {
+		"holidays": {
+			"new_year": { "host_stand": ["*yawn* ...happy new year. ...i was up for midnight. ...i'm always up for midnight."] },
+			"valentines": { "host_stand": ["*yawn* ...happy valentine's. ...my valentine is my pillow. ...don't tell my pillow i'm here."] },
+			"easter": { "host_stand": ["*yawn* ...easter. ...hid eggs at midnight. ...forgot where. ...it's fine."] },
+			"dinner_time_day": { "host_stand": ["*yawn* ...happy anniversary. ...another year. ...of me being sleepy here. ...nice."] },
+			"harvest": { "host_stand": ["*yawn* ...harvest moon was so big. ...stayed up watching it. ...worth it."] },
+			"halloween": { "host_stand": ["*yawn* ...happy halloween. ...best night of the year. ...it's literally a night."] },
+			"christmas": { "host_stand": ["*yawn* ...merry christmas. ...waited up for santa. ...he didn't come in. ...rude."] },
+			"chef_birthday": { "host_stand": ["*yawn* ...happy birthday, {chef}. ...i stayed awake to say it. ...that's love."] }
+		},
 		"host_stand": [
 			"*yawn* ...is it open? it's open. okay. one please."
 		],

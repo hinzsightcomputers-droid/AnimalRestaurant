@@ -184,6 +184,11 @@ static func line(townsfolk_id: String, step: String, context: Dictionary, chef_i
 	var met: bool = chef_id in GameState.townsfolk.get(townsfolk_id, {}).get("met", [])
 	var usable := func(options) -> Array:
 		return Array(options if options is Array else []).filter(func(text): return met or not "{chef}" in String(text))
+	var today: Array = _holiday_lines(lines, chef_id).get(step, [])  # { "holidays": { "christmas" or "chef_birthday": { step: [...] } } }
+	if not usable.call(today).is_empty():
+		var said := context.duplicate()
+		said["chef"] = Accounts.get_account(chef_id).get("name", "")
+		return String(LineBag.pick("townsfolk:%s:%s:holiday" % [townsfolk_id, step], usable.call(today))).format(said)
 	var bag := "townsfolk:%s:%s:seasonal" % [townsfolk_id, step]
 	var options: Array = usable.call(lines.get("seasonal", {}).get(GameClock.season(), {}).get(step, []))
 	if options.is_empty() or randf() < 0.5:
@@ -196,6 +201,20 @@ static func line(townsfolk_id: String, step: String, context: Dictionary, chef_i
 	var filled := context.duplicate()
 	filled["chef"] = Accounts.get_account(chef_id).get("name", "")
 	return String(LineBag.pick(bag, options)).format(filled)
+
+
+# Their "holidays" lines for today (a holiday, or this chef's birthday), or {}.
+static func _holiday_lines(lines: Dictionary, chef_id: String) -> Dictionary:
+	var holidays: Dictionary = lines.get("holidays", {})
+	if holidays.is_empty():
+		return {}
+	for event in EventCalendar.events_on(GameClock.calendar_date()):
+		var key: String = { "new_years_day": "new_year" }.get(event["id"], event["id"])
+		if event["kind"] == "chef_birthday":
+			key = "chef_birthday" if event["id"] == chef_id else ""
+		if holidays.has(key):
+			return holidays[key]
+	return {}
 
 
 # Their eating bubble for how the food came out (perfect, great, okay, burnt), or "".

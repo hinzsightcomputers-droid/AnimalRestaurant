@@ -9,6 +9,16 @@
 	"favorite_drink": "",
 	"seating": "",
 	"lines": {
+		"holidays": {
+			"new_year": { "host_stand": ["Happy New Year! Um. Is it still okay to say that? It's within three days, right? I looked it up. Mostly. Happy New Year."] },
+			"valentines": { "host_stand": ["Happy Valentine's! Not, like, valentine valentine. A friendly one. A friend-tine. That's not a word. Sorry. Happy Valentine's."] },
+			"easter": { "host_stand": ["Happy Easter! I brought an egg. It's not for you. It's mine. I just wanted to show you. Sorry. It's a nice egg though."] },
+			"dinner_time_day": { "host_stand": ["Happy anniversary! Of the restaurant! Not, um, you and me. We don't have one. Unless we do? We don't. Happy anniversary!"] },
+			"harvest": { "host_stand": ["Happy Harvest! I carried a pumpkin here but I left it outside. Is that okay? It's by the door. It's a small one. Medium."] },
+			"halloween": { "host_stand": ["Boo! Sorry. Sorry! Was that too much? I'm a ghost. It's a sheet. The holes are for my eyes. Two holes. Normal amount."] },
+			"christmas": { "host_stand": ["Merry Christmas! Or Happy Holidays! Both! I didn't want to pick wrong. I picked both. Merry both!"] },
+			"chef_birthday": { "host_stand": ["Happy birthday, {chef}! I didn't bring a present. I didn't know! Or I did, but I didn't know what you like! I'm sorry! Happy birthday!"] }
+		},
 		"host_stand": [
 			"Hi! Um. Just one. Me. I'm the one. Is that okay? I can sit anywhere. Not anywhere-anywhere. A chair. A chair is fine."
 		],

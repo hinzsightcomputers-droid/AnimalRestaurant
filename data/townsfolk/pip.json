@@ -9,6 +9,16 @@
 	"favorite_drink": "",
 	"seating": "",
 	"lines": {
+		"holidays": {
+			"new_year": { "host_stand": ["HAPPY NEW YEAR!! ONE!! new year new me!! same me!! hi!!"] },
+			"valentines": { "host_stand": ["HAPPY VALENTINE'S!! ONE!! hearts everywhere!! i love hearts!! hi!!"] },
+			"easter": { "host_stand": ["HAPPY EASTER!! ONE!! found ten eggs!! ate nine!! hi!!"] },
+			"dinner_time_day": { "host_stand": ["HAPPY ANNIVERSARY!! ONE!! party!! is there cake?? hi!!"] },
+			"harvest": { "host_stand": ["HAPPY HARVEST!! ONE!! leaves!! crunchy!! jumped in a pile!! hi!!"] },
+			"halloween": { "host_stand": ["BOO!! HAPPY HALLOWEEN!! ONE!! i'm a frog!! that's my costume!! hi!!"] },
+			"christmas": { "host_stand": ["MERRY CHRISTMAS!! ONE!! snow!! presents!! you!! hi!!"] },
+			"chef_birthday": { "host_stand": ["HAPPY BIRTHDAY {chef}!! ONE!! birthday!! cake?? hi!!"] }
+		},
 		"host_stand": [
 			"HI!! ONE!! ME!! can i sit by the window? doesn't matter!! anywhere!! hi!!"
 		],

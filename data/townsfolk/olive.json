@@ -9,6 +9,16 @@
 	"favorite_drink": "",
 	"seating": "",
 	"lines": {
+		"holidays": {
+			"new_year": { "host_stand": ["Happy... New Year. ...I made it to midnight. ...The next one. ...Thank you."] },
+			"valentines": { "host_stand": ["Happy... Valentine's. ...Is there room for one? ...One with a lot of love. ...Thank you."] },
+			"easter": { "host_stand": ["Happy Easter. ...I found an egg. ...It took all morning. ...Worth it. ...Thank you."] },
+			"dinner_time_day": { "host_stand": ["Happy... anniversary. ...Another year. ...They go fast. ...Even for me. ...Thank you."] },
+			"harvest": { "host_stand": ["Happy Harvest. ...The leaves fall slowly. ...I like that. ...Thank you."] },
+			"halloween": { "host_stand": ["Boo. ...That took a while. ...Did it work? ...Thank you."] },
+			"christmas": { "host_stand": ["Merry... Christmas. ...I'd sing, but it would take until New Year's. ...Thank you."] },
+			"chef_birthday": { "host_stand": ["Happy... birthday, {chef}. ...I wanted to say it... properly. ...There. ...Thank you."] }
+		},
 		"host_stand": [
 			"Good... evening. ...Is there room for one? ...Thank you."
 		],

@@ -317,6 +317,25 @@ func _townsfolk_gifts(chef_id: String) -> int:
 				print("DOOR FAIL townsfolk gift ", who, " ", key, " on ", GameClock.calendar_date(), ": '", said, "' owned=", Decor.owned(seasons[key]["gift"]))
 			else:
 				print("DOOR townsfolk gift ", who, " ", key, ": ", seasons[key]["gift"])
+	# The simpler townsfolk ("lines", no talk block): their host-stand line on Christmas.
+	GameState.birthdays[chef_id] = "07-07"
+	GameClock._offset_days = 0
+	var day := GameClock.calendar_date()
+	var xmas := Time.get_unix_time_from_datetime_string(day.left(4) + "-12-25T12:00:00")
+	var from := Time.get_unix_time_from_datetime_string(day + "T12:00:00")
+	if xmas < from:
+		xmas = Time.get_unix_time_from_datetime_string("%d-12-25T12:00:00" % (int(day.left(4)) + 1))
+	GameClock._offset_days = roundi((xmas - from) / 86400.0)
+	for entry in GameData.townsfolk:
+		var holidays: Dictionary = entry.get("lines", {}).get("holidays", {})
+		if holidays.is_empty():
+			continue
+		var said := Townsfolk.line(entry["id"], "host_stand", {}, chef_id)
+		if not said in holidays["christmas"]["host_stand"]:
+			bad += 1
+			print("DOOR FAIL townsfolk christmas host stand ", entry["id"], ": ", said)
+		else:
+			print("DOOR townsfolk christmas ", entry["id"], ": ", said)
 	GameClock._offset_days = 0
 	GameState.birthdays[chef_id] = chef_was
 	return bad

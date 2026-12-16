@@ -9,6 +9,16 @@
 	"favorite_drink": "",
 	"seating": "",
 	"lines": {
+		"holidays": {
+			"new_year": { "host_stand": ["Happy New Year! I haven't seen you since last year! ...Ha! Every year. Never gets old. Unlike me."] },
+			"valentines": { "host_stand": ["Table for my valentine, please! ...It's my wife. She's parking. I'll hold her seat with my heart."] },
+			"easter": { "host_stand": ["Happy Easter! Why did the Easter egg hide? He was a little chicken! ...The kids didn't laugh either."] },
+			"dinner_time_day": { "host_stand": ["Happy anniversary to this place! I'd make a speech, but I'd only roast it. Like a good dinner! Ha!"] },
+			"harvest": { "host_stand": ["Happy Harvest! Why did the scarecrow win an award? He was outstanding in his field! ...I'll be here all night."] },
+			"halloween": { "host_stand": ["Happy Halloween! Why don't skeletons fight? They don't have the guts! ...That one's a classic."] },
+			"christmas": { "host_stand": ["Merry Christmas! What do you call Santa's helpers? Subordinate clauses! ...The kids made me promise not to say that one."] },
+			"chef_birthday": { "host_stand": ["Happy birthday, {chef}! You don't look a day over... well, I don't know how old you are. But you look great!"] }
+		},
 		"host_stand": [
 			"Table for one, please! Well, one bear. I'm told I count as two."
 		],
