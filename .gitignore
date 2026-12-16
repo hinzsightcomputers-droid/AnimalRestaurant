@@ -17,3 +17,4 @@ override.cfg
 
 # make_reel.py output (big; kept out of git)
 /recordings/
+/tools/reels/.venv/

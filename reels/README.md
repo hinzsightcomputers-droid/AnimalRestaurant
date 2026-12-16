@@ -189,13 +189,19 @@ and `back`, `aisle`, `door`; stage 3 the patio's.
 
 ## Making a finished reel (make_reel.py)
 
-From the project folder:
+Once, from the project folder, set up its Python packages (in PowerShell or cmd):
+
+    py -m venv tools\reels\.venv
+    tools\reels\.venv\Scripts\python -m pip install -r tools\reels\requirements.txt
+
+Then, any time:
 
     py tools/reels/make_reel.py big_breakfast
 
 It records the scenario (as above, video, game sound and markers), then edits it
 with ffmpeg into `recordings/<scenario>/`: `<scenario>_final.mp4` (1080x1920,
-H.264 + AAC, 60 fps) and `<scenario>_clean.mp4` (the same with no text), keeping
+H.264 + AAC, 60 fps), `<scenario>_clean.mp4` (the same with no text) and
+`<scenario>_cover.jpg` (a frame with the hook on it), keeping
 the recording as `<scenario>_raw.mp4` with its markers. `--no-record` edits the
 last recording again, after you change the `edit` section.
 
@@ -205,5 +211,15 @@ recording's ends, and `+1.5` / `-0.5` moves a beat by seconds):
 - `segments`: `[from, to, speed]` in order, e.g. `["cooking_started", "plated", 2]`.
 - `cold_open`: `[from, to]`, one short piece shown first.
 - `hold_end`: seconds the last frame stays (2.5).
+- `hook`: text in a white box near the top (14% down) the whole time.
+- `label`: `{ "text", "at" }`, a second box under the hook that fades in at
+  that beat; `labels` is a list of them, each with `until` too, for one per
+  shot. `"at": "end_card"` puts it on the end card.
+- `end_card`: true adds 1.5 seconds of the logo and "Coming 2027" on cream.
+- `cover`: the beat for the cover frame (the first piece's middle otherwise).
+
+Nothing important sits in the top 10% or bottom 20% (where the app's buttons
+go): while the dialogue box is up, the picture moves up 64 pixels and a soft
+blur of it fills the gap below.
 
 It warns when the result isn't 15 to 25 seconds.

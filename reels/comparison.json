@@ -1,0 +1,21 @@
+{ "title": "comparison: the calm half", "meal": "dinner", "lighting": "dinner", "hour": "evening", "stage": 1, "music": false,
+  "regular": { "id": "stitches", "relationship": 30 },
+  "beats": [
+    { "do": "busy", "count": 6, "leave": ["corner"] },
+    { "do": "camera", "at": [9.5, 2.6, 1.95], "look": [5.0, 1.1, 1.85], "to_at": [8.6, 2.3, 1.95], "to_look": [4.5, 1.05, 1.85], "fov": 50, "seconds": 4, "hold": 4 },
+    { "do": "walk_in", "table": "corner" },
+    { "do": "cook", "recipe": "pancakes" },
+    { "do": "serve", "dish": "honey_pancakes", "quality": 1.0 },
+    { "do": "line", "line": "stitches_served_2_x1", "hold": 2.5 },
+    { "do": "end" } ],
+  "edit": {
+    "segments": [
+      ["beat_camera", "beat_camera+3", 1],
+      ["step_pour", "step_pour+1.6", 1],
+      ["step_flip", "step_flip+1.8", 1],
+      ["step_drizzle", "step_drizzle+1.8", 1],
+      ["served:Stitches", "line_finished:Stitches+0.3", 1] ],
+    "hold_end": 2.5,
+    "hook": "If you love cozy games but hate the stress of cooking games…",
+    "end_card": true,
+    "label": { "text": "no timer · animals who remember you", "at": "end_card" } } }

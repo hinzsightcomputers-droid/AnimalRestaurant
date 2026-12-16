@@ -290,6 +290,9 @@ func _next_day() -> void:
 		node.movement_locked = false
 		node.interactor.unlock()
 	customer = null
+	_chef.scripted_move = Vector2.ZERO  # A new day: the chef starts from the beginning again.
+	_chef.global_position = CHEF_START
+	_chef.reset_physics_interpolation()
 	GameClock.pretend_date(Redemption.add_days(GameClock.today(), 1))
 	GameState.date = GameClock.today()
 	GameState.day_number += 1
@@ -569,8 +572,7 @@ func _finish_talking(hold: float) -> void:
 func _serve(beat: Dictionary) -> void:
 	var order := _customers.reel_order(customer, GameData.get_dish(beat["dish"]))
 	_camera.cut_to(ReelCamera.Shot.SERVE)
-	var stand := customer.global_position + BESIDE_CUSTOMER
-	stand.y = 0.0
+	var stand := _stand_beside()
 	var way: Array[Vector3] = [stand + ARRIVE_VIA, stand]
 	_chef.global_position = way[0] + ARRIVE_FROM
 	_chef.reset_physics_interpolation()
@@ -717,10 +719,34 @@ func _on_beach(points: Array) -> Array[Vector3]:
 
 # From the pass: along the back, down the aisle beside their chair, and up to them.
 func _way_to_customer() -> Array[Vector3]:
-	var stand := customer.global_position + BESIDE_CUSTOMER
+	var stand := _stand_beside()
 	var aisle: float = customer.seat.approach_point.global_position.x
 	var points: Array[Vector3] = [Vector3(aisle, 0.0, BACK_LANE_Z), Vector3(aisle, 0.0, stand.z), Vector3(stand.x, 0.0, stand.z)]
 	return points
+
+
+# Where the chef stands to talk or serve: beside the customer (BESIDE_CUSTOMER), or,
+# if a table or chair is there (a turned table, like stage 1's corner one), the
+# floor spot by their chair that they stepped in from.
+func _stand_beside() -> Vector3:
+	var stand := customer.global_position + BESIDE_CUSTOMER
+	stand.y = 0.0
+	var probe := PhysicsShapeQueryParameters3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 0.3
+	probe.shape = shape
+	probe.transform = Transform3D(Basis(), stand + Vector3(0.0, 0.6, 0.0))
+	probe.collide_with_areas = false
+	var blocked := false
+	for hit in _chef.get_world_3d().direct_space_state.intersect_shape(probe, 8):
+		var body: Object = hit.get("collider")
+		if body is StaticBody3D:
+			blocked = true
+			break
+	if blocked and customer.seat != null:
+		stand = customer.seat.approach_point.global_position
+		stand.y = 0.0
+	return stand
 
 
 # The chef walks `points` as if a player were steering, then faces the customer.

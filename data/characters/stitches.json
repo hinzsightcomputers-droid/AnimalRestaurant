@@ -152,7 +152,7 @@
 		{ "event": "greeting", "priority": 200, "conditions": { "stage": 4 }, "text": "I sat at a middle table today. In the middle. Where people can see me. Are you proud of me? You can say yes.", "emotion": "happy" },
 
 		{ "event": "greeting", "priority": 230, "conditions": { "stage": -1 }, "text": "I keep thinking about when you said \"[last_rude_line]\". ...I'm sure you were just busy.", "emotion": "sad" },
-		{ "event": "greeting", "priority": 200, "conditions": { "stage": -1 }, "text": "Hi... um. Did I do something wrong last time? You can tell me. I'll fix it.", "emotion": "nervous" },
+		{ "event": "greeting", "id": "stitches_greeting_m1_wrong", "priority": 200, "conditions": { "stage": -1 }, "text": "Hi... um. Did I do something wrong last time? You can tell me. I'll fix it.", "emotion": "nervous" },
 		{ "event": "greeting", "priority": 200, "conditions": { "stage": -2 }, "text": "...Hi.", "emotion": "sad" },
 
 		{ "event": "farewell", "priority": 200, "conditions": { "stage": 1 }, "text": "Thank you. Sorry for the trouble. I wiped the table already.", "emotion": "nervous", "wipes_table": true },
