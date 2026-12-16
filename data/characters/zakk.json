@@ -379,6 +379,21 @@
 		{ "event": "delivery_door", "id": "zakk_delivery_door_m2_7", "priority": 100, "conditions": {"stage": -2}, "text": "...Thanks, man.", "emotion": "sad" },
 		{ "event": "delivery_door", "id": "zakk_delivery_door_m2_8", "priority": 100, "conditions": {"stage": -2}, "text": "(The porch lantern is dark tonight.)", "emotion": "sad" },
 		{ "event": "delivery_door", "id": "zakk_delivery_door_m2_9", "priority": 100, "conditions": {"stage": -2}, "text": "Thanks. Gonna head out soon. Maybe for good. ...Kidding. Probably.", "emotion": "sad" },
-		{ "event": "delivery_door", "id": "zakk_delivery_door_m2_10", "priority": 100, "conditions": {"stage": -2}, "text": "Night.", "emotion": "sad" }
+		{ "event": "delivery_door", "id": "zakk_delivery_door_m2_10", "priority": 100, "conditions": {"stage": -2}, "text": "Night.", "emotion": "sad" },
+		{ "event": "greeting", "id": "zakk_greeting_bday_x1", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Dude, it's my birthday! Another trip around the sun. Gnarly ride, honestly.", "emotion": "excited" },
+		{ "event": "greeting", "id": "zakk_greeting_bday_x2", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Birthday vibes, man. Woke up, caught a wave, came here. Perfect day, three for three.", "emotion": "happy" },
+		{ "event": "greeting", "id": "zakk_greeting_bday_x3", "priority": 260, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Twenty-whatever today, dude. Age is just, like, a number on a wave.", "emotion": "happy" },
+		{ "event": "served", "id": "zakk_served_bday_x1", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "A birthday feast! Dude, this is better than a barrel wave. ...Okay, it's tied.", "emotion": "excited" },
+		{ "event": "served", "id": "zakk_served_bday_x2", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Whoa. You made it extra nice, didn't you? I can tell. My taste buds are stoked.", "emotion": "happy" },
+		{ "event": "served", "id": "zakk_served_bday_x3", "priority": 230, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Best birthday dinner ever, man. Not even close. Sorry, mom.", "emotion": "happy" },
+		{ "event": "farewell", "id": "zakk_farewell_bday_x1", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Thanks, dude. Birthday officially rad. I'm gonna go watch the sunset and think about that meal.", "emotion": "happy" },
+		{ "event": "farewell", "id": "zakk_farewell_bday_x2", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Here, take this. Shark tooth necklace. Found it on my birthday last year. Now it's your lucky thing.", "emotion": "happy", "gift": "zakk_shark_tooth" },
+		{ "event": "farewell", "id": "zakk_farewell_bday_x3", "priority": 210, "conditions": { "own_birthday": true, "min_stage": 1 }, "text": "Later, man. Best birthday crew I've had. Even if the crew was just you.", "emotion": "happy" },
+		{ "event": "greeting", "id": "zakk_greeting_chefbday_x1", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "Happy birthday, dude! Hope the waves are kind to you today.", "emotion": "happy" },
+		{ "event": "greeting", "id": "zakk_greeting_chefbday_x2", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "It's your birthday? No way! Take the day off! ...Wait, no, I'm hungry. Take tomorrow off.", "emotion": "excited" },
+		{ "event": "greeting", "id": "zakk_greeting_chefbday_x3", "priority": 255, "conditions": { "chef_birthday": true, "min_stage": 1 }, "text": "Happy birthday, [name]! You're, like, the best chef on the whole coast. Birthday fact.", "emotion": "happy" },
+		{ "event": "birthday_cake", "id": "zakk_birthday_cake_cake_x1", "priority": 200, "conditions": {}, "text": "Dude. DUDE. A cake? With my name on it? I'm literally gonna cry. Happy tears, man.", "emotion": "joyful" },
+		{ "event": "birthday_cake", "id": "zakk_birthday_cake_cake_x2", "priority": 200, "conditions": {}, "text": "(He closes his eyes before he blows out the candle.) Wished for good swells. And more of your cooking. Two wishes. Don't tell.", "emotion": "happy" },
+		{ "event": "birthday_cake", "id": "zakk_birthday_cake_cake_x3", "priority": 200, "conditions": {}, "text": "Nobody's made me a cake since I was a little grom. This is so rad. You're rad.", "emotion": "joyful" }
 	]
 }

@@ -216,6 +216,14 @@
 				{ "box": [0.18, 0.04, 0.18], "color": "#d94f4f", "at": [0, 0.68, 0] }
 			]
 		},
+		{ "id": "zakk_shark_tooth", "name": "Zakk's Shark Tooth", "description": "A shark tooth on a cord. Found on his birthday. Now it's your lucky thing.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#4a8fb8", "at": [0, -0.19, 0.03] },
+				{ "box": [0.36, 0.02, 0.02], "color": "#5a3e24", "at": [0, -0.1, 0.045] },
+				{ "box": [0.08, 0.14, 0.02], "color": "#f2ecd9", "at": [0, -0.2, 0.05] }
+			]
+		},
 		{ "id": "zakk_shell", "name": "Zakk's Spoon Shell", "description": "Found at dawn. Shaped like a spoon. He thought of you.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
 			"parts": [
 				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
