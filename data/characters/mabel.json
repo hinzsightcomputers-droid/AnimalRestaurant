@@ -502,6 +502,25 @@
 		{ "event": "farewell", "id": "mabel_farewell_harvest_x1", "priority": 205, "conditions": { "holiday": "harvest", "min_stage": 1 }, "text": "Off home. The jam won't make itself. Well, it would, but badly.", "emotion": "happy" },
 		{ "event": "farewell", "id": "mabel_farewell_harvest_x2", "priority": 205, "conditions": { "holiday": "harvest", "min_stage": 1 }, "text": "Be thankful, dear. For the food, the people, the good days. Even the bad ones.", "emotion": "happy" },
 		{ "event": "greeting", "id": "mabel_greeting_harvestday_x1", "priority": 250, "conditions": { "holiday_day": "harvest", "min_stage": 1 }, "text": "Happy Harvest Day, dear. I brought chutney. Everyone gets chutney. No arguing.", "emotion": "joyful" },
-		{ "event": "farewell", "id": "mabel_farewell_harvestday_x1", "priority": 208, "conditions": { "holiday_day": "harvest", "min_stage": 1 }, "text": "Here. A jar of my harvest chutney. Eleventh jar. Best one. I saved it for you.", "emotion": "joyful", "gift": "mabel_chutney" }
+		{ "event": "farewell", "id": "mabel_farewell_harvestday_x1", "priority": 208, "conditions": { "holiday_day": "harvest", "min_stage": 1 }, "text": "Here. A jar of my harvest chutney. Eleventh jar. Best one. I saved it for you.", "emotion": "joyful", "gift": "mabel_chutney" },
+		{ "event": "greeting", "id": "mabel_greeting_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "Afternoon. One, please. I'll find my own way to the table, I've been walking for eighty years.", "emotion": "neutral" },
+		{ "event": "greeting", "id": "mabel_greeting_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "Hm. Floors are clean. That's two weeks in a row. Keep it up.", "emotion": "neutral" },
+		{ "event": "greeting", "id": "mabel_greeting_1_x3", "priority": 200, "conditions": { "stage": 1 }, "text": "Don't rush over, dear. I'm not going anywhere. At my age, that's a promise.", "emotion": "neutral" },
+		{ "event": "seating", "id": "mabel_seating_1_x1", "priority": 100, "conditions": { "stage": 1 }, "text": "This one. The chair doesn't wobble. I checked them all last time.", "emotion": "neutral" },
+		{ "event": "seating", "id": "mabel_seating_1_x2", "priority": 100, "conditions": { "stage": 1 }, "text": "Near the radiator, if you please. My knees have opinions.", "emotion": "neutral" },
+		{ "event": "seating", "id": "mabel_seating_1_x3", "priority": 100, "conditions": { "stage": 1 }, "text": "I'll sit here. Walter always liked a corner. Said you could see trouble coming.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "mabel_drink_order_1_x1", "priority": 100, "conditions": { "stage": 1 }, "text": "Tea. Black. Hot. In that order of importance.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "mabel_drink_order_1_x2", "priority": 100, "conditions": { "stage": 1 }, "text": "A {drink}, dear. And don't fill it to the brim. I'm not a juggler.", "emotion": "neutral" },
+		{ "event": "drink_order", "id": "mabel_drink_order_1_x3", "priority": 100, "conditions": { "stage": 1 }, "text": "Black tea, please. If you have the good stuff, use it. If not, I won't say a word. Much.", "emotion": "neutral" },
+		{ "event": "order", "id": "mabel_order_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "The {dish}. Walter and I had it on our first date. His was better. He was a show-off.", "emotion": "neutral" },
+		{ "event": "order", "id": "mabel_order_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "I'll have the {dish}. And I'll know if it's from a tin.", "emotion": "neutral" },
+		{ "event": "served", "id": "mabel_served_1_x1", "priority": 220, "conditions": { "stage": 1, "served_quality_min": 0.7 }, "text": "That looks proper. Hot plate, too. Somebody taught you right.", "emotion": "neutral" },
+		{ "event": "served", "id": "mabel_served_1_x2", "priority": 220, "conditions": { "stage": 1, "served_quality_min": 0.4, "served_quality_max": 0.7 }, "text": "It'll do, dear. A little more care next time. Food can tell when you're rushing.", "emotion": "neutral" },
+		{ "event": "eating_chat", "id": "mabel_eating_chat_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "In my diner, we had a rule: nobody leaves hungry. Not once in fifty years. Not even the cheapskates.", "emotion": "neutral" },
+		{ "event": "eating_chat", "id": "mabel_eating_chat_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "You hold your spatula like Walter did. Badly. But with spirit.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "mabel_farewell_1_x1", "priority": 200, "conditions": { "stage": 1 }, "text": "Thank you, dear. Same time next week. Or tomorrow. Depends on my knees.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "mabel_farewell_1_x2", "priority": 200, "conditions": { "stage": 1 }, "text": "Good meal. I'll tell the knitting circle. They'll complain about it anyway. They complain about everything.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "mabel_farewell_1_x3", "priority": 200, "conditions": { "stage": 1 }, "text": "I'm off. Don't let the door hit me. It did last time.", "emotion": "neutral" },
+		{ "event": "farewell", "id": "mabel_farewell_1_x4", "priority": 200, "conditions": { "stage": 1 }, "text": "Goodbye, dear. Wrap the leftovers. Oh, there aren't any. Good.", "emotion": "neutral" }
 	]
 }
