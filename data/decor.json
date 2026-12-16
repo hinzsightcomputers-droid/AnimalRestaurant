@@ -243,6 +243,43 @@
 				{ "box": [0.03, 0.06, 0.03], "color": "#4a6a2a", "at": [0, 0.69, 0] }
 			]
 		},
+		{ "id": "stitches_felt_bunny", "name": "Stitches' Felt Bunny", "description": "Sewn from leftover felt. One ear is shorter. It's listening.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.16, 0.18, 0.14], "color": "#e8dcc8", "at": [0, 0.59, 0] },
+				{ "box": [0.04, 0.14, 0.03], "color": "#e8dcc8", "at": [-0.04, 0.75, 0] },
+				{ "box": [0.04, 0.09, 0.03], "color": "#e8dcc8", "at": [0.04, 0.72, 0] }
+			]
+		},
+		{ "id": "cheddar_egg_button", "name": "Cheddar's Egg Button", "description": "Everyone gets a button. Even eggs.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.2, 0.04, 0.2], "color": "#c9e4f5", "at": [0, 0.52, 0] },
+				{ "box": [0.07, 0.01, 0.1], "color": "#f9e79f", "at": [0, 0.545, 0] }
+			]
+		},
+		{ "id": "evaroo_painted_egg", "name": "Evaroo's Painted Egg", "description": "It has headphones painted on. It's him. As an egg.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.14, 0.2, 0.14], "color": "#f4f1ea", "at": [0, 0.6, 0] },
+				{ "box": [0.15, 0.04, 0.15], "color": "#2b2b33", "at": [0, 0.6, 0] }
+			]
+		},
+		{ "id": "mabel_hot_cross_buns", "name": "Mabel's Hot Cross Buns", "description": "Baked this morning. Don't let them go stale. She'll know.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.3, 0.02, 0.3], "color": "#f4f1ea", "at": [0, 0.51, 0] },
+				{ "box": [0.12, 0.08, 0.12], "color": "#c48a4a", "at": [-0.07, 0.56, 0] },
+				{ "box": [0.12, 0.08, 0.12], "color": "#c48a4a", "at": [0.07, 0.56, 0] }
+			]
+		},
+		{ "id": "zakk_wave_egg", "name": "Zakk's Wave Egg", "description": "An Easter egg with a wave painted on it. Obviously.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.14, 0.2, 0.14], "color": "#4ab0c4", "at": [0, 0.6, 0] },
+				{ "box": [0.15, 0.04, 0.15], "color": "#f4f1ea", "at": [0, 0.6, 0] }
+			]
+		},
 		{ "id": "mabel_biscuits", "name": "Mabel's Oatmeal Biscuits", "description": "Good for you. Don't make that face.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
 			"parts": [
 				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
