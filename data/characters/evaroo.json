@@ -478,6 +478,27 @@
 		{ "event": "farewell", "id": "evaroo_farewell_2_x1", "priority": 200, "conditions": { "stage": 2 }, "text": "Bye, [name]. Seven out of ten for the visit. Personal best.", "emotion": "happy" },
 		{ "event": "farewell", "id": "evaroo_farewell_2_x2", "priority": 200, "conditions": { "stage": 2 }, "text": "Okay, going. Band practice. Pray for my ears.", "emotion": "happy" },
 		{ "event": "farewell", "id": "evaroo_farewell_2_x3", "priority": 200, "conditions": { "stage": 2 }, "text": "See you. ...I'll probably come back tomorrow. Don't make it a thing.", "emotion": "happy" },
-		{ "event": "farewell", "id": "evaroo_farewell_2_x4", "priority": 200, "conditions": { "stage": 2 }, "text": "Later. The food was good. The company was... acceptable.", "emotion": "happy" }
+		{ "event": "farewell", "id": "evaroo_farewell_2_x4", "priority": 200, "conditions": { "stage": 2 }, "text": "Later. The food was good. The company was... acceptable.", "emotion": "happy" },
+		{ "event": "greeting", "id": "evaroo_greeting_3_x1", "priority": 200, "conditions": { "stage": 3 }, "text": "Hey, [name]. I finished a verse last night. That's not why I'm here. ...It's a little why I'm here.", "emotion": "happy" },
+		{ "event": "greeting", "id": "evaroo_greeting_3_x2", "priority": 200, "conditions": { "stage": 3 }, "text": "No headphones today. I wanted to hear the place. It sounds good. Like it's working.", "emotion": "happy" },
+		{ "event": "seating", "id": "evaroo_seating_3_x1", "priority": 200, "conditions": { "stage": 3 }, "text": "My table. I carved a tiny music note under it. ...You didn't see that.", "emotion": "happy" },
+		{ "event": "seating", "id": "evaroo_seating_3_x2", "priority": 200, "conditions": { "stage": 3 }, "text": "I'll sit close to the kitchen today. The clatter's kind of a rhythm. I'm using it.", "emotion": "happy" },
+		{ "event": "seating", "id": "evaroo_seating_3_x3", "priority": 200, "conditions": { "stage": 3 }, "text": "Same seat. Some things should stay the same. This is one.", "emotion": "happy" },
+		{ "event": "drink_order", "id": "evaroo_drink_order_3_x1", "priority": 100, "conditions": { "stage": 3 }, "text": "Banana milk, if you've got it. If anyone asks, it's a protein shake.", "emotion": "happy" },
+		{ "event": "drink_order", "id": "evaroo_drink_order_3_x2", "priority": 100, "conditions": { "stage": 3 }, "text": "A {drink}, please. You're getting good at those. Don't tell anyone I said that.", "emotion": "happy" },
+		{ "event": "drink_order", "id": "evaroo_drink_order_3_x3", "priority": 100, "conditions": { "stage": 3 }, "text": "{drink}. And... how are you? I'm asking. It's a real question.", "emotion": "happy" },
+		{ "event": "drink_order", "id": "evaroo_drink_order_3_x4", "priority": 100, "conditions": { "stage": 3 }, "text": "Something warm. A {drink}. I've been writing all night. My hands are cold.", "emotion": "happy" },
+		{ "event": "order", "id": "evaroo_order_3_x1", "priority": 200, "conditions": { "stage": 3 }, "text": "The {dish}. I trust you. That's rare. Treat it carefully.", "emotion": "happy" },
+		{ "event": "order", "id": "evaroo_order_3_x2", "priority": 200, "conditions": { "stage": 3 }, "text": "I'll have the {dish}. I wrote a line about it. 'Warm like a kitchen at closing.' ...It's a work in progress.", "emotion": "happy" },
+		{ "event": "order", "id": "evaroo_order_3_x3", "priority": 200, "conditions": { "stage": 3 }, "text": "{dish}, please. And take your time. I'm not in a hurry today.", "emotion": "happy" },
+		{ "event": "order", "id": "evaroo_order_3_x4", "priority": 200, "conditions": { "stage": 3 }, "text": "The {dish}. My grandma used to make one. Yours is different. Not worse. Different.", "emotion": "happy" },
+		{ "event": "served", "id": "evaroo_served_3_x1", "priority": 220, "conditions": { "stage": 3, "served_quality_min": 0.7 }, "text": "That's a nine. I don't give nines. I've given you three now.", "emotion": "happy" },
+		{ "event": "served", "id": "evaroo_served_3_x2", "priority": 220, "conditions": { "stage": 3, "served_quality_min": 0.4, "served_quality_max": 0.7 }, "text": "Not your best. Still good. I'd rather have your okay than someone else's great.", "emotion": "happy" },
+		{ "event": "eating_chat", "id": "evaroo_eating_chat_3_x1", "priority": 200, "conditions": { "stage": 3 }, "text": "I played one of my songs for Zakk. He cried. Zakk cries at everything, but still.", "emotion": "happy" },
+		{ "event": "eating_chat", "id": "evaroo_eating_chat_3_x2", "priority": 200, "conditions": { "stage": 3 }, "text": "Can I play you something someday? Not today. Someday. When it's ready. When I'm ready.", "emotion": "happy" },
+		{ "event": "farewell", "id": "evaroo_farewell_3_x1", "priority": 200, "conditions": { "stage": 3 }, "text": "Bye, [name]. ...You're one of the good ones. I'm leaving before I say more.", "emotion": "happy" },
+		{ "event": "farewell", "id": "evaroo_farewell_3_x2", "priority": 200, "conditions": { "stage": 3 }, "text": "Okay. Going. Thanks for not asking about the headphones.", "emotion": "happy" },
+		{ "event": "farewell", "id": "evaroo_farewell_3_x3", "priority": 200, "conditions": { "stage": 3 }, "text": "See you tomorrow. I'll bring a new song. Maybe. Probably not. Maybe.", "emotion": "happy" },
+		{ "event": "farewell", "id": "evaroo_farewell_3_x4", "priority": 200, "conditions": { "stage": 3 }, "text": "Later. ...This place helps. I don't know how. It just does.", "emotion": "happy" }
 	]
 }
