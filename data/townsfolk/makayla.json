@@ -161,7 +161,7 @@
 			"harvest": "Harvest relay at the farm! I carried a pumpkin the whole way! First place! (She quacks, very high.)",
 			"new_year": "New year! Resolution: win more. ...I already win a lot. Win MORE.",
 			"chef_birthday": "Happy birthday! (She makes a face so silly it doesn't seem possible.) ...That was your present.",
-			"christmas": "I got you a sweatband. For the kitchen. You sweat a lot. ...That's a compliment.",
+			"christmas": { "text": "I got you a sweatband. For the kitchen. You sweat a lot. ...That's a compliment.", "gift": "makayla_sweatband" },
 			"halloween": "I came as a referee. (She blows a whistle at you. Completely flat.)",
 			"spring": "Season's starting. I'm going to win everything. Calmly.",
 			"summer": "It's so hot in my car. My seat burned me. (She covers her eyes.)",

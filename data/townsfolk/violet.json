@@ -159,7 +159,7 @@
 			"harvest": "Leaves. Quiet. Perfect.",
 			"chef_birthday": "Happy birthday. ...Really.",
 			"autumn": "Leaves.",
-			"christmas": "(She hands you a small, perfectly wrapped box.) For you. (It's a really nice pen.)",
+			"christmas": { "text": "(She hands you a small, perfectly wrapped box.) For you. (It's a really nice pen.)", "gift": "violet_pen" },
 			"halloween": "Costume? (She points at herself.) Frog.",
 			"new_year": "Same as last year. Good year.",
 			"spring": "Rain. Good.",

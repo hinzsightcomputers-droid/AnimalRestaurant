@@ -160,7 +160,7 @@
 			"new_year": "New year. Gonna finally finish the car. ...Said that last year. Still true.",
 			"chef_birthday": "Happy birthday. ...Want to sit by the fire later? Tell me about it. The year.",
 			"autumn": "Bonfire season. Finally.",
-			"christmas": "Got you an air freshener. For your car. You don't have a car? ...Hang it in the kitchen.",
+			"christmas": { "text": "Got you an air freshener. For your car. You don't have a car? ...Hang it in the kitchen.", "gift": "cody_air_freshener" },
 			"halloween": "I'm a mechanic. (He is wearing his usual clothes, with extra grease.)",
 			"spring": "Spring cleaning. For the car. Not the house.",
 			"summer": "Windows down weather. Best time of the year.",

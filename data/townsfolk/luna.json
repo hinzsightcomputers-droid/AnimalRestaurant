@@ -154,7 +154,7 @@
 			"new_year": "I watched the fireworks. Then I painted them. Then it was morning. ...Happy New Year.",
 			"chef_birthday": "Happy birthday. I sketched you. ...You're stirring a pot. You look very serious. It's a good one.",
 			"autumn": "Longer nights. Finally. Autumn is an owl's season.",
-			"christmas": "I drew you. Framed and everything. Hang it somewhere. Or don't. ...Hang it.",
+			"christmas": { "text": "I drew you. Framed and everything. Hang it somewhere. Or don't. ...Hang it.", "gift": "luna_portrait" },
 			"halloween": "I'm a vampire. I mean, I'm always up at night. It's not really a costume.",
 			"spring": "Spring light is so soft. I barely need to try.",
 			"summer": "The nights are too short. I resent the sun.",

@@ -387,7 +387,8 @@ static func _key(line: Dictionary) -> String:
 
 
 # Their line for a holiday or the chef's birthday today, else sometimes for the
-# season. "" for neither.
+# season. "" for neither. A holiday line can be { "text", "gift": decor id }: it
+# hands over that keepsake, and is skipped once you have it.
 static func _season_line(townsfolk_id: String, chef_id: String, words: Dictionary) -> String:
 	var seasons: Dictionary = talk_of(townsfolk_id).get("seasons", {})
 	var today := GameClock.calendar_date()
@@ -396,9 +397,16 @@ static func _season_line(townsfolk_id: String, chef_id: String, words: Dictionar
 		var key: String = { "new_years_day": "new_year" }.get(event["id"], event["id"])
 		if event["kind"] == "chef_birthday":
 			key = "chef_birthday" if event["id"] == chef_id else ""
-		if seasons.has(key) and state.get("holiday_said", "") != today + key and _usable(seasons[key], words):
+		var said = seasons.get(key, "")
+		var gift: String = said.get("gift", "") if said is Dictionary else ""
+		var text: String = said.get("text", "") if said is Dictionary else String(said)
+		if gift != "" and Decor.owned(gift):
+			continue
+		if state.get("holiday_said", "") != today + key and _usable(text, words):
 			state["holiday_said"] = today + key
-			return seasons[key]
+			if gift != "":
+				TownsfolkSpecials.give(townsfolk_id, gift)
+			return text
 	var season: String = seasons.get(GameClock.season(), "")
 	return season if randf() < _chance("season_line_chance", 0.25) and _usable(season, words) else ""
 

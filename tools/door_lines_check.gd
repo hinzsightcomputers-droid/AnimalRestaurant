@@ -75,6 +75,7 @@ func _ready() -> void:
 				print("DOOR FAIL ", id, " stage ", stage, " only ", heard.size(), " lines heard")
 	bad += await _stitches_visit(chef_id)
 	bad += _birthdays(chef_id)
+	bad += _townsfolk_gifts(chef_id)
 	for who in GameState.regulars:
 		if GameData.characters.has(who) and GameData.characters[who].get("lines", []).any(func(l): return l.get("conditions", {}).has("holiday")):
 			bad += _christmas(chef_id, who)
@@ -282,5 +283,40 @@ func _new_year(chef_id: String, who: String) -> int:
 			print("DOOR ", who, " new year ", check[0], " ", check[1], ": ", line["text"])
 	GameState.date = date_was
 	record["birthday"] = bday_was
+	GameState.birthdays[chef_id] = chef_was
+	return bad
+
+
+# Townsfolk holiday lines that hand you something ({ "text", "gift" } in their
+# talk "seasons"): on the day they say it and the keepsake lands in storage.
+func _townsfolk_gifts(chef_id: String) -> int:
+	var bad := 0
+	var dates := { "christmas": "12-25", "valentines": "02-14" }
+	var chef_was: String = GameState.birthdays.get(chef_id, "")
+	for entry in GameData.townsfolk:
+		var who: String = entry["id"]
+		var seasons: Dictionary = GameData.get_townsfolk(who).get("talk", {}).get("seasons", {})
+		for key in seasons:
+			if not seasons[key] is Dictionary:
+				continue
+			GameClock._offset_days = 0
+			var today := GameClock.calendar_date()
+			if key == "chef_birthday":
+				GameState.birthdays[chef_id] = today.substr(5)
+			else:
+				GameState.birthdays[chef_id] = "07-07"
+				var target := Time.get_unix_time_from_datetime_string("%s-%sT12:00:00" % [today.left(4), dates[key]])
+				var now := Time.get_unix_time_from_datetime_string(today + "T12:00:00")
+				if target < now:
+					target = Time.get_unix_time_from_datetime_string("%d-%sT12:00:00" % [int(today.left(4)) + 1, dates[key]])
+				GameClock._offset_days = roundi((target - now) / 86400.0)
+			TownsfolkTalk._state(who).erase("holiday_said")
+			var said := TownsfolkTalk._season_line(who, chef_id, TownsfolkTalk.context(who, chef_id))
+			if said != seasons[key]["text"] or not Decor.owned(seasons[key]["gift"]):
+				bad += 1
+				print("DOOR FAIL townsfolk gift ", who, " ", key, " on ", GameClock.calendar_date(), ": '", said, "' owned=", Decor.owned(seasons[key]["gift"]))
+			else:
+				print("DOOR townsfolk gift ", who, " ", key, ": ", seasons[key]["gift"])
+	GameClock._offset_days = 0
 	GameState.birthdays[chef_id] = chef_was
 	return bad

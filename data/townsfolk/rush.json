@@ -170,7 +170,7 @@
 			"dinner_time_day": "Another year, huh. ...Good. This is the only place I leave the house for. Don't make it weird.",
 			"harvest": "Harvest. Pumpkin spice everything. ...It's fine. I'm not mad about it.",
 			"chef_birthday": "Happy birthday. ...Yeah, I came on time. For you. Don't get used to it.",
-			"christmas": "I got you something. It's a card. I wrote 'thanks' in it. That's the whole card.",
+			"christmas": { "text": "I got you something. It's a card. I wrote 'thanks' in it. That's the whole card.", "gift": "rush_card" },
 			"halloween": "I came as a raccoon. ...What? It's a costume if I say it is.",
 			"new_year": "My resolution? Show up on time. ...Next year's resolution, actually.",
 			"summer": "It's hot. I'm only out because of the pretzel. Know that.",

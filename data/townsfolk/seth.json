@@ -160,7 +160,7 @@
 			"new_year": "New season! New year! I can feel it's gonna be a good one. For you especially.",
 			"chef_birthday": "Happy birthday! I knew it! I knew it was today! Don't ask how. I just knew!",
 			"autumn": "Football season! Also the best season!",
-			"christmas": "I got you a sweatband! For the kitchen! Makayla had the same idea. Now you have two.",
+			"christmas": { "text": "I got you a sweatband! For the kitchen! Makayla had the same idea. Now you have two.", "gift": "seth_sweatband" },
 			"halloween": "I'm a referee! (Makayla is also a referee. They didn't plan it.)",
 			"spring": "Baseball season! Best season!",
 			"summer": "Beach volleyball! Every weekend! I'm so tan. Under the fur. You can't see it.",

@@ -160,7 +160,7 @@
 			"new_year": "New year! New trips! New photos! Same bad jokes! What do you call a year that's just started? A rookie year! HA!",
 			"chef_birthday": "Happy birthday! Smile! (Click.) Got it! That's going on my wall.",
 			"autumn": "Uh, leaves! Acorns! Cider! It's my season, [name]. It's officially my season.",
-			"christmas": "Uh, I made everyone calendars with my photos. Here's yours! January is a very nice rock.",
+			"christmas": { "text": "Uh, I made everyone calendars with my photos. Here's yours! January is a very nice rock.", "gift": "miles_calendar" },
 			"halloween": "Uh, I dressed up as a ghost. A ghost photographer. Boo! ...Say cheese!",
 			"spring": "Uh, everything's blooming! My camera roll is ninety percent flowers right now.",
 			"summer": "Uh, the patio at sunset! The light is unbeatable this time of year.",

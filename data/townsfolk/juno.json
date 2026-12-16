@@ -150,7 +150,7 @@
 			{ "text": "See you tomorrow! Probably! Definitely! Bye!" }
 		],
 		"seasons": {
-			"valentines": "Happy Valentine's! I made you a card! I dropped it in a puddle. It's mostly fine.",
+			"valentines": { "text": "Happy Valentine's! I made you a card! I dropped it in a puddle. It's mostly fine.", "gift": "juno_puddle_card" },
 			"easter": "Egg-and-spoon race at the college! I won! Okay, I dropped it. But I was winning!",
 			"dinner_time_day": "Happy anniversary! Another year! ...Are you hiring for another year? Asking for a friend. The friend is me.",
 			"harvest": "I helped the farmers with the harvest! I dropped three pumpkins. They said I can come back. Next year.",

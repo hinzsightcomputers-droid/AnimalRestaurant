@@ -156,7 +156,7 @@
 			"dinner_time_day": "Another year. This place deserves a sequel. ...It's getting one. Every day. Nice.",
 			"harvest": "Harvest Day means the Captain Carrot autumn special drops. Big day. Also, pie.",
 			"chef_birthday": "Happy birthday. Got you tickets to the next Captain Carrot. ...We're going together. Obviously.",
-			"christmas": "Got you a superhero shirt. It's Captain Carrot. Wear it. I'll know if you don't.",
+			"christmas": { "text": "Got you a superhero shirt. It's Captain Carrot. Wear it. I'll know if you don't.", "gift": "brandon_shirt" },
 			"halloween": "I'm Night Moose. (He is wearing antlers over his horns. Very serious.)",
 			"new_year": "My resolution is to watch less movies. ...Fewer movies. See? I'm already changing.",
 			"summer": "Summer blockbuster season. Best time of year.",

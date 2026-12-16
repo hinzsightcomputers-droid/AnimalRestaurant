@@ -160,7 +160,7 @@
 			"new_year": "NEW YEAR! OHH! New outfit, new me! Same snacks though.",
 			"chef_birthday": "OHH! It's your BIRTHDAY?! WOOWW! Happy birthday! Okay, best day ever, I'm calling it!",
 			"autumn": "Cardigan weather! AAHH, it's finally here.",
-			"christmas": "I got you socks. Fun socks. OHH, I hope you like them!",
+			"christmas": { "text": "I got you socks. Fun socks. OHH, I hope you like them!", "gift": "jessie_fun_socks" },
 			"halloween": "I dressed up as the 'surprised cat' meme. ...It's just me gasping. Very easy costume.",
 			"spring": "New season, new fit. OHH, I'm so excited.",
 			"summer": "Bucket hat season. My favourite season.",

@@ -147,7 +147,7 @@
 			{ "text": "I'll see you soon. If that's okay. It's okay? Okay." }
 		],
 		"seasons": {
-			"valentines": "I, um, made valentines for everyone at the library. Statistically someone had to. ...Here's yours. It's a pun about crocodiles. Sorry.",
+			"valentines": { "text": "I, um, made valentines for everyone at the library. Statistically someone had to. ...Here's yours. It's a pun about crocodiles. Sorry.", "gift": "kyle_croc_valentine" },
 			"easter": "I looked it up. The Easter egg tradition goes back centuries. ...I also found eleven eggs. Both facts are true.",
 			"dinner_time_day": "Happy anniversary. I calculated it. You've served a lot of meals. A very good number. I won't say it. It's awkward.",
 			"harvest": "Harvest Day. Did you know a pumpkin is technically a fruit? ...Sorry. I always say that. Every year.",

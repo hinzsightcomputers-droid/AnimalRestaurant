@@ -154,7 +154,7 @@
 			"new_year": "My resolution is to knit less. ...I've already started a new scarf. Next year, then.",
 			"chef_birthday": "Happy birthday, dear. I'd bake you a cake, but I'd only fuss over yours. Have a lovely day.",
 			"autumn": "Apple season. My favourite. Nothing beats an autumn pie.",
-			"christmas": "For you, dear. (A hand-knitted sweater with a little whisk on the front.)",
+			"christmas": { "text": "For you, dear. (A hand-knitted sweater with a little whisk on the front.)", "gift": "hazel_whisk_sweater" },
 			"halloween": "I'm handing out cookies, not sweets. The children are very disappointed and very full.",
 			"spring": "Rhubarb season soon. Do you bake with rhubarb, dear? You should.",
 			"summer": "Too hot for knitting. I'm knitting anyway.",

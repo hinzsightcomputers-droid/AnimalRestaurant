@@ -387,6 +387,132 @@
 				{ "box": [0.06, 0.16, 0.04], "color": "#e8d49a", "at": [0, 0.61, 0] }
 			]
 		},
+		{ "id": "amy_mug", "name": "Amy's 'World's Best' Mug", "description": "It says 'world's best.' She ran out of room for 'chef.'", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.16, 0.14, 0.16], "color": "#f4f1ea", "at": [0, 0.57, 0] },
+				{ "box": [0.17, 0.04, 0.17], "color": "#d9473f", "at": [0, 0.6, 0] }
+			]
+		},
+		{ "id": "brandon_shirt", "name": "Brandon's Captain Carrot Shirt", "description": "Wear it. He'll know if you don't.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#e8792a", "at": [0, -0.19, 0.03] },
+				{ "box": [0.18, 0.14, 0.02], "color": "#3a8a4a", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "clover_glitter_card", "name": "Clover's Glitter Card", "description": "It has glitter. It's going to get everywhere. Sorry.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#c9e4f5", "at": [0, -0.19, 0.03] },
+				{ "box": [0.18, 0.14, 0.02], "color": "#e8c04a", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "clover_valentine", "name": "Clover's Valentine", "description": "A drawing of you. Your hat is very tall. Taller than real.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#f7c6d9", "at": [0, -0.19, 0.03] },
+				{ "box": [0.18, 0.14, 0.02], "color": "#d9473f", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "cody_air_freshener", "name": "Cody's Air Freshener", "description": "For your car. You don't have a car. Hang it in the kitchen.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#3a8a4a", "at": [0, -0.19, 0.03] },
+				{ "box": [0.18, 0.14, 0.02], "color": "#f4f1ea", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "hazel_whisk_sweater", "name": "Hazel's Whisk Sweater", "description": "Hand-knitted, with a little whisk on the front.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#c4566a", "at": [0, -0.19, 0.03] },
+				{ "box": [0.18, 0.14, 0.02], "color": "#f4f1ea", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "jessie_fun_socks", "name": "Jessie's Fun Socks", "description": "Fun socks. She hopes you like them.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#7a5cc4", "at": [0, -0.19, 0.03] },
+				{ "box": [0.18, 0.14, 0.02], "color": "#f9d74a", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "juno_puddle_card", "name": "Juno's Valentine Card", "description": "She dropped it in a puddle. It's mostly fine.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#f7c6d9", "at": [0, -0.19, 0.03] },
+				{ "box": [0.18, 0.14, 0.02], "color": "#8a9aa8", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "kyle_croc_valentine", "name": "Kyle's Crocodile Valentine", "description": "A pun about crocodiles. He's sorry.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#f7c6d9", "at": [0, -0.19, 0.03] },
+				{ "box": [0.18, 0.14, 0.02], "color": "#4a8a3a", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "luna_portrait", "name": "Luna's Drawing of You", "description": "Framed and everything. Hang it somewhere. ...Hang it.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#f4f1ea", "at": [0, -0.19, 0.03] },
+				{ "box": [0.18, 0.14, 0.02], "color": "#4a6ab8", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "makayla_sweatband", "name": "Makayla's Sweatband", "description": "For the kitchen. It's a compliment.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.16, 0.14, 0.16], "color": "#f9d74a", "at": [0, 0.57, 0] },
+				{ "box": [0.17, 0.04, 0.17], "color": "#d9473f", "at": [0, 0.6, 0] }
+			]
+		},
+		{ "id": "miles_calendar", "name": "Miles' Photo Calendar", "description": "Twelve of his photos. January is a very nice rock.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#f4f1ea", "at": [0, -0.19, 0.03] },
+				{ "box": [0.18, 0.14, 0.02], "color": "#8a8a8a", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "odette_recipe", "name": "Odette's Grandmother's Recipe", "description": "A recipe from her grandmother. Do not ruin it.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#f2e6c9", "at": [0, -0.19, 0.03] },
+				{ "box": [0.18, 0.14, 0.02], "color": "#2b2b33", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "odette_review", "name": "Odette's Private Review", "description": "Five stars. Not for publishing. Only for you.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#f4f1ea", "at": [0, -0.19, 0.03] },
+				{ "box": [0.18, 0.14, 0.02], "color": "#e8c04a", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "penny_bookmark", "name": "Penny's Bookmark", "description": "It has a quote on it. About good food. And friends.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.16, 0.14, 0.16], "color": "#c9e4f5", "at": [0, 0.57, 0] },
+				{ "box": [0.17, 0.04, 0.17], "color": "#7f5634", "at": [0, 0.6, 0] }
+			]
+		},
+		{ "id": "rush_card", "name": "Rush's Card", "description": "It says 'thanks.' That's the whole card.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.6, 0.5, 0.04], "color": "#7f5634", "at": [0, -0.25, 0] },
+				{ "box": [0.48, 0.38, 0.02], "color": "#f4f1ea", "at": [0, -0.19, 0.03] },
+				{ "box": [0.18, 0.14, 0.02], "color": "#2b2b33", "at": [0, -0.19, 0.045] }
+			]
+		},
+		{ "id": "seth_sweatband", "name": "Seth's Sweatband", "description": "Makayla had the same idea. Now you have two.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.16, 0.14, 0.16], "color": "#f4f1ea", "at": [0, 0.57, 0] },
+				{ "box": [0.17, 0.04, 0.17], "color": "#4a6ab8", "at": [0, 0.6, 0] }
+			]
+		},
+		{ "id": "violet_pen", "name": "Violet's Pen", "description": "A really nice pen, perfectly wrapped.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
+			"parts": [
+				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
+				{ "box": [0.16, 0.14, 0.16], "color": "#7a5cc4", "at": [0, 0.57, 0] },
+				{ "box": [0.17, 0.04, 0.17], "color": "#e8c04a", "at": [0, 0.6, 0] }
+			]
+		},
 		{ "id": "mabel_biscuits", "name": "Mabel's Oatmeal Biscuits", "description": "Good for you. Don't make that face.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
 			"parts": [
 				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },

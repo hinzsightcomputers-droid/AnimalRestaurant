@@ -162,7 +162,7 @@
 			"dinner_time_day": "Happy anniversary. If this place were a book, it'd be the cozy kind. The kind you read twice.",
 			"harvest": "Autumn is reading weather. Blanket, tea, leaves outside. ...And a good meal first. Here.",
 			"new_year": "I read fifty-two books last year. This year, fifty-three. ...Big goals.",
-			"chef_birthday": "Happy birthday. I, um, wrote you a bookmark. It has a quote on it. About good food. And friends.",
+			"chef_birthday": { "text": "Happy birthday. I, um, wrote you a bookmark. It has a quote on it. About good food. And friends.", "gift": "penny_bookmark" },
 			"autumn": "Rainy days, warm tea, a long book. This is my whole personality.",
 			"christmas": "I wrapped books for everyone. Yours is the blue one. You'll love it.",
 			"halloween": "I dressed up as a character from [book]. Nobody's guessed who. That's okay. I know.",
