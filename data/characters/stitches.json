@@ -585,6 +585,10 @@
 		{ "event": "farewell", "id": "stitches_farewell_xmas_x3", "priority": 205, "conditions": { "holiday": "christmas", "min_stage": 1 }, "text": "I'll see you before Christmas. I hope. I-I'll make sure.", "emotion": "happy" },
 		{ "event": "greeting", "id": "stitches_greeting_xmasday_x1", "priority": 250, "conditions": { "holiday_day": "christmas", "min_stage": 1 }, "text": "Merry Christmas! I... I didn't want to spend it alone. So I came here. I hope that's okay.", "emotion": "happy" },
 		{ "event": "greeting", "id": "stitches_greeting_xmasday_x2", "priority": 250, "conditions": { "holiday_day": "christmas", "min_stage": 1 }, "text": "You're open on Christmas? ...You're the best. Don't tell anyone, they'll all come.", "emotion": "joyful" },
-		{ "event": "farewell", "id": "stitches_farewell_xmasday_x1", "priority": 208, "conditions": { "holiday_day": "christmas", "min_stage": 1 }, "text": "Here. Your stocking. I sewed your name on it. ...The 'e' is a little wonky.", "emotion": "joyful", "gift": "stitches_stocking" }
+		{ "event": "farewell", "id": "stitches_farewell_xmasday_x1", "priority": 208, "conditions": { "holiday_day": "christmas", "min_stage": 1 }, "text": "Here. Your stocking. I sewed your name on it. ...The 'e' is a little wonky.", "emotion": "joyful", "gift": "stitches_stocking" },
+		{ "event": "greeting", "id": "stitches_greeting_newyear_x1", "priority": 240, "conditions": { "holiday": "new_years_day", "min_stage": 1 }, "text": "I made a resolution. To say hello to more people. ...H-hello. That's one.", "emotion": "happy" },
+		{ "event": "greeting", "id": "stitches_greeting_newyear_x2", "priority": 240, "conditions": { "holiday": "new_years_day", "min_stage": 1 }, "text": "Is it weird to be sad the year's ending? It was a good one. Mostly because of here.", "emotion": "happy" },
+		{ "event": "farewell", "id": "stitches_farewell_newyear_x1", "priority": 205, "conditions": { "holiday": "new_years_day", "min_stage": 1 }, "text": "See you next year! ...That's only a few days. I-I just wanted to say it.", "emotion": "happy" },
+		{ "event": "greeting", "id": "stitches_greeting_newyearday_x1", "priority": 250, "conditions": { "holiday_day": "new_years_day", "min_stage": 1 }, "text": "Happy New Year! I stayed up till midnight. I fell asleep at 12:01. It counts.", "emotion": "joyful" }
 	]
 }

@@ -392,6 +392,10 @@
 		{ "event": "farewell", "id": "evaroo_farewell_xmas_x3", "priority": 205, "conditions": { "holiday": "christmas", "min_stage": 1 }, "text": "I'm writing a Christmas song. It's sad. You'll like it.", "emotion": "happy" },
 		{ "event": "greeting", "id": "evaroo_greeting_xmasday_x1", "priority": 250, "conditions": { "holiday_day": "christmas", "min_stage": 1 }, "text": "You're open on Christmas. ...Good. My family's loud. This is quiet.", "emotion": "joyful" },
 		{ "event": "greeting", "id": "evaroo_greeting_xmasday_x2", "priority": 250, "conditions": { "holiday_day": "christmas", "min_stage": 1 }, "text": "Merry Christmas. ...I said it. Don't make me say it again.", "emotion": "joyful" },
-		{ "event": "farewell", "id": "evaroo_farewell_xmasday_x1", "priority": 208, "conditions": { "holiday_day": "christmas", "min_stage": 1 }, "text": "Here. I recorded the sad Christmas song. It's on a tape. It's actually kind of happy at the end. Don't tell anyone.", "emotion": "joyful", "gift": "evaroo_xmas_tape" }
+		{ "event": "farewell", "id": "evaroo_farewell_xmasday_x1", "priority": 208, "conditions": { "holiday_day": "christmas", "min_stage": 1 }, "text": "Here. I recorded the sad Christmas song. It's on a tape. It's actually kind of happy at the end. Don't tell anyone.", "emotion": "joyful", "gift": "evaroo_xmas_tape" },
+		{ "event": "greeting", "id": "evaroo_greeting_newyear_x1", "priority": 240, "conditions": { "holiday": "new_years_day", "min_stage": 1 }, "text": "Resolutions are fake. ...Mine is to finish one song. Don't tell anyone.", "emotion": "happy" },
+		{ "event": "greeting", "id": "evaroo_greeting_newyear_x2", "priority": 240, "conditions": { "holiday": "new_years_day", "min_stage": 1 }, "text": "Year's almost done. Rating it a six. This place bumped it up from a four.", "emotion": "happy" },
+		{ "event": "farewell", "id": "evaroo_farewell_newyear_x1", "priority": 205, "conditions": { "holiday": "new_years_day", "min_stage": 1 }, "text": "See you next year. Or in two days. Same thing, apparently.", "emotion": "happy" },
+		{ "event": "greeting", "id": "evaroo_greeting_newyearday_x1", "priority": 250, "conditions": { "holiday_day": "new_years_day", "min_stage": 1 }, "text": "Happy New Year. Fireworks were loud. I wore my headphones. Best New Year's yet.", "emotion": "joyful" }
 	]
 }

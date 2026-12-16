@@ -462,6 +462,10 @@
 		{ "event": "farewell", "id": "cheddar_farewell_xmas_x3", "priority": 205, "conditions": { "min_stage": 1, "holiday": "christmas" }, "text": "See you soon! Don't get snowed in! Unless it's here. Then I'll stay.", "emotion": "happy" },
 		{ "event": "greeting", "id": "cheddar_greeting_xmasday_x1", "priority": 250, "conditions": { "min_stage": 1, "holiday_day": "christmas" }, "text": "MERRY CHRISTMAS! I got you something! ...It's me. I'm here. That's the present.", "emotion": "excited" },
 		{ "event": "greeting", "id": "cheddar_greeting_xmasday_x2", "priority": 250, "conditions": { "min_stage": 1, "holiday_day": "christmas" }, "text": "You're open on Christmas?! Best friend status: confirmed. Again.", "emotion": "joyful" },
-		{ "event": "farewell", "id": "cheddar_farewell_xmasday_x1", "priority": 208, "conditions": { "min_stage": 1, "holiday_day": "christmas" }, "text": "Here! A Christmas button! It's got a little tree on it! Everyone gets a button but this one's the Christmas one!", "emotion": "joyful", "gift": "cheddar_xmas_button" }
+		{ "event": "farewell", "id": "cheddar_farewell_xmasday_x1", "priority": 208, "conditions": { "min_stage": 1, "holiday_day": "christmas" }, "text": "Here! A Christmas button! It's got a little tree on it! Everyone gets a button but this one's the Christmas one!", "emotion": "joyful", "gift": "cheddar_xmas_button" },
+		{ "event": "greeting", "id": "cheddar_greeting_newyear_x1", "priority": 240, "conditions": { "holiday": "new_years_day", "min_stage": 1 }, "text": "My resolution is to be even more amazing. Ambitious, I know. I'll manage.", "emotion": "happy" },
+		{ "event": "greeting", "id": "cheddar_greeting_newyear_x2", "priority": 240, "conditions": { "holiday": "new_years_day", "min_stage": 1 }, "text": "New year, same incredible me! ...Slightly more incredible. I've grown.", "emotion": "happy" },
+		{ "event": "farewell", "id": "cheddar_farewell_newyear_x1", "priority": 205, "conditions": { "holiday": "new_years_day", "min_stage": 1 }, "text": "See you next year! Ha! Classic. I'll be saying that all week.", "emotion": "happy" },
+		{ "event": "greeting", "id": "cheddar_greeting_newyearday_x1", "priority": 250, "conditions": { "holiday_day": "new_years_day", "min_stage": 1 }, "text": "HAPPY NEW YEAR! I counted down from a hundred. Nobody else did. Still worth it.", "emotion": "joyful" }
 	]
 }
