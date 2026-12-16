@@ -31,6 +31,7 @@ var manager: DeliveryManager  # null in tests: nothing is paid.
 var autopilot := false        # Tests: presses the right way by itself.
 var van := false              # Stage 4: driving the van (its cab, and across-town stops).
 static var test_autopilot := false  # Tests in the whole game: every drive drives itself.
+var navigator := -1          # Co-op: the chef riding along with the directions note (data/navigator.json), or -1 (alone: arrow prompts).
 
 var _viewport := SubViewport.new()
 var _layer: CanvasLayer = null
@@ -61,6 +62,18 @@ var _stop_at := INF           # Meters along the street to pull up at (the deliv
 var _along := 0.0             # Meters along the current street.
 var _delivered: Array[String] = []
 var _parcels: Array[MeshInstance3D] = []
+# The navigator's side (see "Navigating" below).
+var _listening := false      # Coming up to a crossroads: the driver's left / right / straight on counts.
+var _nav_want := 0           # The way the note means at this crossroads.
+var _next_middle := Vector3.ZERO   # The crossroads laid ahead, and the way the cart comes into it.
+var _next_heading := Vector3.FORWARD
+var _nav_display: Control
+var _nav_fade: ColorRect
+var _nav_prompt: Label
+var _note: Label
+var _note_lines: Array[String] = []
+var _note_step := 0
+var _passenger: ChefModel
 
 
 func settings() -> Dictionary:
@@ -85,6 +98,8 @@ func _ready() -> void:
 		add_child(_layer)
 		parent = _layer
 	_make_display(parent)
+	if navigator >= 0:
+		_make_nav_display()
 	_run()
 
 
@@ -102,6 +117,10 @@ func _run() -> void:
 		if far:
 			_prompt.text = String(DeliveryCar.van_settings().get("far_prompt", "Across town to {name}'s!")).format({ "name": stop[0].dish.order.caller.get("name", "?") })
 			get_tree().create_timer(2.5).timeout.connect(_clear_missed)
+		if navigator >= 0:
+			await _navigate(stop, turns)
+			await _pull_up(stop)
+			continue
 		var last := 0
 		var same := 0
 		while turns > 0:
@@ -151,6 +170,12 @@ func _process(delta: float) -> void:
 	_along += step
 	if _driver != null:
 		_cart.position.y = absf(sin(Time.get_ticks_msec() * 0.007)) * 0.025 * clampf(_speed / _cruise, 0.0, 1.0)
+	if _listening:
+		_listen()
+	if _nav_display != null:  # The navigator sees what the driver sees.
+		_nav_display.modulate = _display.modulate
+		_nav_fade.color = _fade.color
+		_nav_prompt.text = _prompt.text
 	if _want != 0:
 		var left := Input.is_action_pressed(InputSetup.action_name(player_index, "move_left"))
 		var right := Input.is_action_pressed(InputSetup.action_name(player_index, "move_right"))
@@ -398,6 +423,8 @@ func _lay_first_street() -> void:
 # A crossroads at `middle` (the cart coming along `heading`): its square and
 # the three streets out of it.
 func _lay_crossroads(middle: Vector3, heading: Vector3) -> void:
+	_next_middle = middle
+	_next_heading = heading
 	var right := heading.cross(Vector3.UP)
 	_arms_ahead = {
 		-1: _lay_street(middle, -right, BLOCK, true),
@@ -561,6 +588,13 @@ func _build_world() -> void:
 	_driver.rotation.y = PI
 	_cart.add_child(_driver)
 	_driver.apply_appearance(Accounts.appearance_of(player_index))
+	if navigator >= 0:  # On the bench beside them.
+		_passenger = ChefModel.new()
+		_passenger.height = 1.5
+		_passenger.position = Vector3(0.42, 0.62, -0.55)
+		_passenger.rotation.y = PI
+		_cart.add_child(_passenger)
+		_passenger.apply_appearance(Accounts.appearance_of(navigator))
 
 	_camera = Camera3D.new()
 	_camera.fov = 62.0
@@ -570,6 +604,9 @@ func _build_world() -> void:
 		_camera.rotation_degrees.x = -2.0
 	else:
 		_camera.rotation_degrees.x = -8.0
+	if navigator >= 0:  # Between their two heads.
+		_driver.position.x = -0.42
+		_camera.position += Vector3(-0.3, 0.0, 0.25)
 	_cart.add_child(_camera)
 	_camera.make_current()
 
@@ -599,6 +636,8 @@ func _make_display(parent: Node) -> void:
 	_list.position = Vector2(24.0, 20.0)
 	_hint = _label(18, Control.PRESET_CENTER_BOTTOM, -44.0)
 	_hint.text = "Turn with %s" % InputSetup.move_hint(player_index)
+	if navigator >= 0:
+		_hint.text += "  (nothing, or up: straight on)"
 
 
 func _label(font_size: int, preset: Control.LayoutPreset, y: float) -> Label:
@@ -629,3 +668,241 @@ func _show_list() -> void:
 			done.erase(who)
 		lines.append("%s %s's %s" % ["✓" if tick else "•", who, bag.contents_name()])
 	_list.text = "\n".join(lines)
+
+
+# --- Navigating (co-op) -----------------------------------------------------------
+# The navigator's note: a step for each turn to the next door, by landmark
+# (data/navigator.json). Each crossroads gets a landmark: the one the step
+# names where it says, a different one as a decoy everywhere else. The driver
+# presses left or right before a crossroads (or nothing, or up: straight on);
+# the wrong way starts that step again from the next crossroads.
+
+static var _nav_cache: Dictionary = {}
+
+
+static func _read_nav() -> Dictionary:
+	if not _nav_cache.is_empty():
+		return _nav_cache
+	var file := FileAccess.open("res://data/navigator.json", FileAccess.READ)
+	if file == null:
+		return {}
+	var parsed = JSON.parse_string(file.get_as_text())
+	_nav_cache = parsed if parsed is Dictionary else {}
+	return _nav_cache
+
+
+static func nav_text(key: String, values: Dictionary = {}) -> String:
+	return String(_read_nav().get("text", {}).get(key, key)).format(values)
+
+
+func _names() -> Dictionary:
+	return { "driver": Accounts.name_of(player_index), "navigator": Accounts.name_of(navigator) }
+
+
+# The note's steps to `stop`'s door, `turns` turns, then drives them.
+func _navigate(stop: Array, turns: int) -> void:
+	var data := _read_nav()
+	var landmarks: Array = data.get("landmarks", []).duplicate()
+	landmarks.shuffle()
+	var chances: Dictionary = data.get("style_chances", { "at": 1.0 })
+	var steps: Array = []
+	var last := 0
+	var same := 0
+	for i in turns:
+		var way := -1 if _rng.randf() < 0.5 else 1
+		if way == last and same >= 1:
+			way = -way
+		same = same + 1 if way == last else 0
+		last = way
+		var style := _pick_style(chances)
+		var mark: Dictionary = landmarks[i % maxi(landmarks.size(), 1)] if not landmarks.is_empty() else {}
+		steps.append({ "way": way, "style": style, "landmark": mark, "side": -1 if _rng.randf() < 0.5 else 1 })
+	_note_lines.clear()
+	for step in steps:
+		var templates: Array = data.get("steps", {}).get(step["style"], ["Turn {way}."])
+		_note_lines.append(String(templates[_rng.randi() % templates.size()]).format({
+			"way": "left" if step["way"] < 0 else "right", "side": "left" if step["side"] < 0 else "right",
+			"landmark": String(step["landmark"].get("name", "the corner")) }))
+	_note_lines.append(String(data.get("steps", {}).get("house", "{name}'s house is on the right.")).format({ "name": stop[0].dish.order.caller.get("name", "?") }))
+	var decoys := landmarks.slice(turns) if landmarks.size() > turns else landmarks
+	for i in steps.size():
+		_note_step = i
+		_show_note()
+		while true:
+			var step: Dictionary = steps[i]
+			var plan: Array = []   # [want, landmark to put on this crossroads' corner (or a decoy), side]
+			match String(step["style"]):
+				"after":
+					plan = [[0, step["landmark"], step["side"]], [step["way"], {}, 0]]
+				"before":
+					plan = [[step["way"], {}, 0]]
+					_place_landmark(_next_middle + _next_heading * BLOCK, _next_heading, step["landmark"], step["side"])
+				_:
+					plan = [[step["way"], step["landmark"], step["side"]]]
+			var right_way := true
+			for crossing in plan:
+				var mark: Dictionary = crossing[1]
+				var side: int = crossing[2]
+				if mark.is_empty() and not decoys.is_empty():
+					mark = decoys[_rng.randi() % decoys.size()]
+					if mark == step["landmark"]:
+						mark = {}
+					side = -1 if _rng.randf() < 0.5 else 1
+				if not mark.is_empty():
+					_place_landmark(_next_middle, _next_heading, mark, side)
+				if not await _nav_crossroads(int(crossing[0])):
+					right_way = false
+					break
+			if right_way:
+				break
+			_prompt.text = nav_text("wrong", _names())
+			get_tree().create_timer(3.0).timeout.connect(_clear_missed)
+	_note_step = steps.size()
+	_show_note()
+
+
+func _pick_style(chances: Dictionary) -> String:
+	var total := 0.0
+	for key in chances:
+		total += float(chances[key])
+	var roll := _rng.randf() * total
+	for key in chances:
+		roll -= float(chances[key])
+		if roll <= 0.0:
+			return String(key)
+	return "at"
+
+
+# A landmark on the near corner of the crossroads at `middle` (the cart coming
+# along `heading`), on `side` (-1 left, 1 right). It goes when the cart's past.
+func _place_landmark(middle: Vector3, heading: Vector3, mark: Dictionary, side: int) -> void:
+	var right := heading.cross(Vector3.UP)
+	var out := ROAD_WIDTH / 2.0 + 1.9
+	var at := middle - heading * out + right * side * out
+	var holder := Node3D.new()
+	holder.name = "Landmark_" + String(mark.get("id", ""))
+	_town.add_child(holder)
+	holder.position = at
+	holder.rotation.y = _facing(-right * side)  # Facing the road.
+	WoodPiece.place(String(mark.get("model", "")), holder, Vector3.ZERO, Vector3(0.0, float(mark.get("height", 2.0)) * 1.3, 0.0))
+	get_tree().create_timer(BLOCK * 3.0 / maxf(_cruise, 1.0)).timeout.connect(func():
+		_behind.append(holder))
+
+
+# Up to the next crossroads, the driver choosing the way. True if they went
+# the way the note meant.
+func _nav_crossroads(want: int) -> bool:
+	_nav_want = want
+	_pressed = 0
+	_listening = true
+	var slow := float(settings().get("corner_speed", 4.5))
+	while _to_go > TURN_RADIUS:
+		if _to_go < 16.0:
+			_speed = lerpf(slow, _cruise, clampf((_to_go - TURN_RADIUS) / 13.0, 0.0, 1.0))
+		await get_tree().process_frame
+	_listening = false
+	var went := _pressed
+	_free_behind()
+	if went != 0:
+		_prompt.text = ""
+		await _turn(went)
+	else:
+		_take(0)
+	_speed = _cruise
+	if went == want:
+		_prompt.text = ""
+	return went == want
+
+
+# Each frame near a crossroads: the driver's pick, shown to them both.
+func _listen() -> void:
+	var left := Input.is_action_pressed(InputSetup.action_name(player_index, "move_left"))
+	var right := Input.is_action_pressed(InputSetup.action_name(player_index, "move_right"))
+	var ahead := Input.is_action_pressed(InputSetup.action_name(player_index, "move_up"))
+	if autopilot and _to_go < 14.0:
+		left = _nav_want < 0
+		right = _nav_want > 0
+		ahead = _nav_want == 0
+	if left != right:
+		_pressed = -1 if left else 1
+	elif ahead:
+		_pressed = 0
+	if _to_go > float(settings().get("prompt_at", 26.0)):
+		return  # (Far off yet: leave the last word up, like "Wrong way!")
+	var going := "going_left" if _pressed < 0 else ("going_right" if _pressed > 0 else "going_straight")
+	_prompt.text = nav_text("driver_hint", _names()) + "\n" + nav_text(going)
+
+
+func _show_note() -> void:
+	if _note == null:
+		return
+	var lines: Array[String] = [nav_text("note_title")]
+	for i in _note_lines.size():
+		var mark := "✓" if i < _note_step else ("▶" if i == _note_step else " ")
+		lines.append("%s %d. %s" % [mark, i + 1, _note_lines[i]])
+	lines.append("")
+	lines.append(nav_text("navigator_hint", _names()))
+	_note.text = "\n".join(lines)
+
+
+# The navigator's own view: the same road, and the note.
+func _make_nav_display() -> void:
+	var parent: Node = view_manager.view_for(navigator) if view_manager != null else null
+	if parent == null:  # (Tests: over the one picture.)
+		parent = _layer
+	if parent == null:
+		return
+	var alone := navigator == player_index  # (The debug preview: one chef reads and drives.)
+	if alone:  # On the right, clear of the deliveries list.
+		_note = _note_paper(_display)
+		_note.get_parent().position.x = get_viewport().get_visible_rect().size.x - 500.0
+		_note.get_parent().position.y = 210.0
+		return
+	_nav_display = Control.new()
+	_nav_display.name = "DeliveryNavigator"
+	_nav_display.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_nav_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(_nav_display)
+	var picture := TextureRect.new()
+	picture.texture = _viewport.get_texture()
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_nav_display.add_child(picture)
+	_nav_fade = ColorRect.new()
+	_nav_fade.color = Color(0.05, 0.04, 0.06, 0.0)
+	_nav_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_nav_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_nav_display.add_child(_nav_fade)
+	_note = _note_paper(_nav_display)
+	var hold := _display  # The prompt label helper adds to _display: borrow it for a moment.
+	_display = _nav_display
+	_nav_prompt = _label(30, Control.PRESET_CENTER_BOTTOM, -60.0)
+	_display = hold
+
+
+# The note on its paper, in the top left of `parent`.
+func _note_paper(parent: Control) -> Label:
+	var paper := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("FFF3D6")
+	style.border_color = Color("8A5A3B")
+	style.set_border_width_all(4)
+	style.set_corner_radius_all(10)
+	style.set_content_margin_all(14)
+	paper.add_theme_stylebox_override("panel", style)
+	paper.position = Vector2(20.0, 20.0)
+	paper.rotation_degrees = -1.0
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(paper)
+	var note := Label.new()
+	note.add_theme_font_size_override("font_size", 22)
+	note.add_theme_color_override("font_color", Color("3B1D10"))
+	var font := load("res://assets/fonts/fredoka_semibold.tres")
+	if font != null:
+		note.add_theme_font_override("font", font)
+	note.custom_minimum_size = Vector2(430.0, 0.0)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	paper.add_child(note)
+	return note

@@ -1,0 +1,40 @@
+{
+	"_about": "Co-op deliveries (DeliveryCar, DeliveryDrive): with min_players chefs or more, a drive needs two. One drives; another rides along as navigator, and only the navigator sees the directions note: landmark directions, never plain left and right. Each turn is one of three 'styles': 'at' (the landmark is on the corner where you turn), 'after' (it's on the corner one crossroads BEFORE the turn: go past it, then turn) and 'before' (it's on the corner one crossroads AFTER the turn, seen up ahead: turn before you reach it). Every other crossroads gets a different landmark as a decoy. A wrong turn isn't a penalty: the note's step starts again from the next crossroads. 'style_chances' weights them. Landmarks: 'model' is a woodland piece id (wood_...) or a model file, 'height' in meters (big enough to see from the last crossroads). Words are placeholders (Claude's) for Alex to rewrite. Solo drives keep the old arrow prompts (a solo version of this is the user's call).",
+	"min_players": 2,
+	"style_chances": { "at": 0.5, "after": 0.25, "before": 0.25 },
+	"landmarks": [
+		{ "id": "oak", "name": "the giant oak tree", "model": "wood_tree_oak", "height": 9.0 },
+		{ "id": "beehive", "name": "the beehive", "model": "res://design/decor/garden_beehive.glb", "height": 2.0 },
+		{ "id": "mill", "name": "the old mill", "model": "wood_cottage_mill", "height": 7.0 },
+		{ "id": "well", "name": "the wishing well", "model": "wood_well", "height": 2.6 },
+		{ "id": "rock", "name": "the big mossy rock", "model": "wood_rock_big", "height": 2.8 },
+		{ "id": "hedgehog", "name": "the hedgehog statue", "model": "res://design/decor/garden_hedgehog_statue.glb", "height": 2.2 },
+		{ "id": "birdbath", "name": "the birdbath", "model": "res://design/decor/garden_birdbath.glb", "height": 1.8 },
+		{ "id": "cart", "name": "the hay cart", "model": "wood_cart", "height": 2.2 },
+		{ "id": "mailbox", "name": "the big mailbox", "model": "wood_mailbox", "height": 2.0 },
+		{ "id": "pine", "name": "the tall pine", "model": "wood_tree_pine", "height": 10.0 },
+		{ "id": "birdhouse", "name": "the birdhouse", "model": "res://design/decor/garden_birdhouse.glb", "height": 2.4 },
+		{ "id": "fruit_tree", "name": "the apple tree", "model": "wood_tree_fruit", "height": 6.0 }
+	],
+	"steps": {
+		"at": ["Turn {way} when you see {landmark} on your {side}.", "Turn {way} at {landmark}."],
+		"after": ["Turn {way} after {landmark}.", "Go past {landmark}, then turn {way}."],
+		"before": ["Turn {way} before {landmark}.", "Turn {way} one crossroads before {landmark}."],
+		"house": "{name}'s house is on the right."
+	},
+	"text": {
+		"drive_prompt": "Drive the deliveries (needs a navigator)",
+		"waiting": "{driver} is at the wheel. Another chef: hop in and navigate!",
+		"nav_prompt": "Hop in and navigate for {driver}",
+		"waiting_prompt": "Waiting for a navigator... (press to get out)",
+		"got_out": "{driver} got out of the {vehicle}.",
+		"driver_hint": "Listen to {navigator}!",
+		"note_title": "Directions (only you can see these!)",
+		"navigator_hint": "Read them out to {driver}!",
+		"going_left": "⬅  Turning left",
+		"going_right": "Turning right  ➡",
+		"going_straight": "⬆  Straight on",
+		"wrong": "Wrong way! {navigator} works out a new way from here.",
+		"right_way": "That's it!"
+	}
+}

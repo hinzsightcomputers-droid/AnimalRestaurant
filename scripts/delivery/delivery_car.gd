@@ -14,6 +14,8 @@ extends Node3D
 var manager: DeliveryManager
 var loaded: Array[TakeoutBag] = []
 var driver := -1  # The chef out driving, or -1.
+var waiting_driver := -1  # Co-op: the chef at the wheel waiting for a navigator to hop in, or -1.
+var navigator := -1  # The chef out navigating, or -1.
 
 var interactable := Interactable.new()
 var _bags_shown: Array[Node3D] = []
@@ -84,6 +86,7 @@ func _process(delta: float) -> void:
 	_check_in -= delta
 	if _check_in <= 0.0:
 		_check_in = 1.0
+		_check_waiting()
 		if has_van() != _is_van and driver < 0:
 			_dress()
 
@@ -107,6 +110,12 @@ func _prompt_for(player_index: int) -> String:
 			return ""  # A regular's last order goes with the courier, who brings their note.
 		return "Put %s's %s in the %s" % [bag.dish.order.caller.get("name", "?"), bag.contents_name(), vehicle_word()]
 	if player.held_item == null and not loaded.is_empty():
+		if needs_navigator():
+			if waiting_driver == player_index:
+				return DeliveryDrive.nav_text("waiting_prompt")
+			if waiting_driver >= 0:
+				return DeliveryDrive.nav_text("nav_prompt", { "driver": Accounts.name_of(waiting_driver) })
+			return DeliveryDrive.nav_text("drive_prompt")
 		return "Drive the deliveries (%d)" % loaded.size() if loaded.size() > 1 else "Drive the delivery"
 	return ""
 
@@ -129,6 +138,18 @@ func _on_interacted(player_index: int) -> void:
 		return
 	if _waiting_basket() != "":
 		GameEvents.announce("%s's basket isn't all in yet: the van takes it all at once." % _waiting_basket())
+		return
+	if needs_navigator():
+		if waiting_driver < 0:
+			waiting_driver = player_index
+			GameEvents.announce(DeliveryDrive.nav_text("waiting", { "driver": Accounts.name_of(player_index) }))
+		elif waiting_driver == player_index:
+			_stop_waiting()
+		else:
+			var at_wheel := Player.find(get_tree(), waiting_driver)
+			waiting_driver = -1
+			if at_wheel != null:
+				_drive(at_wheel, player)
 		return
 	_drive(player)
 
@@ -153,8 +174,11 @@ func _waiting_basket() -> String:
 	return ""
 
 
-func _drive(player: Player) -> void:
+func _drive(player: Player, nav: Player = null) -> void:
 	driver = player.player_index
+	navigator = nav.player_index if nav != null else -1
+	if nav != null:
+		nav.movement_locked = true
 	var bags := loaded.duplicate()
 	loaded.clear()
 	_refresh_bags()
@@ -165,9 +189,12 @@ func _drive(player: Player) -> void:
 	drive.bags = bags
 	drive.manager = manager
 	drive.van = _is_van
+	drive.navigator = navigator
 	add_child(drive)
 	await drive.shown
 	player.visible = false
+	if nav != null:
+		nav.visible = false
 	await drive.finished
 	player.visible = true
 	var out := global_transform * Vector3(-1.5 if _is_van else -1.4, 0.0, 0.0)  # Beside it, at the driver's side.
@@ -175,6 +202,13 @@ func _drive(player: Player) -> void:
 	player.ignore_interact_until_released()
 	player.movement_locked = false
 	driver = -1
+	if nav != null and is_instance_valid(nav):
+		nav.visible = true
+		var beside := global_transform * Vector3(1.5, 0.0, 0.0)  # The passenger's side.
+		nav.global_position = Vector3(beside.x, 0.0, beside.z)
+		nav.ignore_interact_until_released()
+		nav.movement_locked = false
+	navigator = -1
 
 
 # The bags in the back, one little parcel each.
@@ -281,3 +315,25 @@ static func build_look(van := false, signs := true) -> Node3D:
 		CottageDressing._ball(shapes, Vector3(x, 0.9, 1.22), 0.08, Color("FFE8A8")).material_override = CottageDressing._paint(Color("FFE8A8"), true)
 	MeshMerge.merge(shapes)
 	return look
+
+
+# Co-op (data/navigator.json min_players chefs or more): a drive takes a
+# driver and a navigator.
+static func needs_navigator() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree != null and tree.get_nodes_in_group(Player.GROUP).size() >= int(DeliveryDrive._read_nav().get("min_players", 2))
+
+
+# The chef waiting at the wheel walked off, or there's nothing left to take.
+func _check_waiting() -> void:
+	if waiting_driver < 0:
+		return
+	var at_wheel := Player.find(get_tree(), waiting_driver)
+	if at_wheel == null or loaded.is_empty() or not needs_navigator() or at_wheel.global_position.distance_to(global_position) > 4.0:
+		_stop_waiting()
+
+
+func _stop_waiting() -> void:
+	if waiting_driver >= 0 and Player.find(get_tree(), waiting_driver) != null:
+		GameEvents.announce(DeliveryDrive.nav_text("got_out", { "driver": Accounts.name_of(waiting_driver), "vehicle": vehicle_word() }))
+	waiting_driver = -1

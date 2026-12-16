@@ -965,6 +965,7 @@ func _build() -> void:
 	_add_button(phone_row, "Fill app orders", _fill_app_orders)
 	_add_button(phone_row, "Clear app orders", _clear_app_orders)
 	_add_button(phone_row, "Try the delivery drive", _try_drive)
+	_add_button(phone_row, "Try a navigator drive", _try_drive.bind(true))  # Co-op directions: with a 2nd chef they navigate, alone you see the note yourself.
 	var phone_row_2 := _add_row(box)
 	_add_button(phone_row_2, "Unlock the phone", _unlock_phone)
 	_add_button(phone_row_2, "Remove the phone", _remove_phone)
@@ -1102,7 +1103,7 @@ func _unlock_phone() -> void:
 
 # The night delivery drive now, any time of day: two pretend orders from
 # townsfolk in the cart, and player 1 climbs in (DeliveryCar). Pays like a real one.
-func _try_drive() -> void:
+func _try_drive(navigated := false) -> void:
 	var player := Player.find(get_tree(), 0)
 	var cars := get_tree().root.find_children("*", "DeliveryCar", true, false)
 	if player == null or cars.is_empty() or (cars[0] as DeliveryCar).driver >= 0:
@@ -1120,6 +1121,10 @@ func _try_drive() -> void:
 			car.loaded.append(TakeoutBag.of_dish(CookedDish.new(Order.new(null, GameData.random_dish(), far.duplicate()), 0.9)))
 	_set_open(false)
 	player.set_held_item(null)
+	if navigated:
+		var second := Player.find(get_tree(), 1)
+		car._drive(player, second if second != null else player)
+		return
 	car._drive(player)
 
 
