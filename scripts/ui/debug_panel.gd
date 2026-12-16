@@ -739,6 +739,23 @@ func _build() -> void:
 			else:  # As if three days went by with nobody playing (needs the party done).
 				GameState.apprentice["party_done"] = true
 				Apprentice.cover_missed_days(3))
+	var cafe_row := _add_row(box)  # The 24-Hour Café (Cafe).
+	for pair in [["Café: open it now", "open"], ["Café: go there", "go"], ["Café: a customer now", "guest"], ["Café: fill the case", "fill"]]:
+		_add_button(cafe_row, pair[0], func():
+			var cafe := Cafe.find(get_tree())
+			if cafe == null:
+				return
+			if pair[1] == "open":
+				cafe.debug_open()
+				GameEvents.announce("The café's open (after hours, across the street).")
+			elif pair[1] == "go":
+				_set_open(false)
+				cafe.debug_go_inside(0)
+			elif pair[1] == "guest":
+				if cafe.spawn_guest().is_empty():
+					GameEvents.announce("No free seat (or nobody to come).")
+			else:
+				cafe.debug_fill_case())
 	var be_row := _add_row(box)
 	for stage in [1, 2, 3, 4, 5]:  # Straight to a stage (built overnight as if bought), then a reload to see it.
 		_add_button(be_row, "Be stage %d" % stage, func():

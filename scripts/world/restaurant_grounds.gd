@@ -115,6 +115,7 @@ func _build_fence() -> void:
 static func walk_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = [Rect2(GROUNDS_MIN, GROUNDS_MAX - GROUNDS_MIN)]
 	rects.append_array(OutdoorAreas.walk_rects())
+	rects.append_array(Cafe.walk_rects())  # Across the street to the café.
 	return rects
 
 

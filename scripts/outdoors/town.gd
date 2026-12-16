@@ -27,6 +27,7 @@ func _ready() -> void:
 		outing.data = entry
 		add_child(outing)
 		outings.append(outing)
+	add_child(Cafe.make())  # Across the street.
 	var outside := get_node_or_null("../RestaurantRoom/Outside")
 	if outside == null:
 		return

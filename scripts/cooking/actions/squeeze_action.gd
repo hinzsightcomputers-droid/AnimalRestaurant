@@ -7,13 +7,22 @@
 # dotted line drawn over everything, so it shows on the pale plate in any
 # light. It scores the share of dots ticked, less a little for sauce that
 # wandered off the guide, from least_score up: it's meant to be easy.
+# Latte art in the 24-Hour Café uses it too: a heart, star, moon or cloud
+# (shape) of foam (sauce_kind) poured from a milk jug (tool "jug") on the
+# drink in the cup (target "Cup", lifted to where the drink is: the context's
+# "cup", from CafePourAction).
 class_name SqueezeAction
 extends CookAction
 
 @export var target := "Plate"
 @export var sauce_color := Color(0.8, 0.1, 0.06)
 @export var sauce_name := "Ketchup"
-@export_enum("smile") var shape := "smile"
+@export_enum("smile", "heart", "star", "moon", "cloud") var shape := "smile"
+@export var art_size := 0.07                      # Across, for the shapes that aren't the smile.
+@export var shape_word := "the smile"             # For the status line: "Ketchup: 40% of the smile".
+@export var praise := PackedStringArray(["What a smile!", "Cheeky grin", "A wonky smile"])  # Great, good, so-so.
+@export var sauce_kind := "ketchup"               # SauceSheet.KINDS.
+@export_enum("bottle", "jug") var tool := "bottle"
 @export var smile_middle := Vector2(0.0, 0.07)  # Off the target's middle: the smile's corners are level with this.
 @export var smile_width := 0.15
 @export var smile_dip := 0.035                   # How far the middle dips below the corners.
@@ -62,12 +71,13 @@ func uses_cursor() -> bool:
 
 
 func _begin() -> void:
+	var cup: Node3D = session.context.get("cup")
+	if cup != null and is_instance_valid(cup) and cup.has_method("level"):  # The foam goes on the drink, however full it is.
+		session.surface(target).position.y = cup.position.y + cup.level() + 0.002
 	var middle := session.surface(target).position
-	for i in dots:
-		var t := float(i) / maxf(dots - 1, 1)
-		var across := (t - 0.5) * smile_width
-		var dip := smile_dip * (1.0 - pow(2.0 * t - 1.0, 2.0))  # A curve: lowest in the middle.
-		_guide.append(Vector3(middle.x + smile_middle.x + across, _top(), middle.z + smile_middle.y + dip))
+	var offsets := _shape_points()
+	for i in offsets.size():
+		_guide.append(Vector3(middle.x + offsets[i].x, _top(), middle.z + offsets[i].y))
 		_ticked.append(false)
 		var dot := MeshInstance3D.new()
 		var ball := SphereMesh.new()
@@ -90,8 +100,8 @@ func _begin() -> void:
 		dash.position = (a + b) * 0.5
 		dash.look_at(dash.global_transform * Vector3.ZERO + (session.global_transform.basis * (b - a)), Vector3.UP)
 		_dashes.append(dash)
-	_sheet = session.make_sauce(target, "ketchup", sauce_color)
-	_bottle = session.make_bottle(sauce_color)
+	_sheet = session.make_sauce(target, sauce_kind, sauce_color)
+	_bottle = CafePourAction.make_jug(sauce_color) if tool == "jug" else session.make_bottle(sauce_color)
 	_bottle.position = _guide[0] + Vector3(0.0, bottle_height, 0.0)
 	_bottle.scale = Vector3.ONE * bottle_scale
 	_turn_bottle()
@@ -132,11 +142,11 @@ func update(delta: float, input: CookInput) -> void:
 			_sound.stop()
 	var share := _share()
 	_let_go = 0.0 if squeezing or _blobs == 0 else _let_go + delta
-	session.set_status("%s: %d%% of the smile" % [sauce_name, roundi(share * 100.0)])
+	session.set_status("%s: %d%% of %s" % [sauce_name, roundi(share * 100.0), shape_word])
 	if share >= 1.0 or (_let_go >= finish_after and share >= done_share):
 		var waste := float(_stray) / maxf(_blobs, 1)
 		var score := lerpf(least_score, 1.0, share) * (1.0 - 0.4 * waste)
-		session.pop_text("What a smile!" if score >= 0.85 else ("Cheeky grin" if score >= 0.6 else "A wonky smile"), view_point(), CookSession.mood_of(score))
+		session.pop_text(praise[0] if score >= 0.85 else (praise[1] if score >= 0.6 else praise[2]), view_point(), CookSession.mood_of(score))
 		finish(score)
 
 
@@ -197,3 +207,57 @@ func _distance_to_curve(point: Vector2) -> float:
 
 func _top() -> float:
 	return session.surface(target).position.y
+
+
+# The guide's dots, off the target's middle (x, z: +z toward the cook), in
+# the order they're drawn. The smile is a curve; the rest are closed shapes,
+# their dots evenly spaced round them, the top away from the cook.
+func _shape_points() -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	if shape == "smile":
+		for i in dots:
+			var t := float(i) / maxf(dots - 1, 1)
+			var dip := smile_dip * (1.0 - pow(2.0 * t - 1.0, 2.0))  # A curve: lowest in the middle.
+			points.append(smile_middle + Vector2((t - 0.5) * smile_width, dip))
+		return points
+	var outline: Array[Vector2] = []
+	var r := art_size * 0.5
+	match shape:
+		"heart":
+			for i in 64:
+				var t := TAU * i / 64.0
+				var x := 16.0 * pow(sin(t), 3.0)
+				var y := 13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t)
+				outline.append(Vector2(x, -y - 2.5) * (r / 16.0))
+		"star":
+			for i in 10:
+				var angle := -PI * 0.5 + TAU * i / 10.0
+				outline.append(Vector2(cos(angle), sin(angle)) * (r if i % 2 == 0 else r * 0.45))
+		"moon":
+			for i in 33:  # The outside of the crescent...
+				var angle := deg_to_rad(50.0 + 260.0 * i / 32.0)
+				outline.append(Vector2(cos(angle), sin(angle)) * r)
+			for i in 25:  # ...and back round the inside.
+				var angle := deg_to_rad(235.0 - 110.0 * i / 24.0 + 180.0)
+				outline.append(Vector2(r * 0.42, 0.0) + Vector2(cos(angle), sin(angle)) * r * 0.78)
+		"cloud":
+			for i in 72:
+				var angle := TAU * i / 72.0
+				var puff := 0.82 + 0.18 * absf(sin(angle * 2.5))
+				outline.append(Vector2(cos(angle), sin(angle) * 0.72) * r * puff)
+	outline.append(outline[0])
+	var length := 0.0
+	for i in outline.size() - 1:
+		length += outline[i].distance_to(outline[i + 1])
+	var each := length / dots
+	var walked := 0.0
+	var next := 0.0
+	for i in outline.size() - 1:
+		var a := outline[i]
+		var b := outline[i + 1]
+		var piece := a.distance_to(b)
+		while next <= walked + piece and points.size() < dots:
+			points.append(a.lerp(b, (next - walked) / maxf(piece, 0.00001)))
+			next += each
+		walked += piece
+	return points

@@ -1,0 +1,108 @@
+{
+	"_about": "The 24-Hour Café (see Cafe, the user's vision 2026-12-16): a small, cozy coffee shop across the street that's open all night. Characters come in for a café-only drink, sometimes with a pastry or cookie only baked here, then stay a while: working on a laptop, studying, reading, or just chilling. Some come only to see you. Nobody's in a hurry and nobody leaves cross. ALL NAMES, PRICES AND WORDS ARE PLACEHOLDERS (drafted by Claude) for the user to change. 'opens': 'stage' (with stage 5's 'cafe') or 'party' (only after the apprentice's rooftop party too). Building: 'at' [x, z] is the middle of the café across the street, its door toward the street (-z); 'walk' are the rects [x, z, width, depth] the chefs can walk on to get there (the crossing and the lot; the trees keep off them); 'inside_at' is where its room is built, far away. Room [x, z] from its middle, door at +z (toward the camera's side, like the houses). Drinks are made at the espresso machine in a close-up ('recipe'); 'look' is how the cup looks (as data/drink_kitchen.json). Pastries are baked a batch at a time at the little oven ('recipe', 'batch' pieces) and go in the glass case; an order with one takes one from the case. 'activities': what a customer does once they've got their order ('prop' is what they have with them); 'visit_only' ones come to see you and order nothing. 'lines': what they say when you chat ({name} is yours, {drink} what they ordered); per-character lines can go in 'people' by id and are used first.",
+	"opens": "stage",
+	"settings": {
+		"at": [29.0, 22.5],
+		"size": [8.0, 6.0],
+		"walk": [[17.0, 10.0, 14.0, 8.0], [22.0, 17.5, 16.0, 11.5]],
+		"inside_at": [360.0, 0.0],
+		"room": [9.0, 7.0],
+		"arrive_seconds": [25, 45],
+		"first_arrival_seconds": 6,
+		"most_inside": 6,
+		"stay_seconds": [90, 200],
+		"pastry_chance": 0.55,
+		"visit_only_chance": 0.15,
+		"regular_chance": 0.5,
+		"friendship_per_visit": 1,
+		"tip_for_perfect": 3,
+		"walk_speed": 1.1,
+		"case_holds": 12
+	},
+	"drinks": [
+		{ "id": "dream_latte", "name": "Dream Latte", "price": 9, "recipe": "res://data/recipes/cafe_dream_latte.tres",
+			"look": { "color": "#c49a6c", "vessel": "mug", "foam": "#f3e6d2", "temperature": "hot" } },
+		{ "id": "starry_mocha", "name": "Starry Mocha", "price": 10, "recipe": "res://data/recipes/cafe_starry_mocha.tres",
+			"look": { "color": "#6b3f26", "vessel": "mug", "foam": "#e9d5bd", "temperature": "hot" } },
+		{ "id": "honey_cloud", "name": "Honey Cloud Cold Brew", "price": 9, "recipe": "res://data/recipes/cafe_honey_cloud.tres",
+			"look": { "color": "#5a3520", "vessel": "glass", "foam": "#f6e2a8", "ice": 3 } }
+	],
+	"pastries": [
+		{ "id": "moon_shortbread", "name": "Moonbeam Shortbread", "price": 4, "batch": 6, "recipe": "res://data/recipes/cafe_moon_shortbread.tres", "color": "#f1d9a0" },
+		{ "id": "starlight_scone", "name": "Starlight Scone", "price": 5, "batch": 6, "recipe": "res://data/recipes/cafe_starlight_scone.tres", "color": "#e3b877" }
+	],
+	"activities": [
+		{ "id": "reading", "prop": "book", "seat": "armchair" },
+		{ "id": "laptop", "prop": "laptop", "seat": "table" },
+		{ "id": "studying", "prop": "notebook", "seat": "table" },
+		{ "id": "chilling", "prop": "", "seat": "any" },
+		{ "id": "visiting", "prop": "", "seat": "counter", "visit_only": true }
+	],
+	"seats": [
+		{ "kind": "armchair", "at": [-3.3, 1.2], "turn": 60, "table": [-2.5, 1.5] },
+		{ "kind": "armchair", "at": [-3.3, -0.6], "turn": 100, "table": [-2.5, -0.4] },
+		{ "kind": "table", "at": [-1.4, 2.3], "turn": 180, "table": [-1.4, 1.7] },
+		{ "kind": "table", "at": [1.6, 2.3], "turn": 180, "table": [1.6, 1.7] },
+		{ "kind": "table", "at": [1.6, 0.2], "turn": 180, "table": [1.6, -0.4] },
+		{ "kind": "armchair", "at": [3.4, 1.0], "turn": -70, "table": [2.7, 1.4] },
+		{ "kind": "counter", "at": [-1.4, -1.9], "turn": 180 },
+		{ "kind": "counter", "at": [-0.6, -1.9], "turn": 180 }
+	],
+	"text": {
+		"sign": "24 Hour Café",
+		"open_sign": "Open Always",
+		"specials_title": "Specials:",
+		"soon": "The café's still being fitted out. Opening soon!",
+		"door_in": "Go in",
+		"door_out": "Go out",
+		"opened": "The 24-Hour Café across the street is open: the town's night owls will find it soon.",
+		"take_order": "Take {name}'s order",
+		"order": "{drink}{and_pastry}, please.",
+		"and_pastry": " and a {pastry}",
+		"brew": "Make a {drink}",
+		"brew_idle": "Espresso machine",
+		"bake": "Bake {pastry}",
+		"bake_full": "The case is full",
+		"take_pastry": "Take a {pastry}",
+		"no_pastry": "Bake some {pastry} first (the little oven)",
+		"serve": "Give {name} the {item}",
+		"chat": "Chat with {name}",
+		"case": "{count} in the case",
+		"paid": "+${money}",
+		"thanks": "Thank you, {chef}!",
+		"ready": "Ready to order!",
+		"leaving": "{name} heads home. Night!"
+	},
+	"lines": {
+		"reading": [
+			"PLACEHOLDER I meant to read one chapter. That was three chapters ago.",
+			"PLACEHOLDER It's quiet enough here to hear the pages turn.",
+			"PLACEHOLDER Don't tell me how it ends. I think the baker did it."
+		],
+		"laptop": [
+			"PLACEHOLDER Just finishing something for work. The {drink} is doing most of it.",
+			"PLACEHOLDER My desk at home doesn't have a window with the moon in it.",
+			"PLACEHOLDER Five more minutes. Then another five."
+		],
+		"studying": [
+			"PLACEHOLDER Big test tomorrow. Well, today, technically.",
+			"PLACEHOLDER Quiz me? No, wait, don't. I'll panic.",
+			"PLACEHOLDER Everything sticks better with something sweet."
+		],
+		"chilling": [
+			"PLACEHOLDER Couldn't sleep. This is better than counting sheep.",
+			"PLACEHOLDER The {drink} tastes like a blanket feels.",
+			"PLACEHOLDER Nowhere to be. Isn't that nice?"
+		],
+		"visiting": [
+			"PLACEHOLDER I didn't come for coffee. I came to see you, {name}.",
+			"PLACEHOLDER Saw your lights on. Figured I'd keep you company.",
+			"PLACEHOLDER Tell me about your day. The real version."
+		],
+		"thanks": [
+			"PLACEHOLDER Oh, that's lovely. Thank you, {name}.",
+			"PLACEHOLDER Exactly what I needed tonight."
+		]
+	},
+	"people": {}
+}

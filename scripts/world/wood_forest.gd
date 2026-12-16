@@ -180,6 +180,9 @@ func _open(spot: Vector2, margin: float) -> bool:
 		for rect in OutdoorAreas.walk_rects():
 			if rect.grow(margin).has_point(spot):
 				return false
+		for rect in Cafe.walk_rects():
+			if rect.grow(margin).has_point(spot):
+				return false
 	return not (keep_out.is_valid() and keep_out.call(spot, margin))
 
 

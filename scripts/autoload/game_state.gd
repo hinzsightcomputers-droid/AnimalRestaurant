@@ -89,6 +89,7 @@ var famous_visits: Array = []  # Each season's famous guest (FamousGuests): { id
 var cooking_class := {}  # The last cooking class: { date, done } (CookingClass). Saved.
 var apprentice := {}  # The apprentice's training and the party: { started, days, last_day, growth, scolds_in_row, mishaps_today, trained, party_done, photos } (Apprentice). Saved.
 var away_days := 0  # Restaurant days missed between the last day open and today (set as the day opens; the apprentice ran them once she's trained).
+var cafe := {}  # The 24-Hour Café: { case: { pastry id: count }, told_open, served } (Cafe). Saved.
 var tv_show := {}  # The last TV show: { date, started?, done?, viewers?, buzz_day?, buzz? } (TvShow). Saved.
 var makeover := ""  # Stage 5's signature look, a key of data/makeovers.json ("" not picked yet) (Makeover). Saved.
 var star_letter_read := ""  # The date the star letter was last read (StageFlow): it shows once. Saved.
@@ -493,6 +494,7 @@ func to_save_data() -> Dictionary:
 		"famous_visits": famous_visits,
 		"cooking_class": cooking_class,
 		"apprentice": apprentice,
+		"cafe": cafe,
 		"tv_show": tv_show,
 		"makeover": makeover,
 		"garden": garden,
@@ -559,6 +561,7 @@ func apply_save_data(data: Dictionary) -> void:
 	famous_visits = data.get("famous_visits", []) if data.get("famous_visits", []) is Array else []
 	cooking_class = data.get("cooking_class", {}) if data.get("cooking_class", {}) is Dictionary else {}
 	apprentice = data.get("apprentice", {}) if data.get("apprentice", {}) is Dictionary else {}
+	cafe = data.get("cafe", {}) if data.get("cafe", {}) is Dictionary else {}
 	tv_show = data.get("tv_show", {}) if data.get("tv_show", {}) is Dictionary else {}
 	makeover = String(data.get("makeover", ""))
 	garden = data.get("garden", []) if data.get("garden", []) is Array else []

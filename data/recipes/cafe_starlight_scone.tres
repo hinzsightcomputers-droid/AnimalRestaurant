@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="CookRecipe" format=3]
+
+[ext_resource type="Script" path="res://scripts/cooking/cook_recipe.gd" id="1_recipe"]
+[ext_resource type="Script" path="res://scripts/cooking/cook_action.gd" id="2_action"]
+[ext_resource type="Script" path="res://scripts/cooking/actions/roll_action.gd" id="roll"]
+[ext_resource type="Script" path="res://scripts/cooking/actions/cut_action.gd" id="cut"]
+[ext_resource type="Script" path="res://scripts/cooking/actions/bake_action.gd" id="bake"]
+[ext_resource type="Script" path="res://scripts/cooking/actions/top_action.gd" id="top"]
+[ext_resource type="PackedScene" path="res://scenes/cooking/cookie_closeup.tscn" id="scene"]
+
+[sub_resource type="Resource" id="Resource_0"]
+script = ExtResource("roll")
+title = "Roll the dough"
+hint = "Hold [grip] and roll the pin across the dough with [stick]. It stretches the way you roll: fill the dashed square."
+weight = 0.7
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("cut")
+title = "Cut the scones"
+hint = "Move the cutter with [stick] and press [button] to cut. Keep them on the dough and apart!"
+cookies = 6
+piece_name = "Scones"
+shape = "triangle"
+shape_size = Vector2(0.085, 0.085)
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("bake")
+title = "Bake"
+hint = "Press [button] to take them out when they're golden!"
+weight = 1.3
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("top")
+title = "A spoon of cream"
+hint = "Move with [stick] and press [button] to put a spoon of cream on each scone."
+topping = "Cream"
+on_name = "scone"
+acorn_shape = false
+nut_radius = 0.016
+nut_color = Color(1, 0.98, 0.93, 1)
+
+[resource]
+script = ExtResource("1_recipe")
+display_name = "Starlight Scone"
+pieces = 6
+serve_on = ""
+scene = ExtResource("scene")
+steps = Array[ExtResource("2_action")]([SubResource("Resource_0"), SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_3")])

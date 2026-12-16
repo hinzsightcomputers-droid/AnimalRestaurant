@@ -34,7 +34,8 @@
 			"makeover": true,
 			"rooftop": true,
 			"apprentice": true,
+			"cafe": true,
 			"description": "A full renovation with a signature look, event nights and visitors from out of town.",
-			"_not_yet": "Built 2026-12-14 with placeholder words (waiting on the user's play-test): the signature makeover pick (Makeover), event nights (EventNights), the TV cooking show (TvShow), visitors by bus with the guest book, postcards and the town map (BusVisitors, GuestBook), a famous guest each season (FamousGuests). Built 2026-12-15: the rooftop terrace (Rooftop, data/rooftop.json). Built 2026-12-16: the apprentice (Apprentice, data/apprentice.json; placeholder name Pip, look and all words drafted by Claude): mishaps to react to while she trains, the scolding warning, the rooftop surprise party with her speech and the scrapbook, and she runs the days you miss. Not built yet: the 24-hour café that opens up next." }
+			"_not_yet": "Built 2026-12-14 with placeholder words (waiting on the user's play-test): the signature makeover pick (Makeover), event nights (EventNights), the TV cooking show (TvShow), visitors by bus with the guest book, postcards and the town map (BusVisitors, GuestBook), a famous guest each season (FamousGuests). Built 2026-12-15: the rooftop terrace (Rooftop, data/rooftop.json). Built 2026-12-16: the apprentice (Apprentice, data/apprentice.json; placeholder name Pip, look and all words drafted by Claude): mishaps to react to while she trains, the scolding warning, the rooftop surprise party with her speech and the scrapbook, and she runs the days you miss. Built 2026-12-16: the 24-Hour Café across the street (Cafe, data/cafe.json; placeholder names, prices and lines): café-only drinks made in a close-up (pull the shot, steam the milk, latte art), pastries baked a batch at a time for the glass case, night owls who order, then read, work, study or chill, and some who come just to see you." }
 	]
 }
