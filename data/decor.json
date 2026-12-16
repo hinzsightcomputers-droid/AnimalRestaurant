@@ -254,6 +254,13 @@
 				{ "box": [0.08, 0.14, 0.02], "color": "#f2ecd9", "at": [0, -0.2, 0.05] }
 			]
 		},
+		{ "id": "zakk_surf_ornament", "name": "Zakk's Surfboard Ornament", "description": "He carved it himself. Hang it on your tree. Or a wall. Anywhere's rad.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 2, "size": [0.6, 0.1],
+			"parts": [
+				{ "box": [0.02, 0.12, 0.02], "color": "#c4343c", "at": [0, -0.08, 0.02] },
+				{ "box": [0.12, 0.42, 0.04], "color": "#4ab0c4", "at": [0, -0.35, 0.03] },
+				{ "box": [0.03, 0.4, 0.05], "color": "#f4f1ea", "at": [0, -0.35, 0.035] }
+			]
+		},
 		{ "id": "zakk_shell", "name": "Zakk's Spoon Shell", "description": "Found at dawn. Shaped like a spoon. He thought of you.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 1, "size": [0.5, 0.5],
 			"parts": [
 				{ "box": [0.45, 0.5, 0.45], "color": "#8a6a4a", "at": [0, 0, 0] },
