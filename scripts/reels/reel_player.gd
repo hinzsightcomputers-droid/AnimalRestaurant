@@ -81,6 +81,8 @@ func _ready() -> void:
 	add_child(director)
 	director.finished.connect(_finish)
 	director.beat_started.connect(func(i, beat): print("BEAT %d %s %d" % [i, beat["do"], Engine.get_process_frames()]))  # For cutting the video by beat.
+	director.beat_started.connect(func(_i, beat): ReelMarkers.mark("beat_" + String(beat["do"])))
+	ReelMarkers.begin()
 	director_ready.emit(director)
 	director.play()
 

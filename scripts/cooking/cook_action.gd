@@ -102,6 +102,8 @@ func ready_word(_piece: CookPiece) -> String:
 func finish(result: float) -> void:
 	quality = clampf(result, 0.0, 1.0)
 	done = true
+	if session != null:
+		ReelMarkers.mark(ReelMarkers.step_name(self), session.recipe.display_name if session.recipe != null else "")
 
 
 func _begin() -> void:

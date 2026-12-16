@@ -38,6 +38,31 @@ For the `service_*` and `tidy_*` reels there's `bash reels/record_service.sh`
 visit into its parts too (arrival, orders, cooking, served, bill) from the `MARK`
 lines the reel prints as each part starts.
 
+## Markers
+
+Recording with `--write-movie` also writes `<video name>.markers.json` next to
+the video: the time (in video seconds) of every named beat, so an edit can be
+written in beat names instead of seconds. Each is also printed as
+`MARKER <name> <seconds>`. A name can come up more than once; an edit picks
+`name` (the first), `name#2` (the second) or `name@last`; `name:who` narrows
+it to one customer or speaker, e.g. `served:Stitches` (the busy tables' customers
+have markers too).
+
+- A customer (`who` is their name): `customer_arrives`, `at_host_stand`,
+  `seating`, `seated`, `drink_ordered`, `food_ordered`, `served`, `wants_bill`,
+  `leaving`.
+- Cooking (`who` is the recipe): `cooking_started`; each step's `step_<step>` as it
+  starts and `<step>` when it's done, named by its file in
+  `scripts/cooking/actions/` without `_action` (`crack`, `pour`, `flip`, `drizzle`,
+  `top`, ...); `plated` when the plate's done.
+- Dialogue (`who` is the speaker): `line_started`, `line_finished`.
+- The scenario's beats: `beat_<do>`, e.g. `beat_serve`; and a `service` beat's
+  parts (`arrival`, `orders`, `cooking`, `served`, `bill`).
+
+In a reel the close-up doesn't show the step's name or its small live line at
+the top (too small on a phone); its cues ("Flip!"), the result ("Perfect!
+100%"), the dialogue box and emotes stay.
+
 ## The format
 
 - `title`: a name for it.

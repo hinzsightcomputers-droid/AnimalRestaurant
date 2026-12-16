@@ -408,7 +408,7 @@ func _serve_job(index: int, beat: Dictionary) -> void:
 	service._fov_goal = float(beat.get("fov", JOB_FOV))
 	service.beat = beat
 	service.regular_id = String(beat["regular"])
-	service.mark.connect(func(part): print("MARK chef%d %s %d" % [index, part, Engine.get_process_frames()]))
+	service.mark.connect(func(part): print("MARK chef%d %s %d" % [index, part, Engine.get_process_frames()]); ReelMarkers.mark(String(part) if index == 0 else "chef%d_%s" % [index, part]))
 	add_child(service)
 	await service.serve_seated()
 	if not service.failed.is_empty():
@@ -691,7 +691,7 @@ func _play_it(beat: Dictionary) -> void:
 	service.camera = _camera
 	service.beat = beat
 	service.regular_id = _regular_id
-	service.mark.connect(func(part): print("MARK %s %d" % [part, Engine.get_process_frames()]))
+	service.mark.connect(func(part): print("MARK %s %d" % [part, Engine.get_process_frames()]); ReelMarkers.mark(String(part)))
 	add_child(service)
 	if beat["do"] == "service":
 		await service.serve_regular()

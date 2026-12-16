@@ -131,6 +131,7 @@ func is_townsfolk() -> bool:
 
 
 func _ready() -> void:
+	ReelMarkers.mark("customer_arrives", display_name)
 	add_to_group(GROUP)
 	interactable.prompt_for_player = _prompt_for
 	var shape := CylinderShape3D.new()
@@ -518,6 +519,7 @@ func _on_path_finished() -> void:
 
 func _set_state(new_state: State) -> void:
 	state = new_state
+	ReelMarkers.customer_state(self)  # (A reel's beat names: see ReelMarkers.)
 	_update_body()
 	_update_interactable()
 	state_changed.emit(self)

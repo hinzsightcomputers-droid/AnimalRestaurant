@@ -66,6 +66,7 @@ var _next := 0
 var _background: Array[CookAction] = []
 var _stacks := {}  # Surface name -> [{ node, at, height }], bottom first.
 var _status := ""
+var _started_marked := false               # (ReelMarkers: "cooking_started" said once.)
 var _cursor := MeshInstance3D.new()
 var _spot := MeshInstance3D.new()          # A ring on the spot under a tool that's held up (CookAction.marks_spot).
 var _screen: Control                       # The instructions' holder, on the cook's own view.
@@ -161,6 +162,10 @@ func _next_step() -> void:
 		if action.background:
 			_background.append(action)
 			continue
+		if _next == 1 or not _started_marked:
+			_started_marked = true
+			ReelMarkers.mark("cooking_started", recipe.display_name)
+		ReelMarkers.mark("step_" + ReelMarkers.step_name(action), recipe.display_name)
 		current = action
 		input.height = action.cursor_height()
 		var area := action.cursor_area()
@@ -183,6 +188,8 @@ func _finish() -> void:
 	_background.clear()
 	quality = CookRecipe.combine(steps)
 	is_finished = true
+	ReelMarkers.mark("plated", recipe.display_name)
+	_hint.visible = true  # (Hidden in a reel while the steps play: see _show_hint.)
 	_cursor.visible = false
 	_spot.visible = false
 	if context.has("finish_text"):  # A step said how it went (e.g. "Caught a Bluegill!").
@@ -334,6 +341,9 @@ func _show_hint() -> void:
 	_status_label.text = _status
 	_status_label.visible = not _status.is_empty()
 	_style_card(input.scripted)
+	if ReelSandbox.active():  # A reel shows only what reads on a phone: the cues, the result, not the step's name or its small live line.
+		_hint.visible = false
+		_status_label.visible = false
 
 
 # [button], [stick], [grip] (to hold) and [flick_up] in a hint, as this player's controls.

@@ -352,6 +352,7 @@ func _process(delta: float) -> void:
 
 
 func _start_typing(speaker: String, text: String, then_choose: bool, emotion: StringName) -> void:
+	ReelMarkers.mark("line_started", speaker)
 	_mood_pitch = EMOTION_PITCH.get(emotion, 1.0)
 	_silent = speaker.is_empty() or text.begins_with("(")  # Narration and messages type out without a voice.
 	_speaker.text = speaker
@@ -400,6 +401,7 @@ func _type(delta: float, speed_scale: float) -> void:
 
 
 func _finish_typing() -> void:
+	ReelMarkers.mark("line_finished", _speaker.text)
 	_line.visible_characters = -1
 	_armed = false  # Let go of interact before it counts, so speeding up doesn't also skip.
 	if _then_choose:
