@@ -23,7 +23,9 @@ The edit is the scenario's "edit" section, written in beat names, not seconds:
         "label": {"text": "...", "at": "line_started:Stitches"},   # a second box, from that beat
         "labels": [{"text": "...", "at": "...", "until": "..."}],  # or several, each for a while
         "end_card": true,                        # 1.5 s of the logo and "Coming 2027" at the end
-        "cover": "plated"                        # the beat for the cover frame (the first piece's middle)
+        "cover": "plated",                       # the beat for the cover frame (the first piece's middle)
+        "music": "design/sound/music/x.wav",     # the background track (the main theme); false for none
+        "music_volume": 0.22                     # its level under the game's sounds
     }
 A label "at": "end_card" goes on the end card. Nothing important goes in the top
 10% or bottom 20% of the frame: while the dialogue box is up, the picture moves
@@ -58,6 +60,9 @@ DIALOGUE_BOTTOM = 1570               # the dialogue box's lowest row in a 1080x1
 DIALOGUE_SHIFT = DIALOGUE_BOTTOM - int(HEIGHT * (1 - SAFE_BOTTOM)) + 30   # moved up this far while it's up
 HOOK_Y = 0.14                        # the hook box's middle, from the top
 END_CARD_SECONDS = 1.5
+MAIN_THEME = ROOT / "design" / "sound" / "music" / "Dinner Time Main Theme.wav"
+MUSIC_VOLUME = 0.22                  # the music's level under the game's sounds
+MUSIC_FADE_IN, MUSIC_FADE_OUT = 1.0, 1.5
 
 
 # --- Setup checks ---------------------------------------------------------------------
@@ -446,11 +451,53 @@ def finish(ffmpeg: str, clean: Path, edit: Edit, has_audio: bool, work: Path, ou
         shown.append(("end card" + (f" + {end_label}" if end_label else ""), edit.length, edit.total))
     else:
         chains.append("[main]null[v]")
+    music = music_track(edit)
+    if music:
+        index = sum(1 for a in inputs if a == "-i")
+        inputs += ["-stream_loop", "-1", "-i", str(music)]
+        shown.append((f"music: {music.name}", 0.0, edit.total))
+    audio = mix(edit, has_audio, index if music else None)
+    if audio:
+        chains += audio
     args = inputs + ["-filter_complex", ";".join(chains), "-map", "[v]"]
-    if has_audio:
-        args += ["-map", "0:a", "-af", f"apad=whole_dur={edit.total:.3f}"]
-    run_ffmpeg(ffmpeg, args + encode_args(edit.total, has_audio) + [str(out)])
+    if audio:
+        args += ["-map", "[a]"]
+    run_ffmpeg(ffmpeg, args + encode_args(edit.total, bool(audio)) + [str(out)])
     return shown
+
+
+def music_track(edit: Edit) -> Path | None:
+    choice = edit.data.get("music", True)
+    if choice is False:
+        return None
+    track = MAIN_THEME if choice is True else ROOT / choice
+    if not track.exists():
+        print(f"WARNING: no music at {track}, so none.")
+        return None
+    return track
+
+
+def mix(edit: Edit, has_audio: bool, music_input: int | None) -> list[str]:
+    """The finished video's sound: the game's (sound effects, lines) on top, the music low under it,
+    dipping a little more whenever the game makes a sound, fading in at the start and out at the end."""
+    total = edit.total
+    if music_input is None:
+        return [f"[0:a]apad=whole_dur={total:.3f},atrim=0:{total:.3f}[a]"] if has_audio else []
+    chains = []
+    if has_audio:
+        chains.append(f"[0:a]apad=whole_dur={total:.3f},atrim=0:{total:.3f},asplit=2[game][key]")
+    volume = float(edit.data.get("music_volume", MUSIC_VOLUME))
+    chains.append(f"[{music_input}:a]atrim=0:{total:.3f},asetpts=PTS-STARTPTS,aresample=48000,"
+                  f"aformat=channel_layouts=stereo,volume={volume:.3f},"
+                  f"afade=t=in:st=0:d={MUSIC_FADE_IN},afade=t=out:st={max(0.0, total - MUSIC_FADE_OUT):.3f}:d={MUSIC_FADE_OUT}[music]")
+    if not has_audio:
+        chains.append("[music]anull[a]")
+        return chains
+    chains.append("[key]aresample=48000,aformat=channel_layouts=stereo[keyed]")
+    chains.append("[music][keyed]sidechaincompress=threshold=0.04:ratio=3:attack=15:release=350[under]")
+    chains.append("[game]aresample=48000,aformat=channel_layouts=stereo[top]")
+    chains.append("[top][under]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]")
+    return chains
 
 
 def cover(ffmpeg: str, clean: Path, edit: Edit, work: Path, out: Path) -> float:

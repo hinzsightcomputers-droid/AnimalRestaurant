@@ -217,6 +217,13 @@ recording's ends, and `+1.5` / `-0.5` moves a beat by seconds):
   shot. `"at": "end_card"` puts it on the end card.
 - `end_card`: true adds 1.5 seconds of the logo and "Coming 2027" on cream.
 - `cover`: the beat for the cover frame (the first piece's middle otherwise).
+- `music`: the background track, a path from the project folder (the main
+  theme, `design/sound/music/Dinner Time Main Theme.wav`, by default), or
+  false for none. `music_volume` is its level (0.22). It fades in over 1 second
+  and out over the last 1.5, and dips a little more whenever the game makes a
+  sound, so the sound effects and dialogue stay on top. Only `_final.mp4` has
+  it: `_clean.mp4` keeps just the game's sound. (The scenario's own top-level
+  `"music": false` is the game's music during recording, a different thing.)
 
 Nothing important sits in the top 10% or bottom 20% (where the app's buttons
 go): while the dialogue box is up, the picture moves up 64 pixels and a soft
