@@ -271,7 +271,7 @@ func _tables() -> Array[DiningTable]:
 	var tables: Array[DiningTable] = []
 	for node in get_tree().get_nodes_in_group(CustomerManager.SEAT_GROUP):
 		var seat := node as Seat
-		if seat != null and seat.table != null and not seat.table in tables and seat.table.is_visible_in_tree():
+		if seat != null and seat.table != null and not seat.table in tables and seat.table.is_visible_in_tree() and not Rooftop.is_up(seat.table.global_position):
 			tables.append(seat.table)
 	return tables
 

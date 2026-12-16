@@ -859,7 +859,7 @@ func _on_table_seat_requested(table: DiningTable, player_index: int) -> void:
 # one they asked for if it's free, else any free one. False if there's none
 # (then they're led as usual).
 func _seat_self(customer: Customer, speed_factor: float) -> bool:
-	var seats := _free_seats().filter(func(s): return s.table == null or not _reserved_for_other(s.table, customer))
+	var seats := _free_seats().filter(func(s): return not Rooftop.is_up(s.global_position) and s.table == null or not _reserved_for_other(s.table, customer))
 	if seats.is_empty():
 		return false
 	var wanted := seats.filter(func(s): return s.table != null and s.table.spot == customer.wanted_table)
@@ -2362,6 +2362,9 @@ func _routes() -> RoomRoutes:
 
 # From `from` out of the front door and away.
 func _route_out(from: Vector3) -> Array[Vector3]:
+	var down := Rooftop.route_down(from)  # Up on the roof: to the top of its stairs, and out of sight.
+	if not down.is_empty():
+		return down
 	return _routes().through(from, [door_point.global_position, spawn_point.global_position])
 
 

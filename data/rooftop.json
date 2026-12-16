@@ -1,0 +1,44 @@
+{
+	"_about": "Stage 5's rooftop terrace (Rooftop), from the stage with 'rooftop' in data/stages.json. STAIRS: an outdoor flight up the dining room's back wall from the back deck, left of the back door: from 'stairs.bottom' [x, z] (where the chefs use them) toward the far wall, 'steps' steps of 'rise' metres, each 'run' deep, 'width' out from the wall, then a landing. ROOF: built far off at 'roof.at' [x, z] like the party room (chefs fade between the two); 'roof.size' [width along x, depth along z]; 'roof.stairs' [x, z] the way down from the roof's middle; 'tables' are tables for two like data/seating.json's ([x, z] from the roof's middle, 'spot' names them). DINING: on 'dining.weekdays' (0 Sunday .. 6 Saturday) the tables take customers for the meal named 'dining.meal' (they're led up the stairs; they leave down them), and 'dining.arrival_bonus' more can be in at once then. The busser doesn't go up; a chef clears them. HANGOUT: every night after hours, 'hangout.friends' regulars (at least 'from_stage' with you, not out on an outing) sit round the fire pit; talk to each once a night for 'friendship' (their own 'rooftop_chat' lines if they have some, else 'placeholder'). The telescope shows one of 'telescope.sights'. PLACEHOLDER WORDS AND NUMBERS.",
+	"stairs": { "bottom": [-4.3, -5.8], "steps": 12, "rise": 0.24, "run": 0.3, "width": 1.0, "landing": 1.0 },
+	"roof": { "at": [160.0, 0.0], "size": [10.0, 7.5], "stairs": [4.0, 2.6], "fire_pit": [2.6, -2.2], "telescope": [-4.3, 2.9] },
+	"tables": [
+		{ "at": [-3.2, -2.0], "spot": "roof_corner" },
+		{ "at": [-3.2, 1.0], "spot": "roof_view" },
+		{ "at": [-0.4, -2.0], "spot": "roof_middle" },
+		{ "at": [-0.4, 1.0], "spot": "roof_stars" }
+	],
+	"dining": { "weekdays": [5, 6], "meal": "Dinner", "arrival_bonus": 2 },
+	"hangout": { "friends": 3, "from_stage": 2, "friendship": 1, "seats": [[3.6, -2.2, -90], [2.6, -3.3, 0], [1.6, -2.2, 90]] },
+	"telescope": {
+		"sights": [
+			"The Big Ladle: seven stars in a scoop. Somebody up there is making soup.",
+			"A shooting star! Quick, make a wish. (Did you wish for a dishwasher?)",
+			"The moon looks like a pancake tonight. A slightly burnt one.",
+			"Two bright stars close together. The town calls them the Salt and Pepper.",
+			"You can see the lights of the whole town from here. Everyone you've fed tonight is down there."
+		]
+	},
+	"placeholder": {
+		"rooftop_chat": [
+			"You can see the whole town from up here. It looks so small.",
+			"I come up here to think. Mostly about dessert.",
+			"The stars are out. Long day, Chef?",
+			"This is my favourite spot in town now. Don't tell anyone.",
+			"It's nice, just sitting. Nobody needs anything up here."
+		]
+	},
+	"text": {
+		"go_up": "Up to the roof",
+		"go_down": "Back down",
+		"go_up_leading": "Up to the roof with {name}",
+		"not_dining": "The roof's only open for dining on {days} at {meal}.",
+		"dining_on": "The rooftop's open for {meal} tonight: lead guests up the stairs out back!",
+		"empty": "The rooftop. Nobody's up here right now.",
+		"hangout_here": "Some friends are up on the roof.",
+		"talk": "Talk to {name}",
+		"telescope": "Look through the telescope",
+		"door_sign": "Rooftop",
+		"chatted": "+{points} friendship with {name}"
+	}
+}

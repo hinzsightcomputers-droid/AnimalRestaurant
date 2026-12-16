@@ -709,6 +709,17 @@ func _build() -> void:
 			return
 		_set_open(false)
 		makeover.open_picker())
+	var roof_row := _add_row(box)
+	for pair in [["Rooftop: dine now", "dine_now"], ["Rooftop: hangout now", "hangout_now"]]:  # Stage 5: the roof takes diners now, or the friends come up.
+		_add_button(roof_row, pair[0], func():
+			if Rooftop.current == null or not is_instance_valid(Rooftop.current):
+				GameEvents.announce("No rooftop yet (stage 5).")
+				return
+			Rooftop.current.call(pair[1]))
+	_add_button(roof_row, "Go up to the roof", func():
+		if Rooftop.current != null and is_instance_valid(Rooftop.current):
+			_set_open(false)
+			Rooftop.current._go(0, true))
 	var be_row := _add_row(box)
 	for stage in [1, 2, 3, 4, 5]:  # Straight to a stage (built overnight as if bought), then a reload to see it.
 		_add_button(be_row, "Be stage %d" % stage, func():
