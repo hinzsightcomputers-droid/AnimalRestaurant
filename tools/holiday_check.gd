@@ -9,7 +9,8 @@ extends "res://tools/room_look_check.gd"
 # SHOTS=<folder>:
 #   godot --resolution 1600x900 res://tools/holiday_check.tscn
 
-const DATES := { "christmas": "2026-12-20", "halloween": "2026-10-28", "easter": "2027-03-26", "new_years_day": "2026-12-31" }
+const DATES := { "christmas": "2026-12-20", "halloween": "2026-10-28", "easter": "2027-03-26", "new_years_day": "2026-12-31", "valentines": "2027-02-12", "dinner_time_day": "2027-04-10", "harvest": "2027-09-20" }
+const OPENED := "2026-03-01"  # A year before the 2027 Dinner Time Day, so it counts.
 var problems := 0
 
 
@@ -18,6 +19,12 @@ func _ready() -> void:
 	for pair in [["2026-12-01", "christmas"], ["2026-11-30", ""], ["2026-12-26", "christmas"], ["2026-12-27", ""], ["2026-12-31", "new_years_day"], ["2027-01-01", "new_years_day"], ["2027-01-02", "new_years_day"], ["2027-01-03", ""], ["2026-10-18", "halloween"], ["2026-11-01", ""], ["2027-03-28", "easter"], ["2027-03-20", ""]]:
 		var got := String(EventCalendar.season_on(pair[0]).get("id", ""))
 		_check(got == pair[1], "%s is in season '%s' (got '%s')" % [pair[0], pair[1], got])
+	# Dinner Time Day waits for a year open.
+	GameState.opened_on = "2026-11-01"
+	_check(EventCalendar.season_on("2027-04-11").is_empty(), "Dinner Time Day in the first year: not yet")
+	_check(EventCalendar.events_on("2027-04-11").is_empty(), "no anniversary banner in the first year")
+	GameState.opened_on = OPENED
+	_check(String(EventCalendar.season_on("2027-04-11").get("id", "")) == "dinner_time_day", "Dinner Time Day a year on")
 	for holiday_id in DATES:
 		await _visit(holiday_id, DATES[holiday_id])
 	print("HOLIDAY done: %d problem(s)" % problems)
@@ -36,6 +43,7 @@ func _visit(holiday_id: String, date: String) -> void:
 		await get_tree().create_timer(0.5).timeout
 	await _pick_accounts()
 	GameState.date = date  # (Loading the save put its own date back.)
+	GameState.opened_on = OPENED
 	for old in _find(main, func(n): return n is HolidayDecor):  # Built for the save's own date: dress it as a load on this day would.
 		old.free()
 	HolidayDecor.build(_find(main, func(n): return n is RestaurantGrounds)[0])

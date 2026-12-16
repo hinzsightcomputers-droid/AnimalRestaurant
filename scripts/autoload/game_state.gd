@@ -25,6 +25,9 @@ var restaurant_color := "#d1453b"
 # GameClock.today), and how many days the restaurant has opened (1 = the first).
 var date := ""
 var day_number := 0
+# The restaurant day it first opened (for holidays like Dinner Time Day that
+# wait for a year open: EventCalendar). Older saves work it out on load.
+var opened_on := ""
 # How hard it is: an id from data/difficulty.json (easy, normal or hard). See difficulty_value.
 var difficulty := "normal"
 # Today's customers, one list per meal: { regular: id } or { walk_in: true }
@@ -197,6 +200,8 @@ func begin_day() -> void:
 	KitchenGarden.grow_overnight(date)  # Beds watered yesterday grow a day.
 	date = today
 	day_number += 1
+	if opened_on.is_empty():
+		opened_on = today
 	if stage_building > stage:  # The crew worked through the night.
 		stage = stage_building
 		stage_news = true
@@ -460,6 +465,7 @@ func to_save_data() -> Dictionary:
 		"restaurant_color": restaurant_color,
 		"date": date,
 		"day_number": day_number,
+		"opened_on": opened_on,
 		"difficulty": difficulty,
 		"day_cycle": DayCycle.to_save_data(),
 		"phase_done": phase_done,
@@ -523,6 +529,9 @@ func apply_save_data(data: Dictionary) -> void:
 	restaurant_color = data.get("restaurant_color", restaurant_color)
 	date = data.get("date", date)  # Saves from before real dates had a "day" number instead; it's dropped.
 	day_number = int(data.get("day_number", day_number))
+	opened_on = String(data.get("opened_on", ""))
+	if opened_on.is_empty() and date.length() >= 10 and day_number > 0:  # From before it was kept: as if opened every day since.
+		opened_on = Time.get_date_string_from_unix_time(Time.get_unix_time_from_datetime_string(date.left(10) + "T12:00:00") - (day_number - 1) * 86400)
 	difficulty = String(data.get("difficulty", "normal"))
 	stage = int(data.get("stage", 1))
 	stage_building = int(data.get("stage_building", 0))

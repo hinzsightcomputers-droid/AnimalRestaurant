@@ -25,6 +25,8 @@ static func events_on(date: String) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	var month_day := date.substr(5)
 	for holiday in data().get("holidays", []):
+		if not counts(holiday, date):
+			continue
 		var on: String = holiday.get("date", "")
 		if on == "easter":
 			on = easter(int(date.left(4)))
@@ -43,6 +45,19 @@ static func events_on(date: String) -> Array[Dictionary]:
 	return events
 
 
+# Whether `holiday` is kept on `date`: one with "years_open" (Dinner Time Day,
+# the restaurant's anniversary) waits till the restaurant's been open that many
+# years (GameState.opened_on; not open yet, not yet).
+static func counts(holiday: Dictionary, date: String) -> bool:
+	var years := int(holiday.get("years_open", 0))
+	if years <= 0:
+		return true
+	var opened := GameState.opened_on
+	if opened.length() < 10 or date.length() < 10:
+		return false
+	return date.left(10) >= "%04d%s" % [int(opened.left(4)) + years, opened.substr(4, 6)]
+
+
 # --- Holiday seasons -----------------------------------------------------------
 
 # The holiday whose season `date` falls in (its "season": { before, after }
@@ -56,7 +71,7 @@ static func season_on(date: String) -> Dictionary:
 	var best := {}
 	for holiday in data().get("holidays", []):
 		var season: Dictionary = holiday.get("season", {})
-		if season.is_empty():
+		if season.is_empty() or not counts(holiday, date):
 			continue
 		for y in [year - 1, year, year + 1]:  # (New Year's season starts in December.)
 			var on: String = holiday.get("date", "")

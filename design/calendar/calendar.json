@@ -1,5 +1,5 @@
 {
-	"_about": "Special days (see EventCalendar). holidays: a fixed date as \"MM-DD\", or \"easter\" (worked out for each year). Chefs are asked their birthday on their first day (birthday_question); a regular's birthday is the \"birthday\" field in their character file. On launch, a banner says what today is (banner_seconds on screen). {player} and {name} fill in. A holiday's \"season\" is the days before and after it that it's in the air: its \"decor\" stands in the restaurant (HolidayDecor: pieces built from shapes, PLACEHOLDERS until there are models: tree, presents, wreath, pumpkin, egg_basket, eggs, bunting; at [x, y, z], turn in degrees, size, lit; ones against the dining room's left wall move out with a stage), its \"special\" dish is on the menu whether bought or not, and walk-ins order it special_chance of the time (special_announce at each meal). Regulars' lines can use the conditions \"holiday\" (in its season) and \"holiday_day\" (the day itself). The specials, seasons and decor are PLACEHOLDERS for Alex.",
+	"_about": "Special days (see EventCalendar). holidays: a fixed date as \"MM-DD\", or \"easter\" (worked out for each year). Chefs are asked their birthday on their first day (birthday_question); a regular's birthday is the \"birthday\" field in their character file. On launch, a banner says what today is (banner_seconds on screen). {player} and {name} fill in. A holiday's \"season\" is the days before and after it that it's in the air: its \"decor\" stands in the restaurant (HolidayDecor: pieces built from shapes, PLACEHOLDERS until there are models: tree, presents, wreath, pumpkin, egg_basket, eggs, bunting; at [x, y, z], turn in degrees, size, lit; ones against the dining room's left wall move out with a stage), its \"special\" dish is on the menu whether bought or not, and walk-ins order it special_chance of the time (special_announce at each meal). \"years_open\": the holiday waits till the restaurant's been open that many years (Dinner Time Day, its anniversary: from the second year). Regulars' lines can use the conditions \"holiday\" (in its season) and \"holiday_day\" (the day itself). The specials, seasons and decor are PLACEHOLDERS for Alex.",
 	"special_chance": 0.2,
 	"special_announce": "{holiday} special: {dish}!",
 	"banner_seconds": 6,
@@ -11,7 +11,14 @@
 				{ "piece": "bunting", "at": [-6.8, 2.75, -2.0], "to": [6.8, 2.75, -2.0], "colors": ["#D9DDE3", "#E8C04A"] }
 			] },
 		{ "id": "valentines", "name": "Valentine's Day", "date": "02-14", "banner": "Happy Valentine's Day!",
-			"season": { "before": 6, "after": 0 } },
+			"season": { "before": 6, "after": 0 }, "special": "mochi",
+			"decor": [
+				{ "piece": "heart", "at": [-6.22, 2.0, -4.7], "size": 0.45, "color": "#E0475E" },
+				{ "piece": "heart", "at": [5.0, 2.35, 5.34], "size": 0.5, "color": "#E0475E", "front_wall": true },
+				{ "piece": "heart", "at": [-2.5, 1.14, -3.0], "size": 0.22, "color": "#F2A0B8", "turn": 90 },
+				{ "piece": "balloons", "at": [-6.4, 0.0, 3.3], "size": 1.0, "colors": ["#E0475E", "#F2A0B8", "#FFFFFF"] },
+				{ "piece": "bunting", "at": [-6.8, 2.75, 1.0], "to": [6.8, 2.75, 1.0], "colors": ["#E0475E", "#F2A0B8", "#FFFFFF"] }
+			] },
 		{ "id": "easter", "name": "Easter", "date": "easter", "banner": "Happy Easter!",
 			"season": { "before": 7, "after": 1 }, "special": "egg_tarts",
 			"decor": [
@@ -21,9 +28,25 @@
 				{ "piece": "bunting", "at": [-6.8, 2.75, 1.0], "to": [6.8, 2.75, 1.0], "colors": ["#F7C6D9", "#C9E4F5", "#F9E79F", "#C8E6C0"] }
 			] },
 		{ "id": "dinner_time_day", "name": "Dinner Time Day", "date": "04-11", "banner": "Happy Dinner Time Day! The restaurant's anniversary!",
-			"season": { "before": 3, "after": 0 } },
+			"season": { "before": 3, "after": 0 }, "years_open": 1, "special": "cherry_pie",
+			"decor": [
+				{ "piece": "balloons", "at": [-6.4, 0.0, 3.3], "size": 1.0, "colors": ["#D9473F", "#E8C04A", "#F6E7CF"] },
+				{ "piece": "balloons", "at": [6.3, 0.0, 5.9], "size": 0.9, "colors": ["#E8C04A", "#D9473F", "#6FA8DC"] },
+				{ "piece": "balloons", "at": [-2.5, 1.02, -3.0], "size": 0.45, "colors": ["#D9473F", "#E8C04A", "#F6E7CF"] },
+				{ "piece": "bunting", "at": [-6.8, 2.75, 1.0], "to": [6.8, 2.75, 1.0], "colors": ["#D9473F", "#E8C04A", "#F6E7CF"] },
+				{ "piece": "bunting", "at": [-6.8, 2.75, -2.0], "to": [6.8, 2.75, -2.0], "colors": ["#E8C04A", "#D9473F"] }
+			] },
 		{ "id": "harvest", "name": "Harvest Day", "date": "09-22", "banner": "Happy Harvest Day!",
-			"season": { "before": 5, "after": 0 } },
+			"season": { "before": 5, "after": 0 }, "special": "apple_strudel",
+			"decor": [
+				{ "piece": "hay_bale", "at": [-6.3, 0.0, 3.2], "size": 1.0, "turn": 90 },
+				{ "piece": "pumpkin", "at": [-6.35, 0.4, 3.0], "size": 0.36 },
+				{ "piece": "corn_sheaf", "at": [-6.5, 0.0, 3.8], "size": 1.0 },
+				{ "piece": "corn_sheaf", "at": [6.3, 0.0, 5.9], "size": 1.0 },
+				{ "piece": "pumpkin", "at": [6.75, 0.0, 6.15], "size": 0.42 },
+				{ "piece": "apple_basket", "at": [-2.5, 1.02, -3.0], "size": 1.4 },
+				{ "piece": "bunting", "at": [-6.8, 2.75, 1.0], "to": [6.8, 2.75, 1.0], "colors": ["#E8792E", "#D9B65A", "#C8382E", "#8DBA4A"] }
+			] },
 		{ "id": "halloween", "name": "Halloween", "date": "10-31", "banner": "Happy Halloween!",
 			"season": { "before": 13, "after": 0 }, "special": "churros",
 			"decor": [

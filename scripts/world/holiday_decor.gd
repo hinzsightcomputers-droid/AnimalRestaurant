@@ -59,6 +59,20 @@ func add_piece(record: Dictionary) -> Node3D:
 		"eggs":
 			piece = _eggs(at)
 			piece.scale = Vector3.ONE * size
+		"heart":
+			piece = _heart(at, size, Color(String(record.get("color", "#E0475E"))))
+		"balloons":
+			piece = _balloons(at, record.get("colors", ["#E0475E", "#E8C04A", "#6FA8DC"]))
+			piece.scale = Vector3.ONE * size
+		"hay_bale":
+			piece = _hay_bale(at)
+			piece.scale = Vector3.ONE * size
+		"corn_sheaf":
+			piece = _corn_sheaf(at)
+			piece.scale = Vector3.ONE * size
+		"apple_basket":
+			piece = _apple_basket(at)
+			piece.scale = Vector3.ONE * size
 		"bunting":
 			piece = _bunting(at, _spot(record.get("to", record.get("at", [0.0, 0.0, 0.0]))), record.get("colors", ["#D9473F", "#E8C04A"]))
 		_:
@@ -226,5 +240,70 @@ func _bunting(from: Vector3, to: Vector3, colors: Array) -> Node3D:
 			mesh.rotation.z = PI  # Point down.
 			mesh.rotation.y = atan2(to.x - from.x, to.z - from.z) + PI / 2.0
 		previous = spot
+	MeshMerge.merge(holder, false)
+	return holder
+
+
+# A heart `size` meters across, facing +z (turn it to face the room): two
+# round tops and a point. Standing up, so it hangs on a wall or sits on a table.
+func _heart(at: Vector3, size: float, color: Color) -> Node3D:
+	var holder := CottageDressing._holder(self, "Heart", at)
+	var r := size * 0.27
+	for side in [-1.0, 1.0]:
+		var lobe := CottageDressing._ball(holder, Vector3(side * r * 0.85, size * 0.05, 0.0), r, color)
+		lobe.scale.z = 0.35
+	var point := CottageDressing._box(holder, Vector3(0.0, -size * 0.16, 0.0), Vector3(r * 1.9, r * 1.9, r * 0.7), color)
+	point.rotation.z = PI / 4.0
+	MeshMerge.merge(holder, false)
+	return holder
+
+
+# Three balloons on strings, tied to a little weight on the floor or a table.
+func _balloons(at: Vector3, colors: Array) -> Node3D:
+	var holder := CottageDressing._holder(self, "Balloons", at)
+	CottageDressing._cyl(holder, Vector3(0, 0.03, 0), 0.04, 0.05, 0.06, CottageDressing.GOLD)
+	var tops := [Vector3(-0.14, 1.05, 0.02), Vector3(0.12, 1.15, -0.04), Vector3(0.0, 1.3, 0.08)]
+	for i in tops.size():
+		var top: Vector3 = tops[i]
+		var string := CottageDressing._cyl(holder, (top + Vector3(0, 0.06, 0)) / 2.0, 0.004, 0.004, top.length(), CottageDressing.CREAM)
+		string.quaternion = Quaternion(Vector3.UP, top.normalized())
+		CottageDressing._ball(holder, top + Vector3(0, 0.12, 0), 0.13, Color(String(colors[i % colors.size()])), 1.2)
+	MeshMerge.merge(holder, false)
+	return holder
+
+
+# A bale of straw tied with two bands of twine.
+func _hay_bale(at: Vector3) -> Node3D:
+	var holder := CottageDressing._holder(self, "HayBale", at)
+	CottageDressing._box(holder, Vector3(0, 0.2, 0), Vector3(0.75, 0.4, 0.45), Color("D9B65A"))
+	for x in [-0.2, 0.2]:
+		CottageDressing._box(holder, Vector3(x, 0.2, 0), Vector3(0.03, 0.41, 0.46), Color("8A6A3A"))
+	MeshMerge.merge(holder, false)
+	return holder
+
+
+# A sheaf of corn stalks tied round the middle, a few gold cobs at the top.
+func _corn_sheaf(at: Vector3) -> Node3D:
+	var holder := CottageDressing._holder(self, "CornSheaf", at)
+	for i in 9:
+		var angle := TAU * i / 9.0
+		var lean := Vector3(cos(angle), 0, sin(angle)) * 0.06
+		var stalk := CottageDressing._cyl(holder, Vector3(0, 0.6, 0) + lean, 0.015, 0.02, 1.2, Color("C9A65A"))
+		stalk.rotation = Vector3(lean.z * 1.5, 0, -lean.x * 1.5)
+		if i % 3 == 0:
+			CottageDressing._ball(holder, Vector3(0, 1.15, 0) + lean * 2.5, 0.04, CottageDressing.GOLD, 2.2)
+	CottageDressing._cyl(holder, Vector3(0, 0.55, 0), 0.1, 0.1, 0.05, CottageDressing.RED)
+	MeshMerge.merge(holder, false)
+	return holder
+
+
+# A basket of red and green apples.
+func _apple_basket(at: Vector3) -> Node3D:
+	var holder := CottageDressing._holder(self, "AppleBasket", at)
+	CottageDressing._cyl(holder, Vector3(0, 0.06, 0), 0.15, 0.11, 0.12, CottageDressing.BARREL)
+	for i in 6:
+		var angle := TAU * i / 6.0
+		CottageDressing._ball(holder, Vector3(cos(angle) * 0.075, 0.14, sin(angle) * 0.075), 0.045, Color("C8382E") if i % 3 else Color("8DBA4A"))
+	CottageDressing._ball(holder, Vector3(0, 0.18, 0), 0.045, Color("C8382E"))
 	MeshMerge.merge(holder, false)
 	return holder
