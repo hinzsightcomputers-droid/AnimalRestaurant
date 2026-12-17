@@ -1637,7 +1637,7 @@
 		},
 		"fire_noodles": {
 			"steps": {
-				"Chili oil": "Chili heat comes from capsaicin, which dissolves in fat, not water. That's why chili oil carries the heat so well."
+				"Toss in the wok": "Chili heat comes from capsaicin, which dissolves in fat, not water. That's why chili oil carries the heat so well."
 			},
 			"facts": [
 				"Too spicy? Milk helps more than water: a protein in milk breaks up capsaicin and washes it away."
@@ -1698,10 +1698,11 @@
 		},
 		"fish_stew": {
 			"steps": {
-				"Into the pot": "Fish cooks in just a few minutes. Add it near the end, or it falls apart in the stew.",
-				"Season: salt": "Season a little at a time and taste as you go: you can add more salt, but you can't take it out."
+				"Fish in": "Fish cooks in just a few minutes. Add it near the end, or it falls apart in the stew."
 			},
-			"facts": [],
+			"facts": [
+				"Season a little at a time and taste as you go: you can add more salt, but you can't take it out."
+			],
 			"topics": [
 				"soup",
 				"fish",

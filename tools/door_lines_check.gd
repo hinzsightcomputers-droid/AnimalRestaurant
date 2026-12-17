@@ -239,6 +239,8 @@ func _christmas(chef_id: String, who: String, holiday := "christmas", season_dat
 	var date_was := GameState.date
 	var bday_was: String = record.get("birthday", "")
 	var chef_was: String = GameState.birthdays.get(chef_id, "")
+	var opened_was := GameState.opened_on
+	GameState.opened_on = "2020-01-01"  # Open for years: Dinner Time Day (the anniversary) counts.
 	record["birthday"] = "07-07"
 	GameState.birthdays[chef_id] = "07-07"
 	record["last_seen"] = Time.get_datetime_string_from_unix_time(GameClock.now_unix())  # Not back from a long time away.
@@ -274,6 +276,7 @@ func _christmas(chef_id: String, who: String, holiday := "christmas", season_dat
 	GameState.date = date_was
 	record["birthday"] = bday_was
 	GameState.birthdays[chef_id] = chef_was
+	GameState.opened_on = opened_was
 	return bad
 
 
