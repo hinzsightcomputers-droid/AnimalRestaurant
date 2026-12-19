@@ -41,6 +41,13 @@ A beat is a marker's name: "served" (the first), "served#2" (the second),
 "served@last", "served:Stitches" (about Stitches), and "start" / "end" for the
 recording's ends; "+1.5" or "-0.5" after it moves it by that many seconds.
 Without an "edit" section the whole recording is used.
+
+A reel can be several scenarios one after another: "parts": ["reel4_rude",
+"reel4_nice"] in place of beats. Each part is recorded and cut by its own
+"edit" section (its segments and labels; its hook and end card are left out),
+and the reel's own "edit" has the hook, end card, music and labels for the whole;
+there a beat is "<part>/<beat>" ("reel4_nice/line_started:Cheddar"), and a
+part's name alone is where it starts.
 """
 
 import argparse
@@ -217,7 +224,29 @@ def atempo(speed: float) -> str:
     return ",".join(parts)
 
 
-class Edit:
+class Timeline:
+    """What every edit has: its length, the hold at the end, the end card, a selfie intro in front."""
+    data: dict
+    cut_length: float
+    hold: float
+    length: float
+    total: float
+    end_card: bool
+    lead: float = 0.0   # the selfie intro's seconds, before the game
+
+    def add_intro(self, seconds: float) -> None:
+        self.lead = seconds
+        self.cut_length += seconds
+        self.length += seconds
+        self.total += seconds
+
+    def extend_hold(self, seconds: float) -> None:
+        self.hold += seconds
+        self.length += seconds
+        self.total += seconds
+
+
+class Edit(Timeline):
     """The scenario's edit, in seconds: the pieces (from, to, speed) in order, and when things show."""
 
     def __init__(self, scenario_data: dict, beats: Beats):
@@ -238,18 +267,12 @@ class Edit:
         self.length = self.cut_length + self.hold   # the edit, before the end card
         self.end_card = bool(self.data.get("end_card"))
         self.total = self.length + (END_CARD_SECONDS if self.end_card else 0.0)
-        self.lead = 0.0   # the selfie intro's seconds, before the game
 
-    def add_intro(self, seconds: float) -> None:
-        self.lead = seconds
-        self.cut_length += seconds
-        self.length += seconds
-        self.total += seconds
-
-    def extend_hold(self, seconds: float) -> None:
-        self.hold += seconds
-        self.length += seconds
-        self.total += seconds
+    def as_part(self) -> "Edit":
+        """For a reel of parts: no hold or end card of its own."""
+        self.hold, self.length, self.end_card = 0.0, self.cut_length, False
+        self.total = self.length
+        return self
 
     def dialogue_out(self) -> list[tuple[float, float]]:
         """When the dialogue box is on screen, in the edit's seconds."""
@@ -306,6 +329,72 @@ class Edit:
         return any(a < end and b > start for a, b in self.dialogue_up())
 
 
+class Joined(Timeline):
+    """A reel of parts: each part's cut edit, one after another, then the reel's hold and end card."""
+
+    def __init__(self, scenario_data: dict, parts: list[tuple[str, Edit]]):
+        self.data = scenario_data.get("edit", {})
+        self.parts = parts
+        self.offsets, t = {}, 0.0
+        for name, part in parts:
+            self.offsets[name] = t
+            t += part.length
+        self.pieces = parts[0][1].pieces   # (the cover's default: the first piece's middle)
+        self.hold = float(self.data.get("hold_end", 2.5))
+        self.cut_length = t
+        self.length = t + self.hold
+        self.end_card = bool(self.data.get("end_card"))
+        self.total = self.length + (END_CARD_SECONDS if self.end_card else 0.0)
+
+    def _part(self, name: str) -> Edit:
+        for part_name, part in self.parts:
+            if part_name == name:
+                return part
+        raise SystemExit(f"No part '{name}' in this reel (its parts: {', '.join(n for n, _ in self.parts)}).")
+
+    def out_time(self, ref) -> float:
+        if ref in ("end", "end_card"):
+            return self.length
+        name, _, beat = str(ref).partition("/")
+        part = self._part(name.strip())
+        return self.lead + self.offsets[name.strip()] + (part.out_time(beat.strip()) if beat else 0.0)
+
+    def dialogue_out(self) -> list[tuple[float, float]]:
+        spans = []
+        for name, part in self.parts:
+            spans += [(self.lead + self.offsets[name] + a, self.lead + self.offsets[name] + b) for a, b in part.dialogue_out()]
+        if spans and spans[-1][1] >= self.cut_length - 0.05:
+            spans.append((self.cut_length, self.length))
+        return spans
+
+    def labels(self) -> list[dict]:
+        found = list(self.data.get("labels", []))
+        if self.data.get("label"):
+            found.insert(0, self.data["label"])
+        for name, part in self.parts:
+            for label in part.labels():
+                moved = dict(label, at=f"{name}/{label['at']}")
+                if label.get("until"):
+                    moved["until"] = f"{name}/{label['until']}"
+                found.append(moved)
+        return found
+
+
+def join(ffmpeg: str, parts: list[Path], edit: Joined, has_audio: bool, out: Path) -> None:
+    """The parts' cut videos one after another, the last frame held."""
+    args, streams = [], ""
+    for n, part in enumerate(parts):
+        args += ["-i", str(part)]
+        streams += f"[{n}:v]" + (f"[{n}:a]" if has_audio else "")
+    chains = [f"{streams}concat=n={len(parts)}:v=1:a={1 if has_audio else 0}[vc]" + ("[ac]" if has_audio else ""),
+              f"[vc]tpad=stop_mode=clone:stop_duration={edit.hold:.3f},format=yuv420p[v]"]
+    length = edit.length - edit.lead
+    if has_audio:
+        chains.append(f"[ac]apad=whole_dur={length:.3f}[a]")
+    args += ["-filter_complex", ";".join(chains), "-map", "[v]"] + (["-map", "[a]"] if has_audio else [])
+    run_ffmpeg(ffmpeg, args + encode_args(length, has_audio) + [str(out)])
+
+
 def cut(ffmpeg: str, raw: Path, edit: Edit, has_audio: bool, out: Path) -> None:
     """The clean edit: the pieces, each at its speed, joined, the last frame held. While the dialogue box
     is up, the picture moves up out of the bottom safe zone, a blur of it filling the gap."""
@@ -334,7 +423,7 @@ def cut(ffmpeg: str, raw: Path, edit: Edit, has_audio: bool, out: Path) -> None:
     run_ffmpeg(ffmpeg, args + encode_args(length, has_audio) + [str(out)])
 
 
-def intro_seconds(edit: Edit, words: list[dict]) -> float:
+def intro_seconds(edit: Timeline, words: list[dict]) -> float:
     """How long the selfie shows: the edit's "intro", else through your first sentence."""
     if edit.data.get("intro"):
         return float(edit.data["intro"])
@@ -472,7 +561,7 @@ def end_card_image(label: str | None):
 
 # --- The finished video ---------------------------------------------------------------
 
-def finish(ffmpeg: str, clean: Path, edit: Edit, has_audio: bool, work: Path, out: Path,
+def finish(ffmpeg: str, clean: Path, edit: Timeline, has_audio: bool, work: Path, out: Path,
            voice: Path | None = None, captions: Path | None = None, voice_at: float = VOICE_AT) -> list[tuple[str, float, float]]:
     """The clean edit with the hook and labels over it, then the end card. Returns what shows when."""
     work.mkdir(exist_ok=True)
@@ -547,7 +636,7 @@ def finish(ffmpeg: str, clean: Path, edit: Edit, has_audio: bool, work: Path, ou
     return shown
 
 
-def music_track(edit: Edit) -> Path | None:
+def music_track(edit: Timeline) -> Path | None:
     choice = edit.data.get("music", True)
     if choice is False:
         return None
@@ -558,7 +647,7 @@ def music_track(edit: Edit) -> Path | None:
     return track
 
 
-def mix(edit: Edit, has_audio: bool, music_input: int | None, voice_input: int | None = None,
+def mix(edit: Timeline, has_audio: bool, music_input: int | None, voice_input: int | None = None,
         voice_at: float = VOICE_AT) -> list[str]:
     """The finished video's sound: your voiceover on top (game and music ducked under it while you talk),
     then the game's (sound effects, lines), the music low under it, dipping a little more whenever the
@@ -579,7 +668,7 @@ def mix(edit: Edit, has_audio: bool, music_input: int | None, voice_input: int |
     return chains
 
 
-def bed(edit: Edit, has_audio: bool, music_input: int | None) -> list[str]:
+def bed(edit: Timeline, has_audio: bool, music_input: int | None) -> list[str]:
     """The game's sound and the music, ending in [a]."""
     total = edit.total
     if music_input is None:
@@ -601,7 +690,7 @@ def bed(edit: Edit, has_audio: bool, music_input: int | None) -> list[str]:
     return chains
 
 
-def cover(ffmpeg: str, clean: Path, edit: Edit, work: Path, out: Path) -> float:
+def cover(ffmpeg: str, clean: Path, edit: Timeline, work: Path, out: Path) -> float:
     """A frame of the clean edit (at the "cover" beat; else the first piece's middle) with the hook on it."""
     from PIL import Image
     start, end, speed = edit.pieces[0]
@@ -673,7 +762,7 @@ def _bgr(rgb: str) -> str:
     return f"&H00{rgb[4:6]}{rgb[2:4]}{rgb[0:2]}&".upper()
 
 
-def write_captions(transcript: dict, at: float, edit: Edit, ass: Path, srt: Path) -> int:
+def write_captions(transcript: dict, at: float, edit: Timeline, ass: Path, srt: Path) -> int:
     """The captions as an ASS file (burned in by libass: the spoken word in gold) and an SRT."""
     groups = caption_groups(transcript["words"])
     dialogue = edit.dialogue_out()
@@ -758,19 +847,30 @@ def main() -> None:
         voice = folder / f"{'selfie' if selfie else 'voiceover'}{source.suffix.lower()}"
         if source != voice:
             shutil.copyfile(source, voice)
-    if not args.no_record:
-        record(args.scenario, folder, find_godot(), ffmpeg)
-    elif not raw.exists():
-        sys.exit(f"No recording at {raw} yet: run it without --no-record first.")
-
-    length, has_audio = probe(ffmpeg, raw)
-    beats = Beats(folder / f"{args.scenario}_raw.markers.json", length)
-    print(f"Recording: {length:.1f} s, {len(beats.markers)} beats: {', '.join(beats.names())}")
-    edit = Edit(scenario_data, beats)
-    for piece in edit.pieces:
-        start, end, speed = piece
-        print(f"  {start:6.2f}s to {end:6.2f}s at {speed:g}x  -> {(end - start) / speed:5.2f}s"
-              + ("  (moved up: dialogue)" if edit.shifted(piece) else ""))
+    names = scenario_data.get("parts") or [args.scenario]
+    raws, edits, has_audio = [], [], True
+    for name in names:
+        part_folder = ROOT / "recordings" / name
+        part_raw = part_folder / f"{name}_raw.mp4"
+        part_file = ROOT / "reels" / f"{name}.json"
+        if not part_file.exists():
+            sys.exit(f"No scenario at {part_file}.")
+        if not args.no_record:
+            record(name, part_folder, find_godot(), ffmpeg)
+        elif not part_raw.exists():
+            sys.exit(f"No recording at {part_raw} yet: run it without --no-record first.")
+        length, sound = probe(ffmpeg, part_raw)
+        has_audio = has_audio and sound
+        beats = Beats(part_folder / f"{name}_raw.markers.json", length)
+        print(f"Recording{f' ({name})' if len(names) > 1 else ''}: {length:.1f} s, {len(beats.markers)} beats: {', '.join(beats.names())}")
+        part_edit = Edit(json.loads(part_file.read_text(encoding="utf-8")), beats)
+        for piece in part_edit.pieces:
+            start, end, speed = piece
+            print(f"  {start:6.2f}s to {end:6.2f}s at {speed:g}x  -> {(end - start) / speed:5.2f}s"
+                  + ("  (moved up: dialogue)" if part_edit.shifted(piece) else ""))
+        raws.append(part_raw)
+        edits.append(part_edit)
+    edit = Joined(scenario_data, [(n, e.as_part()) for n, e in zip(names, edits)]) if "parts" in scenario_data else edits[0]
     work = folder / "work"
     work.mkdir(parents=True, exist_ok=True)
     captions = None
@@ -796,12 +896,17 @@ def main() -> None:
         print(f"  {count} captions: {folder / 'captions.srt'}")
     clean = folder / f"{args.scenario}_clean.mp4"
     final = folder / f"{args.scenario}_final.mp4"
-    if selfie:
-        game = work / "game_part.mp4"
-        cut(ffmpeg, raw, edit, has_audio, game)
-        put_intro(ffmpeg, voice, edit.lead, game, has_audio, clean)
+    game = work / "game_part.mp4" if selfie else clean
+    if isinstance(edit, Joined):
+        pieces = []
+        for (name, part_edit), part_raw in zip(edit.parts, raws):
+            pieces.append(work / f"part_{name}.mp4")
+            cut(ffmpeg, part_raw, part_edit, has_audio, pieces[-1])
+        join(ffmpeg, pieces, edit, has_audio, game)
     else:
-        cut(ffmpeg, raw, edit, has_audio, clean)
+        cut(ffmpeg, raws[0], edit, has_audio, game)
+    if selfie:
+        put_intro(ffmpeg, voice, edit.lead, game, has_audio, clean)
     shown = finish(ffmpeg, clean, edit, has_audio, work, final, voice, captions, voice_at)
     for what, start, stop in shown:
         print(f"  {start:5.2f}s to {stop:5.2f}s: {what}")

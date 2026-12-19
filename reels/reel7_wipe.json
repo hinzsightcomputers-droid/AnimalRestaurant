@@ -1,7 +1,8 @@
 { "title": "tiny details: Stitches wipes his table", "meal": "lunch", "stage": 2, "music": false, "messages": true,
-  "regular": { "id": "stitches", "relationship": 35 },
+  "regular": { "id": "stitches", "relationship": 35, "lines": { "farewell": "See you soon, [name]. I still wiped the table" } },
   "beats": [
     { "do": "busy", "count": 8, "leave": ["door"] },
     { "do": "camera", "game": true, "fov": 36 },
     { "do": "job", "chef": 0, "job": "serve", "regular": "stitches", "table": "door", "seated": true, "wait_at": [1.4, 1.2], "from": "bill", "fov": 36, "eat_seconds": 5, "watch": 4.5, "table_shot": true, "wait": true },
-    { "do": "end" } ] }
+    { "do": "end" } ],
+  "edit": {"segments": [["line_started:Stitches-0.3", "leaving:Stitches+2", 1.3]]} }

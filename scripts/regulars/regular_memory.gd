@@ -233,11 +233,23 @@ static func dialogue_context(record: Dictionary, chef_id: String, extra: Diction
 	return context
 
 
+# Reels only: "<regular id>/<event>" -> how the line they should say starts (ReelSandbox, a
+# scenario's regular "lines"). Used once each. Not saved.
+static var reel_lines: Dictionary = {}
+
+
 # The line this regular says for `event` (unfilled, with any choices), or {}.
 # Remembers it in seen_lines, so they say something else next time.
 # A line with a "gift" (a decor id) gives you that keepsake as it's picked.
 static func pick_line(record: Dictionary, event: String, context: Dictionary) -> Dictionary:
 	var line := DialoguePicker.pick_line(event, context)
+	var wanted := String(reel_lines.get("%s/%s" % [record["id"], event], ""))
+	if not wanted.is_empty():  # A reel's pick (by how the line starts), once.
+		reel_lines.erase("%s/%s" % [record["id"], event])
+		for candidate in GameData.characters.get(record["id"], {}).get("lines", []):
+			if candidate.get("event", "") == event and String(candidate.get("text", "")).begins_with(wanted):
+				line = candidate
+				break
 	if line.get("burner_tip", false):  # Mabel: now a chef can go and turn it down (CookingStation).
 		GameState.burner_tip = line
 	if line.has("gift"):  # The line hands you a keepsake (a decor id): into decor storage, once (DialoguePicker skips it after).

@@ -1,0 +1,14 @@
+{
+	"title": "tiny details (Day 58)",
+	"_about": "A reel of parts: each part is its own scenario, cut by its own \"edit\"; see make_reel.py.",
+	"parts": [
+		"reel7_wipe",
+		"reel7_burner",
+		"reel7_room"
+	],
+	"edit": {
+		"hold_end": 1.5,
+		"hook": "Tiny details in my cozy cooking game 🍽️",
+		"end_card": true
+	}
+}

@@ -1,0 +1,13 @@
+{
+	"title": "real time (Day 60)",
+	"_about": "A reel of parts: each part is its own scenario, cut by its own \"edit\"; see make_reel.py.",
+	"parts": [
+		"reel6_clock",
+		"reel6_xmas"
+	],
+	"edit": {
+		"hold_end": 1.5,
+		"hook": "My cozy restaurant runs on your real clock ⏰",
+		"end_card": true
+	}
+}

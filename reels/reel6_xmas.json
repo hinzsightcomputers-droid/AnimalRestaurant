@@ -6,4 +6,5 @@
     { "do": "wait", "seconds": 1.0 },
     { "do": "date", "date": "2026-12-25", "banner": true },
     { "do": "wait", "seconds": 9 },
-    { "do": "end" } ] }
+    { "do": "end" } ],
+  "edit": {"segments": [["beat_date-0.2", "end", 1]]} }

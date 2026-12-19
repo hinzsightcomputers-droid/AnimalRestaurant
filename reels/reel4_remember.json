@@ -1,0 +1,13 @@
+{
+	"title": "regulars remember (Day 55)",
+	"_about": "A reel of parts: each part is its own scenario, cut by its own \"edit\"; see make_reel.py.",
+	"parts": [
+		"reel4_rude",
+		"reel4_nice"
+	],
+	"edit": {
+		"hold_end": 1.5,
+		"hook": "My game's regulars remember how you treat them 👀",
+		"end_card": true
+	}
+}

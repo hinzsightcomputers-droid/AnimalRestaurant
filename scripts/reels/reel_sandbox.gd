@@ -89,6 +89,9 @@ static func set_up(scenario: Dictionary) -> void:
 	if not scenario.get("music", true):  # Quiet, for adding music of your own.
 		AudioServer.set_bus_mute(AudioServer.get_bus_index(Settings.MUSIC_BUS), true)
 	var regular_id: String = scenario["regular"]["id"]
+	RegularMemory.reel_lines.clear()
+	for event in scenario["regular"].get("lines", {}):  # { "farewell": "Goodnight, dear. Turn" }: that line, the first time.
+		RegularMemory.reel_lines["%s/%s" % [regular_id, event]] = String(scenario["regular"]["lines"][event])
 	for beat in scenario["beats"]:
 		if beat.get("do", "") == "regular":
 			regular_id = beat["id"]

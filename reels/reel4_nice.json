@@ -14,4 +14,5 @@
     { "do": "camera", "at": [9.5, 2.0, 1.95], "look": [5.0, 1.05, 1.85], "fov": 45 },
     { "do": "service", "stop_before": "seating", "keep_camera": true },
     { "do": "wait", "seconds": 3.0 },
-    { "do": "end" } ] }
+    { "do": "end" } ],
+  "edit": {"segments": [["line_started:Cheddar+1", "line_finished:Cheddar#2+0.8", 1.6], ["line_started:Mabel#2-0.3", "line_finished:Mabel#2+1.5", 1]]} }

@@ -198,7 +198,7 @@ the top (too small on a phone); its cues ("Flip!"), the result ("Perfect!
 More at the top level: `stage` (1 by default) builds the restaurant at that
 stage, `others` sets up more regulars like `regular`, `date` starts on that day,
 `phase: "after_hours"` starts closed for the day, `music: false` mutes the
-music (the game's sounds stay), `toon: false` starts with the art style off, `screen: "game"` plays it on a real 16:9 game screen with the game's own cameras and text sizes, exactly as players see it (record.sh records it at 1920x1080, and stacks a four-player one into a tall phone video), `messages: true` shows the game's messages on their chalk board at the bottom (the rest of the HUD stays off), `makeover` picks stage 5's signature look (the first otherwise, so its picker never comes up).
+music (the game's sounds stay), `toon: false` starts with the art style off, `screen: "game"` plays it on a real 16:9 game screen with the game's own cameras and text sizes, exactly as players see it (record.sh records it at 1920x1080, and stacks a four-player one into a tall phone video), `"regular"` can take `"lines": { "farewell": "Goodnight, dear. Turn" }`: the line of that event they say (the first time), by how it starts, whatever the day (a December reel otherwise gets the Christmas goodbyes). `messages: true` shows the game's messages on their chalk board at the bottom (the rest of the HUD stays off), `makeover` picks stage 5's signature look (the first otherwise, so its picker never comes up).
 A `service` beat can also have `stop_before` (a part, e.g. `seating`, to stop
 there) and `keep_camera` (the reel's own shot stays on).
 
@@ -271,3 +271,24 @@ Misheard a word? Fix it in `recordings/<scenario>/transcript.json`, then
     py tools/reels/make_reel.py big_breakfast --captions-only
 
 which redoes the video from it without recording or transcribing again.
+
+### A selfie intro (you waving)
+
+    py tools/reels/make_reel.py reel8_cake --no-record --selfie "C:\path\to\selfie.mp4"
+
+Film the voiceover as a selfie video, waving at the start. The reel opens on
+you, filling the frame, through your first sentence ("Day 54 of building my
+dream video game from scratch!"), then cuts to the game. The selfie's whole
+sound is the voiceover, in sync from the first frame, and captioned as above;
+the hook shows after the cut, not over your face. `"intro": 2.5` in the edit
+section sets your seconds on screen instead. (`--selfie` or `--voiceover`, not
+both.)
+
+### Reels in parts
+
+A reel can join several scenarios: `"parts": ["reel4_rude", "reel4_nice"]` in
+place of beats (see `reel4_remember.json`, `reel6_realtime.json`,
+`reel7_details.json`). Each part is recorded into its own
+`recordings/<part>/` and cut by its own edit section (segments and labels);
+the reel's own edit has the hook, end card and music. In its labels a beat is
+`<part>/<beat>`, and a part's name alone is where it starts.
