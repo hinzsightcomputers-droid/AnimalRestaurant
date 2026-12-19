@@ -1,0 +1,18 @@
+{
+	"title": "the 3 a.m. café",
+	"meal": "dinner",
+	"stage": 5,
+	"phase": "after_hours",
+	"hour": "late_night",
+	"music": false,
+	"regular": { "id": "mabel", "relationship": 60 },
+	"others": [ { "id": "stitches", "relationship": 50 }, { "id": "evaroo", "relationship": 40 } ],
+	"beats": [
+		{ "do": "light", "hour": "late_night" },
+		{ "do": "cafe", "outside_seconds": 3.5,
+			"settled": [ { "id": "stitches", "activity": "studying" }, { "id": "evaroo", "activity": "laptop" } ],
+			"guest": { "id": "mabel", "activity": "reading", "drink": "dream_latte" },
+			"fov": 50, "close_fov": 24, "watch": 3.0, "room_seconds": 4.5 },
+		{ "do": "end" }
+	]
+}

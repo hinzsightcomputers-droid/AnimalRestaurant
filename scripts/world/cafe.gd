@@ -67,6 +67,7 @@ var _check := 0.0
 var _zoom := CameraZoomSettings.new()
 var _closeup_zoom := CameraZoomSettings.new()
 var autoplay := false                 # Close-ups play themselves (tests).
+var reel_quiet := false               # A reel says who comes in (reel_guest): nobody else drifts in.
 
 
 # --- Data -----------------------------------------------------------------------------
@@ -185,7 +186,7 @@ func _process(delta: float) -> void:
 			for guest in _guests.duplicate():
 				_remove(guest)
 		return
-	if _anyone_inside():
+	if _anyone_inside() and not reel_quiet:
 		_arrive_in -= delta
 		if _arrive_in <= 0.0:
 			var gap: Array = settings().get("arrive_seconds", [25, 45])
@@ -1220,6 +1221,46 @@ func debug_fill_case() -> void:
 
 func guests() -> Array[Dictionary]:
 	return _guests
+
+
+# A reel's guest: `person` in for `drink_id` (a random one if empty) and then
+# `activity_id` (reading, laptop, studying, chilling), no pastry. `settled`:
+# already in their seat with it, staying all night.
+func reel_guest(person: String, activity_id: String, drink_id := "", settled := false) -> Dictionary:
+	var guest := spawn_guest(person)
+	if guest.is_empty():
+		return {}
+	for activity: Dictionary in data().get("activities", []):
+		if activity.get("id", "") == activity_id:
+			guest["activity"] = activity
+	guest["seat"] = -1
+	guest["seat"] = _free_seat(String(guest["activity"].get("seat", "any")))
+	guest["visit_only"] = false
+	var drinks: Array = data().get("drinks", [])
+	var wanted: Dictionary = drinks.pick_random()
+	for entry: Dictionary in drinks:
+		if entry.get("id", "") == drink_id:
+			wanted = entry
+	guest["needs"] = [{ "kind": "drink", "id": wanted.get("id", ""), "claimed": false }]
+	guest["drink_name"] = String(wanted.get("name", ""))
+	if settled:
+		guest["needs"].clear()
+		guest["path"] = []
+		guest["stay"] = 100000.0
+		var seat: Dictionary = data().get("seats", [])[int(guest["seat"])]
+		var figure: RegularFigure = guest["figure"]
+		figure.position = _seat_point(guest)
+		figure.rotation.y = _seat_facing(seat)
+		figure.pose = "sit" if String(seat.get("kind", "")) != "counter" else ""
+		_settle(guest)
+	else:
+		_walk_to_counter(guest)
+	return guest
+
+
+# Where a reel camera stands for the room: `local` in the room's own frame.
+func room_point(local: Vector3) -> Vector3:
+	return _room.to_global(local)
 
 
 func _play_sound() -> void:

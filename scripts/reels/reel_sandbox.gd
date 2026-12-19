@@ -82,6 +82,8 @@ static func set_up(scenario: Dictionary) -> void:
 	GameState.stage = int(scenario.get("stage", 1))
 	GameState.stars = maxi(GameState.stars, GameState.stage)
 	GameState.stage_welcomed["*"] = GameState.stage  # Everyone's seen the place as it is.
+	# Stage 5's signature look: the scenario's "makeover", else the first, so its picker doesn't come up mid-reel.
+	GameState.makeover = String(scenario.get("makeover", Makeover.keys().front() if not Makeover.keys().is_empty() else ""))
 	for wanted in ReelScenario.regulars_of(scenario):
 		_set_up_regular(wanted, chef["id"])
 	if not scenario.get("music", true):  # Quiet, for adding music of your own.

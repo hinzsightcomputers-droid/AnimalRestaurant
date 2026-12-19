@@ -127,6 +127,8 @@ func _run(beat: Dictionary, index: int) -> void:
 			await _cook(beat)
 		"service", "tidy":
 			await _play_it(beat)
+		"cafe":
+			await _cafe(beat)
 		"regular":
 			_regular_id = beat["id"]
 			customer = null
@@ -680,6 +682,83 @@ func _cook(beat: Dictionary) -> void:
 	await _until(func(): return station.session == null, "%s to be cooked" % beat["recipe"], COOK_SECONDS)
 	_camera.close_up = false
 	Engine.time_scale = 1.0
+
+
+# The 24-Hour Café at night (Cafe): `settled` night owls already in their seats
+# ([{ "id", "activity" }]); the café from the street for `outside_seconds`; then
+# in, where `guest` ({ "id", "activity", "drink" }) comes to the counter, the
+# chef takes the order, makes the drink at the machine (pull the shot, steam,
+# pour, latte art), brings it, and they settle in; then the room for
+# `room_seconds`. Wants "phase": "after_hours".
+func _cafe(beat: Dictionary) -> void:
+	var cafe := Cafe.find(get_tree())
+	if cafe == null:
+		_fail("no café")
+		return
+	cafe.debug_open()
+	cafe.reel_quiet = true
+	cafe.autoplay = true
+	for who: Dictionary in beat.get("settled", []):
+		cafe.reel_guest(String(who["id"]), String(who.get("activity", "reading")), "", true)
+	# From the street: the glowing windows and sign.
+	var door := cafe._door.global_position
+	var out := _flat(door - cafe._at).normalized()
+	var side := out.cross(Vector3.UP)
+	ReelMarkers.mark("cafe_outside")
+	_camera.set_shot(door + out * 14.0 + side * 3.0 + Vector3.UP * 3.0, door + Vector3.UP * 2.2 - out * 2.0, 60.0, null,
+		door + out * 11.0 + side * 1.8 + Vector3.UP * 2.6, door + Vector3.UP * 2.1 - out * 2.0, float(beat.get("outside_seconds", 3.5)))
+	await _seconds(float(beat.get("outside_seconds", 3.5)))
+	# Inside, by the door; the game's camera follows the chef.
+	await cafe.debug_go_inside(0)
+	ReelMarkers.mark("cafe_inside")
+	_camera.close_up_fov = float(beat.get("fov", 50.0))
+	_camera.close_up = true
+	_camera.view.rig.snap()
+	var wanted: Dictionary = beat.get("guest", {})
+	var guest := cafe.reel_guest(String(wanted.get("id", "")), String(wanted.get("activity", "reading")), String(wanted.get("drink", "")))
+	if guest.is_empty():
+		_fail("no café guest")
+		return
+	var figure: Node3D = guest["figure"]
+	await _until(func(): return guest["state"] == "wait_order", "%s to reach the counter" % guest["name"], 30.0)
+	await _walk_chef([figure.global_position + _flat(cafe.room_point(Vector3(0.0, 0.0, 3.0)) - figure.global_position).normalized() * 0.9])
+	_face(figure.global_position)
+	await _seconds(0.5)
+	ReelMarkers.mark("cafe_order")
+	cafe._on_guest(0, guest)
+	await _seconds(2.0)
+	# Round to the machine (behind the counter's open end), then the close-up.
+	var machine := cafe._machine.global_position
+	await _walk_chef([cafe.room_point(Vector3(Cafe.MACHINE_X, 0.0, Cafe.COUNTER_Z + 1.1))])
+	_face(machine)
+	await _until(func(): return not cafe._machine_prompt(0).is_empty(), "the drink to make", 10.0)
+	ReelMarkers.mark("cafe_drink")
+	_camera.close_up_fov = float(beat.get("close_fov", 40.0))
+	_camera.view.rig.camera.fov = _camera.close_up_fov
+	cafe._on_machine(0)
+	await _until(func(): return _chef.held_item is Drink and not _chef.movement_locked, "the drink", 120.0)
+	_camera.close_up_fov = float(beat.get("fov", 50.0))
+	_camera.view.rig.camera.fov = _camera.close_up_fov
+	await _until(func(): return guest["state"] == "waiting", "%s to sit down" % guest["name"], 30.0)
+	await _walk_chef([figure.global_position + _flat(cafe.room_point(Vector3(0.0, 0.0, 0.5)) - figure.global_position).normalized() * 0.9])
+	_face(figure.global_position)
+	await _seconds(0.3)
+	ReelMarkers.mark("cafe_serve")
+	cafe._on_guest(0, guest)
+	await _seconds(float(beat.get("watch", 3.0)))
+	# The room: everyone settled in for the night.
+	ReelMarkers.mark("cafe_room")
+	_camera.close_up = false
+	var room_at := cafe.room_point(Vector3(2.9, 2.4, -2.2))
+	var room_look := cafe.room_point(Vector3(-2.2, 0.6, 1.2))
+	_camera.set_shot(room_at, room_look, 55.0, null, cafe.room_point(Vector3(2.4, 2.1, -1.6)), room_look, float(beat.get("room_seconds", 4.0)))
+	await _seconds(float(beat.get("room_seconds", 4.0)))
+
+
+func _face(point: Vector3) -> void:
+	var to := _flat(point - _chef.global_position)
+	if to.length() > 0.01:
+		_chef.visual.rotation.y = atan2(to.x, to.z)
 
 
 # The chef plays it like a person would (see ReelService): a whole visit from the
