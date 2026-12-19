@@ -2296,7 +2296,9 @@ func _who(customer: Customer) -> String:
 
 func _on_customer_state_changed(customer: Customer) -> void:
 	if customer.state == Customer.State.WAITING_DRINK_ORDER and customer.is_regular():
-		BirthdayCakes.offer(order_board, customer)  # Their birthday: a cake ticket goes on the wheel.
+		var forced := GameState.forced_birthdays.has(customer.regular_id)  # The debug panel's "Birthday visit".
+		GameState.forced_birthdays.erase(customer.regular_id)
+		BirthdayCakes.offer(order_board, customer, forced)  # Their birthday: a cake ticket goes on the wheel.
 	if customer.state == Customer.State.LEAVING:
 		if customer.is_regular():  # Gone before their birthday cake came: it's off the wheel.
 			var cake := BirthdayCakes.order_for(order_board, customer.regular_id)

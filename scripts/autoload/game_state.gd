@@ -53,6 +53,8 @@ var regulars: Dictionary = {}
 var townsfolk: Dictionary = {}
 # Regular ids the debug panel asked to visit next, in order. Not saved.
 var forced_visitors: Array[String] = []
+# Debug panel's "Birthday visit": regulars whose next visit counts as their birthday (a cake ticket once they sit). Not saved.
+var forced_birthdays: Array[String] = []
 # Debug panel: the next regular who can asks "What do you recommend?" / "Surprise me". Not saved.
 var force_pick_for_me := false
 # Moober Treats orders waiting on the chefs' phones, oldest first: { kind, id }

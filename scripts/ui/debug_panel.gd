@@ -208,6 +208,15 @@ func _visit_next() -> void:
 	_refresh()
 
 
+# They come in next, as if it were their birthday: once they sit down, their
+# cake's ticket goes on the wheel (any day, even if they've had one this year).
+func _birthday_visit() -> void:
+	GameState.forced_visitors.append(_selected_id())
+	GameState.forced_birthdays.append(_selected_id())
+	GameEvents.announce("%s comes in next, and it's their birthday." % GameState.regulars[_selected_id()]["name"])
+	_refresh()
+
+
 # The next regular who's close enough asks you to pick their dish.
 func _force_pick_for_me() -> void:
 	GameState.force_pick_for_me = true
@@ -891,6 +900,7 @@ func _build() -> void:
 
 	var actions := _add_row(box)
 	_add_button(actions, "Visit next", _visit_next)
+	_add_button(actions, "Birthday visit", _birthday_visit)
 	_add_button(actions, "Reset character", _reset_character)
 	_add_button(actions, "Next order: pick for me", _force_pick_for_me)
 	_add_button(actions, "Forget names", _forget_names)

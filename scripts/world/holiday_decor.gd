@@ -88,14 +88,18 @@ func add_piece(record: Dictionary) -> Node3D:
 # [x, y, z] in the room, moved out with the left wall if it stands against it.
 func _spot(at: Array) -> Vector3:
 	var spot := Vector3(float(at[0]), float(at[1]), float(at[2])) if at.size() >= 3 else Vector3(float(at[0]), 0.0, float(at[1]))
+	# The corner pieces (the Christmas tree and its presents, pumpkins, eggs) all
+	# go together to the stage's "holiday_corner" when it has one (stage 3's side
+	# door needs the front-left corner). Judged from where the calendar puts them,
+	# so a piece just right of the left-wall line (the presents) goes too.
+	var corner: Array = SeatingLayout.for_stage(GameState.stage).get("holiday_corner", [])
+	var old_corner := Vector2(-6.5, 3.2)  # Where the corner pieces stand (design/calendar/calendar.json).
+	if corner.size() == 2 and spot.y < 0.5 and Vector2(spot.x, spot.z).distance_to(old_corner) < 1.6:
+		return Vector3(float(corner[0]) + spot.x - old_corner.x, spot.y, float(corner[1]) + spot.z - old_corner.y)
 	# On the back wall, which stays (like the wreath over the fireplace), only the old corner moves.
 	var on_back_wall := spot.z < StageLayout.DINING_BACK + 0.6
 	if spot.x < (StageLayout.DINING_LEFT + 0.5 if on_back_wall else StageLayout.AGAINST_LEFT_WALL):
 		spot.x -= Stages.grown_left()
-	var corner: Array = SeatingLayout.for_stage(GameState.stage).get("holiday_corner", [])
-	var old_corner := Vector2(-6.5 - Stages.grown_left(), 3.2)  # Where the corner pieces stand (design/calendar/calendar.json).
-	if corner.size() == 2 and spot.y < 0.5 and Vector2(spot.x, spot.z).distance_to(old_corner) < 1.6:  # Stage 3's side door needs that corner.
-		spot += Vector3(float(corner[0]) - old_corner.x, 0.0, float(corner[1]) - old_corner.y)
 	return spot
 
 
