@@ -1,0 +1,13 @@
+{
+	"title": "birthday cake",
+	"meal": "lunch",
+	"stage": 2,
+	"music": false,
+	"regular": { "id": "cheddar", "relationship": 45 },
+	"beats": [
+		{ "do": "busy", "count": 8, "leave": ["aisle"] },
+		{ "do": "camera", "game": true, "fov": 44 },
+		{ "do": "job", "chef": 0, "job": "serve", "regular": "cheddar", "table": "aisle", "seated": true, "wait_at": [1.8, 2.4], "from": "cake", "cake_line": "Is that... for me?", "table_shot": true, "table_shot_scale": 0.7, "fov": 44, "after": 3, "wait": true },
+		{ "do": "end" }
+	]
+}

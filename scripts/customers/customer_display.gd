@@ -56,6 +56,9 @@ var _body := Node3D.new()          # Holds the model: hops and droops with their
 var _emotions := EmotionPlayer.new()  # On top of their head (the placeholder's, unless a model moves it).
 var _menu_card: MeshInstance3D = null  # On the table until they've ordered their food.
 var _drink: DrinkModel = null          # The drink they were brought, beside their plate.
+var _cake: Node3D = null               # Their birthday cake, once handed over (show_cake).
+const CAKE_OFFSET := Vector3(-0.3, 0.0, -0.08)  # Beside their place, the other side from the drink.
+const CAKE_RADIUS := 0.2
 var _aura: CPUParticles3D = null       # Sparkles or smoke over their plate while they eat.
 var _bill_sign := Sprite3D.new()       # A receipt over their head while they want the bill.
 var _bill_sign_rest := 0.0             # Its offset when not bobbing.
@@ -199,6 +202,17 @@ func _update_table_things() -> void:
 	elif not has_drink and _drink != null:
 		_drink.queue_free()
 		_drink = null
+	if _cake != null and not customer.is_seated():  # Their birthday cake goes when they do.
+		_cake.queue_free()
+		_cake = null
+
+
+# Their birthday cake (BirthdayCakes), handed over at the table: it stands on
+# the table beside their place (the drink's on the other side) till they leave.
+func show_cake(plate: CookedDish) -> void:
+	if _cake != null:
+		_cake.queue_free()
+	_cake = plate.show_look(self, meal.position + CAKE_OFFSET, CAKE_RADIUS)
 
 
 # A little paper receipt (printed lines, a torn zigzag bottom), floating where

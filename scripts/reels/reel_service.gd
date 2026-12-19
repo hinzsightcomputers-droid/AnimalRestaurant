@@ -195,6 +195,11 @@ func serve_seated() -> void:
 	customer = customers.reel_walk_in(regular_id, String(beat.get("table", "corner")), beat.get("seated", false), true)
 	customer.eat_duration = float(beat.get("eat_seconds", 40.0))
 	await _until(func(): return customer.state == Customer.State.WAITING_DRINK_ORDER, "%s to sit down" % customer.display_name)
+	if from == "cake":
+		await _birthday_cake()
+		await _seconds(float(beat.get("after", 2.0)))
+		_stop()
+		return
 	if from != "drink_order":
 		customer.serve_drink({}, 1.0)  # They've had their drink.
 		var dish := GameData.get_dish(String(beat.get("dish", GameState.regulars[regular_id].get("favorite_dish", ""))))
@@ -264,7 +269,35 @@ func _table_shot(who: Customer, waiting_for: String) -> void:
 	var across := table - who.global_position  # From their chair over the table: the camera faces them.
 	across.y = 0.0
 	across = across.normalized() if across.length() > 0.01 else Vector3.LEFT
-	camera.set_shot(table + across * 2.2 + Vector3.UP * 2.3 + across.cross(Vector3.UP) * 0.5, table + Vector3(0.0, 0.6, 0.0) - across * 0.3, 42.0)
+	var near := float(beat.get("table_shot_scale", 1.0))  # Less: closer in (on their face).
+	camera.set_shot(table + (across * 2.2 + Vector3.UP * 2.3 + across.cross(Vector3.UP) * 0.5) * near, table + Vector3(0.0, 0.6, 0.0) - across * 0.3, 42.0)
+
+
+# It's their birthday (the "cake" serve job): the cake's ticket goes on the
+# wheel, the chef takes the batter from the freezer, bakes it at the oven
+# (batter, bake, ice, pipe their name, the candle), carries it over and hands it
+# to them. `cake_line` picks their birthday_cake line by how it starts.
+func _birthday_cake() -> void:
+	customer.serve_drink({}, 1.0)  # They've had their drink.
+	if BirthdayCakes.offer(customers.order_board, customer, true) == null:
+		_fail("no cake ticket for %s" % customer.display_name)
+		return
+	if _part("cooking"):
+		return
+	await _seconds(_rng.randf_range(0.5, 0.9))
+	await _cook_order()
+	if _part("serving"):
+		return
+	if beat.has("cake_line"):
+		for line in GameData.characters.get(regular_id, {}).get("lines", []):
+			if line.get("event", "") == "birthday_cake" and String(line.get("text", "")).begins_with(String(beat["cake_line"])):
+				customers.reel_cake_line = line
+				break
+	await _use(customer.interactable, _beside(customer))
+	await _until(func(): return _box() != null, "the cake to be handed over", 10.0)
+	if beat.get("table_shot", false):
+		await _table_shot(customer, "their birthday line")
+	await _until(func(): return _free() and not customer.talking, "their birthday line", 60.0)
 
 
 # They finish eating; the bill from the host stand, and over to them with it.

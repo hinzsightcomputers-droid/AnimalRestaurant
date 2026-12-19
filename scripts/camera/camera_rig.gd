@@ -194,6 +194,10 @@ func narrow_fit() -> float:
 	var size := get_viewport().get_visible_rect().size
 	if size.y <= 0.0:
 		return 1.0
+	# A reel's tall close-up keeps the width already (ReelCamera). Looking nearly
+	# level (the oven door), backing off would put a counter in the way.
+	if camera.keep_aspect == Camera3D.KEEP_WIDTH and zoom != null and zoom.pitch_degrees < 30.0:
+		return 1.0
 	return maxf(FIT_ASPECT / (size.x / size.y), 1.0)
 
 

@@ -948,6 +948,7 @@ func reel_extra_at(species: Dictionary, dish: Dictionary, seat: Seat) -> Custome
 
 # A regular comes in the front door and walks to `spot`'s table by themselves.
 var reel_served_line: Dictionary = {}  # A reel's pick for the next regular's served line (ReelService), used once.
+var reel_cake_line: Dictionary = {}  # A reel's pick for the next birthday_cake line (ReelService), used once.
 
 
 func reel_walk_in(regular_id: String, spot: String, seated := false, played := false) -> Customer:
@@ -1709,12 +1710,17 @@ func _give_cake(player: Player, customer: Customer) -> void:
 	var chef_id := Accounts.id_of(player.player_index)
 	player.set_held_item(null)
 	order_board.remove_order(plate.order)
+	for display in customer.find_children("*", "CustomerDisplay", true, false):  # It stands on their table.
+		(display as CustomerDisplay).show_cake(plate)
 	_busy.append(customer)
 	customer.talking = true
 	_lock_player(player, _at_table(customer), order_chat_zoom, customer.interactable)
 	var box := _open_box(player, customer)
 	var context := _visit_context(customer, chef_id)
 	var line := RegularMemory.pick_line(record, "birthday_cake", context)
+	if not reel_cake_line.is_empty():  # A reel's pick (ReelService), used once.
+		line = reel_cake_line
+		reel_cake_line = {}
 	var text := DialoguePicker.fill(line["text"], context) if not line.is_empty() else "A cake? For me? ...Thank you."
 	FloatText.pop(self, customer.global_position + Vector3(0.0, 1.8, 0.0), "Happy birthday!", Color(1.0, 0.8, 0.4))
 	await _say(box, customer, text, Conversation.emotion_of(line) if not line.is_empty() else &"joyful")
