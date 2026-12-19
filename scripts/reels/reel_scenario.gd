@@ -7,7 +7,7 @@ extends RefCounted
 const DIR := "res://reels/"
 const MAIN_SCENE := "res://scenes/main.tscn"
 const RECIPES := "res://data/recipes/"
-const BEATS := ["walk_in", "line", "choices", "reaction", "serve", "drive", "beach", "walk", "fish", "visit", "cook", "service", "tidy", "cafe",
+const BEATS := ["walk_in", "line", "choices", "reaction", "serve", "drive", "beach", "walk", "fish", "visit", "cook", "service", "tidy", "cafe", "apprentice",
 	"camera", "style", "light", "date", "busy", "chefs", "job", "regular", "next_day", "prompts", "wait", "end"]
 const JOBS := ["cook", "walk", "ring", "serve", "stop"]
 const HOURS := ["early_morning", "morning", "midday", "afternoon", "evening", "late_night"]
@@ -269,6 +269,13 @@ static func _check_beats(beats: Array, regular_id: String, spots: Array[String],
 				walked_in = false
 			"busy", "prompts":
 				pass
+			"apprentice":
+				var ids: Array = Apprentice.data().get("mishaps", []).map(func(m): return String(m.get("id", "")))
+				for m in beat.get("mishaps", []):
+					if not String(m.get("id", "")) in ids:
+						found.append("%s: mishap \"%s\" isn't one of: %s" % [where, m.get("id", ""), ", ".join(ids)])
+					if not m.get("stop", false) and not String(m.get("pick", "kind")) in Apprentice.REACTIONS:
+						found.append("%s: pick is one of: %s" % [where, ", ".join(Apprentice.REACTIONS)])
 			"cafe":
 				var cafe_drinks: Array = Cafe.data().get("drinks", []).map(func(d): return String(d.get("id", "")))
 				var wanted := String(beat.get("guest", {}).get("drink", ""))

@@ -1,0 +1,18 @@
+{
+	"title": "the apprentice",
+	"meal": "lunch",
+	"stage": 5,
+	"music": false,
+	"messages": true,
+	"regular": { "id": "cheddar", "relationship": 40 },
+	"beats": [
+		{ "do": "busy", "count": 10 },
+		{ "do": "apprentice", "fov": 50,
+			"mishaps": [
+				{ "id": "plates", "highlight": ["scold"], "pick": "kind" },
+				{ "id": "salt_sugar", "highlight": ["straight"], "pick": "playful" },
+				{ "id": "burnt_toast", "stop": true, "hold": 4.5 }
+			] },
+		{ "do": "end" }
+	]
+}

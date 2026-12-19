@@ -28,6 +28,7 @@ var customer_manager: CustomerManager
 var view_manager: ViewManager
 var mishap: Dictionary = {}          # The one waiting for a reaction, or {}.
 var partying := false
+var reel_quiet := false              # A reel says when the mishaps come (start_mishap with an id).
 
 var _figure: RegularFigure
 var _talk_spot: Interactable
@@ -117,6 +118,10 @@ func _training() -> Dictionary:
 
 
 # By the pass, facing the kitchen side.
+func figure() -> Node3D:
+	return _figure
+
+
 func _place_her() -> void:
 	var root := get_tree().current_scene if get_tree().current_scene != null else get_tree().root
 	var passes := root.find_children("*", "PassCounter", true, false)
@@ -185,12 +190,15 @@ func _mishaps_today() -> int:
 
 # --- Mishaps --------------------------------------------------------------------
 
-func start_mishap() -> void:
+func start_mishap(id := "") -> void:  # (A reel or the debug panel can name which.)
 	var all: Array = data().get("mishaps", [])
 	if all.is_empty():
 		return
 	var choices := all.filter(func(m): return String(m.get("id", "")) != String(state().get("last_mishap", "")))
 	mishap = (choices if not choices.is_empty() else all).pick_random()
+	for named: Dictionary in all:
+		if String(named.get("id", "")) == id:
+			mishap = named
 	state()["last_mishap"] = String(mishap.get("id", ""))
 	state()["mishaps_today"] = _mishaps_today() + 1
 	state()["mishap_date"] = GameState.date
@@ -203,6 +211,9 @@ func start_mishap() -> void:
 
 
 func _next_mishap() -> void:
+	if reel_quiet:
+		_mishap_left = INF
+		return
 	var range_of: Array = _training().get("mishap_seconds", [70, 110])
 	_mishap_left = randf_range(float(range_of[0]), float(range_of[-1])) * pow(float(_training().get("scold_speedup", 0.75)), int(state().get("scolds_in_row", 0)))
 
@@ -289,9 +300,13 @@ func _talk(player_index: int) -> void:
 	_busy = true
 	player.movement_locked = true
 	player.velocity = Vector3.ZERO
+	var was_facing := 0.0
 	if _figure != null:
 		player.request_camera_focus((player.global_position + _figure.global_position) * 0.5 + Vector3.UP, _zoom)
 		_figure.talking = true
+		was_facing = _figure.rotation.y
+		var to_chef := player.global_position - _figure.global_position
+		_figure.rotation.y = atan2(to_chef.x, to_chef.z)  # She turns to whoever's talking to her.
 	var box := ConversationBox.open(ConversationBox.parent_for(view_manager, player_index, self), player_index, "")
 	var lines: Dictionary = data().get("lines", {})
 	var go_up := false
@@ -317,6 +332,7 @@ func _talk(player_index: int) -> void:
 	box.close()
 	if _figure != null and is_instance_valid(_figure):
 		_figure.talking = false
+		_figure.rotation.y = was_facing  # Back to the pass.
 	if is_instance_valid(player):
 		player.release_camera_focus()
 		player.ignore_interact_until_released()

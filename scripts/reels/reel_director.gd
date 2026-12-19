@@ -16,6 +16,8 @@ const BESIDE_CUSTOMER := Vector3(0.0, 0.0, 0.9)  # Where the chef stands to talk
 const ARRIVE_FROM := Vector3(2.0, 0.0, 0.0)  # Where the chef is when a serve cuts to them, from...
 const ARRIVE_VIA := Vector3(0.9, 0.0, 0.5)   # ...this close to where they'll stand: in from the side of the shot.
 const CHEF_ARRIVED := 0.15       # How close to a point counts as there.
+const STAND_BY_HER := 1.0       # The apprentice beat: how far beside her the chef stands to talk...
+const WALK_IN_FROM := 2.2        # ...and walks in from.
 const LEG_SECONDS := 6.0         # A chef still walking one leg after this is stuck.
 const BEAT_SECONDS := 30.0       # The longest any beat should take.
 const READ_SECONDS := 1.0        # How long to look at the replies before moving (choices "read").
@@ -129,6 +131,8 @@ func _run(beat: Dictionary, index: int) -> void:
 			await _play_it(beat)
 		"cafe":
 			await _cafe(beat)
+		"apprentice":
+			await _apprentice(beat)
 		"regular":
 			_regular_id = beat["id"]
 			customer = null
@@ -160,6 +164,9 @@ func _run(beat: Dictionary, index: int) -> void:
 
 # The game's messages ("A table needs clea— ...oh.") on a chalk board low on
 # the screen, like the HUD's, each for a few seconds; the rest of the HUD stays off.
+var _only_messages: Array = []  # While not empty, the message board shows only these.
+
+
 func _show_messages() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
@@ -181,6 +188,8 @@ func _show_messages() -> void:
 	var shown := [0]
 	GameEvents.message.connect(func(text: String):
 		if text.contains(" paid $"):  # The till's own line: not the story.
+			return
+		if not _only_messages.is_empty() and not text in _only_messages:  # (A beat that wants only its own.)
 			return
 		label.text = text
 		label.visible = true
@@ -755,6 +764,89 @@ func _cafe(beat: Dictionary) -> void:
 	await _seconds(float(beat.get("room_seconds", 4.0)))
 
 
+# Stage 5's apprentice (Apprentice) and her mishaps, one after another
+# ("mishaps": [{ "id", "pick", "highlight" }]): each is announced, the chef walks
+# over and talks to her, looks the reactions over (kind, playful, straight,
+# scold: through `highlight`), picks `pick`, and reads her reply. A mishap with
+# "stop": true leaves her reactions up for `hold` seconds and ends there (a
+# question for whoever's watching). Markers mishap_<id>, react_<id>.
+func _apprentice(beat: Dictionary) -> void:
+	await _until(func(): return Apprentice.current != null and Apprentice.current.figure() != null, "the apprentice to be placed", 5.0)
+	var her := Apprentice.current
+	if her == null or her.figure() == null:
+		_fail("no apprentice (stage 5 with \"apprentice\")")
+		return
+	her.reel_quiet = true
+	her._mishap_left = INF
+	_only_messages = Apprentice.data().get("mishaps", []).map(func(m): return String(m.get("announce", "")))
+	var service := ReelService.new()
+	service.main = main
+	service.chef = _chef
+	service.customers = _customers
+	service.camera = _camera
+	service.beat = beat
+	add_child(service)
+	_camera.close_up_fov = float(beat.get("fov", 50.0))
+	_camera.close_up = true
+	var spot := her.figure().global_position
+	# Beside her as the talk's camera sees it (her zoom's yaw), so neither stands
+	# in front of the other: whichever side has floor to stand on.
+	var yaw := deg_to_rad(her._zoom.yaw_degrees)
+	var looking := -Vector3(sin(yaw), 0.0, cos(yaw))
+	var side := looking.cross(Vector3.UP).normalized() * float(beat.get("side", 1.0))
+	if side.dot(_flat(-spot)) < 0.0:  # On the side toward the middle of the room (not the kitchen's outer wall).
+		side = -side
+	_chef.global_position = spot + side * WALK_IN_FROM
+	_chef.reset_physics_interpolation()
+	_face(spot)
+	_camera.view.rig.snap()
+	await _seconds(float(beat.get("first_wait", 1.0)))
+	for m: Dictionary in beat.get("mishaps", []):
+		var id := String(m.get("id", ""))
+		ReelMarkers.mark("mishap_" + id)
+		her.start_mishap(id)
+		await _seconds(float(m.get("wait", 1.6)))
+		await _walk_chef([spot + side * STAND_BY_HER], 0.4)
+		_face(spot)
+		await _seconds(0.3)
+		her._talk(0)
+		if beat.get("two_shot", true):  # Over the chef's shoulder, on her face (she turns to the chef).
+			await _seconds(0.05)
+			var back := _flat(_chef.global_position - spot).normalized()
+			var across := back.cross(Vector3.UP)
+			_camera.close_up = false
+			for wheel in main.find_children("*", "TicketWheel", true, false):  # (Between the camera and her.)
+				wheel.visible = false
+			_camera.set_shot(_chef.global_position + back * 2.0 - across * 1.4 + Vector3.UP * 2.3, (spot + _chef.global_position) * 0.5 - back * 0.25 + Vector3.UP * 0.7, float(beat.get("talk_fov", 40.0)))
+		await _until(func(): return service._box() != null and service._box().is_choosing(), "her reactions", 20.0)
+		var box := service._box()
+		if m.get("stop", false):
+			await _seconds(float(m.get("hold", 4.0)))
+			break
+		await _seconds(float(m.get("read", 1.6)))
+		for tone in m.get("highlight", []):
+			await service._highlight(box, Apprentice.REACTIONS.find(tone))
+			await _seconds(0.7)
+		await service._highlight(box, Apprentice.REACTIONS.find(String(m.get("pick", "kind"))))
+		await _seconds(0.6)
+		ReelMarkers.mark("react_" + id)
+		await service._press()
+		await _until(func(): return service._box() != null and service._box().is_waiting(), "her reply", 15.0)
+		await _seconds(clampf(0.7 + String(service._box()._plain).length() * 0.03, 1.4, 3.6))
+		await service._press()
+		await _until(func(): return service._box() == null and not _chef.movement_locked, "the talk to end", 10.0)
+		if beat.get("two_shot", true):
+			_camera.close_up = true
+			_camera.view.rig.snap()
+			for wheel in main.find_children("*", "TicketWheel", true, false):
+				wheel.visible = true
+		await _seconds(0.4)
+		await _walk_chef([spot + side * (WALK_IN_FROM - 0.4)], 0.4)
+		await _seconds(float(m.get("after", 0.5)))
+	service.queue_free()
+	_only_messages = []
+
+
 func _face(point: Vector3) -> void:
 	var to := _flat(point - _chef.global_position)
 	if to.length() > 0.01:
@@ -829,7 +921,8 @@ func _stand_beside() -> Vector3:
 
 
 # The chef walks `points` as if a player were steering, then faces the customer.
-func _walk_chef(points: Array[Vector3]) -> void:
+# `near_enough`: stopped short by a counter within this of the point is fine, not stuck.
+func _walk_chef(points: Array[Vector3], near_enough := 0.0) -> void:
 	for point in points:
 		var left := LEG_SECONDS
 		while _flat(point - _chef.global_position).length() > CHEF_ARRIVED:
@@ -837,8 +930,9 @@ func _walk_chef(points: Array[Vector3]) -> void:
 			_chef.scripted_move = Vector2(to.x, to.z)
 			await get_tree().physics_frame
 			left -= get_physics_process_delta_time()
-			if left <= 0.0:
-				_fail("the chef got stuck on the way to %s, at %s" % [point, _chef.global_position])
+			if left <= 0.0 or (near_enough > 0.0 and _flat(point - _chef.global_position).length() <= near_enough and _chef.get_real_velocity().length() < 0.05):
+				if _flat(point - _chef.global_position).length() > near_enough:
+					_fail("the chef got stuck on the way to %s, at %s" % [point, _chef.global_position])
 				break
 		if _failed:
 			break

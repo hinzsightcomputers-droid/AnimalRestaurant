@@ -170,7 +170,26 @@ the top (too small on a phone); its cues ("Flip!"), the result ("Perfect!
     on: `cook` (`recipe` at `station`, the `which`th one; `repeat`; `dishes` for
     a bigger bin at the sink), `walk` (along `to`, `[x, z]` points, round the
     furniture; `carry` a dish; `loop` there and back), `ring` (the bell at the
-    host stand), `serve` (part of a visit with `regular`, set up in `others`, at `table`; `seated` puts them there already; `from` is `drink_order` (takes it, makes the drink, brings it, takes the food order, clips the ticket), `cooking` (freezer, board, stove, serves it), `chat` (they're eating: over for a chat) or `bill` (they finish eating in `eat_seconds`, the bill is printed and brought; `then: "burner"` goes and turns the stove down after Mabel's tip); `wait` makes the reel wait for it; `fov` for its camera; in split screen each chef's quarter comes in close at the close-ups) or `stop`. A `cook` job's `close_fov` brings a split-screen quarter in close. A `serve` job's `served_line` picks their served line (by how it starts in their file), and `table_shot` cuts to a shot across their table once they've finished talking.
+    host stand), `serve` (part of a visit with `regular`, set up in `others`, at `table`; `seated` puts them there already; `from` is `drink_order` (takes it, makes the drink, brings it, takes the food order, clips the ticket), `cooking` (freezer, board, stove, serves it), `chat` (they're eating: over for a chat), `cake` (it's their birthday: the cake ticket goes up, the chef bakes it at the oven, piping their name, and hands it over; `cake_line` picks their birthday_cake line by how it starts; see `reel8_cake.json`) or `bill` (they finish eating in `eat_seconds`, the bill is printed and brought; `then: "burner"` goes and turns the stove down after Mabel's tip); `wait` makes the reel wait for it; `fov` for its camera; in split screen each chef's quarter comes in close at the close-ups) or `stop`. A `cook` job's `close_fov` brings a split-screen quarter in close. A `serve` job's `served_line` picks their served line (by how it starts in their file), and `table_shot` cuts to a shot across their table once they've finished talking (`table_shot_scale` under 1 brings it closer).
+  - `cafe`: the 24-Hour Café at night (stage 5, with `"phase": "after_hours"`):
+    `settled` night owls already in their seats (`[{ "id", "activity" }]`,
+    activity `reading`, `laptop`, `studying` or `chilling`), the café from the
+    street for `outside_seconds` (3.5), then inside: `guest` (`{ "id",
+    "activity", "drink" }`, a drink id from `data/cafe.json`) comes to the
+    counter, the chef takes the order, makes the drink in the close-up (at
+    `close_fov`, 40; 24 is close), brings it over, they settle in, and `watch`
+    seconds later a shot of the room for `room_seconds` (4). Markers
+    `cafe_outside`, `cafe_inside`, `cafe_order`, `cafe_drink`, `cafe_serve`,
+    `cafe_room`. See `reel9_cafe.json`.
+  - `apprentice`: stage 5's apprentice and her mishaps, in order (`mishaps`:
+    `[{ "id", "highlight", "pick" }]`, ids from `data/apprentice.json`): each
+    is announced, the chef walks over, looks her reactions over (`highlight`,
+    any of `kind`, `playful`, `straight`, `scold`), picks `pick` and reads her
+    reply, filmed over the chef's shoulder (`two_shot`, true; `talk_fov` 40).
+    `"stop": true` on the last leaves the reactions up for `hold` seconds, a
+    question for whoever's watching. Only her mishaps show on the message
+    board meanwhile. Markers `mishap_<id>`, `react_<id>`. See
+    `reel10_apprentice.json`.
   - `prompts`: `on` true shows the "[E] ..." prompts (hidden otherwise).
   - Any of those last ones can have `hold`: seconds to wait after it.
   - `wait`: nothing happens for `seconds`.
@@ -179,7 +198,7 @@ the top (too small on a phone); its cues ("Flip!"), the result ("Perfect!
 More at the top level: `stage` (1 by default) builds the restaurant at that
 stage, `others` sets up more regulars like `regular`, `date` starts on that day,
 `phase: "after_hours"` starts closed for the day, `music: false` mutes the
-music (the game's sounds stay), `toon: false` starts with the art style off, `screen: "game"` plays it on a real 16:9 game screen with the game's own cameras and text sizes, exactly as players see it (record.sh records it at 1920x1080, and stacks a four-player one into a tall phone video), `messages: true` shows the game's messages on their chalk board at the bottom (the rest of the HUD stays off).
+music (the game's sounds stay), `toon: false` starts with the art style off, `screen: "game"` plays it on a real 16:9 game screen with the game's own cameras and text sizes, exactly as players see it (record.sh records it at 1920x1080, and stacks a four-player one into a tall phone video), `messages: true` shows the game's messages on their chalk board at the bottom (the rest of the HUD stays off), `makeover` picks stage 5's signature look (the first otherwise, so its picker never comes up).
 A `service` beat can also have `stop_before` (a part, e.g. `seating`, to stop
 there) and `keep_camera` (the reel's own shot stays on).
 
