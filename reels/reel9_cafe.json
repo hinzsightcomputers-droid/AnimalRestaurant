@@ -5,14 +5,83 @@
 	"phase": "after_hours",
 	"hour": "late_night",
 	"music": false,
-	"regular": { "id": "mabel", "relationship": 60 },
-	"others": [ { "id": "stitches", "relationship": 50 }, { "id": "evaroo", "relationship": 40 } ],
+	"regular": {
+		"id": "mabel",
+		"relationship": 60
+	},
+	"others": [
+		{
+			"id": "stitches",
+			"relationship": 50
+		},
+		{
+			"id": "evaroo",
+			"relationship": 40
+		}
+	],
 	"beats": [
-		{ "do": "light", "hour": "late_night" },
-		{ "do": "cafe", "outside_seconds": 3.5,
-			"settled": [ { "id": "stitches", "activity": "studying" }, { "id": "evaroo", "activity": "laptop" } ],
-			"guest": { "id": "mabel", "activity": "reading", "drink": "dream_latte" },
-			"fov": 50, "close_fov": 24, "watch": 3.0, "room_seconds": 4.5 },
-		{ "do": "end" }
-	]
+		{
+			"do": "light",
+			"hour": "late_night"
+		},
+		{
+			"do": "cafe",
+			"outside_seconds": 3.5,
+			"settled": [
+				{
+					"id": "stitches",
+					"activity": "studying"
+				},
+				{
+					"id": "evaroo",
+					"activity": "laptop"
+				}
+			],
+			"guest": {
+				"id": "mabel",
+				"activity": "reading",
+				"drink": "dream_latte"
+			},
+			"fov": 50,
+			"close_fov": 24,
+			"watch": 3.0,
+			"room_seconds": 4.5
+		},
+		{
+			"do": "end"
+		}
+	],
+	"edit": {
+		"segments": [
+			[
+				"cafe_outside",
+				"cafe_inside",
+				1
+			],
+			[
+				"cafe_inside",
+				"cafe_drink",
+				1.3
+			],
+			[
+				"cafe_drink",
+				"plated+0.8",
+				1
+			],
+			[
+				"plated+0.8",
+				"cafe_room",
+				1.5
+			],
+			[
+				"cafe_room",
+				"end",
+				1
+			]
+		],
+		"hold_end": 1.5,
+		"hook": "3 a.m. at the café across the street ☕",
+		"cover": "plated",
+		"end_card": true
+	}
 }

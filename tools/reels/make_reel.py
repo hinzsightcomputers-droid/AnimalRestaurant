@@ -1,6 +1,6 @@
 """make_reel.py: records a reel scenario and edits it into a finished vertical video.
 
-    python tools/reels/make_reel.py <scenario> [--voiceover <audio file>] [--captions-only] [--no-record]
+    python tools/reels/make_reel.py <scenario> [--selfie <video> | --voiceover <audio file>] [--captions-only] [--no-record]
 
 Run from the project folder. It records reels/<scenario>.json with Godot's Movie
 Maker (video and game audio, plus the markers file of named beats, see
@@ -14,6 +14,12 @@ recordings/<scenario>/:
     transcript.json, captions.srt your voiceover's words and times, and its captions (with --voiceover)
 
 --no-record edits the last recording again (after changing the "edit" section).
+
+--selfie takes a selfie video of you saying the voiceover (waving hello at the
+start): the reel opens on you for its first sentence ("Day 54 of building my
+dream video game from scratch!"), then cuts to the game, and the whole video's
+sound is the voiceover, captioned. "intro": 2.5 in the edit section sets how
+long you're on screen instead (seconds).
 
 The edit is the scenario's "edit" section, written in beat names, not seconds:
     "edit": {
@@ -64,12 +70,13 @@ END_CARD_SECONDS = 1.5
 MAIN_THEME = ROOT / "design" / "sound" / "music" / "Dinner Time Main Theme.wav"
 MUSIC_VOLUME = 0.22                  # the music's level under the game's sounds
 MUSIC_FADE_IN, MUSIC_FADE_OUT = 1.0, 1.5
-VOICE_AT = 0.3                       # the voiceover starts this far in
+VOICE_AT = 0.3                       # the voiceover starts this far in (a selfie's: at once, it's in sync)
+INTRO_MIN, INTRO_MAX, INTRO_DEFAULT = 1.5, 4.5, 2.5   # the selfie intro's seconds, when it can't be read from your words
 HOOK_WITH_CAPTIONS = 3.0             # with voiceover captions the hook shows only this long
 CAPTION_FONT_NAME, CAPTION_SIZE, CAPTION_MARGIN = "Fredoka SemiBold", 80, 90
 CAPTION_CREAM, CAPTION_GOLD, CAPTION_OUTLINE, CAPTION_OUTLINE_PX = "FFF3D6", "FFD15C", "3B1D10", 8
 CAPTION_Y = 0.64                     # the captions' middle, from the top
-CAPTION_Y_ABOVE_DIALOGUE = 1060      # ... while the dialogue box is up (it's at 1301-1506, moved up)
+CAPTION_Y_ABOVE_DIALOGUE = 870       # ... while the dialogue box is up (1301-1506 moved up; with choices from ~950)
 
 
 # --- Setup checks ---------------------------------------------------------------------
@@ -231,6 +238,13 @@ class Edit:
         self.length = self.cut_length + self.hold   # the edit, before the end card
         self.end_card = bool(self.data.get("end_card"))
         self.total = self.length + (END_CARD_SECONDS if self.end_card else 0.0)
+        self.lead = 0.0   # the selfie intro's seconds, before the game
+
+    def add_intro(self, seconds: float) -> None:
+        self.lead = seconds
+        self.cut_length += seconds
+        self.length += seconds
+        self.total += seconds
 
     def extend_hold(self, seconds: float) -> None:
         self.hold += seconds
@@ -239,7 +253,7 @@ class Edit:
 
     def dialogue_out(self) -> list[tuple[float, float]]:
         """When the dialogue box is on screen, in the edit's seconds."""
-        spans, offset = [], 0.0
+        spans, offset = [], self.lead
         for start, end, speed in self.pieces:
             for a, b in self.dialogue_up():
                 if a < end and b > start:
@@ -254,7 +268,7 @@ class Edit:
         if ref in ("end", "end_card"):
             return self.length
         t = self.beats.time(ref)
-        offsets, offset = [], 0.0
+        offsets, offset = [], self.lead
         for start, end, speed in self.pieces:
             offsets.append(offset)
             offset += (end - start) / speed
@@ -311,12 +325,42 @@ def cut(ffmpeg: str, raw: Path, edit: Edit, has_audio: bool, out: Path) -> None:
     inputs = "".join(f"[v{i}]" + (f"[a{i}]" if has_audio else "") for i in range(len(edit.pieces)))
     chains.append(f"{inputs}concat=n={len(edit.pieces)}:v=1:a={1 if has_audio else 0}[vc]" + ("[ac]" if has_audio else ""))
     chains.append(f"[vc]tpad=stop_mode=clone:stop_duration={edit.hold:.3f},scale=out_range=tv,format=yuv420p[v]")
+    length = edit.length - edit.lead   # (the game's part: the selfie goes in front after)
     if has_audio:
-        chains.append(f"[ac]apad=whole_dur={edit.length:.3f}[a]")
+        chains.append(f"[ac]apad=whole_dur={length:.3f}[a]")
     args = ["-i", str(raw), "-filter_complex", ";".join(chains), "-map", "[v]"]
     if has_audio:
         args += ["-map", "[a]"]
-    run_ffmpeg(ffmpeg, args + encode_args(edit.length, has_audio) + [str(out)])
+    run_ffmpeg(ffmpeg, args + encode_args(length, has_audio) + [str(out)])
+
+
+def intro_seconds(edit: Edit, words: list[dict]) -> float:
+    """How long the selfie shows: the edit's "intro", else through your first sentence."""
+    if edit.data.get("intro"):
+        return float(edit.data["intro"])
+    for word in words:
+        if word["word"][-1:] in ".!?":
+            return min(INTRO_MAX, max(INTRO_MIN, word["end"] + 0.25))
+    return INTRO_DEFAULT
+
+
+def put_intro(ffmpeg: str, selfie: Path, seconds: float, game: Path, has_audio: bool, out: Path) -> None:
+    """The selfie's start (filling the frame, its own sound left out: that's the voiceover track), then the game."""
+    chains = [f"[0:v]trim=0:{seconds:.3f},setpts=PTS-STARTPTS,fps={FPS},"
+              f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,crop={WIDTH}:{HEIGHT},setsar=1,"
+              f"scale=out_range=tv,format=yuv420p[iv]",
+              "[1:v]setsar=1,format=yuv420p[gv]"]
+    if has_audio:
+        chains.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{seconds:.3f}[ia]")
+        chains.append("[1:a]aresample=48000,aformat=channel_layouts=stereo[ga]")
+        chains.append("[iv][ia][gv][ga]concat=n=2:v=1:a=1[v][a]")
+    else:
+        chains.append("[iv][gv]concat=n=2:v=1:a=0[v]")
+    args = ["-i", str(selfie), "-i", str(game), "-filter_complex", ";".join(chains), "-map", "[v]"]
+    if has_audio:
+        args += ["-map", "[a]"]
+    length, _ = probe(ffmpeg, game)
+    run_ffmpeg(ffmpeg, args + encode_args(seconds + length, has_audio) + [str(out)])
 
 
 def encode_args(length: float, has_audio: bool) -> list[str]:
@@ -429,7 +473,7 @@ def end_card_image(label: str | None):
 # --- The finished video ---------------------------------------------------------------
 
 def finish(ffmpeg: str, clean: Path, edit: Edit, has_audio: bool, work: Path, out: Path,
-           voice: Path | None = None, captions: Path | None = None) -> list[tuple[str, float, float]]:
+           voice: Path | None = None, captions: Path | None = None, voice_at: float = VOICE_AT) -> list[tuple[str, float, float]]:
     """The clean edit with the hook and labels over it, then the end card. Returns what shows when."""
     work.mkdir(exist_ok=True)
     inputs = ["-i", str(clean)]
@@ -442,10 +486,11 @@ def finish(ffmpeg: str, clean: Path, edit: Edit, has_audio: bool, work: Path, ou
         hook_bottom = top + box.height
         box.save(work / "hook.png")
         inputs += ["-loop", "1", "-i", str(work / "hook.png")]
-        until = edit.length if captions is None else min(HOOK_WITH_CAPTIONS, edit.length)
-        chains.append(f"[{last}][1:v]overlay=(W-w)/2:{top}:enable='lte(t,{until:.3f})'[h]")
+        since = edit.lead   # (not over your face)
+        until = edit.length if captions is None else min(since + HOOK_WITH_CAPTIONS, edit.length)
+        chains.append(f"[{last}][1:v]overlay=(W-w)/2:{top}:enable='between(t,{since:.3f},{until:.3f})'[h]")
         last = "h"
-        shown.append(("hook", 0.0, until))
+        shown.append(("hook", since, until))
     end_label = None
     for n, label in enumerate(edit.labels()):
         if label.get("at") == "end_card":
@@ -491,8 +536,8 @@ def finish(ffmpeg: str, clean: Path, edit: Edit, has_audio: bool, work: Path, ou
     if voice:
         voice_input = sum(1 for a in inputs if a == "-i")
         inputs += ["-i", str(voice)]
-        shown.append(("voiceover", VOICE_AT, edit.total))
-    audio = mix(edit, has_audio, music_input, voice_input)
+        shown.append(("voiceover", voice_at, edit.total))
+    audio = mix(edit, has_audio, music_input, voice_input, voice_at)
     if audio:
         chains += audio
     args = inputs + ["-filter_complex", ";".join(chains), "-map", "[v]"]
@@ -513,7 +558,8 @@ def music_track(edit: Edit) -> Path | None:
     return track
 
 
-def mix(edit: Edit, has_audio: bool, music_input: int | None, voice_input: int | None = None) -> list[str]:
+def mix(edit: Edit, has_audio: bool, music_input: int | None, voice_input: int | None = None,
+        voice_at: float = VOICE_AT) -> list[str]:
     """The finished video's sound: your voiceover on top (game and music ducked under it while you talk),
     then the game's (sound effects, lines), the music low under it, dipping a little more whenever the
     game makes a sound, fading in at the start and out at the end."""
@@ -521,7 +567,7 @@ def mix(edit: Edit, has_audio: bool, music_input: int | None, voice_input: int |
     chains = bed(edit, has_audio, music_input)
     if voice_input is None:
         return chains
-    delay = int(VOICE_AT * 1000)
+    delay = max(1, int(voice_at * 1000))
     voice = (f"[{voice_input}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=80,"
              f"loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,adelay={delay}|{delay},apad=whole_dur={total:.3f},atrim=0:{total:.3f}")
     if not chains:
@@ -559,7 +605,7 @@ def cover(ffmpeg: str, clean: Path, edit: Edit, work: Path, out: Path) -> float:
     """A frame of the clean edit (at the "cover" beat; else the first piece's middle) with the hook on it."""
     from PIL import Image
     start, end, speed = edit.pieces[0]
-    at = edit.out_time(edit.data["cover"]) if edit.data.get("cover") else (end - start) / speed / 2
+    at = edit.out_time(edit.data["cover"]) if edit.data.get("cover") else edit.lead + (end - start) / speed / 2
     at = min(at, edit.length - 0.05)
     frame = work / "cover_frame.png"
     run_ffmpeg(ffmpeg, ["-ss", f"{at:.3f}", "-i", str(clean), "-frames:v", "1", str(frame)])
@@ -676,10 +722,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Record and edit a Dinner Time reel.")
     parser.add_argument("scenario", help="a scenario in reels/, without .json")
     parser.add_argument("--voiceover", help="your voiceover (m4a, mp3 or wav): transcribed, mixed in and captioned")
+    parser.add_argument("--selfie", help="a selfie video of you saying the voiceover: its start opens the reel, its sound is the voiceover")
     parser.add_argument("--captions-only", action="store_true",
                         help="redo the captions from transcript.json (fix a misheard word there first), no recording")
     parser.add_argument("--no-record", action="store_true", help="edit the last recording again")
     args = parser.parse_args()
+    if args.selfie and args.voiceover:
+        sys.exit("Give --selfie or --voiceover, not both (the selfie's sound is the voiceover).")
     check_packages()
 
     scenario_file = ROOT / "reels" / f"{args.scenario}.json"
@@ -690,21 +739,23 @@ def main() -> None:
     folder = ROOT / "recordings" / args.scenario
     raw = folder / f"{args.scenario}_raw.mp4"
     transcript_path = folder / "transcript.json"
-    voice = None
+    voice, selfie = None, False
     if args.captions_only:
         args.no_record = True
         if not transcript_path.exists():
             sys.exit(f"No {transcript_path} yet: run it with --voiceover first.")
         transcript = json.loads(transcript_path.read_text(encoding="utf-8"))
         voice = folder / transcript["voiceover"]
+        selfie = bool(transcript.get("selfie"))
         if not voice.exists():
             sys.exit(f"The voiceover {voice} is gone: run it with --voiceover again.")
-    elif args.voiceover:
-        source = Path(args.voiceover).expanduser().resolve()
+    elif args.voiceover or args.selfie:
+        selfie = bool(args.selfie)
+        source = Path(args.selfie or args.voiceover).expanduser().resolve()
         if not source.exists():
-            sys.exit(f"No voiceover at {source}.")
+            sys.exit(f"No {'selfie' if selfie else 'voiceover'} at {source}.")
         folder.mkdir(parents=True, exist_ok=True)
-        voice = folder / f"voiceover{source.suffix.lower()}"
+        voice = folder / f"{'selfie' if selfie else 'voiceover'}{source.suffix.lower()}"
         if source != voice:
             shutil.copyfile(source, voice)
     if not args.no_record:
@@ -723,23 +774,35 @@ def main() -> None:
     work = folder / "work"
     work.mkdir(parents=True, exist_ok=True)
     captions = None
+    voice_at = 0.0 if selfie else VOICE_AT
     if voice:
         if not args.captions_only:
             transcript = transcribe(ffmpeg, voice, transcript_path)
+            if selfie:
+                transcript["selfie"] = True
+                transcript_path.write_text(json.dumps(transcript, indent=1, ensure_ascii=False), encoding="utf-8")
         voice_length, _ = probe(ffmpeg, voice)
         words = transcript["words"]
-        spoken_end = VOICE_AT + (words[-1]["end"] if words else voice_length)
+        if selfie:
+            edit.add_intro(intro_seconds(edit, words))
+            print(f"  You're on screen for the first {edit.lead:.1f} s.")
+        spoken_end = voice_at + (words[-1]["end"] if words else voice_length)
         if spoken_end + 0.5 > edit.length:
             extra = spoken_end + 0.5 - edit.length
             edit.extend_hold(extra)
             print(f"The voiceover runs {extra:.1f} s past the edit, so the end holds {extra:.1f} s longer ({edit.hold:.1f} s).")
         captions = work / "captions.ass"
-        count = write_captions(transcript, VOICE_AT, edit, captions, folder / "captions.srt")
+        count = write_captions(transcript, voice_at, edit, captions, folder / "captions.srt")
         print(f"  {count} captions: {folder / 'captions.srt'}")
     clean = folder / f"{args.scenario}_clean.mp4"
     final = folder / f"{args.scenario}_final.mp4"
-    cut(ffmpeg, raw, edit, has_audio, clean)
-    shown = finish(ffmpeg, clean, edit, has_audio, work, final, voice, captions)
+    if selfie:
+        game = work / "game_part.mp4"
+        cut(ffmpeg, raw, edit, has_audio, game)
+        put_intro(ffmpeg, voice, edit.lead, game, has_audio, clean)
+    else:
+        cut(ffmpeg, raw, edit, has_audio, clean)
+    shown = finish(ffmpeg, clean, edit, has_audio, work, final, voice, captions, voice_at)
     for what, start, stop in shown:
         print(f"  {start:5.2f}s to {stop:5.2f}s: {what}")
     cover_path = folder / f"{args.scenario}_cover.jpg"

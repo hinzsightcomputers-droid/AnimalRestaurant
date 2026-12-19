@@ -4,15 +4,72 @@
 	"stage": 5,
 	"music": false,
 	"messages": true,
-	"regular": { "id": "cheddar", "relationship": 40 },
+	"regular": {
+		"id": "cheddar",
+		"relationship": 40
+	},
 	"beats": [
-		{ "do": "busy", "count": 10 },
-		{ "do": "apprentice", "fov": 50,
+		{
+			"do": "busy",
+			"count": 10
+		},
+		{
+			"do": "apprentice",
+			"fov": 50,
 			"mishaps": [
-				{ "id": "plates", "highlight": ["scold"], "pick": "kind" },
-				{ "id": "salt_sugar", "highlight": ["straight"], "pick": "playful" },
-				{ "id": "burnt_toast", "stop": true, "hold": 4.5 }
-			] },
-		{ "do": "end" }
-	]
+				{
+					"id": "plates",
+					"highlight": [
+						"scold"
+					],
+					"pick": "kind"
+				},
+				{
+					"id": "salt_sugar",
+					"highlight": [
+						"straight"
+					],
+					"pick": "playful"
+				},
+				{
+					"id": "burnt_toast",
+					"stop": true,
+					"hold": 4.5
+				}
+			]
+		},
+		{
+			"do": "end"
+		}
+	],
+	"edit": {
+		"segments": [
+			[
+				"mishap_plates-0.5",
+				"react_plates+3",
+				1.2
+			],
+			[
+				"mishap_salt_sugar-0.3",
+				"react_salt_sugar+2.5",
+				1.5
+			],
+			[
+				"mishap_burnt_toast-0.3",
+				"end",
+				1
+			]
+		],
+		"hold_end": 1.5,
+		"hook": "I gave my cozy restaurant an apprentice 😅",
+		"labels": [
+			{
+				"text": "How would you react? 👀",
+				"at": "mishap_burnt_toast+2.4",
+				"until": "end"
+			}
+		],
+		"cover": "react_plates",
+		"end_card": true
+	}
 }
