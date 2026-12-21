@@ -7,7 +7,7 @@ extends RefCounted
 const DIR := "res://reels/"
 const MAIN_SCENE := "res://scenes/main.tscn"
 const RECIPES := "res://data/recipes/"
-const BEATS := ["walk_in", "line", "choices", "reaction", "serve", "drive", "beach", "walk", "fish", "visit", "cook", "service", "tidy", "cafe", "apprentice",
+const BEATS := ["walk_in", "line", "choices", "reaction", "serve", "drive", "beach", "walk", "fish", "visit", "cook", "service", "tidy", "cafe", "apprentice", "deliver",
 	"camera", "style", "light", "date", "busy", "chefs", "job", "regular", "next_day", "prompts", "wait", "end"]
 const JOBS := ["cook", "walk", "ring", "serve", "stop"]
 const HOURS := ["early_morning", "morning", "midday", "afternoon", "evening", "late_night"]
@@ -276,6 +276,20 @@ static func _check_beats(beats: Array, regular_id: String, spots: Array[String],
 						found.append("%s: mishap \"%s\" isn't one of: %s" % [where, m.get("id", ""), ", ".join(ids)])
 					if not m.get("stop", false) and not String(m.get("pick", "kind")) in Apprentice.REACTIONS:
 						found.append("%s: pick is one of: %s" % [where, ", ".join(Apprentice.REACTIONS)])
+			"deliver":
+				var marks: Array = DeliveryDrive._read_nav().get("landmarks", []).map(func(m): return String(m.get("id", "")))
+				if Array(beat.get("route", [])).is_empty():
+					found.append("%s: needs a route" % where)
+				for turn in beat.get("route", []):
+					if not String(turn.get("landmark", "")) in marks:
+						found.append("%s: landmark \"%s\" isn't one of: %s" % [where, turn.get("landmark", ""), ", ".join(marks)])
+					if not turn.get("way", "") in ["left", "right"] or not turn.get("style", "at") in ["at", "after", "before"]:
+						found.append("%s: a turn's way is left or right, its style at, after or before" % where)
+				for press in beat.get("presses", []):
+					if not press in ["left", "right", "straight", "ok"]:
+						found.append("%s: presses are left, right, straight or ok" % where)
+				if beat.has("dish") and GameData.get_dish(beat["dish"]).is_empty():
+					found.append("%s: dish \"%s\" doesn't exist" % [where, beat["dish"]])
 			"cafe":
 				var cafe_drinks: Array = Cafe.data().get("drinks", []).map(func(d): return String(d.get("id", "")))
 				var wanted := String(beat.get("guest", {}).get("drink", ""))

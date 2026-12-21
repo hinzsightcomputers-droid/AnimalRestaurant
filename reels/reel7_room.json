@@ -13,4 +13,4 @@
     { "do": "camera", "outside": true, "at": [4.0, 2.8, 15.5], "look": [3.5, 3.4, 5.3], "fov": 58 },
     { "do": "light", "hour": "evening", "fade": 4.0, "hold": 8 },
     { "do": "end" } ],
-  "edit": {"segments": [["beat_camera#3+1", "beat_camera#3+5", 1], ["beat_camera#2+0.5", "beat_camera#2+5", 1]]} }
+  "edit": {"segments": [["beat_camera#2+0.5", "beat_camera#2+5", 1]]} }

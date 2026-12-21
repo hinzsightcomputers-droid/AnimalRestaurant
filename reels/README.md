@@ -190,6 +190,18 @@ the top (too small on a phone); its cues ("Flip!"), the result ("Perfect!
     question for whoever's watching. Only her mishaps show on the message
     board meanwhile. Markers `mishap_<id>`, `react_<id>`. See
     `reel10_apprentice.json`.
+  - `deliver`: a co-op delivery to the regular's house. Both chefs hop in the
+    cart (`cart_seconds`, 3), then the drive: the navigator's view with the
+    note on the top half, the driver's on the bottom. `route` is the note
+    (`[{ "way", "style", "landmark", "side" }]`: `left`/`right`, `at`, `after` or
+    `before`, an id from `data/navigator.json`, the side it stands on), `presses`
+    what the driver does at each crossroads (`left`, `right`, `straight` or `ok`:
+    what the note means, the default), so a wrong turn can be put in. `town_seed`
+    picks the town, `drive_fov` (74) the view. The doorstep fills the screen for
+    `door_seconds` (7). It's the game's own drive, so changes to it show up when
+    you record again. Markers `deliver_cart`, `deliver_drive`,
+    `deliver_crossroads`, `deliver_wrong`, `deliver_door`. See
+    `reel11_deliver.json`.
   - `prompts`: `on` true shows the "[E] ..." prompts (hidden otherwise).
   - Any of those last ones can have `hold`: seconds to wait after it.
   - `wait`: nothing happens for `seconds`.

@@ -33,6 +33,9 @@ var van := false              # Stage 4: driving the van (its cab, and across-to
 static var test_autopilot := false  # Tests in the whole game: every drive drives itself.
 var navigator := -1          # Co-op: the chef riding along with the directions note (data/navigator.json), or -1 (alone: arrow prompts).
 
+var route: Array = []        # Reels: the navigator's note as given, not random: [{ "way", "side": "left"/"right", "style", "landmark": an id }].
+var town_seed := 0           # Reels: the same town every time (0: a new one).
+
 var _viewport := SubViewport.new()
 var _layer: CanvasLayer = null
 var _display: Control
@@ -81,7 +84,7 @@ func settings() -> Dictionary:
 
 
 func _ready() -> void:
-	_rng.seed = Time.get_ticks_usec()
+	_rng.seed = town_seed if town_seed != 0 else Time.get_ticks_usec()
 	autopilot = autopilot or test_autopilot
 	_cruise = float(settings().get("speed", 8.0))
 	_viewport.own_world_3d = true
@@ -717,14 +720,19 @@ func _navigate(stop: Array, turns: int) -> void:
 		var style := _pick_style(chances)
 		var mark: Dictionary = landmarks[i % maxi(landmarks.size(), 1)] if not landmarks.is_empty() else {}
 		steps.append({ "way": way, "style": style, "landmark": mark, "side": -1 if _rng.randf() < 0.5 else 1 })
+	if not route.is_empty():
+		steps = _route_steps(landmarks)
 	_note_lines.clear()
 	for step in steps:
 		var templates: Array = data.get("steps", {}).get(step["style"], ["Turn {way}."])
-		_note_lines.append(String(templates[_rng.randi() % templates.size()]).format({
+		_note_lines.append(String(templates[_rng.randi() % templates.size() if route.is_empty() else 0]).format({
 			"way": "left" if step["way"] < 0 else "right", "side": "left" if step["side"] < 0 else "right",
 			"landmark": String(step["landmark"].get("name", "the corner")) }))
 	_note_lines.append(String(data.get("steps", {}).get("house", "{name}'s house is on the right.")).format({ "name": stop[0].dish.order.caller.get("name", "?") }))
 	var decoys := landmarks.slice(turns) if landmarks.size() > turns else landmarks
+	if not route.is_empty():
+		var named := steps.map(func(s): return s["landmark"])
+		decoys = landmarks.filter(func(m): return not m in named)
 	for i in steps.size():
 		_note_step = i
 		_show_note()
@@ -759,6 +767,16 @@ func _navigate(stop: Array, turns: int) -> void:
 			get_tree().create_timer(3.0).timeout.connect(_clear_missed)
 	_note_step = steps.size()
 	_show_note()
+
+
+# `route` as the note's steps.
+func _route_steps(landmarks: Array) -> Array:
+	var steps: Array = []
+	for turn: Dictionary in route:
+		var marks := landmarks.filter(func(m): return m.get("id", "") == turn.get("landmark", ""))
+		steps.append({ "way": -1 if turn.get("way", "left") == "left" else 1, "style": turn.get("style", "at"),
+			"landmark": marks.front() if not marks.is_empty() else {}, "side": -1 if turn.get("side", "right") == "left" else 1 })
+	return steps
 
 
 func _pick_style(chances: Dictionary) -> String:

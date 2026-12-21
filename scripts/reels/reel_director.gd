@@ -133,6 +133,8 @@ func _run(beat: Dictionary, index: int) -> void:
 			await _cafe(beat)
 		"apprentice":
 			await _apprentice(beat)
+		"deliver":
+			await _deliver(beat)
 		"regular":
 			_regular_id = beat["id"]
 			customer = null
@@ -845,6 +847,120 @@ func _apprentice(beat: Dictionary) -> void:
 		await _seconds(float(m.get("after", 0.5)))
 	service.queue_free()
 	_only_messages = []
+
+
+# A co-op delivery (DeliveryCar, DeliveryDrive with a navigator): both chefs
+# hop in the loaded cart, then the drive, the navigator's view with the note on
+# the top half and the driver's on the bottom. `route` is the note's turns
+# ([{ "way", "style", "landmark", "side" }], ids from data/navigator.json);
+# `presses` what the driver does at each crossroads in turn: "left", "right",
+# "straight" or "ok" (what the note means; the rest are "ok"). The doorstep
+# fills the screen, then `door_seconds` of it and that's the end. Markers
+# deliver_cart, deliver_drive, deliver_crossroads (each), deliver_wrong, deliver_door.
+func _deliver(beat: Dictionary) -> void:
+	await _until(func(): return not main.find_children("*", "DeliveryCar", true, false).is_empty(), "the delivery cart", 5.0)
+	if _failed:
+		return
+	var car: DeliveryCar = main.find_children("*", "DeliveryCar", true, false).front()
+	var friend := Accounts.create(String(beat.get("friend", CHEF_NAMES[3])))
+	var presets := Wardrobe.presets()
+	if not presets.is_empty():
+		friend["appearance"] = presets[int(beat.get("friend_look", 1)) % presets.size()]["look"].duplicate(true)
+	Accounts.assign(1, friend["id"])
+	var record: Dictionary = GameState.regulars[_regular_id]
+	var caller := { "kind": "regular", "id": _regular_id, "name": record["name"], "species": "", "regular_id": _regular_id }
+	var dish := GameData.get_dish(beat["dish"]) if beat.has("dish") else GameData.random_dish()
+	var bag := TakeoutBag.of_dish(CookedDish.new(Order.new(null, dish, caller), 1.0))
+	car.loaded.append(bag)
+	car._refresh_bags()
+	# The two of them walk up, one to each side.
+	var passenger := ChefModel.new()
+	passenger.height = _chef.visual.height if "height" in _chef.visual else 1.5
+	main.add_child(passenger)
+	passenger.apply_appearance(Accounts.appearance_of(1))
+	var at := car.global_transform
+	_chef.global_position = _flat(at * Vector3(-3.0, 0.0, 0.7))
+	_chef.reset_physics_interpolation()
+	var from := _flat(at * Vector3(3.0, 0.0, 0.7))
+	var to := _flat(at * Vector3(1.35, 0.0, 0.7))
+	passenger.global_position = from
+	passenger.rotation.y = atan2(to.x - from.x, to.z - from.z)
+	_camera.close_up = false
+	var cart_seconds := float(beat.get("cart_seconds", 3.0))
+	_camera.set_shot(at * Vector3(-1.6, 2.2, 7.6), at * Vector3(0.0, 0.9, 0.0), 54.0, null, at * Vector3(-0.8, 2.0, 6.6), at * Vector3(0.0, 1.0, 0.0), cart_seconds)
+	ReelMarkers.mark("deliver_cart")
+	create_tween().tween_property(passenger, "global_position", to, cart_seconds * 0.6)
+	_face(car.global_position)
+	await create_tween().tween_property(_chef, "global_position", _flat(at * Vector3(-1.35, 0.0, 0.7)), cart_seconds * 0.6).finished
+	_face(car.global_position)
+	await _seconds(cart_seconds * 0.4)
+	# The drive.
+	var drive := DeliveryDrive.new()
+	drive.player_index = 0
+	drive.navigator = 1
+	drive.bags = [bag]
+	drive.route = beat["route"]
+	drive.town_seed = int(beat.get("town_seed", 7))
+	add_child(drive)
+	var half := Vector2(ReelPlayer.VIDEO_SIZE.x, ReelPlayer.VIDEO_SIZE.y / 2.0)
+	drive._viewport.size = Vector2i(half)
+	var game_fov := drive._camera.fov
+	drive._camera.fov = float(beat.get("drive_fov", 74.0))  # A narrower picture than the game's: wider, so the corners show.
+	_half_screen(drive._nav_display, 0.0, half)
+	_half_screen(drive._display, half.y, half)
+	drive._list.visible = false
+	drive._prompt.add_theme_font_size_override("font_size", 28)  # Up out of the captions' way (they go just below).
+	drive._prompt.position.y -= 32.0
+	drive._hint.visible = false
+	for label: Label in [drive._prompt, drive._nav_prompt]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = half.x / ReelCamera.UI_SCALE - 40.0
+	await drive.shown
+	passenger.queue_free()
+	car.loaded.clear()
+	ReelMarkers.mark("deliver_drive")
+	var presses: Array = beat.get("presses", [])
+	var ways := { "left": -1, "straight": 0, "right": 1 }
+	var crossroads := 0
+	var left := float(beat.get("drive_seconds", 60.0))  # (Never forever, should the route go wrong.)
+	while not drive._stopping:
+		if not drive._listening:
+			await get_tree().process_frame
+			left -= get_process_delta_time()
+			if left <= 0.0:
+				_fail("the drive never reached the house")
+				return
+			continue
+		ReelMarkers.mark("deliver_crossroads")
+		var want := drive._nav_want
+		var press := String(presses[crossroads]) if crossroads < presses.size() else "ok"
+		var going: int = ways.get(press, want)
+		crossroads += 1
+		var here := drive._next_middle  # (Straight on, the next crossroads starts listening in the same frame.)
+		while drive._listening and drive._next_middle == here and left > 0.0:
+			if drive._to_go < float(beat.get("press_at", 15.0)):
+				drive._pressed = going
+			await get_tree().process_frame
+			left -= get_process_delta_time()
+		if going != want:
+			ReelMarkers.mark("deliver_wrong")
+	# Pulled up: once it's dark, the doorstep gets the whole screen.
+	await _until(func(): return drive._fade.color.a >= 0.99, "the house", 20.0)
+	drive._nav_display.visible = false
+	drive._prompt.visible = false
+	drive._viewport.size = ReelPlayer.VIDEO_SIZE
+	drive._camera.fov = game_fov
+	_half_screen(drive._display, 0.0, Vector2(ReelPlayer.VIDEO_SIZE))
+	ReelMarkers.mark("deliver_door")
+	await _seconds(float(beat.get("door_seconds", 7.0)))
+
+
+# One of the drive's displays, `size` pixels of the video from `top` down, its words big enough for a phone.
+func _half_screen(display: Control, top: float, size: Vector2) -> void:
+	display.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	display.scale = Vector2.ONE * ReelCamera.UI_SCALE
+	display.size = size / ReelCamera.UI_SCALE
+	display.position = Vector2(0.0, top)
 
 
 func _face(point: Vector3) -> void:

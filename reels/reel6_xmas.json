@@ -1,10 +1,14 @@
-{ "title": "Christmas", "meal": "lunch", "stage": 3, "date": "2026-12-25", "music": false,
+{ "title": "Christmas", "meal": "dinner", "stage": 3, "date": "2026-12-25", "hour": "evening", "music": false,
   "regular": { "id": "cheddar", "relationship": 40 },
+  "others": [ { "id": "mabel", "relationship": 40 }, { "id": "stitches", "relationship": 40 } ],
   "beats": [
-    { "do": "busy", "count": 18 },
-    { "do": "camera", "at": [8.5, 7.5, 0.6], "look": [-2.5, 0.0, 0.6], "fov": 52 },
+    { "do": "light", "hour": "evening" },
+    { "do": "walk_in", "table": "middle" },
+    { "do": "regular", "id": "mabel" },
+    { "do": "walk_in", "table": "back" },
+    { "do": "camera", "at": [-6.0, 1.5, -2.9], "look": [-9.5, 0.9, -1.9], "to_at": [-3.6, 1.9, -3.6], "to_look": [-9.3, 1.0, -1.7], "fov": 50, "seconds": 6 },
     { "do": "wait", "seconds": 1.0 },
     { "do": "date", "date": "2026-12-25", "banner": true },
-    { "do": "wait", "seconds": 9 },
+    { "do": "wait", "seconds": 7 },
     { "do": "end" } ],
-  "edit": {"segments": [["beat_date-0.2", "end", 1]]} }
+  "edit": {"segments": [["beat_camera+0.1", "end", 1]]} }
