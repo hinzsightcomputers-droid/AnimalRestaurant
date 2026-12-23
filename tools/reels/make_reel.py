@@ -1,6 +1,6 @@
 """make_reel.py: records a reel scenario and edits it into a finished vertical video.
 
-    python tools/reels/make_reel.py <scenario> [--selfie <video> | --voiceover <audio file>] [--captions-only] [--no-record]
+    python tools/reels/make_reel.py <scenario> [--selfie <video> | --voiceover <audio file> [--intro <video> --intro-at <s>]] [--captions-only] [--no-record]
 
 Run from the project folder. It records reels/<scenario>.json with Godot's Movie
 Maker (video and game audio, plus the markers file of named beats, see
@@ -21,6 +21,10 @@ dream video game from scratch!"), then cuts to the game, and the whole video's
 sound is the voiceover, captioned. "intro": 2.5 in the edit section sets how
 long you're on screen instead (seconds).
 
+--intro with --voiceover does the same with a video of you that has no talking in
+it (at your desk, waving): the reel opens on it, from --intro-at seconds in, for
+the voiceover's first sentence. The voiceover starts with it.
+
 The edit is the scenario's "edit" section, written in beat names, not seconds:
     "edit": {
         "segments": [["cooking_started", "step_flip", 2], ["step_flip", "plated", 1], ...],
@@ -32,7 +36,12 @@ The edit is the scenario's "edit" section, written in beat names, not seconds:
         "end_card": true,                        # 1.5 s of the logo and "Coming 2027" at the end
         "cover": "plated",                       # the beat for the cover frame (the first piece's middle)
         "music": "design/sound/music/x.wav",     # the background track (the main theme); false for none
-        "music_volume": 0.22                     # its level under the game's sounds
+        "music_volume": 0.22,                    # its level under the game's sounds
+        "voice_sync": [["sugar in the salt", "mishap_salt_sugar"], ...],
+                                                 # the voiceover waits (a pause before that phrase)
+                                                 # until the beat is on screen; never earlier
+        "caption_fixes": [["seem the milk", "Steam the milk."], ...]
+                                                 # misheard words, put right in the captions
     }
 A label "at": "end_card" goes on the end card. Nothing important goes in the top
 10% or bottom 20% of the frame: while the dialogue box is up, the picture moves
@@ -47,7 +56,7 @@ A reel can be several scenarios one after another: "parts": ["reel4_rude",
 "edit" section (its segments and labels; its hook and end card are left out),
 and the reel's own "edit" has the hook, end card, music and labels for the whole;
 there a beat is "<part>/<beat>" ("reel4_nice/line_started:Cheddar"), and a
-part's name alone is where it starts.
+part's name alone is where it starts ("reel4_nice+0.5": that far in).
 """
 
 import argparse
@@ -356,8 +365,12 @@ class Joined(Timeline):
         if ref in ("end", "end_card"):
             return self.length
         name, _, beat = str(ref).partition("/")
+        shift = 0.0
+        moved = re.fullmatch(r"(.+?)\s*([+\-]\s*[\d.]+)", name) if not beat else None
+        if moved:   # "<part>+1.5": that far into the part
+            name, shift = moved.group(1), float(moved.group(2).replace(" ", ""))
         part = self._part(name.strip())
-        return self.lead + self.offsets[name.strip()] + (part.out_time(beat.strip()) if beat else 0.0)
+        return self.lead + self.offsets[name.strip()] + (part.out_time(beat.strip()) if beat else shift)
 
     def dialogue_out(self) -> list[tuple[float, float]]:
         spans = []
@@ -433,9 +446,10 @@ def intro_seconds(edit: Timeline, words: list[dict]) -> float:
     return INTRO_DEFAULT
 
 
-def put_intro(ffmpeg: str, selfie: Path, seconds: float, game: Path, has_audio: bool, out: Path) -> None:
-    """The selfie's start (filling the frame, its own sound left out: that's the voiceover track), then the game."""
-    chains = [f"[0:v]trim=0:{seconds:.3f},setpts=PTS-STARTPTS,fps={FPS},"
+def put_intro(ffmpeg: str, selfie: Path, seconds: float, game: Path, has_audio: bool, out: Path,
+              start: float = 0.0) -> None:
+    """The selfie from start (filling the frame, its own sound left out: that's the voiceover track), then the game."""
+    chains = [f"[0:v]trim={start:.3f}:{start + seconds:.3f},setpts=PTS-STARTPTS,fps={FPS},"
               f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,crop={WIDTH}:{HEIGHT},setsar=1,"
               f"scale=out_range=tv,format=yuv420p[iv]",
               "[1:v]setsar=1,format=yuv420p[gv]"]
@@ -730,6 +744,77 @@ def transcribe(ffmpeg: str, voice: Path, out: Path) -> dict:
     return transcript
 
 
+def _plain(word: str) -> str:
+    return re.sub(r"[^\w']", "", word.lower())
+
+
+def _find(words: list[dict], phrase: str, after: int = 0) -> int | None:
+    wanted = [_plain(w) for w in phrase.split() if _plain(w)]
+    have = [_plain(w["word"]) for w in words]
+    for i in range(after, len(words) - len(wanted) + 1):
+        if have[i:i + len(wanted)] == wanted:
+            return i
+    return None
+
+
+def fix_words(words: list[dict], fixes: list) -> list[dict]:
+    """The edit's "caption_fixes": each misheard phrase swapped for what was said (its words share the time)."""
+    words = [dict(w) for w in words]
+    for old, new in fixes or []:
+        i = _find(words, old)
+        if i is None:
+            continue   # (Already fixed, or heard right this time.)
+        count = len([w for w in old.split() if _plain(w)])
+        start, end, new_words = words[i]["start"], words[i + count - 1]["end"], new.split()
+        if len(new_words) == count:
+            replaced = [dict(words[i + k], word=w) for k, w in enumerate(new_words)]
+        else:
+            step = (end - start) / len(new_words)
+            replaced = [{"word": w, "start": round(start + k * step, 2), "end": round(start + (k + 1) * step, 2)}
+                        for k, w in enumerate(new_words)]
+        words[i:i + count] = replaced
+    return words
+
+
+def sync_voice(ffmpeg: str, voice: Path, words: list[dict], edit: Timeline, syncs: list, voice_at: float,
+               out: Path) -> tuple[Path, list[dict]]:
+    """The edit's "voice_sync": a pause goes in before each phrase so it starts as its beat shows (never earlier).
+    Returns the voiceover with the pauses and its words' new times."""
+    import numpy as np
+    words = [dict(w) for w in words]
+    gaps, after = [], 0   # (where in the voiceover, seconds of silence)
+    for phrase, beat in syncs or []:
+        i = _find(words, phrase, after)
+        if i is None:
+            print(f"  voice_sync: no '{phrase}' in the voiceover (see transcript.json); left as it is.")
+            continue
+        after = i + 1
+        wait = edit.out_time(beat) - (voice_at + words[i]["start"])
+        if wait < 0.05:
+            continue
+        cut_at = (words[i - 1]["end"] + words[i]["start"]) / 2 if i else max(0.0, words[i]["start"] - 0.05)
+        shifted = sum(g for _, g in gaps)
+        gaps.append((cut_at - shifted, wait))   # (in the original voiceover's seconds)
+        for w in words[i:]:
+            w["start"], w["end"] = round(w["start"] + wait, 2), round(w["end"] + wait, 2)
+        print(f"  '{phrase}' waits {wait:.1f} s for {beat}")
+    if not gaps:
+        return voice, words
+    rate = 48000
+    pcm = subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "error", "-i", str(voice), "-vn", "-f", "f32le", "-ac", "2",
+                          "-ar", str(rate), "-"], capture_output=True, check=True).stdout
+    audio = np.frombuffer(pcm, np.float32).reshape(-1, 2)
+    pieces, last = [], 0
+    for at, wait in gaps:
+        cut = min(len(audio), int(at * rate))
+        pieces += [audio[last:cut], np.zeros((int(wait * rate), 2), np.float32)]
+        last = cut
+    pieces.append(audio[last:])
+    subprocess.run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-f", "f32le", "-ac", "2", "-ar", str(rate),
+                    "-i", "-", "-c:a", "pcm_s16le", str(out)], input=np.concatenate(pieces).tobytes(), check=True)
+    return out, words
+
+
 def caption_groups(words: list[dict]) -> list[list[dict]]:
     """2 to 4 words a caption, breaking at pauses and the ends of sentences."""
     groups: list[list[dict]] = []
@@ -812,12 +897,16 @@ def main() -> None:
     parser.add_argument("scenario", help="a scenario in reels/, without .json")
     parser.add_argument("--voiceover", help="your voiceover (m4a, mp3 or wav): transcribed, mixed in and captioned")
     parser.add_argument("--selfie", help="a selfie video of you saying the voiceover: its start opens the reel, its sound is the voiceover")
+    parser.add_argument("--intro", help="with --voiceover: a video of you (no talking) that opens the reel")
+    parser.add_argument("--intro-at", type=float, default=0.0, help="where in --intro to start (seconds)")
     parser.add_argument("--captions-only", action="store_true",
                         help="redo the captions from transcript.json (fix a misheard word there first), no recording")
     parser.add_argument("--no-record", action="store_true", help="edit the last recording again")
     args = parser.parse_args()
     if args.selfie and args.voiceover:
         sys.exit("Give --selfie or --voiceover, not both (the selfie's sound is the voiceover).")
+    if args.intro and not args.voiceover:
+        sys.exit("--intro goes with --voiceover.")
     check_packages()
 
     scenario_file = ROOT / "reels" / f"{args.scenario}.json"
@@ -828,7 +917,7 @@ def main() -> None:
     folder = ROOT / "recordings" / args.scenario
     raw = folder / f"{args.scenario}_raw.mp4"
     transcript_path = folder / "transcript.json"
-    voice, selfie = None, False
+    voice, selfie, intro, intro_at = None, False, None, 0.0
     if args.captions_only:
         args.no_record = True
         if not transcript_path.exists():
@@ -836,6 +925,8 @@ def main() -> None:
         transcript = json.loads(transcript_path.read_text(encoding="utf-8"))
         voice = folder / transcript["voiceover"]
         selfie = bool(transcript.get("selfie"))
+        if transcript.get("intro"):
+            intro, intro_at = folder / transcript["intro"], float(transcript.get("intro_at", 0.0))
         if not voice.exists():
             sys.exit(f"The voiceover {voice} is gone: run it with --voiceover again.")
     elif args.voiceover or args.selfie:
@@ -847,6 +938,13 @@ def main() -> None:
         voice = folder / f"{'selfie' if selfie else 'voiceover'}{source.suffix.lower()}"
         if source != voice:
             shutil.copyfile(source, voice)
+        if args.intro:
+            source = Path(args.intro).expanduser().resolve()
+            if not source.exists():
+                sys.exit(f"No intro video at {source}.")
+            intro, intro_at = folder / f"intro{source.suffix.lower()}", args.intro_at
+            if source != intro:
+                shutil.copyfile(source, intro)
     names = scenario_data.get("parts") or [args.scenario]
     raws, edits, has_audio = [], [], True
     for name in names:
@@ -874,18 +972,25 @@ def main() -> None:
     work = folder / "work"
     work.mkdir(parents=True, exist_ok=True)
     captions = None
-    voice_at = 0.0 if selfie else VOICE_AT
+    opens = selfie or intro is not None   # the reel opens on you
+    voice_at = 0.0 if opens else VOICE_AT
     if voice:
         if not args.captions_only:
             transcript = transcribe(ffmpeg, voice, transcript_path)
-            if selfie:
-                transcript["selfie"] = True
+            if opens:
+                if selfie:
+                    transcript["selfie"] = True
+                else:
+                    transcript["intro"], transcript["intro_at"] = intro.name, intro_at
                 transcript_path.write_text(json.dumps(transcript, indent=1, ensure_ascii=False), encoding="utf-8")
         voice_length, _ = probe(ffmpeg, voice)
-        words = transcript["words"]
-        if selfie:
+        words = fix_words(transcript["words"], edit.data.get("caption_fixes"))
+        if opens:
             edit.add_intro(intro_seconds(edit, words))
             print(f"  You're on screen for the first {edit.lead:.1f} s.")
+        voice_track, words = sync_voice(ffmpeg, voice, words, edit, edit.data.get("voice_sync"), voice_at,
+                                        work / "voice_synced.wav")
+        transcript = dict(transcript, words=words)
         spoken_end = voice_at + (words[-1]["end"] if words else voice_length)
         if spoken_end + 0.5 > edit.length:
             extra = spoken_end + 0.5 - edit.length
@@ -896,7 +1001,7 @@ def main() -> None:
         print(f"  {count} captions: {folder / 'captions.srt'}")
     clean = folder / f"{args.scenario}_clean.mp4"
     final = folder / f"{args.scenario}_final.mp4"
-    game = work / "game_part.mp4" if selfie else clean
+    game = work / "game_part.mp4" if opens else clean
     if isinstance(edit, Joined):
         pieces = []
         for (name, part_edit), part_raw in zip(edit.parts, raws):
@@ -905,9 +1010,9 @@ def main() -> None:
         join(ffmpeg, pieces, edit, has_audio, game)
     else:
         cut(ffmpeg, raws[0], edit, has_audio, game)
-    if selfie:
-        put_intro(ffmpeg, voice, edit.lead, game, has_audio, clean)
-    shown = finish(ffmpeg, clean, edit, has_audio, work, final, voice, captions, voice_at)
+    if opens:
+        put_intro(ffmpeg, voice if selfie else intro, edit.lead, game, has_audio, clean, intro_at)
+    shown = finish(ffmpeg, clean, edit, has_audio, work, final, voice_track if voice else None, captions, voice_at)
     for what, start, stop in shown:
         print(f"  {start:5.2f}s to {stop:5.2f}s: {what}")
     cover_path = folder / f"{args.scenario}_cover.jpg"

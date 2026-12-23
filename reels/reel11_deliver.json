@@ -5,25 +5,71 @@
 	"phase": "after_hours",
 	"hour": "midday",
 	"music": false,
-	"regular": { "id": "cheddar", "relationship": 45 },
+	"regular": {
+		"id": "cheddar",
+		"relationship": 45
+	},
 	"beats": [
-		{ "do": "light", "hour": "midday" },
-		{ "do": "deliver", "cart_seconds": 3.0, "door_seconds": 8,
+		{
+			"do": "light",
+			"hour": "midday"
+		},
+		{
+			"do": "deliver",
+			"cart_seconds": 3.0,
+			"door_seconds": 8,
 			"route": [
-				{ "way": "left", "style": "after", "landmark": "well", "side": "left" },
-				{ "way": "right", "style": "before", "landmark": "hedgehog", "side": "right" }
+				{
+					"way": "left",
+					"style": "after",
+					"landmark": "well",
+					"side": "left"
+				},
+				{
+					"way": "right",
+					"style": "before",
+					"landmark": "hedgehog",
+					"side": "right"
+				}
 			],
-			"presses": ["left", "straight", "left", "right"] },
-		{ "do": "end" }
+			"presses": [
+				"left",
+				"straight",
+				"left",
+				"right"
+			]
+		},
+		{
+			"do": "end"
+		}
 	],
 	"edit": {
 		"segments": [
-			["deliver_cart", "deliver_drive", 1],
-			["deliver_drive", "deliver_door", 1.8],
-			["deliver_door+0.5", "end", 1.2]
+			[
+				"deliver_cart",
+				"deliver_drive",
+				1
+			],
+			[
+				"deliver_drive",
+				"deliver_door",
+				1.8
+			],
+			[
+				"deliver_door+0.5",
+				"end",
+				1.2
+			]
 		],
 		"hold_end": 1.5,
 		"hook": "Only one of you can see the directions 🗺️",
-		"end_card": true
+		"end_card": true,
+		"caption_fixes": [
+			[
+				"scratch and co -op",
+				"scratch! In co-op,"
+			]
+		],
+		"intro": 2.9
 	}
 }

@@ -58,32 +58,69 @@
 			[
 				"step_bake",
 				"step_ice",
-				2.5
+				5
 			],
 			[
 				"step_ice",
 				"step_pipe",
-				2
+				3.5
 			],
 			[
 				"step_pipe",
 				"plated+0.5",
-				1.5
+				2
 			],
 			[
 				"serving",
 				"line_started:Cheddar",
-				1.5
+				2
 			],
 			[
 				"line_started:Cheddar",
-				"line_finished:Cheddar+3.5",
+				"line_finished:Cheddar+2.5",
 				1
 			]
 		],
 		"hold_end": 1.5,
 		"hook": "It's a regular's birthday 🎂",
 		"cover": "plated",
-		"end_card": true
+		"end_card": true,
+		"voice_sync": [
+			[
+				"ice it",
+				"step_ice"
+			],
+			[
+				"pipe their",
+				"step_pipe"
+			],
+			[
+				"and light",
+				"step_candle-0.3"
+			],
+			[
+				"now watch",
+				"line_started:Cheddar-1.4"
+			]
+		],
+		"caption_fixes": [
+			[
+				"from scratch in my",
+				"from scratch! In my"
+			],
+			[
+				"comes down on",
+				"comes in on"
+			],
+			[
+				"there's you can",
+				"theirs, you can"
+			],
+			[
+				"comes down theirs,",
+				"comes in on theirs,"
+			]
+		],
+		"intro": 2.9
 	}
 }

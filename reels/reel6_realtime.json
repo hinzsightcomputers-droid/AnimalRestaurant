@@ -8,6 +8,22 @@
 	"edit": {
 		"hold_end": 1.5,
 		"hook": "My cozy restaurant runs on your real clock ⏰",
-		"end_card": true
+		"end_card": true,
+		"voice_sync": [
+			[
+				"and on christmas",
+				"reel6_xmas+0.3"
+			]
+		],
+		"caption_fixes": [
+			[
+				"building my",
+				"Building my"
+			],
+			[
+				"Merry Christmas everyone.",
+				"Merry Christmas, everyone!"
+			]
+		]
 	}
 }

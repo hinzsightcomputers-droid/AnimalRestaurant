@@ -61,7 +61,7 @@
 			[
 				"cafe_inside",
 				"cafe_drink",
-				1.3
+				2
 			],
 			[
 				"cafe_drink",
@@ -75,13 +75,61 @@
 			],
 			[
 				"cafe_room",
-				"end",
+				"cafe_room+2.5",
 				1
 			]
 		],
 		"hold_end": 1.5,
 		"hook": "3 a.m. at the café across the street ☕",
 		"cover": "plated",
-		"end_card": true
+		"end_card": true,
+		"voice_sync": [
+			[
+				"pull the shot",
+				"step_cafe_pour-0.2"
+			],
+			[
+				"pour and make",
+				"step_cafe_pour#2-0.2"
+			],
+			[
+				"the night",
+				"cafe_serve-0.3"
+			]
+		],
+		"caption_fixes": [
+			[
+				"256",
+				"Day 56"
+			],
+			[
+				"It's 3 a .m.",
+				"It's 3 a.m.,"
+			],
+			[
+				"restaurant There's",
+				"restaurant, there's"
+			],
+			[
+				"never closes",
+				"never closes."
+			],
+			[
+				"Pull the shot",
+				"Pull the shot."
+			],
+			[
+				"Seem the milk",
+				"Steam the milk."
+			],
+			[
+				"Pour and make it pretty",
+				"Pour… and make it pretty."
+			],
+			[
+				"the night I was just coming with a book and say a while",
+				"The night owls just come in with a book and stay a while."
+			]
+		]
 	}
 }

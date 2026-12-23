@@ -8,6 +8,24 @@
 	"edit": {
 		"hold_end": 1.5,
 		"hook": "My game's regulars remember how you treat them 👀",
-		"end_card": true
+		"end_card": true,
+		"voice_sync": [
+			[
+				"and next time",
+				"reel4_rude/line_started:Mabel#3-1.2"
+			],
+			[
+				"and she tells",
+				"reel4_rude/line_started:Cheddar#2-0.3"
+			],
+			[
+				"but be kind",
+				"reel4_nice+0.3"
+			],
+			[
+				"and word gets",
+				"reel4_nice/line_started:Mabel#2-0.3"
+			]
+		]
 	}
 }

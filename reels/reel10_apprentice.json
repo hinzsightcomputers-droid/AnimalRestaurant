@@ -43,15 +43,16 @@
 		}
 	],
 	"edit": {
+		"intro": 2.8,
 		"segments": [
 			[
-				"mishap_plates-0.5",
-				"react_plates+3",
+				"mishap_plates-0.8",
+				"line_finished:Pip+0.5",
 				1.2
 			],
 			[
 				"mishap_salt_sugar-0.3",
-				"react_salt_sugar+2.5",
+				"line_started:Pip#3+0.8",
 				1.5
 			],
 			[
@@ -69,7 +70,17 @@
 				"until": "end"
 			}
 		],
-		"cover": "react_plates",
-		"end_card": true
+		"cover": "mishap_salt_sugar+1",
+		"end_card": true,
+		"voice_sync": [
+			[
+				"sugar in the salt",
+				"mishap_salt_sugar-0.1"
+			],
+			[
+				"burnt toast",
+				"mishap_burnt_toast-0.1"
+			]
+		]
 	}
 }
