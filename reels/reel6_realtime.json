@@ -6,10 +6,23 @@
 		"reel6_xmas"
 	],
 	"edit": {
+		"intro": 3.0,
 		"hold_end": 1.5,
 		"hook": "My cozy restaurant runs on your real clock ⏰",
 		"end_card": true,
 		"voice_sync": [
+			[
+				"the restaurant runs",
+				"reel6_clock+0.2"
+			],
+			[
+				"play in the morning",
+				"reel6_clock/beat_light#5+0.7"
+			],
+			[
+				"play at night",
+				"reel6_clock/beat_light#4+0.7"
+			],
 			[
 				"and on christmas",
 				"reel6_xmas+0.3"

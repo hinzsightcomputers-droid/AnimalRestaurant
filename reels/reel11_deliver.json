@@ -44,6 +44,7 @@
 		}
 	],
 	"edit": {
+		"intro": 4.0,
 		"segments": [
 			[
 				"deliver_cart",
@@ -69,7 +70,6 @@
 				"scratch and co -op",
 				"scratch! In co-op,"
 			]
-		],
-		"intro": 2.9
+		]
 	}
 }

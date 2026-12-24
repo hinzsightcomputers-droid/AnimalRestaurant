@@ -6,6 +6,7 @@
 		"reel4_nice"
 	],
 	"edit": {
+		"intro": 3.75,
 		"hold_end": 1.5,
 		"hook": "My game's regulars remember how you treat them 👀",
 		"end_card": true,

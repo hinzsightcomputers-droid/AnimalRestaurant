@@ -44,6 +44,7 @@
 		}
 	],
 	"edit": {
+		"intro": 3.5,
 		"segments": [
 			[
 				"seating:Cheddar-2",
@@ -120,7 +121,6 @@
 				"comes down theirs,",
 				"comes in on theirs,"
 			]
-		],
-		"intro": 2.9
+		]
 	}
 }

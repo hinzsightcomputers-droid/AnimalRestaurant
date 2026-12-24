@@ -52,6 +52,7 @@
 		}
 	],
 	"edit": {
+		"intro": 3.02,
 		"segments": [
 			[
 				"cafe_outside",
