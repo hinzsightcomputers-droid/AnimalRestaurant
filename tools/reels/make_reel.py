@@ -322,12 +322,20 @@ class Edit(Timeline):
 
     def dialogue_up(self) -> list[tuple[float, float]]:
         """When the dialogue box is on screen, in recording seconds."""
-        spans, opened = [], None
-        for m in self.beats.markers:
+        spans, opened, mishap = [], None, False
+        markers = self.beats.markers
+        for i, m in enumerate(markers):
+            if m["name"].startswith("mishap_"):
+                mishap = True
             if m["name"] in ("line_started", "beat_choices") and opened is None:
                 opened = float(m["t"])
             elif m["name"] == "line_finished" and opened is not None:
-                spans.append((opened, float(m["t"]) + 3.0))
+                close = float(m["t"]) + 3.0
+                if mishap:   # The apprentice's choices stay up till you pick (or, unpicked, till the beat ends).
+                    nxt = next((n for n in markers[i + 1:] if n["name"].startswith(("react_", "beat_"))), None)
+                    close = max(close, float(nxt["t"]) if nxt else self.beats.length)
+                    mishap = False
+                spans.append((opened, close))
                 opened = None
         if opened is not None:
             spans.append((opened, self.beats.length))

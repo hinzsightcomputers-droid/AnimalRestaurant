@@ -47,13 +47,13 @@
 		"segments": [
 			[
 				"mishap_plates-0.8",
-				"line_finished:Pip+0.5",
-				1.2
+				"react_plates+0.4",
+				1.1
 			],
 			[
 				"mishap_salt_sugar-0.3",
-				"line_started:Pip#3+0.8",
-				1.5
+				"react_salt_sugar+0.4",
+				1.1
 			],
 			[
 				"mishap_burnt_toast-0.3",
@@ -74,12 +74,24 @@
 		"end_card": true,
 		"voice_sync": [
 			[
+				"she's trying her best",
+				"line_started:Pip"
+			],
+			[
+				"dropped plates",
+				"line_finished:Pip"
+			],
+			[
 				"sugar in the salt",
-				"mishap_salt_sugar-0.1"
+				"line_finished:Pip#3"
 			],
 			[
 				"burnt toast",
 				"mishap_burnt_toast-0.1"
+			],
+			[
+				"and how you react",
+				"line_finished:Pip#5"
 			]
 		]
 	}
