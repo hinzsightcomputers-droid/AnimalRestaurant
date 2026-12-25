@@ -241,6 +241,7 @@ func _ready() -> void:
 		await _maybe_photos()
 		if t - last_progress > 90.0:
 			note("STUCK? 90s with nothing happening. Step: '%s'  phase %s  %s" % [last_hint, DayCycle.phase_name(), ArrivalPacing.debug_line(cm.status()) if DayCycle.is_open() else ""])
+			note("   " + _stuck_detail())
 			if not stuck_shot:
 				stuck_shot = true
 				await shot("stuck")
@@ -261,6 +262,32 @@ func _ready() -> void:
 
 
 # Co-op: one view per chef, side by side or in a grid, none of them empty or overlapping.
+# What's holding the first chef, for a STUCK note.
+func _stuck_detail() -> String:
+	var me := Player.find(get_tree(), 0)
+	if me == null:
+		return "no chef"
+	var step: Dictionary = guide.steps.get(0, {})
+	var target: Interactable = step.get("target")
+	var focused := me.interactor.focused
+	var parts := PackedStringArray([
+		"at (%.1f, %.1f)" % [me.global_position.x, me.global_position.z],
+		"locked %s" % me.movement_locked,
+		"holding %s" % (me.held_item.display_name() if me.held_item != null and me.held_item.has_method("display_name") else str(me.held_item)),
+		"phone %s" % me.on_phone,
+		"talking %s" % me.in_conversation(),
+		"boxes %d" % get_tree().get_nodes_in_group(ConversationBox.GROUP).size(),
+		"sessions %d" % find_all(main, func(n): return n is CookSession, []).size(),
+		"focused %s" % (focused.get_parent().name if focused != null else "none"),
+		"target %s" % (target.get_parent().name if target != null and is_instance_valid(target) else "none"),
+	])
+	if target != null and is_instance_valid(target) and target.get_parent() is DiningTable:
+		var table := target.get_parent() as DiningTable
+		parts.append("table session %s helper %s working %s dishes %d spills %d prompt '%s' enabled %s" % [
+			table.session != null, table.helper != null, table.helper_working, table.dishes.size(), table.spills.size(), table._prompt_for(0), target.enabled])
+	return "  ".join(parts)
+
+
 func _check_views() -> void:
 	var views: ViewManager = find_all(main, func(n): return n is ViewManager, []).front()
 	var rects := []

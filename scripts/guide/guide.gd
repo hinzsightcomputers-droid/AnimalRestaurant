@@ -146,6 +146,10 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 		if held.needs_chopping():
 			var boards := _all(ChoppingBoard)
 			return _nearest(player, _free(boards), "chop" if _any_free(boards) else "chop_wait", { "verb": held.prep_verb() })
+		if _out_of_plates() and held.order.customer != null:  # Dine-in needs a plate: park it, go and wash some.
+			var pass_counter := _first(PassCounter) as PassCounter
+			if pass_counter != null and pass_counter._free_slot() != null:
+				return _step(pass_counter.interactable, "park")
 		var stations := _all(CookingStation).filter(func(s): return s.makes(held.order.dish))
 		return _nearest(player, _free(stations), "cook" if _any_free(stations) else "cook_wait", { "station": CookingStation.station_of(held.order.dish), "dish": held.order.dish.get("name", "it") })
 	if held is Drink:
@@ -157,7 +161,7 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 		return _nearest(player, _customers(Customer.State.WANTS_BILL), "give_bill")
 	if held is DishBin:
 		var dirty := _tables().filter(func(t): return not t.dishes.is_empty() and t.helper == null)
-		if not held.is_full() and not dirty.is_empty():
+		if not held.is_full() and not dirty.is_empty() and not (_out_of_plates() and not held.dishes.is_empty()):
 			return _nearest(player, dirty, "clear")
 		return _step(_spot(Sink), "wash" if not held.dishes.is_empty() else "bin_back")
 	if held != null:
@@ -196,8 +200,15 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 	var app_waiting := GameState.phone_unlocked and not GameState.app_orders.is_empty() and not TicketWheel.is_full(get_tree())
 	jobs.append([{ "target": null, "button": "phone", "key": "app_order", "claim": "app_order",
 			"hint": _hint("app_order", { "button": InputSetup.phone_hint(index) }) }] if app_waiting else [])
+	var cleaning: Array = []
+	var plates_first := _out_of_plates()  # No clean plates: washing up comes before more cooking.
+	if plates_first:
+		jobs.append(cleaning)
 	var pass_counter := _first(PassCounter) as PassCounter
-	jobs.append([_job(pass_counter.interactable if pass_counter != null and pass_counter.has_items() else null, "pick_up", "pass")])
+	var on_pass: Array = pass_counter.items() if pass_counter != null else []
+	if plates_first:  # Parked ingredients wait there till there's a plate for them.
+		on_pass = on_pass.filter(func(item): return not (item is Ingredients and item.order.customer != null))
+	jobs.append([_job(pass_counter.interactable if not on_pass.is_empty() else null, "pick_up", "pass")])
 	# What the prep cook chopped, waiting on a board for the stove (see PrepCook).
 	var prepped: Array = []
 	for board in _all(ChoppingBoard).filter(func(b): return is_instance_valid(b) and b.is_inside_tree() and b.prepped != null):
@@ -214,7 +225,6 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 	var drinks := DrinkStation.with_work_for(get_tree(), index)
 	jobs.append([_job(drinks.interactable if drinks != null else null, "make_drink", "drinks")])
 	var sink := _first(Sink) as Sink
-	var cleaning: Array = []
 	for table in _tables():
 		if table.helper != null:
 			continue  # Staff have it (see Busser).
@@ -222,7 +232,8 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 			cleaning.append(_job(sink.interactable, "take_bin", table))
 		elif table.dishes.is_empty() and not table.spills.is_empty():
 			cleaning.append(_job(table.interactable, "wipe", table))
-	jobs.append(cleaning)
+	if not plates_first:
+		jobs.append(cleaning)
 	var chats: Array = []  # Quiet moment: a regular eating would like a word.
 	for customer in _customers(Customer.State.EATING).filter(func(c): return c.can_chat()):
 		chats.append(_job(customer.interactable, "chat", customer, { "name": customer.display_name }))
@@ -484,6 +495,20 @@ func _hint(hint: String, words: Dictionary) -> String:
 
 func _distance(player: Player, target: Interactable) -> float:
 	return Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(target.global_position.x, target.global_position.z))
+
+
+# The rack's empty and there are dirty plates about to wash (on tables or in
+# someone's bin), so a dine-in dish can't be cooked till some are washed.
+func _out_of_plates() -> bool:
+	var sink := _first(Sink) as Sink
+	if sink == null or sink.plates > 0:
+		return false
+	if _tables().any(func(t): return not t.dishes.is_empty()):
+		return true
+	for node in get_tree().get_nodes_in_group(Player.GROUP):
+		if node is Player and node.held_item is DishBin and not (node.held_item as DishBin).dishes.is_empty():
+			return true
+	return false
 
 
 func _customers(state: Customer.State) -> Array:
