@@ -651,11 +651,13 @@ func next_to_seat() -> Customer:
 	return null
 
 
-# Customers waiting for a bill that nobody has printed for them yet.
+# Customers waiting for a bill that nobody has printed for them yet. Not one
+# already paying (still WANTS_BILL while they say goodbye, or while Stitches
+# wipes his place): a bill printed for them would have nobody to go to.
 func bills_to_print() -> int:
 	var wanted := 0
 	for child in get_children():
-		if child is Customer and child.state == Customer.State.WANTS_BILL:
+		if child is Customer and child.state == Customer.State.WANTS_BILL and not child in _busy:
 			wanted += 1
 	for node in get_tree().get_nodes_in_group(Player.GROUP):
 		if node is Player and node.held_item is Receipt:
@@ -665,6 +667,10 @@ func bills_to_print() -> int:
 
 func _on_order_counter_used(_station: Station, player_index: int) -> void:
 	if _writing_letter:
+		return
+	var holder := Player.find(get_tree(), player_index)
+	if holder != null and holder.held_item is Receipt and bills_to_print() < 0:
+		_put_back_bills(holder)  # More bills in hand than anyone's waiting for (before the bell).
 		return
 	if DayCycle.is_after_hours() and day_manager != null:
 		if not day_manager.start_next_day():
@@ -692,6 +698,18 @@ func _on_order_counter_used(_station: Station, player_index: int) -> void:
 		_writing_letter = false
 		return
 	GameEvents.announce("Nobody is waiting to be seated.")
+
+
+# Bills nobody is waiting for any more go back on the host stand's spike.
+func _put_back_bills(player: Player) -> void:
+	var receipt := player.held_item as Receipt
+	var spare := mini(-bills_to_print(), receipt.count)
+	if spare >= receipt.count:
+		player.set_held_item(null)
+	else:
+		receipt.count -= spare
+		player.set_held_item(receipt)
+	GameEvents.announce("%s put the spare bill away." % Accounts.name_of(player.player_index) if spare == 1 else "%s put %d spare bills away." % [Accounts.name_of(player.player_index), spare])
 
 
 # Step 1: `player` welcomes `customer` at the host stand (a regular says their

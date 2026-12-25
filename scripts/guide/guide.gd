@@ -152,6 +152,8 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 		var drink_id: String = held.drink.get("id", "")
 		return _nearest(player, _customers(Customer.State.WAITING_FOR_DRINK).filter(func(c): return c.drink.get("id", "") == drink_id), "give_drink")
 	if held is Receipt:
+		if customer_manager.bills_to_print() < 0 and _customers(Customer.State.WANTS_BILL).is_empty():
+			return _step(customer_manager.order_counter.interactable, "bill_back")  # Nobody left to take it.
 		return _nearest(player, _customers(Customer.State.WANTS_BILL), "give_bill")
 	if held is DishBin:
 		var dirty := _tables().filter(func(t): return not t.dishes.is_empty() and t.helper == null)

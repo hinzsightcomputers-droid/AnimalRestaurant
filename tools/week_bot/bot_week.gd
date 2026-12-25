@@ -527,7 +527,12 @@ func do_summary() -> void:
 	var stage := Stages.next()  # The renovation first: the big thing to save toward.
 	if Stages.why_not(stage).is_empty() and GameState.buy_stage():
 		bought.append("renovation %s ($%d)" % [stage.get("name", "?"), int(stage.get("fee", 0))])
-	var spent := true
+	# Open to buy but not yet affordable: save for it like a player would, buying nothing else.
+	var saving: bool = not stage.is_empty() and bool(stage.get("built", false)) and GameState.stars >= int(stage.get("stars", 99)) \
+		and GameState.stage_building <= GameState.stage and GameState.money < int(stage.get("fee", 0))
+	if saving:
+		note("SAVING for the %s renovation: $%d of $%d" % [stage.get("name", "?"), GameState.money, int(stage.get("fee", 0))])
+	var spent := not saving
 	while spent:
 		spent = false
 		var menu := []
