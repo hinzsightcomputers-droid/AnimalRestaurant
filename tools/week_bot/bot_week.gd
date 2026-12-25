@@ -33,6 +33,7 @@ var day_tag := ""
 var step_title := ""
 var step_began := 0.0
 var stuck_shot := false
+var last_branch := ""  # Which part of play_step ran last (for a STUCK note).
 var slow_noted := false
 var players := 1          # --players=N: co-op, every chef played at once.
 var chefs_state := {}     # See _state().
@@ -280,6 +281,8 @@ func _stuck_detail() -> String:
 		"sessions %d" % find_all(main, func(n): return n is CookSession, []).size(),
 		"focused %s" % (focused.get_parent().name if focused != null else "none"),
 		"target %s" % (target.get_parent().name if target != null and is_instance_valid(target) else "none"),
+		"blocked %s" % me._interact_blocked,
+		"last %s" % last_branch,
 	])
 	if target != null and is_instance_valid(target) and target.get_parent() is DiningTable:
 		var table := target.get_parent() as DiningTable
@@ -381,20 +384,24 @@ func play_step(p := 0) -> void:
 			s["box"] = text
 			note(who + "BOX " + text)
 			await tick(1.0)  # Reading time.
+		last_branch = "box"
 		await press(p)
 		return
 	s["box"] = ""
 	for station in find_all(main, func(n): return n is DrinkStation and n._pourer == me, []):
+		last_branch = "pour " + station.name
 		await pour_step(station, p)
 		return
 	var session := find_all(main, func(n): return n is CookSession and n.player == me, [])
 	if not session.is_empty():
+		last_branch = "cook"
 		cook_step(session[0], p)
 		return
 	if not String(s["step"]).is_empty():
 		note("%s   cook step '%s' took %.1fs" % [who, s["step"], t - s["began"]])
 		s["step"] = ""
 	for wheel in find_all(main, func(n): return n is TicketWheel and n._clipper == me, []):
+		last_branch = "wheel"
 		await wheel_step(wheel, p)
 		return
 	if get_tree().paused:
@@ -421,6 +428,7 @@ func play_step(p := 0) -> void:
 		if k in ["ring_bell", "open_up"] and p == 0:
 			await shot(k)
 	if me.on_phone:  # An app order up on the phone: accept it.
+		last_branch = "phone"
 		await tick(1.0)
 		await press(p)
 		return
@@ -432,7 +440,9 @@ func play_step(p := 0) -> void:
 		return
 	var target: Interactable = step.get("target")
 	if target == null or not is_instance_valid(target) or me.movement_locked:
+		last_branch = "no target" if target == null or not is_instance_valid(target) else "locked"
 		return
+	last_branch = "go to " + target.get_parent().name
 	var to := target.global_position
 	var from := me.global_position
 	var away := Vector3(from.x - to.x, 0.0, from.z - to.z)
@@ -458,6 +468,7 @@ func play_step(p := 0) -> void:
 			if me.interactor.focused == target:
 				break
 	if me.interactor.focused == target:
+		last_branch += ": pressed"
 		await press(p)
 		s["stuck"] = 0.0
 	else:
