@@ -22,6 +22,7 @@ const BOOTH_LENGTH := 1.25      # How far a booth runs out from the window wall.
 const BOOTH_TABLE := Vector2(0.78, 1.1)  # ...its table (across, out from the wall)...
 const BENCH_FROM_MIDDLE := 0.7  # ...its benches either side...
 const BENCH_DEPTH := 0.5
+const BOOTH_REACH := 1.6     # How far from a booth's table a chef can clear or wipe it (a table's own is 1.3): from behind a bench too.
 const BENCH_BACK := 1.15        # ...with tall upholstered backs.
 const BAR_DEPTH := 0.62
 const STOOL_OUT := 0.72         # Stools from the counter's middle line, on the room side.
@@ -233,6 +234,7 @@ static func _add_booth(main: Node, furniture: Node, record: Dictionary) -> void:
 	var table := _new_table(record)
 	table.seat_kind = "booth"
 	furniture.add_child(table)
+	table.interactable.radius = BOOTH_REACH  # Its benches keep chefs back: reach across them.
 	_replace_visual(table, _booth_table_mesh())
 	_set_collision(table, Vector3(BOOTH_TABLE.x, 0.8, BOOTH_TABLE.y), Vector3(0.0, 0.4, 0.0))
 	for side in [-1.0, 1.0]:
