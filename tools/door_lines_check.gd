@@ -253,7 +253,7 @@ func _christmas(chef_id: String, who: String, holiday := "christmas", season_dat
 		for i in 12:
 			var context := RegularMemory.dialogue_context(record, chef_id, { "dish": "Fish Stew", "served_quality": 0.8 })
 			var line := RegularMemory.pick_line(record, event, context)
-			if line.get("conditions", {}).get("holiday", "") != holiday:
+			if not holiday in [line.get("conditions", {}).get("holiday", ""), line.get("conditions", {}).get("holiday_ahead", "")]:
 				bad += 1
 				print("DOOR FAIL ", holiday, " season ", who, " ", event, ": ", line.get("text", "none"))
 				break
@@ -264,7 +264,10 @@ func _christmas(chef_id: String, who: String, holiday := "christmas", season_dat
 		record["seen_lines"] = []
 		var context := RegularMemory.dialogue_context(record, chef_id)
 		var line := RegularMemory.pick_line(record, event, context)
-		if line.get("conditions", {}).get("holiday_day", "") != holiday:
+		var conditions: Dictionary = line.get("conditions", {})
+		var gift_given: bool = GameData.characters[who]["lines"].any(func(l): return l.has("gift") and l.get("conditions", {}).get("holiday_day", "") == holiday and Decor.owned(l["gift"]))
+		var fits: bool = conditions.get("holiday_day", "") == holiday or (gift_given and conditions.get("holiday", "") == holiday)  # (Once the day's gift is given, the season's lines.)
+		if not fits or conditions.get("holiday_ahead", "") == holiday:  # Never "when it comes" on the day.
 			bad += 1
 			print("DOOR FAIL ", holiday, " day ", who, " ", event, ": ", line.get("text", "none"))
 		else:
@@ -285,7 +288,7 @@ func _christmas(chef_id: String, who: String, holiday := "christmas", season_dat
 func _new_year(chef_id: String, who: String) -> int:
 	var bad := 0
 	var record: Dictionary = GameState.regulars[who]
-	if not GameData.characters[who]["lines"].any(func(l): return l.get("conditions", {}).get("holiday", "") == "new_years_day"):
+	if not GameData.characters[who]["lines"].any(func(l): return "new_years_day" in [l.get("conditions", {}).get("holiday", ""), l.get("conditions", {}).get("holiday_ahead", "")]):
 		return 0
 	var date_was := GameState.date
 	var bday_was: String = record.get("birthday", "")
@@ -299,7 +302,7 @@ func _new_year(chef_id: String, who: String) -> int:
 		GameState.date = check[0]
 		record["seen_lines"] = []
 		var line := RegularMemory.pick_line(record, check[1], RegularMemory.dialogue_context(record, chef_id))
-		if line.get("conditions", {}).get(check[2], "") != "new_years_day":
+		if line.get("conditions", {}).get(check[2], "") != "new_years_day" and not (check[2] == "holiday" and line.get("conditions", {}).get("holiday_ahead", "") == "new_years_day"):
 			bad += 1
 			print("DOOR FAIL new year ", who, " ", check, ": ", line.get("text", "none"))
 		else:

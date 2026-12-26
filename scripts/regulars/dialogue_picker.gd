@@ -160,6 +160,9 @@ static func _condition_met(key: String, want: Variant, context: Dictionary) -> b
 			return GameClock.season() in _as_list(want)
 		"holiday":  # "christmas" or [...]: it's that holiday's season (EventCalendar.season_on: the weeks before, the day, a little after).
 			return String(EventCalendar.season_today().get("id", "")) in _as_list(want)
+		"holiday_ahead":  # "christmas" or [...]: its season, but the day's still to come ("Merry Christmas, when it comes").
+			var ahead := EventCalendar.season_today()
+			return not ahead.is_empty() and int(ahead["days_to"]) > 0 and String(ahead["id"]) in _as_list(want)
 		"holiday_day":  # "christmas" or [...]: it's the day itself.
 			var season := EventCalendar.season_today()
 			return not season.is_empty() and int(season["days_to"]) == 0 and String(season["id"]) in _as_list(want)
