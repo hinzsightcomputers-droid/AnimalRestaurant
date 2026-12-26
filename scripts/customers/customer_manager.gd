@@ -55,6 +55,8 @@ const TALK_ELBOW_ROOM := 0.9       # ...less than this many metres from somethin
 const TALK_CAMERA_ROOM := 0.35      # Metres of clear space round the chat camera.
 const PASSING_REACH := 1.6  # Metres: walking this close past Iddy's table counts as passing.
 const COMPANION_GAP := 2.0  # Seconds behind their friend that a semi-regular walking in with them comes in.
+const PARTNER_WAIT := 8.0  # Seconds the host stand waits for a regular's friend still coming in (RegularPairs).
+const PARTNER_NEAR := 2.5  # ...and greets them once they're this close to the front of the line.
 const SITTING_STATES := [Customer.State.WAITING_DRINK_ORDER, Customer.State.WAITING_FOR_DRINK, Customer.State.WAITING_FOOD_ORDER, Customer.State.WAITING_FOR_FOOD, Customer.State.EATING, Customer.State.WANTS_BILL]
 const WAITING_STATES := [Customer.State.ARRIVING, Customer.State.WAITING_TO_BE_SEATED, Customer.State.FOLLOWING, Customer.State.WALKING_TO_SEAT, Customer.State.WAITING_DRINK_ORDER, Customer.State.WAITING_FOR_DRINK, Customer.State.WAITING_FOOD_ORDER, Customer.State.WAITING_FOR_FOOD]  # Waiting for food, as ArrivalPacing's cap counts it.
 
@@ -81,6 +83,9 @@ var day_manager: DayManager         # Set by the DayManager: rings the bell.
 var accepting_customers := true     # False after closing time.
 var _queue: Array[Customer] = []    # Waiting at the host stand to be seated, front of the line first.
 var _leading: Dictionary = {}       # Player index -> the Customer following them to a table.
+var _leading_partner: Dictionary = {}  # Player index -> the friend following along too (RegularPairs).
+var _pair_next: Dictionary = {}     # A regular's friend about to walk in behind them: { id, leader } (RegularPairs).
+var _pair_in := -1.0                # Seconds till they do (-1: nobody).
 var _greeting: Dictionary = {}      # Player index -> the Customer they're welcoming at the host stand.
 var _busy: Array[Customer] = []     # Customers in the middle of a step (so a second press waits).
 var _seat_owners: Dictionary = {}   # seat (Station) -> Customer sitting there or walking to it.
@@ -128,7 +133,14 @@ func _process(delta: float) -> void:
 			_leading.erase(player_index)
 			customer.stop_following()
 			_queue.push_front(customer)
+			var partner: Customer = _leading_partner.get(player_index)
+			if is_instance_valid(partner) and partner.state == Customer.State.FOLLOWING:
+				partner.stop_following()
+				_queue.insert(1, partner)
 			_move_queue_forward()
+	for player_index in _leading_partner.keys():
+		if not _leading.has(player_index) or not is_instance_valid(_leading_partner[player_index]):
+			_leading_partner.erase(player_index)
 
 
 # A meal starts: its clock runs from 0 (see ArrivalPacing). Townsfolk walk in
@@ -183,6 +195,10 @@ func _pace(delta: float) -> void:
 		if _next_in > 0.0 and not _next_empty:
 			_next_in *= ArrivalPacing.gap_middle(players) / ArrivalPacing.gap_middle(_players)
 		_players = players
+	if _pair_in >= 0.0:
+		_pair_in -= delta
+		if _pair_in < 0.0:
+			_partner_walks_in()
 	if _companion_in >= 0.0:
 		_companion_in -= delta
 		if _companion_in < 0.0:
@@ -341,8 +357,11 @@ func send_everyone_home() -> void:
 	_next_in = -1.0
 	_surprise_in = -1.0
 	_companion_in = -1.0
+	_pair_in = -1.0
+	_pair_next = {}
 	_queue.clear()
 	_leading.clear()
+	_leading_partner.clear()
 	_busy.clear()
 	for child in get_children():
 		if child is Customer and not child.is_queued_for_deletion():
@@ -359,10 +378,14 @@ func close() -> void:
 	_next_in = -1.0
 	_surprise_in = -1.0
 	_companion_in = -1.0
+	_pair_in = -1.0
+	_pair_next = {}
 	var unseated: Array[Customer] = _queue.duplicate()
 	unseated.append_array(_leading.values())
+	unseated.append_array(_leading_partner.values().filter(func(c): return is_instance_valid(c) and c.state == Customer.State.FOLLOWING))
 	_queue.clear()
 	_leading.clear()
+	_leading_partner.clear()
 	for customer in unseated:
 		var path := _route_out(customer.global_position)
 		customer.leave(path, "Oh, you're closing? Next time!", 0)
@@ -440,6 +463,14 @@ func _spawn(next: Dictionary, paced: bool) -> void:
 	customer.getting_going.connect(_on_customer_getting_going)
 	customer.state_changed.connect(_on_customer_state_changed)
 
+	if next.get("partner_of") is Customer and is_instance_valid(next["partner_of"]):
+		customer.partner = next["partner_of"]
+		customer.partner.partner = customer
+		RegularPairs.came_together(customer.partner.regular_id, customer.regular_id)
+	elif not String(next.get("with", "")).is_empty() and not regular.is_empty():
+		_pair_next = { "id": String(next["with"]), "leader": customer }
+		_pair_in = RegularPairs.gap_seconds()
+
 	_queue.append(customer)
 	customer.line_place = _queue.size() - 1
 	var path := _routes().through(customer.global_position, [door_point.global_position, _queue_spot(_queue.size() - 1)])
@@ -453,6 +484,28 @@ func _spawn(next: Dictionary, paced: bool) -> void:
 	else:  # A stranger, or a regular who hasn't told you their name yet.
 		var species_name := String(customer.species.get("name", customer.display_name))
 		GameEvents.announce("%s %s walked in." % ["An" if species_name.left(1).to_lower() in ["a", "e", "i", "o", "u"] else "A", species_name])
+
+
+# The friend coming in with a regular today (RegularPairs) walks in behind
+# them, if the regular's still on their way in or waiting in line and the friend
+# can still come. Their visit counts as done in today's plan already (DayPlan
+# took it out).
+func _partner_walks_in() -> void:
+	var lead: Customer = _pair_next.get("leader")
+	var record: Dictionary = GameState.regulars.get(String(_pair_next.get("id", "")), {})
+	_pair_next = {}
+	if not is_instance_valid(lead) or lead.state in [Customer.State.LEAVING, Customer.State.GONE] or record.is_empty():
+		return
+	if not RegularMemory.visits_in_person(record) or RegularMemory.visited_today(record):
+		return
+	_spawn({ "index": -1, "regular": record, "partner_of": lead }, false)
+
+
+# Debug: two friends walk in together now (the first, then the second behind).
+func pair_walks_in(a_id: String, b_id: String) -> void:
+	if not GameState.regulars.has(a_id) or not GameState.regulars.has(b_id):
+		return
+	_spawn({ "index": -1, "regular": GameState.regulars[a_id], "with": b_id }, false)
 
 
 # Who walks in next: anyone the debug panel sent, else maybe one of the
@@ -484,7 +537,7 @@ func _next_customer() -> Dictionary:
 			_pending.erase(next)
 			if regular_id.is_empty():
 				return { "index": next[0], "regular": {}, "critic": next[1].has("critic") }
-			return { "index": next[0], "regular": GameState.regulars[regular_id] }
+			return { "index": next[0], "regular": GameState.regulars[regular_id], "with": String(next[1].get("with", "")) }
 	return { "index": -1, "regular": {} } if open else {}
 
 
@@ -744,13 +797,83 @@ func _greet(player: Player, customer: Customer, lock_target: Interactable) -> vo
 	if not is_instance_valid(customer) or customer.state != Customer.State.WAITING_TO_BE_SEATED:
 		return  # Sent home meanwhile (closing, or the debug panel).
 	_queue.erase(customer)
-	if seating.get("seats_self", false) and _seat_self(customer, float(seating.get("walk_speed", 1.0))):
+	if _pair_next.get("leader") == customer:
+		_pair_in = -1.0
+		_partner_walks_in()  # Their friend is right behind them.
+	var partner := customer.partner
+	if seating.get("seats_self", false) and partner == null and _seat_self(customer, float(seating.get("walk_speed", 1.0))):
 		_move_queue_forward()
 		return
+	if is_instance_valid(partner) and partner.is_walking():
+		_lock_player(player, _at_counter(player, customer), order_chat_zoom, lock_target, customer)
+		var wait := PARTNER_WAIT
+		var front := _queue_spot(0)
+		while is_instance_valid(partner) and partner.state in [Customer.State.ARRIVING, Customer.State.WAITING_TO_BE_SEATED] and partner.is_walking() \
+				and partner.global_position.distance_to(front) > PARTNER_NEAR and wait > 0.0:
+			await get_tree().create_timer(0.25).timeout  # Still coming in the door.
+			wait -= 0.25
+		if is_instance_valid(partner) and partner.is_walking() and partner.global_position.distance_to(front) <= PARTNER_NEAR:
+			var here: Array[Vector3] = [partner.global_position]
+			partner.walk_to(here, Customer.State.WAITING_TO_BE_SEATED)  # Stops by their friend rather than in line behind.
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+		_unlock_player(player)
+	if not is_instance_valid(customer) or customer.state != Customer.State.WAITING_TO_BE_SEATED:
+		return  # Sent home meanwhile.
 	_leading[player.player_index] = customer
 	customer.follow(player)
+	if is_instance_valid(partner) and partner in _queue and partner.state == Customer.State.WAITING_TO_BE_SEATED and not partner in _busy:
+		await _greet_partner(player, customer, partner, lock_target)
 	_move_queue_forward()
-	GameEvents.announce("Lead %s to a clean table." % _who(customer))
+	var together: bool = _leading_partner.get(player.player_index) == partner and partner != null
+	if together and seating.get("seats_self", false) and _seat_pair_self(player.player_index, float(seating.get("walk_speed", 1.0))):
+		return  # "I'll find my own table": the two of them do.
+	if together:
+		GameEvents.announce("Lead %s and %s to a clean table for two." % [_who(customer), _who(partner)])
+	else:
+		GameEvents.announce("Lead %s to a clean table." % _who(customer))
+
+
+# The friend in with `customer` (RegularPairs): their own hello at the host
+# stand, then what the two say together, and they follow along too.
+func _greet_partner(player: Player, customer: Customer, partner: Customer, lock_target: Interactable) -> void:
+	_busy.append(partner)
+	await _regular_greets(player, partner, lock_target)
+	var duo := RegularPairs.duo(customer.regular_id, partner.regular_id, "greeting")
+	if not duo.is_empty():
+		await _say_regular_duo(player, customer, partner, duo, _at_counter(player, partner), lock_target)
+	_busy.erase(partner)
+	if not is_instance_valid(partner) or partner.state != Customer.State.WAITING_TO_BE_SEATED:
+		return
+	if not is_instance_valid(customer) or customer.state != Customer.State.FOLLOWING:
+		return  # Sent home meanwhile.
+	_queue.erase(partner)
+	_leading_partner[player.player_index] = partner
+	partner.follow(player)
+
+
+# A duo between two regulars (RegularPairs): each says their part, in one box.
+func _say_regular_duo(player: Player, a: Customer, b: Customer, duo: Dictionary, look_from: Vector3, lock_target: Interactable) -> void:
+	RegularPairs.heard(a.regular_id, b.regular_id, duo)
+	a.talking = true
+	b.talking = true
+	_lock_player(player, look_from, order_chat_zoom, lock_target, a)
+	var box := _open_box(player, a)
+	for beat in duo.get("beats", []):
+		if beat.has("narration"):
+			await box.tell("", String(beat["narration"]))
+			continue
+		var who: Customer = a if String(beat.get("who", "")) == a.regular_id else b
+		if not is_instance_valid(who):
+			continue
+		var context := _visit_context(who, Accounts.id_of(player.player_index))
+		await _say(box, who, DialoguePicker.fill(String(beat.get("text", "")), context))
+	box.close()
+	_unlock_player(player)
+	if is_instance_valid(a):
+		a.talking = false
+	if is_instance_valid(b):
+		b.talking = false
 
 
 # A regular at the host stand, all in one dialogue box: first the greeting they
@@ -800,6 +923,11 @@ func _regular_greets(player: Player, customer: Customer, lock_target: Interactab
 		var welcome_text := StageFlow.fill(DialoguePicker.fill(welcome, _visit_context(customer, chef_id)), Accounts.name_of(player.player_index))
 		await _say(box, customer, welcome_text, &"happy")
 	StageFlow.mark_welcomed(customer.regular_id)
+
+	# What's new since they were last in: a star, a dish, some decor (SinceLastVisit).
+	var noticed := SinceLastVisit.notice(record, not welcome.is_empty())
+	if not noticed.is_empty():
+		await _say(box, customer, DialoguePicker.fill(noticed, _visit_context(customer, chef_id)), &"happy")
 
 	# Something a friend told them about you since last time.
 	var gossip := Gossip.take_next(record)
@@ -856,6 +984,11 @@ func _table_prompt(player_index: int, table: DiningTable) -> String:
 	var customer: Customer = _leading.get(player_index)
 	if customer == null or not table.is_clean() or _free_seat_at(table) == null or _reserved_for_other(table, customer):
 		return ""
+	var partner: Customer = _leading_partner.get(player_index)
+	if is_instance_valid(partner) and partner.state == Customer.State.FOLLOWING:
+		if _free_seats_at(table) < 2:
+			return ""
+		return "Seat %s and %s here" % [customer.display_name, partner.display_name]
 	return "Seat %s here" % customer.display_name
 
 
@@ -866,11 +999,22 @@ func _on_table_seat_requested(table: DiningTable, player_index: int) -> void:
 	var seat := _free_seat_at(table)
 	if customer == null or seat == null:
 		return
+	var partner: Customer = _leading_partner.get(player_index)
+	if is_instance_valid(partner) and partner.state == Customer.State.FOLLOWING and _free_seats_at(table) < 2:
+		return  # Not room for both.
 	_leading.erase(player_index)
+	_leading_partner.erase(player_index)
 	_seat_owners[seat] = customer
 	customer.last_chef = Accounts.id_of(player_index)
 	customer.sit_at(seat)
 	_on_seated(customer, table)
+	if is_instance_valid(partner) and partner.state == Customer.State.FOLLOWING:
+		var other := _free_seat_at(table)
+		if other != null:
+			_seat_owners[other] = partner
+			partner.last_chef = customer.last_chef
+			partner.sit_at(other)
+			_on_seated(partner, table)
 
 
 # A regular whose seating line "seats_self" walks to a table on their own: the
@@ -888,6 +1032,32 @@ func _seat_self(customer: Customer, speed_factor: float) -> bool:
 	path.append(seat.seat_point.global_position)                      # ...and sit.
 	customer.seat_self(seat, path, speed_factor)
 	_on_seated(customer, seat.table)
+	return true
+
+
+# A pair whose first friend "seats_self" (RegularPairs): both walk off to a
+# table with two free chairs, the one they asked for if it has room. False if
+# there's none (then the chef leads them as usual).
+func _seat_pair_self(player_index: int, speed_factor: float) -> bool:
+	var customer: Customer = _leading.get(player_index)
+	var partner: Customer = _leading_partner.get(player_index)
+	if customer == null or partner == null:
+		return false
+	var tables := _tables().filter(func(t): return t.is_clean() and _free_seats_at(t) >= 2 and not _reserved_for_other(t, customer) and not Rooftop.is_up(t.global_position))
+	if tables.is_empty():
+		return false
+	var wanted := tables.filter(func(t): return t.spot == customer.wanted_table)
+	var table: DiningTable = wanted[0] if not wanted.is_empty() else tables.pick_random()
+	_leading.erase(player_index)
+	_leading_partner.erase(player_index)
+	for who: Customer in [customer, partner]:
+		var seat := _free_seat_at(table)
+		_seat_owners[seat] = who
+		var path := _routes().route(who.global_position, seat.approach_point.global_position)
+		path.append(seat.seat_point.global_position)
+		who.leader = null
+		who.seat_self(seat, path, speed_factor)
+		_on_seated(who, table)
 	return true
 
 
@@ -1054,6 +1224,11 @@ func _free_seat_at(table: DiningTable) -> Seat:
 		if seat.table == table:
 			return seat
 	return null
+
+
+# How many chairs at `table` are free (a pair needs two, RegularPairs).
+func _free_seats_at(table: DiningTable) -> int:
+	return _free_seats().filter(func(seat): return seat.table == table).size()
 
 
 # --- Drinks --------------------------------------------------------------------
@@ -1351,6 +1526,13 @@ func _regular_orders(player: Player, customer: Customer) -> void:
 	var box := _open_box(player, customer)
 	var context := _visit_context(customer, chef_id)
 	var line := {}
+	var request := SmallRequests.pick(record, GameData.menu()) if not customer.surprise_meal else {}
+	if not request.is_empty():  # "Could you make me something with cinnamon?"
+		customer.order_line = await _ask_request(box, player, customer, request)
+		box.close()
+		customer.talking = false
+		_unlock_player(player)
+		return
 	if customer.surprise_meal or GameState.force_pick_for_me or randf() < GameData.regular_settings.get("pick_for_me_chance", 0.35):
 		line = RegularMemory.pick_line(record, "pick_for_me", context)
 		if not line.is_empty():
@@ -1491,6 +1673,42 @@ func _pick_for_me(box: ConversationBox, player: Player, customer: Customer, line
 	if not reply.is_empty():
 		await _say(box, customer, reply, result["emotion"])
 	return reply
+
+
+# A small request (SmallRequests): they ask for something, the player picks a
+# dish from the menu, and they say whether it fits. The payoff comes when it's
+# served (_request_served).
+func _ask_request(box: ConversationBox, player: Player, customer: Customer, request: Dictionary) -> String:
+	var record: Dictionary = GameState.regulars[customer.regular_id]
+	var context := _visit_context(customer, Accounts.id_of(player.player_index))
+	var question := DialoguePicker.fill(String(request["text"]), context)
+	customer.say(question)
+	SmallRequests.asked(record, request)
+	var menu := GameData.menu()
+	var picked := await box.ask(customer.display_name, question, menu.map(func(d): return d["name"]))
+	_order_dish(customer, menu[picked])
+	customer.request = request
+	var fits := SmallRequests.fits(request, customer.dish)
+	context["dish"] = customer.dish.get("name", "")
+	var reply := DialoguePicker.fill(String(request.get("hit" if fits else "miss", "")), context)
+	if not reply.is_empty():
+		await _say(box, customer, reply, &"happy" if fits else &"")
+	return reply
+
+
+# A dish that fits their small request came, and it's okay or better: their
+# "served" line in place of the usual one, and they like you more. {} if not.
+func _request_served(customer: Customer) -> Dictionary:
+	if customer.request.is_empty() or customer.request_met or customer.served_quality < 0.5 or not SmallRequests.fits(customer.request, customer.dish):
+		return {}
+	var record: Dictionary = GameState.regulars[customer.regular_id]
+	customer.request_met = true
+	var before: int = record["relationship"]
+	SmallRequests.met(record)
+	_announce_change(record, before, "request")
+	GameEvents.announce("%s got just what they asked for." % customer.display_name)
+	var text := DialoguePicker.fill(String(customer.request.get("served", "")), _visit_context(customer, customer.served_by_account))
+	return { "text": text, "emotion": &"joyful" } if not text.is_empty() else {}
 
 
 # Change what the customer orders (ignored if `dish` is {}).
@@ -1792,7 +2010,9 @@ func _serve(player: Player, customer: Customer) -> void:
 		return
 
 	# A regular says something about the food in a dialogue box (the meal waits).
-	var line := _pick_served_line(customer, customer.served_by_account)
+	var line := _request_served(customer)
+	if line.is_empty():
+		line = _pick_served_line(customer, customer.served_by_account)
 	if String(line["text"]).is_empty():
 		_hold_with_zoom(player, _at_table(customer), serve_zoom, serve_seconds, customer.interactable)
 		return
@@ -1812,6 +2032,16 @@ func _eating_chat(player: Player, customer: Customer) -> void:
 	if customer.is_townsfolk():
 		await _townsfolk_eating_chat(player, customer)
 		return
+	var partner := customer.partner
+	if is_instance_valid(partner) and not customer.duo_chatted and partner.state in SITTING_STATES and partner.seat != null and customer.seat != null and partner.seat.table == customer.seat.table:
+		var duo := RegularPairs.duo(customer.regular_id, partner.regular_id, "eating_chat")
+		if not duo.is_empty():  # The two of them, in place of a chat with one.
+			customer.duo_chatted = true
+			partner.duo_chatted = true
+			GameEvents.announce("%s chatted with %s and %s." % [Accounts.name_of(player.player_index), customer.display_name, partner.display_name])
+			customer.chat("")
+			await _say_regular_duo(player, customer, partner, duo, _at_table(customer), customer.interactable)
+			return
 	var record: Dictionary = GameState.regulars[customer.regular_id]
 	var context := _visit_context(customer, Accounts.id_of(player.player_index))
 	var line := RegularMemory.pick_line(record, "eating_chat", context)
@@ -2139,6 +2369,8 @@ func _settle_bill(player: Player, customer: Customer) -> void:
 		bonus_percent += RareFinds.tip_percent()  # They came for the rare find, and got it.
 	if customer.booked:
 		bonus_percent += TableBookings.tip_percent()  # Their booked table was kept for them.
+	if customer.request_met:
+		bonus_percent += SmallRequests.tip_percent()  # Just what they asked for.
 	if not customer.visitor.is_empty():
 		bonus_percent += BusVisitors.tip_percent()  # Out-of-town visitors (stage 5): on holiday, generous.
 	var fresh := customer.served_dish != null and customer.served_dish.order != null and customer.served_dish.order.fresh
@@ -2178,6 +2410,18 @@ func _settle_bill(player: Player, customer: Customer) -> void:
 		await _say(box, customer, line, feeling)
 	if asks_delivery:
 		await _say(box, customer, String(GameData.service.get("delivery_question", "Do you deliver?")))
+	var partner := customer.partner
+	if customer.is_regular() and is_instance_valid(partner) and partner.state in SITTING_STATES and not partner.talking:
+		var farewell := RegularPairs.duo(customer.regular_id, partner.regular_id, "farewell")
+		if not farewell.is_empty():  # The friend they came with, still at the table, says goodbye too.
+			RegularPairs.heard(customer.regular_id, partner.regular_id, farewell)
+			for beat in farewell.get("beats", []):
+				if beat.has("narration"):
+					await box.tell("", String(beat["narration"]))
+					continue
+				var who: Customer = customer if String(beat.get("who", "")) == customer.regular_id else partner
+				if is_instance_valid(who):
+					await _say(box, who, DialoguePicker.fill(String(beat.get("text", "")), _visit_context(who, Accounts.id_of(player.player_index))))
 	box.close()
 	_unlock_player(player)
 	customer.talking = false

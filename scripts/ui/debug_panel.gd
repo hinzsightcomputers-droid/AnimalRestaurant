@@ -217,6 +217,18 @@ func _birthday_visit() -> void:
 	_refresh()
 
 
+# They walk in now with a friend (their first friend), as a pair visit
+# (RegularPairs), whatever their stages.
+func _pair_visit() -> void:
+	var day := get_tree().current_scene.find_child("DayManager", true, false)
+	var friends: Array = _selected_record().get("friends", [])
+	if day == null or friends.is_empty():
+		GameEvents.announce("%s has no friends to bring yet." % _selected_record()["name"])
+		return
+	day.customer_manager.pair_walks_in(_selected_id(), String(friends[0]))
+	GameEvents.announce("%s walks in with %s." % [_selected_record()["name"], GameState.regulars[friends[0]]["name"]])
+
+
 # The next regular who's close enough asks you to pick their dish.
 func _force_pick_for_me() -> void:
 	GameState.force_pick_for_me = true
@@ -901,8 +913,10 @@ func _build() -> void:
 	var actions := _add_row(box)
 	_add_button(actions, "Visit next", _visit_next)
 	_add_button(actions, "Birthday visit", _birthday_visit)
+	_add_button(actions, "Walk in with a friend", _pair_visit)
 	_add_button(actions, "Reset character", _reset_character)
 	_add_button(actions, "Next order: pick for me", _force_pick_for_me)
+	_add_button(actions, "Small request next", func(): SmallRequests.force = true; GameEvents.announce("The next regular after their big moment asks for something."))
 	_add_button(actions, "Forget names", _forget_names)
 	_queue_label = _add_label(box, "")
 	_info = _add_label(box, "")

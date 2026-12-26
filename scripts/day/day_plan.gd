@@ -19,4 +19,5 @@ static func plan() -> Array:
 	if Rating.critic_due():
 		result.pick_random().append({ "critic": true })
 	TableBookings.book(result)  # Stage 3: a regular or two book their table ahead.
+	RegularPairs.pair_up(result)  # Maybe two friends come in together.
 	return result

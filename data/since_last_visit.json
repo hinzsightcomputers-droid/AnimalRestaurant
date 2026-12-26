@@ -1,0 +1,36 @@
+{
+	"_about": "Regulars notice what's changed since they were last in (SinceLastVisit, the GDD's 'After the big moment'). Each regular remembers the restaurant as it was on their last visit: its stars, the dishes on the menu and the decor put out. Next time, at 'min_stage' or more with the restaurant, they say one line about what changed at the host stand, after their greeting: a new star first, then a new dish, then new decor. Not on a visit when they're already saying what they think of a new stage. 'lines': each regular's own (else '_any'), for 'new_star' ([stars]: how many now), 'new_dish' ([new_dish]: its name) and 'new_decor' ([decor]: its name). One is picked at random, the ones not said yet first. ALL WORDS ARE PLACEHOLDERS (Claude's drafts, 2026-12-25) for Alex to rewrite.",
+	"min_stage": 2,
+	"lines": {
+		"_any": {
+			"new_star": ["[stars] stars now? Look at you.", "Another star! I knew it."],
+			"new_dish": ["The [new_dish]'s new, isn't it? I'll have to try it.", "I see [new_dish] on the menu. Since when?"],
+			"new_decor": ["Oh, a [decor]! That's new.", "Somebody's been decorating. I like the [decor]."]
+		},
+		"cheddar": {
+			"new_star": ["[stars] STARS?! I'm telling everyone. I'm telling people who don't even eat.", "Another star! I'd like to thank me, for eating here so much."],
+			"new_dish": ["[new_dish]? New dish, new me. I'm getting it. Probably. Maybe. Yes.", "Hold on. [new_dish]. When did THAT happen? Why wasn't I told?"],
+			"new_decor": ["Is that a [decor]? Fancy. I'm gonna sit next to it and look important.", "A [decor]! Okay, this place is getting classy. Do I need a tie now?"]
+		},
+		"mabel": {
+			"new_star": ["[stars] stars. Walter's diner never got past two. Don't let it go to your head, dear.", "A new star, I hear. Good. You earned it. Now keep earning it."],
+			"new_dish": ["[new_dish], is it? In my day we'd have called that showing off. I'll try it.", "You've put [new_dish] on. Make it the same way every time. That's the whole secret."],
+			"new_decor": ["New [decor]. Tasteful. Mostly.", "That [decor] wasn't here last time. I notice these things, dear."]
+		},
+		"stitches": {
+			"new_star": ["[stars] stars... that's really great. I'm really happy for you. Sorry, that sounded quiet. I mean it loud.", "You got another star? I'd clap, but people would look."],
+			"new_dish": ["Is the [new_dish] new? It sounds nice. I might be brave and try it.", "I saw [new_dish] on the menu. I'll probably still get my usual. But it's nice it's there."],
+			"new_decor": ["The [decor] is lovely. I noticed it right away. I notice small things.", "You got a [decor]. It makes it feel more like... a place to stay."]
+		},
+		"zakk": {
+			"new_star": ["[stars] stars, dude! That's a whole wave of stars!", "Another star? Gnarly. Totally called it."],
+			"new_dish": ["Whoa, [new_dish]? New stuff on the board, sweet.", "Yo, [new_dish]! Gotta catch that one sometime."],
+			"new_decor": ["Rad [decor], man. Good vibes in here.", "New [decor]? It's like the place is getting chill-er. Is that a word? It is now."]
+		},
+		"evaroo": {
+			"new_star": ["[stars] stars. Fine. You're good. Don't make it weird.", "Another star. Guess I'll have to stop pretending I discovered this place."],
+			"new_dish": ["[new_dish]. New. Bold move. We'll see.", "You added [new_dish]. I'm not excited. I'm just... noting it."],
+			"new_decor": ["The [decor]'s new. It's alright. Don't move it.", "Nice [decor]. I mean it's fine. It's nice. Okay."]
+		}
+	}
+}

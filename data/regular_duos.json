@@ -1,0 +1,76 @@
+{
+	"_about": "Regulars who are friends coming in together (RegularPairs, the GDD's 'Pair visits'). Once both are at 'min_stage' or more with the restaurant and are friends with each other (their 'friends', see Gossip), there's a 'chance' a day that they come together, at most one pair a day, in place of their visits on their own. The first walks in, the other a moment behind; each is greeted at the host stand, then both follow the chef to a table with two free chairs. They order, eat and pay on their own. 'duos': what they say together, for a pair ('pair', either order) at a moment: 'greeting' (after both have said hello at the host stand), 'eating_chat' (walking up to either at the table, in place of their own chat, once a visit) and 'farewell' (as the second one pays). Each is a list of beats: { 'who': regular id, 'text' } or { 'narration' }. A duo marked 'first' plays the first time that pair comes in together, before any other. Among the rest, ones not heard yet come first. ALL WORDS ARE PLACEHOLDERS (Claude's drafts, 2026-12-25) for Alex to rewrite.",
+	"min_stage": 2,
+	"chance": 0.35,
+	"gap_seconds": 2.0,
+	"duos": [
+		{ "pair": ["cheddar", "mabel"], "moment": "greeting", "first": true, "beats": [
+			{ "who": "cheddar", "text": "Table for two! The mouse AND the legend. Try to keep up, folks." },
+			{ "who": "mabel", "text": "He's been saying that since the bus stop. I'm the legend, before you ask." }
+		] },
+		{ "pair": ["cheddar", "mabel"], "moment": "greeting", "beats": [
+			{ "who": "mabel", "text": "He wanted to race me here. I let him win. Don't tell him." },
+			{ "who": "cheddar", "text": "I can hear you, Mabel." }
+		] },
+		{ "pair": ["cheddar", "mabel"], "moment": "greeting", "beats": [
+			{ "who": "cheddar", "text": "Brought my number one fan today." },
+			{ "who": "mabel", "text": "I came for the food. He came because I was coming." }
+		] },
+		{ "pair": ["cheddar", "mabel"], "moment": "eating_chat", "beats": [
+			{ "who": "cheddar", "text": "Mabel, tell 'em about the time I—" },
+			{ "who": "mabel", "text": "No." },
+			{ "who": "cheddar", "text": "...She loves that story." }
+		] },
+		{ "pair": ["cheddar", "mabel"], "moment": "eating_chat", "beats": [
+			{ "who": "mabel", "text": "In my day a meal this good cost a nickel and a long walk." },
+			{ "who": "cheddar", "text": "And in MY day it's free, if you know the chef." },
+			{ "narration": "(Mabel slides the bill toward him without looking up.)" }
+		] },
+		{ "pair": ["cheddar", "mabel"], "moment": "eating_chat", "beats": [
+			{ "who": "cheddar", "text": "Rate it, Mabel. Out of ten." },
+			{ "who": "mabel", "text": "I don't do numbers. It's good. Eat yours before it's cold." }
+		] },
+		{ "pair": ["cheddar", "mabel"], "moment": "farewell", "beats": [
+			{ "who": "cheddar", "text": "Same time tomorrow? I'll save you the window." },
+			{ "who": "mabel", "text": "You'll forget. I'll remind you. Goodnight, chef." }
+		] },
+		{ "pair": ["cheddar", "mabel"], "moment": "farewell", "beats": [
+			{ "who": "mabel", "text": "Walk slower, Cheddar. I'm not running for a bus at my age." },
+			{ "who": "cheddar", "text": "There's no bus, Mabel." },
+			{ "who": "mabel", "text": "Then there's no hurry." }
+		] },
+		{ "pair": ["zakk", "evaroo"], "moment": "greeting", "first": true, "beats": [
+			{ "who": "zakk", "text": "Brought my best bud! Told him this place is gnarly." },
+			{ "who": "evaroo", "text": "He said 'gnarly' four times on the way. I counted." }
+		] },
+		{ "pair": ["zakk", "evaroo"], "moment": "greeting", "beats": [
+			{ "who": "evaroo", "text": "He wanted to surf here. It's a road." },
+			{ "who": "zakk", "text": "Every road's a wave if you believe, dude." }
+		] },
+		{ "pair": ["zakk", "evaroo"], "moment": "greeting", "beats": [
+			{ "who": "zakk", "text": "Two for the good vibes table, please." },
+			{ "who": "evaroo", "text": "There's no such table. Sit us anywhere quiet." }
+		] },
+		{ "pair": ["zakk", "evaroo"], "moment": "eating_chat", "beats": [
+			{ "who": "zakk", "text": "Evaroo, try mine. Life-changing, bro." },
+			{ "who": "evaroo", "text": "It's the same dish as mine." },
+			{ "who": "zakk", "text": "Yeah, but mine's got friendship in it." }
+		] },
+		{ "pair": ["zakk", "evaroo"], "moment": "eating_chat", "beats": [
+			{ "who": "evaroo", "text": "Don't tell him I like it here. He'll make it a whole thing." },
+			{ "who": "zakk", "text": "I heard that! Whole thing, starting now!" }
+		] },
+		{ "pair": ["zakk", "evaroo"], "moment": "eating_chat", "beats": [
+			{ "who": "zakk", "text": "If this meal was a wave, it'd be like... a perfect ten-footer." },
+			{ "who": "evaroo", "text": "If it was a song, it'd be a good one. Leave it there." }
+		] },
+		{ "pair": ["zakk", "evaroo"], "moment": "farewell", "beats": [
+			{ "who": "zakk", "text": "Later, chef! Stay stoked!" },
+			{ "who": "evaroo", "text": "He means thanks. So do I. Mostly." }
+		] },
+		{ "pair": ["zakk", "evaroo"], "moment": "farewell", "beats": [
+			{ "who": "evaroo", "text": "Same time next week. Don't tell him I said that." },
+			{ "who": "zakk", "text": "He totally said that!" }
+		] }
+	]
+}

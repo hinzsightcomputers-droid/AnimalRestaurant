@@ -122,7 +122,9 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 	# none free, and the arrow goes on to the jobs below (clearing one, say).
 	var seats := _tables().filter(func(t): return t.can_seat(index)) if leading != null else []
 	if not seats.is_empty():
-		return _nearest(player, seats, "lead", { "name": leading.display_name })
+		var partner: Customer = customer_manager._leading_partner.get(index)
+		var names := leading.display_name + (" and " + partner.display_name if is_instance_valid(partner) else "")
+		return _nearest(player, seats, "lead", { "name": names })
 	if held is CookedDish:
 		var order: Order = held.order
 		if order.customer != null and is_instance_valid(order.customer):

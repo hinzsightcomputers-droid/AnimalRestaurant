@@ -1,0 +1,33 @@
+{
+	"_about": "Small requests (SmallRequests, the GDD's 'After the big moment'): once a regular's big moment has played, now and then ('chance' a visit) they order by asking for something ('Could you make me something with cinnamon?') and the chef picks a dish off the menu, like 'pick for me'. A request is only asked when a dish on today's menu fits it: 'match' is { 'ingredient': a word in the dish's ingredients } or { 'tag': one of its tags }. They answer the pick with 'hit' (it fits) or 'miss' (it doesn't, but they'll have it). When a dish that fits arrives (okay or better), they say 'served' in place of their usual line, like you by 'relationship' more and tip 'tip_percent' more. The most recent ones asked come round last. ALL WORDS ARE PLACEHOLDERS (Claude's drafts, 2026-12-25) for Alex to rewrite.",
+	"chance": 0.3,
+	"relationship": 2,
+	"tip_percent": 15,
+	"asks": {
+		"cheddar": [
+			{ "match": { "tag": "cheese" }, "text": "I'm in a cheesy mood. Like, really cheesy. Make me something cheesy, chef.", "hit": "YES. You get me.", "miss": "Not cheese... but I'll allow it. This once.", "served": "Look at all that cheese. I'm in heaven. I live here now." },
+			{ "match": { "tag": "spicy" }, "text": "Make me something spicy. I wanna cry a little. In a fun way.", "hit": "Oh, it's gonna hurt. Perfect.", "miss": "That's not spicy! ...Fine. I'll add drama myself.", "served": "Too hot! TOO HOT! ...Best day ever." },
+			{ "match": { "tag": "fun" }, "text": "Surprise me with something fun. Fun food for a fun guy.", "hit": "Ooh, now we're talking.", "miss": "Hmm. Serious food. I'll make it fun.", "served": "This is the most fun I've had eating. And I eat a LOT." }
+		],
+		"mabel": [
+			{ "match": { "tag": "soup" }, "text": "Something warm in a bowl today, dear. These bones like soup.", "hit": "That'll do nicely.", "miss": "Not soup... but I'll trust you, this once.", "served": "Now that's a proper bowl. Walter would've asked for seconds." },
+			{ "match": { "ingredient": "cinnamon" }, "text": "Something with cinnamon. Reminds me of the diner in winter.", "hit": "Mm. Yes.", "miss": "No cinnamon in that, dear. Never mind. Next time.", "served": "Cinnamon. Smells just like it did. Thank you, dear." },
+			{ "match": { "tag": "comfort" }, "text": "I've had a long morning. Make me something comforting.", "hit": "Good choice.", "miss": "Hm. Not what I'd call comforting. We'll see.", "served": "There. That's better already." }
+		],
+		"stitches": [
+			{ "match": { "tag": "sweet" }, "text": "Could I... maybe have something sweet today? Only if it's not a bother.", "hit": "Oh, that sounds perfect. Thank you.", "miss": "That's okay! That's fine. Really.", "served": "It's so sweet. Like... a hug, but food. Is that weird?" },
+			{ "match": { "ingredient": "honey" }, "text": "Is there anything with honey? Bears and honey. I know. It's a cliché.", "hit": "You remembered I like honey. ...Or you guessed. Either way.", "miss": "No honey? That's alright. I'll still eat it all.", "served": "Honey. You really got it right. I'm a little bit happy." },
+			{ "match": { "tag": "cute" }, "text": "Could you make me something cute? I've had a... it doesn't matter. Something cute.", "hit": "Thank you. Really.", "miss": "Oh. That's... okay too.", "served": "It's so cute I don't want to eat it. ...I'm going to eat it." }
+		],
+		"zakk": [
+			{ "match": { "ingredient": "fish" }, "text": "Bro, could you hook me up with something fishy? Like, from the sea, not suspicious.", "hit": "Rad, that's the one.", "miss": "No fish? All good, dude. Still stoked.", "served": "Tastes like the ocean, man. Like home, but warmer." },
+			{ "match": { "tag": "hearty" }, "text": "Paddled all morning, dude. Something big and hearty?", "hit": "Yeah, that'll fill the tank.", "miss": "Might need a second one after. No worries.", "served": "Totally refuelled. I could paddle to the next town." },
+			{ "match": { "tag": "breakfast" }, "text": "Can I get breakfast? Doesn't matter what time it is. It's always dawn patrol somewhere.", "hit": "Sweet.", "miss": "Not exactly breakfast, but vibes are vibes.", "served": "Breakfast at any hour. Living the dream, bro." }
+		],
+		"evaroo": [
+			{ "match": { "tag": "dessert" }, "text": "Don't tell anyone, but I want dessert. Just dessert. As my meal.", "hit": "Good. No questions. I respect that.", "miss": "That's not dessert. ...Fine.", "served": "This is the best decision I've made all week. Tell no one." },
+			{ "match": { "tag": "savory" }, "text": "Something savory. And don't put a face on it.", "hit": "Fine. Good.", "miss": "Hm. Okay. I'll live.", "served": "...Okay. That's actually really good. Don't look at me like that." },
+			{ "match": { "tag": "light" }, "text": "We've got practice later. Something light, so I don't fall asleep on my bass.", "hit": "Smart.", "miss": "If I nap through practice, that's on you.", "served": "Light. Good. I'll be awake for the chorus." }
+		]
+	}
+}
