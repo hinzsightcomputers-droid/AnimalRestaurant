@@ -186,6 +186,8 @@ func _bill() -> void:
 	for each in GameData.dishes:
 		if each["id"] == "acorn_cookies":
 			cookies = each
+	cookies = cookies.duplicate()
+	cookies["base_price"] = 20  # Big enough that a few percent shows in whole dollars (at $5 it rounds away).
 	var happy := { "payment_percent": 110 }
 	var plain := Satisfaction.bill_for(cookies, {}, happy)
 	var with_two := Satisfaction.bill_for(cookies, {}, happy, 2 * float(GameData.service.get("bonus_piece_tip_percent", 5)))

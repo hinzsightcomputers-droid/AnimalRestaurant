@@ -179,7 +179,7 @@ func _ready() -> void:
 	_check("Juno doesn't walk in as a customer while she works here", not "juno" in picked)
 	var day_was := GameState.day_number
 	GameState.day_number = maxi(day_was, GameData.arrival_day("busser"))
-	_check("no 'You're HIRING now?' while she's hired", not TownsfolkTalk._staff_ok({ "hiring": true }))
+	_check("no 'You're HIRING now?' from her while she's hired", not TownsfolkTalk._staff_ok({ "hiring": true, "not_staff": "juno" }))  # (Others may still be hiring: Hazel, Kyle.)
 	_check("no 'Juno's looking for a job' while she's hired", not TownsfolkTalk._staff_ok({ "not_staff": "juno" }))
 	GameState.upgrades.erase("busser")
 	_check("let go: 'You're HIRING now?' again", TownsfolkTalk._staff_ok({ "hiring": true }) and TownsfolkTalk._staff_ok({ "not_staff": "juno" }))
