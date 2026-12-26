@@ -69,12 +69,14 @@ var _height := 1.2                     # How tall they stand.
 var _skeleton: Skeleton3D = null       # A rigged model's, to find the top of its head as it sits and stands.
 var _head_bone := -1
 var _head_above_bone := 0.0            # The top of the head over the head bone.
+var _hat: HolidayHat = null            # Dressed up for a holiday (HolidayHat), or null.
 
 
 func _ready() -> void:
 	_apply_species_color()
 	_emotions.position.y = 1.5
 	_load_model()
+	_put_on_hat()
 	_build_bill_sign()
 	add_child(_emotions)
 	_serve_marker.customer = customer
@@ -418,7 +420,8 @@ func _process(delta: float) -> void:
 # fixed size on screen, so they're stacked in pixels and stay together however
 # close the camera is.
 func _place_overhead() -> void:
-	var top := _head_top()
+	_place_hat()
+	var top := _head_top() + (_hat.height * 0.8 if _hat != null else 0.0)  # Above a hat too.
 	_emotions.position.y = top + 0.1
 	var over := top + LABEL_ABOVE_HEAD
 	_bill_sign.position.y = over
@@ -430,6 +433,35 @@ func _place_overhead() -> void:
 	_serve_marker.badge.position.y = over
 	_serve_marker.beside = _wait_icon.visible or _bill_sign.visible
 	_serve_marker.rest_offset = over_text * ICON_PIXEL / ServeMarker.BADGE_PIXEL + TableSpot.PIXELS * (0.65 if _serve_marker.beside else 0.5)
+
+
+# A holiday's hat (HolidayHat), if they're dressed up today.
+func _put_on_hat() -> void:
+	var hat := HolidayHat.for_customer(customer)
+	if hat.is_empty():
+		return
+	_hat = HolidayHat.make(hat, _height)
+	add_child(_hat)
+	_place_hat()
+
+
+const HAT_SINK := 0.03  # Sits down onto the head a little, not balanced on top.
+
+# On top of their head: riding the head bone (turning with it) on a rigged
+# model, else on top of them.
+func _place_hat() -> void:
+	if _hat == null:
+		return
+	if _skeleton != null and _head_bone >= 0:
+		var to_display := _skeleton_to_display()
+		var pose := _skeleton.get_bone_global_pose(_head_bone)
+		var moved := pose.basis.orthonormalized() * _skeleton.get_bone_global_rest(_head_bone).basis.orthonormalized().inverse()  # How the head's moved from standing still...
+		var frame := to_display.basis.orthonormalized()
+		var yaw := Basis(Vector3.UP, _model.global_rotation.y - global_rotation.y)  # ...and which way the body faces.
+		var turn := (frame * moved * frame.inverse() * yaw).orthonormalized()
+		_hat.transform = Transform3D(turn, to_display * pose.origin + turn * Vector3(0, _head_above_bone - HAT_SINK, 0))
+	else:
+		_hat.position = Vector3(0, _head_top() - HAT_SINK, 0)
 
 
 # The top of their head, in this node's space: from a rigged model's head bone

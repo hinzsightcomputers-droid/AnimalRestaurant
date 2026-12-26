@@ -4,13 +4,13 @@
 	"special_announce": "{holiday} special: {dish}!",
 	"banner_seconds": 6,
 	"holidays": [
-		{ "id": "new_years_day", "name": "New Year's", "date": "01-01", "banner": "Happy New Year!",
+		{ "id": "new_years_day", "hat": {"kind": "party", "color": "#e9b949", "accent": "#ffffff"}, "name": "New Year's", "date": "01-01", "banner": "Happy New Year!",
 			"season": { "before": 2, "after": 1 }, "special": "hotteok",
 			"decor": [
 				{ "piece": "bunting", "at": [-6.8, 2.75, 1.0], "to": [6.8, 2.75, 1.0], "colors": ["#E8C04A", "#D9DDE3", "#D9473F"] },
 				{ "piece": "bunting", "at": [-6.8, 2.75, -2.0], "to": [6.8, 2.75, -2.0], "colors": ["#D9DDE3", "#E8C04A"] }
 			] },
-		{ "id": "valentines", "name": "Valentine's Day", "date": "02-14", "banner": "Happy Valentine's Day!",
+		{ "id": "valentines", "hat": {"kind": "heart_band", "color": "#e2546b", "accent": "#f4d6dc"}, "name": "Valentine's Day", "date": "02-14", "banner": "Happy Valentine's Day!",
 			"season": { "before": 6, "after": 0 }, "special": "mochi",
 			"decor": [
 				{ "piece": "heart", "at": [-6.22, 2.0, -4.7], "size": 0.45, "color": "#E0475E" },
@@ -19,7 +19,7 @@
 				{ "piece": "balloons", "at": [-6.4, 0.0, 3.3], "size": 1.0, "colors": ["#E0475E", "#F2A0B8", "#FFFFFF"] },
 				{ "piece": "bunting", "at": [-6.8, 2.75, 1.0], "to": [6.8, 2.75, 1.0], "colors": ["#E0475E", "#F2A0B8", "#FFFFFF"] }
 			] },
-		{ "id": "easter", "name": "Easter", "date": "easter", "banner": "Happy Easter!",
+		{ "id": "easter", "hat": {"kind": "bunny_ears", "color": "#f6efe4", "accent": "#f2a7b8"}, "name": "Easter", "date": "easter", "banner": "Happy Easter!",
 			"season": { "before": 7, "after": 1 }, "special": "egg_tarts",
 			"decor": [
 				{ "piece": "egg_basket", "at": [-2.5, 1.02, -3.0], "size": 1.8 },
@@ -27,7 +27,7 @@
 				{ "piece": "eggs", "at": [6.3, 0.0, 5.9], "size": 2.2 },
 				{ "piece": "bunting", "at": [-6.8, 2.75, 1.0], "to": [6.8, 2.75, 1.0], "colors": ["#F7C6D9", "#C9E4F5", "#F9E79F", "#C8E6C0"] }
 			] },
-		{ "id": "dinner_time_day", "name": "Dinner Time Day", "date": "04-11", "banner": "Happy Dinner Time Day! The restaurant's anniversary!",
+		{ "id": "dinner_time_day", "hat": {"kind": "chef", "color": "#fbf7ef", "accent": "#fbf7ef"}, "name": "Dinner Time Day", "date": "04-11", "banner": "Happy Dinner Time Day! The restaurant's anniversary!",
 			"season": { "before": 3, "after": 0 }, "years_open": 1, "special": "cherry_pie",
 			"decor": [
 				{ "piece": "balloons", "at": [-6.4, 0.0, 3.3], "size": 1.0, "colors": ["#D9473F", "#E8C04A", "#F6E7CF"] },
@@ -36,7 +36,7 @@
 				{ "piece": "bunting", "at": [-6.8, 2.75, 1.0], "to": [6.8, 2.75, 1.0], "colors": ["#D9473F", "#E8C04A", "#F6E7CF"] },
 				{ "piece": "bunting", "at": [-6.8, 2.75, -2.0], "to": [6.8, 2.75, -2.0], "colors": ["#E8C04A", "#D9473F"] }
 			] },
-		{ "id": "harvest", "name": "Harvest Day", "date": "09-22", "banner": "Happy Harvest Day!",
+		{ "id": "harvest", "hat": {"kind": "leaf_crown", "color": "#c8742f", "accent": "#b8322a"}, "name": "Harvest Day", "date": "09-22", "banner": "Happy Harvest Day!",
 			"season": { "before": 5, "after": 0 }, "special": "apple_strudel",
 			"decor": [
 				{ "piece": "hay_bale", "at": [-6.3, 0.0, 3.2], "size": 1.0, "turn": 90 },
@@ -47,7 +47,7 @@
 				{ "piece": "apple_basket", "at": [-2.5, 1.02, -3.0], "size": 1.4 },
 				{ "piece": "bunting", "at": [-6.8, 2.75, 1.0], "to": [6.8, 2.75, 1.0], "colors": ["#E8792E", "#D9B65A", "#C8382E", "#8DBA4A"] }
 			] },
-		{ "id": "halloween", "name": "Halloween", "date": "10-31", "banner": "Happy Halloween!",
+		{ "id": "halloween", "hat": {"kind": "witch", "color": "#3b2a4f", "accent": "#e9842c"}, "name": "Halloween", "date": "10-31", "banner": "Happy Halloween!",
 			"season": { "before": 13, "after": 0 }, "special": "churros",
 			"decor": [
 				{ "piece": "pumpkin", "at": [6.2, 0.0, 5.8], "size": 0.55, "lit": true },
@@ -56,7 +56,7 @@
 				{ "piece": "pumpkin", "at": [-6.4, 0.0, 3.4], "size": 0.5, "lit": true },
 				{ "piece": "pumpkin", "at": [-6.5, 0.0, 2.7], "size": 0.36 }
 			] },
-		{ "id": "christmas", "name": "Christmas", "date": "12-25", "banner": "Merry Christmas!",
+		{ "id": "christmas", "hat": {"kind": "santa", "color": "#cf3b35", "accent": "#fbf7ef"}, "name": "Christmas", "date": "12-25", "banner": "Merry Christmas!",
 			"season": { "before": 24, "after": 1 }, "special": "acorn_cookies",
 			"decor": [
 				{ "piece": "tree", "at": [-6.5, 0.0, 3.1], "size": 1.0 },
@@ -66,7 +66,9 @@
 			] }
 	],
 	"chef_birthday": { "banner": "Happy birthday, {player}!" },
-	"regular_birthday": { "banner": "It's {name}'s birthday today!" },
+	"regular_birthday": { "banner": "It's {name}'s birthday today!", "hat": {"kind": "party", "color": "#5aa8d6", "accent": "#f6d65a"} },
+	"_hat": "Dressing up (HolidayHat): on a holiday's own day, hat_chance of customers come in wearing its hat (a holiday can set its own hat_chance); a regular on their birthday wears regular_birthday's. kind: party, witch, santa, bunny_ears, heart_band, chef, leaf_crown. PLACEHOLDER LOOKS (Claude, 2026-12-25).",
+	"hat_chance": 0.6,
 	"birthday_question": {
 		"title": "Before we open",
 		"ask_month": "{player}, when's your birthday? So the restaurant can celebrate.",
