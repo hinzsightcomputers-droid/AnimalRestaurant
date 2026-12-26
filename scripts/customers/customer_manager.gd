@@ -792,6 +792,12 @@ func _greet(player: Player, customer: Customer, lock_target: Interactable) -> vo
 		if customer.is_townsfolk():
 			StageFlow.mark_welcomed(customer.townsfolk_id)
 		await _talk_at(player, customer, hello, &"", _at_counter(player, customer), order_chat_zoom, lock_target)
+		if is_instance_valid(customer) and customer.partner == null and not customer.is_critic and customer.visitor.is_empty():
+			var wish := SeatingWishes.pick(_free_seat_kinds(customer))
+			if not wish.is_empty():  # "Could I sit in a booth?"
+				customer.seat_wish = wish
+				await _talk_at(player, customer, SeatingWishes.ask_line(wish), &"", _at_counter(player, customer), order_chat_zoom, lock_target)
+				GameEvents.announce(SeatingWishes.announce_text(customer.display_name, wish))
 	_busy.erase(customer)
 	_greeting.erase(player.player_index)
 	if not is_instance_valid(customer) or customer.state != Customer.State.WAITING_TO_BE_SEATED:
@@ -989,7 +995,19 @@ func _table_prompt(player_index: int, table: DiningTable) -> String:
 		if _free_seats_at(table) < 2:
 			return ""
 		return "Seat %s and %s here" % [customer.display_name, partner.display_name]
+	if not customer.seat_wish.is_empty() and customer.seat_wish == table.seat_kind:
+		return SeatingWishes.seat_prompt(customer.display_name, customer.seat_wish)  # What they asked for.
 	return "Seat %s here" % customer.display_name
+
+
+# The kinds of seat (DiningTable.seat_kind) with a clean, free table for
+# `customer` right now: what they could ask for (SeatingWishes).
+func _free_seat_kinds(customer: Customer) -> Array:
+	var kinds := []
+	for table in _tables():
+		if table.is_clean() and _free_seat_at(table) != null and not _reserved_for_other(table, customer) and not Rooftop.is_up(table.global_position) and not table.seat_kind in kinds:
+			kinds.append(table.seat_kind)
+	return kinds
 
 
 # Step 2: the leading player picked `table`: the customer sits there. A regular
@@ -1083,6 +1101,11 @@ func _on_seated(customer: Customer, table: DiningTable) -> void:
 			GameEvents.announce("%s got the %s table." % [customer.display_name, table.spot])
 		if not customer.seat_note.is_empty():
 			GameEvents.announce(customer.seat_note)
+	elif not customer.seat_wish.is_empty() and customer.seat_wish == table.seat_kind:  # Just where they asked to sit.
+		customer.seat_wish_met = true
+		customer.visit_mood += SeatingWishes.visit_mood()
+		customer.emote(&"happy")
+		customer.say(SeatingWishes.pleased_line(customer.seat_wish))
 	else:
 		var new_seat := TownsfolkSpecials.new_seat(customer.townsfolk_id, table.spot) if _has_talk(customer) else ""
 		customer.say(new_seat if not new_seat.is_empty() else _townsfolk_line(customer, "seated"))
@@ -2378,6 +2401,8 @@ func _settle_bill(player: Player, customer: Customer) -> void:
 		bonus_percent += TableBookings.tip_percent()  # Their booked table was kept for them.
 	if customer.request_met:
 		bonus_percent += SmallRequests.tip_percent()  # Just what they asked for.
+	if customer.seat_wish_met:
+		bonus_percent += SeatingWishes.tip_percent()  # The seat they asked for.
 	if not customer.visitor.is_empty():
 		bonus_percent += BusVisitors.tip_percent()  # Out-of-town visitors (stage 5): on holiday, generous.
 	var fresh := customer.served_dish != null and customer.served_dish.order != null and customer.served_dish.order.fresh

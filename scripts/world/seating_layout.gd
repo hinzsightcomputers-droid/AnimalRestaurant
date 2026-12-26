@@ -178,6 +178,7 @@ static func keep_clear(stage: int) -> Array:
 # A two-seat table with a chair either side, or the round four-seater.
 static func _add_table(main: Node, furniture: Node, record: Dictionary, round: bool) -> void:
 	var table := _new_table(record)
+	table.seat_kind = "outside" if record.get("outdoor", false) else ("round" if round else "table")
 	table.rotation.y = deg_to_rad(float(record.get("turn", 0.0)))
 	furniture.add_child(table)
 	var model := table.get_node_or_null("Visual/Model") as ModelFit
@@ -230,6 +231,7 @@ static func _side_name(side: Vector3) -> String:
 # bench either side, facing across it. Benches stay where they are at night.
 static func _add_booth(main: Node, furniture: Node, record: Dictionary) -> void:
 	var table := _new_table(record)
+	table.seat_kind = "booth"
 	furniture.add_child(table)
 	_replace_visual(table, _booth_table_mesh())
 	_set_collision(table, Vector3(BOOTH_TABLE.x, 0.8, BOOTH_TABLE.y), Vector3(0.0, 0.4, 0.0))
@@ -293,6 +295,7 @@ static func _add_bar(furniture: Node, record: Dictionary) -> void:
 		var table := (load(TABLE_SCENE) as PackedScene).instantiate() as DiningTable
 		table.name = "Bar_%d" % (i + 1)
 		table.spot = String(record.get("spot", "bar"))
+		table.seat_kind = "bar"
 		table.position = middle
 		table.basis = Basis.looking_at(room_side, Vector3.UP, true)  # Local +z towards the stools, x along the bar.
 		furniture.add_child(table)

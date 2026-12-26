@@ -1,0 +1,30 @@
+{
+	"_about": "Seating wishes (SeatingWishes): now and then someone from town (not a regular, not a pair, not someone who seats themselves) asks at the host stand for a kind of seat the restaurant has free right now: a booth, the bar, a round table or a table outside (SeatingLayout gives each table its seat_kind). Seat them there and they're happier (visit_mood) and tip a little more; seat them anywhere else and nothing bad happens. 'ask' lines are what they say, 'pleased' what they say when they get it. ALL WORDS ARE PLACEHOLDERS (Claude, 2026-12-25) for Alex to rewrite; a townsfolk file can have its own under talk.seat_wish later.",
+	"chance": 0.25,
+	"visit_mood": 0.12,
+	"tip_percent": 5,
+	"kinds": {
+		"booth": {
+			"words": "a booth",
+			"ask": ["Any chance of a booth? I like to sink in.", "Could I sit in a booth today? Cozy's the plan.", "A booth, if there's one free! I've had a long day."],
+			"pleased": ["Ooh, a booth. Perfect.", "This is exactly what I wanted.", "I'm never getting up."]
+		},
+		"bar": {
+			"words": "the bar",
+			"ask": ["Can I sit at the bar? I like watching the kitchen.", "The bar, please! I want to see how it's done.", "Just me, so the bar's fine. Better than fine."],
+			"pleased": ["Best seat in the house.", "Front row!", "I can smell everything from here. Amazing."]
+		},
+		"round": {
+			"words": "the round table",
+			"ask": ["Is the big round table free? I like spreading out.", "Could I have the round table? Don't ask why. I just like it."],
+			"pleased": ["Room for my elbows!", "The round one. Lovely."]
+		},
+		"outside": {
+			"words": "a table outside",
+			"ask": ["Can I sit outside? It's too nice to be indoors.", "A table out on the terrace, if you've got one!", "Fresh air, please. Outside?"],
+			"pleased": ["Ahh. That's the stuff.", "Look at that view.", "Perfect weather for it."]
+		}
+	},
+	"seat_prompt": "Seat {name} here ({words}, as asked)",
+	"wish_announce": "{name} would like {words}."
+}

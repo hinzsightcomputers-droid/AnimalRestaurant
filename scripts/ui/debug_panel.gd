@@ -917,6 +917,7 @@ func _build() -> void:
 	_add_button(actions, "Reset character", _reset_character)
 	_add_button(actions, "Next order: pick for me", _force_pick_for_me)
 	_add_button(actions, "Small request next", func(): SmallRequests.force = true; GameEvents.announce("The next regular after their big moment asks for something."))
+	_add_button(actions, "Seat wish next", func(): SeatingWishes.force = true; GameEvents.announce("The next one from town asks for a kind of seat."))
 	_add_button(actions, "Forget names", _forget_names)
 	_queue_label = _add_label(box, "")
 	_info = _add_label(box, "")

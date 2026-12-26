@@ -20,6 +20,7 @@ const RESULT_SHOW_TIME := 0.45  # Seconds the close-up stays after the chore is 
 @export var view_manager: ViewManager  # For the close-up's mouse aiming (found if not set).
 @export var spills_per_dish := 2
 @export var spot := ""  # Where it is, for regulars with a usual table: corner, window, middle or kitchen.
+@export var seat_kind := "table"  # table, round, booth, bar or outside (SeatingLayout): what a customer can ask for (SeatingWishes).
 @export_group("Close-up")
 @export var closeup_scene: PackedScene          # Put on the table top (a CookSession).
 @export var clear_recipe: CookRecipe
