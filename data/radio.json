@@ -1,0 +1,39 @@
+{
+	"_about": "The radio (Radio): a decor item with \"radio\": true. Once one is out in the restaurant, any chef can walk up and switch station; it plays through the music (Music) wherever the chefs are. 'stations' in order: 'hours' is the usual song for the real hour, 'off' is quiet, anything with a 'path' plays that song on a loop. A station with 'regular' only comes on air once that regular's big moment has played (their song). Station names are placeholders (Claude's drafts, 2026-12-25). Evaroo's radio lines ('unlocked': 'radio') play while it's on.",
+	"stations": [
+		{
+			"id": "hours",
+			"name": "Dinner Time FM"
+		},
+		{
+			"id": "main_theme",
+			"name": "The Dinner Time Theme",
+			"path": "res://design/sound/music/Dinner Time Main Theme.wav"
+		},
+		{
+			"id": "better_with_cheddar",
+			"name": "Better with Cheddar",
+			"path": "res://design/sound/music/character_complete_songs/Better with Cheddar.wav",
+			"regular": "cheddar"
+		},
+		{
+			"id": "stitches_song",
+			"name": "Stitches Are Beautiful",
+			"path": "res://design/sound/music/character_complete_songs/Stiches are Beautiful.wav",
+			"regular": "stitches"
+		},
+		{
+			"id": "storm_soup",
+			"name": "Storm Soup",
+			"path": "res://design/sound/music/character_complete_songs/Storm Soup.wav",
+			"regular": "mabel"
+		},
+		{
+			"id": "off",
+			"name": "Off"
+		}
+	],
+	"prompt": "Radio: {station}",
+	"switched": "The radio's on: {station}.",
+	"switched_off": "The radio's off."
+}

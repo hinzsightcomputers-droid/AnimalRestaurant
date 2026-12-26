@@ -211,7 +211,7 @@ static func _condition_met(key: String, want: Variant, context: Dictionary) -> b
 					return false
 			return true
 		"unlocked":  # A big moment reward the restaurant has, e.g. "mabel_bell".
-			return want in GameState.unlocks
+			return want in GameState.unlocks or (want == "radio" and Radio.is_on())  # The radio: one out and playing.
 		"dishes_unlocked":  # ["favorite", "soup", ...]: each of those dishes is unlocked (added by GameData).
 			for ref in want:
 				var dish_id := dish_id_of(ref, context.get("memory", {}))

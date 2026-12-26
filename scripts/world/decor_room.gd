@@ -20,6 +20,7 @@ var _scenery: Array[Rect2] = []  # Out in the yards: footprints of what's growin
 
 var _stations: Array[Node3D] = []
 var walls := DecorWalls.new(self)  # Where wall decor can hang.
+var _radio_out := false  # A radio was out at the last refresh (Radio).
 
 
 func _ready() -> void:
@@ -131,6 +132,10 @@ func scenery() -> Array[Rect2]:
 
 
 func refresh() -> void:
+	if Radio.placed() != _radio_out:  # A radio put out or packed away: the music follows (not at load: the day starts it).
+		_radio_out = Radio.placed()
+		if is_node_ready():
+			Music.play_hour_themes()
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -153,6 +158,22 @@ func refresh() -> void:
 			node.position = Vector3(float(placed["x"]), 0.0, float(placed["z"]))
 			node.rotation_degrees.y = int(placed.get("turn", 0))
 			_make_solid(node, item)
+		if item.get("radio", false):
+			_add_radio_dial(node)
+
+
+# A radio (Radio): walk up to it to change the station.
+func _add_radio_dial(node: Node3D) -> void:
+	var dial := Interactable.new()
+	dial.name = "RadioDial"
+	dial.radius = 1.1
+	dial.prompt_height = 1.2
+	dial.priority = -1  # Anything else close by comes first (a table, a customer).
+	dial.prompt_for_player = func(player_index: int) -> String:
+		var player := Player.find(dial.get_tree(), player_index)
+		return Radio.prompt() if player != null and player.held_item == null else ""  # Free hands only, so serving past it never retunes it.
+	dial.interacted.connect(func(_player_index: int): Radio.switch())
+	node.add_child(dial)
 
 
 # A box the chefs bump into, unless it's flat or low.

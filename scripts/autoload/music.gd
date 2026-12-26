@@ -37,9 +37,20 @@ func play(path: String, fade_in_seconds := 0.0) -> void:
 
 
 # In the restaurant: play the song for the current hour, and switch on the hour.
-func play_hour_themes() -> void:
+# A radio out in the restaurant on another station plays that instead (Radio);
+# `from_radio` is the radio itself asking for the hour's song.
+func play_hour_themes(from_radio := false) -> void:
+	if not from_radio and Radio.overrides():
+		Radio.apply()
+		return
 	_hour_mode = true
 	_start(_hour_theme_at(GameClock.now_local()["hour"]), RESTAURANT_FADE_IN_SECONDS)
+
+
+# The radio's switched off: quiet, and no hour songs either.
+func stop_for_radio() -> void:
+	_hour_mode = false
+	fade_out(1.0)
 
 
 # Fade to silence over `seconds`, then stop. If it's already fading, it only
