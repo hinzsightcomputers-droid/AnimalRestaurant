@@ -156,6 +156,8 @@ static func _condition_met(key: String, want: Variant, context: Dictionary) -> b
 	match key:
 		"regular":
 			return context.get("regular", "") == want
+		"season":  # "autumn" or [...]: the season of the restaurant day (GameClock.season, from the real date).
+			return GameClock.season() in _as_list(want)
 		"holiday":  # "christmas" or [...]: it's that holiday's season (EventCalendar.season_on: the weeks before, the day, a little after).
 			return String(EventCalendar.season_today().get("id", "")) in _as_list(want)
 		"holiday_day":  # "christmas" or [...]: it's the day itself.

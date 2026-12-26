@@ -105,6 +105,19 @@ func _ready() -> void:
 	_check("she likes you more (%d -> %d)" % [before, record["relationship"]], int(record["relationship"]) == before + int(SmallRequests.data()["relationship"]))
 	_check("only once", manager._request_served(asked).is_empty())
 	_check("asked remembered", record.get("requests_asked", []).size() >= 1)
+	# Seasonal chats after the big moment.
+	GameState.debug_season = "autumn"
+	RegularMemory.set_relationship(record, 90)
+	var context := RegularMemory.dialogue_context(record, Accounts.id_of(0))
+	var fitting_chats: Array = GameData.dialogue.filter(func(l): return l["event"] == "eating_chat" and DialoguePicker.conditions_met(l.get("conditions", {}), context) and DialoguePicker.fits_mood(l, context))
+	var top: float = fitting_chats.map(func(l): return float(l.get("priority", 0))).max()
+	var autumn := fitting_chats.filter(func(l): return String(l.get("id", "")) == "seasonal_mabel_autumn")
+	_check("her autumn chat is in with her everyday chats (%d chats, top %s)" % [fitting_chats.size(), top], not autumn.is_empty() and float(autumn[0]["priority"]) == 200.0)
+	_check("not her winter one", not fitting_chats.any(func(l): return String(l.get("id", "")) == "seasonal_mabel_winter"))
+	record["big_moment_done"] = false
+	context = RegularMemory.dialogue_context(record, Accounts.id_of(0))
+	_check("none before the big moment", not GameData.dialogue.any(func(l): return String(l.get("id", "")).begins_with("seasonal_mabel") and DialoguePicker.conditions_met(l.get("conditions", {}), context)))
+	GameState.debug_season = ""
 	_done()
 
 

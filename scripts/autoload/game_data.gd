@@ -19,6 +19,7 @@ const UPGRADES_PATH := "res://data/upgrades.json"
 const PHONE_PATH := "res://data/phone.json"
 const TOWNSFOLK_DIR := "res://data/townsfolk"
 const GOSSIP_PATH := "res://data/gossip.json"
+const SEASONAL_CHATS_PATH := "res://data/seasonal_chats.json"
 const SCENES_PATH := "res://data/scenes.json"
 const DAY_PATH := "res://data/day.json"
 const PACING_PATH := "res://data/pacing.json"
@@ -160,6 +161,7 @@ func _ready() -> void:
 	phone_settings = _load_dictionary(PHONE_PATH).get("settings", {})
 	_load_townsfolk()
 	_load_gossip()
+	_load_seasonal_chats()
 	for line in dialogue:
 		_add_dish_condition(line)
 	scenes = _load_list(SCENES_PATH, "scenes")
@@ -465,6 +467,16 @@ func _load_gossip() -> void:
 		conditions["gossip_about"] = entry["about"]
 		conditions["gossip_kind"] = entry["kind"]
 		dialogue.append(_with_token_conditions(entry, entry["teller"]))
+
+
+# Regulars' everyday seasonal chats once their big moment has played
+# (data/seasonal_chats.json): eating_chat lines for "season", in with their
+# other stage-4 chats.
+func _load_seasonal_chats() -> void:
+	for line in _load_list(SEASONAL_CHATS_PATH, "lines"):
+		var entry := { "event": "eating_chat", "priority": 200, "text": line["text"], "id": "seasonal_%s_%s" % [line["regular"], line["season"]],
+			"conditions": { "season": line["season"], "memory": { "big_moment_done": true } } }
+		dialogue.append(_with_token_conditions(entry, line["regular"]))
 
 
 # A character's line, only for them, and only when its [tokens] can be filled

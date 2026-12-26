@@ -1,0 +1,105 @@
+{
+	"_about": "Ordinary seasonal chats (not holidays) for regulars whose big moment has played: eating_chat lines for each season (spring, summer, autumn, winter, from the real date), mixed in with their other stage-4 chats (priority 200), the least said first. Loaded into the regulars' dialogue by GameData (like gossip). ALL WORDS ARE PLACEHOLDERS (Claude's drafts, 2026-12-25) for Alex to rewrite or move into the character files.",
+	"lines": [
+		{
+			"regular": "cheddar",
+			"season": "spring",
+			"text": "Spring! Everything's blooming. Including my talent. Mostly my talent."
+		},
+		{
+			"regular": "cheddar",
+			"season": "summer",
+			"text": "Too hot for a costume, too hot for a cape. Summer's rough on a performer."
+		},
+		{
+			"regular": "cheddar",
+			"season": "autumn",
+			"text": "Leaf piles! I jump in every single one. Mabel says I'm too old. I'm not."
+		},
+		{
+			"regular": "cheddar",
+			"season": "winter",
+			"text": "I made a snow mouse yesterday. It was me. It was a self-portrait. Very good likeness."
+		},
+		{
+			"regular": "mabel",
+			"season": "spring",
+			"text": "Walter planted tulips every spring. I still do. They come up crooked. Like his did."
+		},
+		{
+			"regular": "mabel",
+			"season": "summer",
+			"text": "Summer evenings, the diner kept its door open. You could hear the whole street eating."
+		},
+		{
+			"regular": "mabel",
+			"season": "autumn",
+			"text": "Autumn's my season, dear. Soup weather. Cardigan weather. Thinking weather."
+		},
+		{
+			"regular": "mabel",
+			"season": "winter",
+			"text": "Cold bones in winter. A warm bowl in here does more than any doctor."
+		},
+		{
+			"regular": "stitches",
+			"season": "spring",
+			"text": "I like spring. Everything gets a second chance. Even the ugly bushes."
+		},
+		{
+			"regular": "stitches",
+			"season": "summer",
+			"text": "Summer's nice. I sit in the shade and fix things. Sometimes people stop and watch."
+		},
+		{
+			"regular": "stitches",
+			"season": "autumn",
+			"text": "I'm knitting a scarf for autumn. It's patchwork. Obviously."
+		},
+		{
+			"regular": "stitches",
+			"season": "winter",
+			"text": "Winter's lonely, sometimes. But it's less lonely in here."
+		},
+		{
+			"regular": "zakk",
+			"season": "spring",
+			"text": "Spring swell's coming in, dude. Can feel it in my flippers."
+		},
+		{
+			"regular": "zakk",
+			"season": "summer",
+			"text": "Summer, man. Long days, warm water, best waves of the year."
+		},
+		{
+			"regular": "zakk",
+			"season": "autumn",
+			"text": "Autumn sunsets on the water. Orange everything. So chill."
+		},
+		{
+			"regular": "zakk",
+			"season": "winter",
+			"text": "Cold water? Bro, I'm a penguin. Winter's my home turf."
+		},
+		{
+			"regular": "evaroo",
+			"season": "spring",
+			"text": "Spring. Everyone's happy. It's exhausting."
+		},
+		{
+			"regular": "evaroo",
+			"season": "summer",
+			"text": "We play outdoor gigs in summer. Nobody listens. It's great."
+		},
+		{
+			"regular": "evaroo",
+			"season": "autumn",
+			"text": "Autumn's the best season for sad songs. I've written eleven. Don't ask."
+		},
+		{
+			"regular": "evaroo",
+			"season": "winter",
+			"text": "Winter's fine. Quiet. Good for writing. Don't tell Zakk I said something nice about it."
+		}
+	]
+}
