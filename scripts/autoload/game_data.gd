@@ -362,6 +362,9 @@ func _load_decor_catalogue() -> void:
 		if not file.ends_with(".json"):
 			continue
 		var theme := _load_dictionary(DECOR_CATALOGUE_DIR + file)
+		var names: Dictionary = decor.get_or_add("set_names", {})
+		if theme.has("set") and theme.has("set_name") and not names.has(theme["set"]):
+			names[theme["set"]] = theme["set_name"]  # Its name in the shop (Decor.set_title).
 		for row in theme.get("items", []):
 			var id := String(row.get("id", ""))
 			if id.is_empty() or known.has(id):

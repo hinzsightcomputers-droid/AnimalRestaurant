@@ -4,6 +4,10 @@
 	"max_copies": 2,
 	"category_cap": 8,
 	"set_points": 4,
+	"_set_names": "What each set is called in the shop and decorate mode (a catalogue theme brings its own set_name). PLACEHOLDER NAMES by Claude (2026-12-25). set_note is shown with an item in a set, set_done is announced the first time a whole set is out.",
+	"set_names": { "cozy": "Cozy Corner", "fancy": "Fancy Touches", "front": "Front Patio", "grand": "Grand Hall" },
+	"set_note": "{set} set: {placed} of {total} out",
+	"set_done": "The {set} set is complete! (+{points} decor)",
 	"camera": { "distance": 15.0, "pitch": 62.0, "center": [0.0, 0.0, 0.3] },
 	"grid": { "min": [-6.75, -4.75], "max": [6.75, 4.75], "cell": 0.5 },
 	"station_gap": 1.1,
@@ -801,7 +805,6 @@
 		{ "id": "harvest_basket", "name": "Harvest Basket", "description": "Acorns, chestnuts and a pinecone or two.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 3, "size": [0.5, 0.5], "parts": [{"box": [0.45, 0.2, 0.32], "color": "#a07440", "at": [0, 0.1, 0]}, {"box": [0.38, 0.08, 0.26], "color": "#7a4a20", "at": [0, 0.22, 0]}] },
 		{ "id": "holly_wreath", "name": "Holly Wreath", "description": "Holly, pinecones and a snowdrop tucked in.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 3, "size": [0.5, 0.1], "parts": [{"box": [0.5, 0.5, 0.06], "color": "#2f6a3a", "at": [0, -0.25, 0]}, {"box": [0.24, 0.24, 0.08], "color": "#f4efe4", "at": [0, -0.25, 0.01]}, {"box": [0.08, 0.08, 0.04], "color": "#c02a2a", "at": [0.14, -0.42, 0.05]}] },
 		{ "id": "shell_shadow_box", "name": "Shell Shadow Box", "description": "Every shell from the beach, in a deep little frame.", "category": "wall art", "kind": "wall", "gift": true, "price": 0, "points": 4, "size": [0.6, 0.1], "parts": [{"box": [0.6, 0.45, 0.08], "color": "#d9c8a8", "at": [0, -0.22, 0]}, {"box": [0.1, 0.1, 0.04], "color": "#f4e1d0", "at": [-0.15, -0.15, 0.05]}, {"box": [0.1, 0.1, 0.04], "color": "#e8a8b0", "at": [0.15, -0.15, 0.05]}, {"box": [0.12, 0.08, 0.04], "color": "#9ad0c8", "at": [0, -0.3, 0.05]}] },
-		{ "id": "lucky_finds_jar", "name": "Lucky Finds Jar", "description": "A four-leaf clover, a golden mushroom and a moonflower, safe in a jar.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 4, "size": [0.5, 0.5], "parts": [{"box": [0.24, 0.34, 0.24], "color": "#cfe6e0", "at": [0, 0.17, 0]}, {"box": [0.26, 0.05, 0.26], "color": "#8a6a4a", "at": [0, 0.36, 0]}, {"box": [0.08, 0.1, 0.08], "color": "#e0b030", "at": [0, 0.12, 0]}] },
-		{ "id": "radio", "name": "Radio", "description": "An old wooden radio. Walk up to it to change the station.", "category": "counters", "kind": "floor", "radio": true, "tier": 1, "price": 120, "points": 3, "size": [0.5, 0.5], "parts": [{"box": [0.5, 0.7, 0.35], "color": "#6b4a2e", "at": [0, 0, 0]}, {"box": [0.42, 0.32, 0.3], "color": "#8a6038", "at": [0, 0.72, 0]}, {"box": [0.3, 0.18, 0.02], "color": "#e8d8b0", "at": [0, 0.82, 0.16]}, {"box": [0.06, 0.06, 0.03], "color": "#2a2421", "at": [-0.12, 0.65, 0.16]}, {"box": [0.06, 0.06, 0.03], "color": "#2a2421", "at": [0.12, 0.65, 0.16]}] }
+		{ "id": "lucky_finds_jar", "name": "Lucky Finds Jar", "description": "A four-leaf clover, a golden mushroom and a moonflower, safe in a jar.", "category": "counters", "kind": "floor", "gift": true, "price": 0, "points": 4, "size": [0.5, 0.5], "parts": [{"box": [0.24, 0.34, 0.24], "color": "#cfe6e0", "at": [0, 0.17, 0]}, {"box": [0.26, 0.05, 0.26], "color": "#8a6a4a", "at": [0, 0.36, 0]}, {"box": [0.08, 0.1, 0.08], "color": "#e0b030", "at": [0, 0.12, 0]}] }
 	]
 }

@@ -24,7 +24,7 @@ func _ready() -> void:
 	var player: Player = Player.find(get_tree(), 0)
 	_check("a chef", player != null)
 	var room: DecorRoom = get_tree().get_first_node_in_group(DecorRoom.GROUP)
-	GameState.decor_placed = GameState.decor_placed.filter(func(p): return p["id"] != "radio")
+	GameState.decor_placed = GameState.decor_placed.filter(func(p): return p["id"] != "cafe_radio_table")
 	GameState.radio_station = ""
 	room.refresh()
 	var evaroo: Dictionary = GameState.regulars["evaroo"]
@@ -34,7 +34,7 @@ func _ready() -> void:
 	var hour_song := Music.current_path()
 	_check("the hour's song playing (%s)" % hour_song.get_file(), hour_song.contains("hour_themes"))
 
-	GameState.decor_placed.append({ "id": "radio", "x": 1.0, "z": 1.0, "turn": 0, "spot": -1 })
+	GameState.decor_placed.append({ "id": "cafe_radio_table", "x": 1.0, "z": 1.0, "turn": 0, "spot": -1 })
 	room.refresh()
 	_check("a radio out", Radio.placed() and Radio.is_on())
 	_check("Evaroo's radio lines fit now (%d)" % _radio_lines_fit(evaroo), _radio_lines_fit(evaroo) > 0)
@@ -73,7 +73,7 @@ func _ready() -> void:
 	dial.interact(0)
 	await get_tree().create_timer(0.5).timeout
 	_check("round to the hour's song", GameState.radio_station == "hours" and Music.current_path().contains("hour_themes"))
-	GameState.decor_placed = GameState.decor_placed.filter(func(p): return p["id"] != "radio")
+	GameState.decor_placed = GameState.decor_placed.filter(func(p): return p["id"] != "cafe_radio_table")
 	GameState.radio_station = "main_theme"
 	room.refresh()
 	await get_tree().create_timer(0.5).timeout

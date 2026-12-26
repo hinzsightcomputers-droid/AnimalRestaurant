@@ -110,6 +110,42 @@ static func has_full_set() -> bool:
 	return false
 
 
+# A set's name to show (data/decor.json "set_names", or a catalogue theme's
+# set_name), e.g. "Cozy Corner".
+static func set_title(set_id: String) -> String:
+	return String(settings().get("set_names", {}).get(set_id, set_id.capitalize()))
+
+
+# [pieces of `set_id` out in the restaurant, pieces in it].
+static func set_progress(set_id: String) -> Array:
+	var placed := GameState.decor_placed.map(func(p): return p.get("id", ""))
+	var members := items().filter(func(item): return item.get("set", "") == set_id)
+	return [members.filter(func(item): return item["id"] in placed).size(), members.size()]
+
+
+# "Cozy Corner set: 2 of 4 out" for an item in a set, else "".
+static func set_note(item: Dictionary) -> String:
+	var set_id := String(item.get("set", ""))
+	if set_id.is_empty():
+		return ""
+	var progress := set_progress(set_id)
+	var template := String(settings().get("set_note", "{set} set: {placed} of {total} out"))
+	return template.format({ "set": set_title(set_id), "placed": progress[0], "total": progress[1] })
+
+
+# After placing: a set with every piece out for the first time is announced
+# (once ever: GameState.decor_sets_done).
+static func check_sets() -> void:
+	for set_id in _set_names():
+		if set_id in GameState.decor_sets_done:
+			continue
+		var progress := set_progress(set_id)
+		if int(progress[1]) > 0 and progress[0] == progress[1]:
+			GameState.decor_sets_done.append(set_id)
+			var template := String(settings().get("set_done", "The {set} set is complete!"))
+			GameEvents.announce(template.format({ "set": set_title(set_id), "points": int(settings().get("set_points", 4)) }))
+
+
 static func _set_names() -> Array:
 	var names := []
 	for item in items():

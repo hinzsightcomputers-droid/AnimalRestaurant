@@ -124,6 +124,8 @@ var forage_log: Dictionary = {}
 var sets_done: Array = []
 # The radio's station (Radio, data/radio.json): "" is the hour's song. Saved.
 var radio_station := ""
+# Decor sets every piece of which has been out at once (Decor.check_sets): announced once each. Saved.
+var decor_sets_done: Array = []
 # Today's foraging: { date (the restaurant day), picked: [spot indexes],
 # salt (the debug panel's re-roll) }. A new day starts it fresh. Saved.
 var forage_today: Dictionary = {}
@@ -381,6 +383,7 @@ func decor_place(item_id: String, x: float, z: float, turn: int, spot: int, wall
 		placed["wall"] = wall
 		placed["y"] = y
 	decor_placed.append(placed)
+	Decor.check_sets()  # The last piece of a set: said once.
 
 
 # Placed decor `index` back into storage.
@@ -520,6 +523,7 @@ func to_save_data() -> Dictionary:
 		"forage_log": forage_log,
 		"sets_done": sets_done,
 		"radio_station": radio_station,
+		"decor_sets_done": decor_sets_done,
 		"forage_today": forage_today,
 		"car_trips": car_trips,
 		"cheddar_left_on": cheddar_left_on,
@@ -638,6 +642,7 @@ func apply_save_data(data: Dictionary) -> void:
 	forage_log = data.get("forage_log", {}) if data.get("forage_log", {}) is Dictionary else {}
 	sets_done = data.get("sets_done", []) if data.get("sets_done", []) is Array else []
 	radio_station = String(data.get("radio_station", ""))
+	decor_sets_done = data.get("decor_sets_done", []) if data.get("decor_sets_done", []) is Array else []
 	for entry in forage_log.values():
 		entry["found"] = int(entry.get("found", 0))
 		for account_id in entry.get("by", {}):

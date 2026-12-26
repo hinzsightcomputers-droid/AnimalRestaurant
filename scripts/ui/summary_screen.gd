@@ -330,7 +330,8 @@ func _build_upgrade_list() -> void:
 	_shop_heading("Decor today (it goes in storage until you place it)")
 	for item in Decor.stock():
 		var stored := int(GameState.decor_stored.get(item["id"], 0))
-		var button := _shop_button(item["name"], "%s  (%s, %d in storage)" % [item["description"], item["category"], stored], int(item["price"]), false, "")
+		var set_note := Decor.set_note(item)  # "Cozy Corner set: 2 of 4 out"
+		var button := _shop_button(item["name"], "%s  (%s, %d in storage%s)" % [item["description"], item["category"], stored, (", " + set_note) if not set_note.is_empty() else ""], int(item["price"]), false, "")
 		button.pressed.connect(_buy_decor.bind(item["id"]))
 		buttons.append(button)
 	_coming_tomorrow()
