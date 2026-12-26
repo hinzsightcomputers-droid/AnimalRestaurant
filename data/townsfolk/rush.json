@@ -19,7 +19,9 @@
 			{"about":"evaroo","text":"Evaroo's my guy. If you're good to Evaroo, you're good to me."},
 			{"kind":"evaroo","text":"Evaroo said you've been looking after them. Respect. Real respect."},
 			{"rude":"evaroo","text":"Evaroo told me you said \"[last_rude_line]\". Nah. Not cool. Fix that."},
-			{"about":"seth","text":"Seth's always rushing off somewhere. Bro took my name and my energy."}
+			{"about":"seth","text":"Seth's always rushing off somewhere. Bro took my name and my energy."},
+			{"with": "evaroo", "placeholder": true, "beats": [{"who": "rush", "text": "Evaroo! When's the band playing again? I'm coming. Front row."}, {"who": "evaroo", "text": "You came late to the last one."}, {"who": "rush", "text": "...I came, though."}]},
+			{"with": "evaroo", "placeholder": true, "beats": [{"narration": "Rush drums on the table. Evaroo sighs, then joins in."}, {"who": "evaroo", "text": "You're off the beat."}, {"who": "rush", "text": "I'm AHEAD of the beat, bro."}]}
 		],
 		"arrives": "late",
 		"skip_chance": 0.17,

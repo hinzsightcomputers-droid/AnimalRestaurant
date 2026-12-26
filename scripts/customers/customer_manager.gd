@@ -2073,23 +2073,30 @@ func _friends_in(customer: Customer) -> Dictionary:
 	var ids := TownsfolkFriends.duo_friends(customer.townsfolk_id)
 	var found := {}
 	for child in get_children():
-		if child is Customer and child != customer and child.townsfolk_id in ids and child.state in SITTING_STATES:
-			found[child.townsfolk_id] = child
+		if not (child is Customer) or child == customer or not child.state in SITTING_STATES:
+			continue
+		var id: String = child.townsfolk_id if child.is_townsfolk() else child.regular_id  # A regular friend counts too (Zakk for Cody).
+		if not id.is_empty() and id in ids:
+			found[id] = child
 	return found
 
 
 # A duo (see TownsfolkFriends): each says their part, from their own table.
 func _say_duo(box: ConversationBox, customer: Customer, friend: Customer, duo: Dictionary) -> void:
 	TownsfolkFriends.duo_said(customer.townsfolk_id, duo)
-	var seen: Array = TownsfolkTalk._state(friend.townsfolk_id).get_or_add("seen", [])
-	seen.append(TownsfolkTalk._key(duo))  # Their side of it is heard too.
+	if friend.is_townsfolk():
+		var seen: Array = TownsfolkTalk._state(friend.townsfolk_id).get_or_add("seen", [])
+		seen.append(TownsfolkTalk._key(duo))  # Their side of it is heard too.
 	for beat in duo["beats"]:
 		if beat.has("narration"):
 			await box.tell("", beat["narration"])
 		else:
 			var who: Customer = customer if beat.get("who", "") == customer.townsfolk_id else friend
-			var words := TownsfolkTalk.context(who.townsfolk_id, customer.last_chef)
-			await _say(box, who, TownsfolkTalk.fill(String(beat.get("text", "")), words))
+			var text := String(beat.get("text", ""))
+			if who.is_regular():  # A regular friend: their own words filled their way.
+				await _say(box, who, DialoguePicker.fill(text, _visit_context(who, customer.last_chef)))
+			else:
+				await _say(box, who, TownsfolkTalk.fill(text, TownsfolkTalk.context(who.townsfolk_id, customer.last_chef)))
 
 
 # After a semi-regular says something: everyone near jumps if it was loud

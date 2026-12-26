@@ -18,7 +18,9 @@
 			{"beats":[{"narration":"Yaniv talks for five minutes straight. Cody says one word."},{"text":"See? He gets me.","who":"yaniv"}],"with":"cody"},
 			{"about":"zakk","text":"Zakk's my guy. Me, Zakk and Cody, gaming trio. Undefeated. Except when we lose."},
 			{"kind":"zakk","text":"Zakk says you look out for him. That's a good look, [name]. That's a great look."},
-			{"rude":"cody","text":"Cody told me you said \"[last_rude_line]\". He shrugged it off. He shrugs everything off. Doesn't mean it didn't land."}
+			{"rude":"cody","text":"Cody told me you said \"[last_rude_line]\". He shrugged it off. He shrugs everything off. Doesn't mean it didn't land."},
+			{"with": "zakk", "placeholder": true, "beats": [{"who": "yaniv", "text": "Zakk! Gaming trio, minus Cody. Tonight? Tonight."}, {"who": "zakk", "text": "Can't, bro. Dawn patrol. ...Okay, one game."}]},
+			{"with": "zakk", "placeholder": true, "beats": [{"who": "yaniv", "text": "Zakk, tell them about the time we almost beat the final boss."}, {"who": "zakk", "text": "We were SO close, dude."}, {"who": "yaniv", "text": "Then Cody fell asleep. Holding the controller."}]}
 		],
 		"arrival": [
 			{ "when": "first", "text": "HEY! Big fan of the place already. Yaniv. Sales. Don't worry, I'm off the clock. Mostly. And you are? [name]! [name], my friend, we're going to get along great." },

@@ -18,7 +18,9 @@
 			{"beats":[{"narration":"Yaniv talks for five minutes straight. Cody says one word."},{"text":"See? He gets me.","who":"yaniv"}],"with":"yaniv"},
 			{"about":"zakk","text":"Zakk's solid. Good guy. Doesn't talk too much. Unlike some people. (He glances at Yaniv.)"},
 			{"kind":"zakk","text":"Zakk says you're good people. That's enough for me."},
-			{"rude":"yaniv","text":"Yaniv told me you said \"[last_rude_line]\". He acts like nothing gets to him. Stuff gets to him."}
+			{"rude":"yaniv","text":"Yaniv told me you said \"[last_rude_line]\". He acts like nothing gets to him. Stuff gets to him."},
+			{"with": "zakk", "placeholder": true, "beats": [{"who": "zakk", "text": "Cody! My dude! Get over here!"}, {"who": "cody", "text": "(Doesn't move.) I'm good here."}, {"who": "zakk", "text": "Classic Cody."}]},
+			{"with": "zakk", "placeholder": true, "beats": [{"narration": "Zakk tells a long surf story. Cody nods twice."}, {"who": "cody", "text": "Rad."}, {"who": "zakk", "text": "See? He gets it."}]}
 		],
 		"familiar_after": 8,
 		"rude_sets_back": 2,

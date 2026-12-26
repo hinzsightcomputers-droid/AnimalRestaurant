@@ -3,7 +3,8 @@
 # friend you've met, and gossip about how you treated a friend.
 #
 # Each entry is one of:
-#   { "with": id, "beats": [...] }  a duo, when that friend is in too. A beat is
+#   { "with": id, "beats": [...] }  a duo, when that friend is in too (another
+#       semi-regular, or a regular like Zakk sitting in the room). A beat is
 #       { "who": id, "text" } said by one of them, or { "narration" }. With
 #       "first": true it's the first time they're ever in together, and their
 #       other duos wait for it.
@@ -101,7 +102,7 @@ static func duo(townsfolk_id: String, present: Array) -> Dictionary:
 	if int(state.get("duo_day", -1)) == GameState.day_number:
 		return {}
 	for friend_id in present:
-		if int(TownsfolkTalk._state(friend_id).get("duo_day", -1)) == GameState.day_number:
+		if _is_townsfolk(friend_id) and int(TownsfolkTalk._state(friend_id).get("duo_day", -1)) == GameState.day_number:
 			continue
 		var first := _first_of(townsfolk_id, friend_id)
 		if not first.is_empty() and not friend_id in state.get("friends_met", []):
@@ -118,11 +119,17 @@ static func duo(townsfolk_id: String, present: Array) -> Dictionary:
 static func duo_said(townsfolk_id: String, duo_line: Dictionary) -> void:
 	var friend_id: String = duo_line["friend"]
 	for pair in [[townsfolk_id, friend_id], [friend_id, townsfolk_id]]:
+		if not _is_townsfolk(pair[0]):
+			continue  # A regular: nothing of theirs to keep here.
 		var state := TownsfolkTalk._state(pair[0])
 		state["duo_day"] = GameState.day_number
 		var met: Array = state.get_or_add("friends_met", [])
 		if not pair[1] in met:
 			met.append(pair[1])
+
+
+static func _is_townsfolk(id: String) -> bool:
+	return not GameData.get_townsfolk(id).is_empty()
 
 
 # --- Walking in together --------------------------------------------------------
