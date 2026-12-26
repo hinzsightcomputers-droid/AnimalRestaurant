@@ -334,6 +334,9 @@ func _hint(entry: Dictionary) -> String:
 	if _tab == Tab.FISH:
 		return "Bites at the %s %s." % [entry.get("habitat", "pond"), when]
 	var places := ", ".join(entry.get("where", []).map(func(w): return WHERE_WORDS.get(w, w)))
+	if entry.has("holiday"):  # Only round a holiday (Forage.growing).
+		var named: Array = EventCalendar.data().get("holidays", []).filter(func(h): return h["id"] == entry["holiday"])
+		return "Turns up %s, in the days before %s." % [places, named[0].get("name", entry["holiday"]) if not named.is_empty() else entry["holiday"]]
 	return "Grows %s, %s." % [places, when]
 
 

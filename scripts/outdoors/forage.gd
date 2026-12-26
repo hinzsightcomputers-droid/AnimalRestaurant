@@ -54,13 +54,21 @@ static func rolled_at(spot_index: int) -> Dictionary:
 	return pool.back() if not pool.is_empty() else {}
 
 
-# The items that grow at `where` this season (hours aside).
+# The items that grow at `where` this season (hours aside). One with a
+# "holiday" grows only in that holiday's season (EventCalendar: the weeks
+# before it), whatever the time of year: pumpkins round Halloween.
 static func growing(where: String) -> Array[Dictionary]:
 	var season := GameClock.season()
+	var holiday := String(EventCalendar.season_today().get("id", ""))
 	var found: Array[Dictionary] = []
 	for item in GameData.forage:
+		if not where in item.get("where", []):
+			continue
 		var seasons: Array = item.get("seasons", [])
-		if where in item.get("where", []) and (seasons.is_empty() or season in seasons):
+		if item.has("holiday"):
+			if String(item["holiday"]) == holiday:
+				found.append(item)
+		elif seasons.is_empty() or season in seasons:
 			found.append(item)
 	return found
 
@@ -151,6 +159,15 @@ static func make_model(item: Dictionary, size: float) -> Node3D:
 	var accent := Color.html(item.get("accent", "#5a7a3a"))
 	var s := size
 	match item.get("shape", ""):
+		"pumpkin":  # Ribbed and squat, with a stalk and a leaf.
+			for i in 6:
+				var angle := i * TAU / 6.0
+				_ball(model, color, Vector3(cos(angle) * s * 0.16, s * 0.3, sin(angle) * s * 0.16), Vector3(s * 0.42, s * 0.56, s * 0.42))
+			_stick(model, accent, Vector3(0.0, s * 0.62, 0.0), s * 0.05, s * 0.16)
+			_ball(model, accent.lightened(0.15), Vector3(s * 0.1, s * 0.6, 0.0), Vector3(s * 0.22, s * 0.05, s * 0.14))
+		"egg":  # A painted egg: a stripe round its middle.
+			_ball(model, color, Vector3(0.0, s * 0.36, 0.0), Vector3(s * 0.5, s * 0.7, s * 0.5))
+			_ball(model, accent, Vector3(0.0, s * 0.36, 0.0), Vector3(s * 0.52, s * 0.12, s * 0.52))
 		"acorn":
 			_ball(model, color, Vector3(0.0, s * 0.38, 0.0), Vector3(s * 0.62, s * 0.8, s * 0.62))
 			_ball(model, accent, Vector3(0.0, s * 0.72, 0.0), Vector3(s * 0.7, s * 0.34, s * 0.7))
