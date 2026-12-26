@@ -95,9 +95,13 @@ func _ready() -> void:
 	var box := _find(get_tree().root, func(n): return n is ConversationBox)
 	_check(not box.is_empty(), "the first-evening box showed")
 	await _shot("evening_4_done.png")
-	for i in 4:
-		await _key(KEY_E, 0.1)
-		await get_tree().create_timer(0.8).timeout
+	for i in 60:  # Read it through: wait for the typing, then move on (the box, not a key: Enter started the game, so this chef's interact is Enter, not E).
+		var open_boxes := _find(get_tree().root, func(n): return n is ConversationBox and not n.is_queued_for_deletion())
+		if open_boxes.is_empty():
+			break
+		if open_boxes[0].is_waiting():
+			open_boxes[0].move_on()
+		await get_tree().create_timer(0.3).timeout
 	await get_tree().create_timer(1.0).timeout
 	_check(guide.steps.get(0, {}).is_empty(), "no arrow afterwards")
 	_check(not player.movement_locked, "the chef can move again")
