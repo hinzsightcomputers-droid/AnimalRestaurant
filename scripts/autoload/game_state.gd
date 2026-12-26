@@ -120,6 +120,8 @@ var fish_log: Dictionary = {}
 # The Forage Log, by item id: { found, first_date, first_by, by: { account id:
 # count } }. Saved.
 var forage_log: Dictionary = {}
+# Collection sets finished (CollectionSets), their keepsakes given. Saved.
+var sets_done: Array = []
 # Today's foraging: { date (the restaurant day), picked: [spot indexes],
 # salt (the debug panel's re-roll) }. A new day starts it fresh. Saved.
 var forage_today: Dictionary = {}
@@ -514,6 +516,7 @@ func to_save_data() -> Dictionary:
 		"pantry": pantry,
 		"fish_log": fish_log,
 		"forage_log": forage_log,
+		"sets_done": sets_done,
 		"forage_today": forage_today,
 		"car_trips": car_trips,
 		"cheddar_left_on": cheddar_left_on,
@@ -630,6 +633,7 @@ func apply_save_data(data: Dictionary) -> void:
 		gift_points[regular_id] = int(gift_points[regular_id])
 	house_day["gift_points"] = gift_points
 	forage_log = data.get("forage_log", {}) if data.get("forage_log", {}) is Dictionary else {}
+	sets_done = data.get("sets_done", []) if data.get("sets_done", []) is Array else []
 	for entry in forage_log.values():
 		entry["found"] = int(entry.get("found", 0))
 		for account_id in entry.get("by", {}):

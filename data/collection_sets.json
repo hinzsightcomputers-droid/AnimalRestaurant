@@ -1,0 +1,165 @@
+{
+	"_about": "Collection sets (CollectionSets): pages in the Collections screen's Sets tab, each a group of fish ('log': 'fish') or forage finds ('forage') listed in 'ids'. A set with a 'season' only shows in that season (and always once it's done). Finding the last one gives its 'reward', a keepsake decor item (a gift in data/decor.json) that goes to decor storage, once. Names, descriptions and keepsakes are placeholders (Claude's drafts, 2026-12-25).",
+	"done_line": "Collection set complete: %s!",
+	"sets": [
+		{
+			"id": "pond_life",
+			"name": "Pond Life",
+			"log": "fish",
+			"ids": [
+				"bluegill",
+				"yellow_perch",
+				"pond_loach",
+				"common_carp",
+				"catfish",
+				"rainbow_trout",
+				"golden_koi",
+				"moonlit_pike"
+			],
+			"reward": "pond_fish_plaque",
+			"description": "Every fish in the pond."
+		},
+		{
+			"id": "deep_blue",
+			"name": "Deep Blue",
+			"log": "fish",
+			"ids": [
+				"sardine",
+				"mackerel",
+				"sea_bream",
+				"flounder",
+				"sea_bass",
+				"pufferfish",
+				"squid",
+				"bluefin_tuna",
+				"rainbow_opah",
+				"coelacanth"
+			],
+			"reward": "mounted_tuna",
+			"description": "Every fish off Cheddar's pier."
+		},
+		{
+			"id": "night_bites",
+			"name": "Night Bites",
+			"log": "fish",
+			"ids": [
+				"pond_loach",
+				"catfish",
+				"moonlit_pike",
+				"sea_bass",
+				"squid",
+				"rainbow_opah",
+				"coelacanth"
+			],
+			"reward": "night_fishing_lantern",
+			"description": "Fish that bite after dark."
+		},
+		{
+			"id": "legends",
+			"name": "Legends",
+			"log": "fish",
+			"ids": [
+				"golden_koi",
+				"moonlit_pike",
+				"bluefin_tuna",
+				"rainbow_opah",
+				"coelacanth"
+			],
+			"reward": "legends_lure_case",
+			"description": "The rarest fish of all."
+		},
+		{
+			"id": "spring_basket",
+			"name": "Spring Basket",
+			"log": "forage",
+			"season": "spring",
+			"ids": [
+				"button_mushroom",
+				"morel",
+				"pine_needles",
+				"dandelion",
+				"wild_strawberry",
+				"wild_garlic",
+				"watercress"
+			],
+			"reward": "pressed_spring_flowers",
+			"description": "What grows in spring."
+		},
+		{
+			"id": "summer_basket",
+			"name": "Summer Basket",
+			"log": "forage",
+			"season": "summer",
+			"ids": [
+				"wild_cherry",
+				"pine_needles",
+				"dandelion",
+				"wild_strawberry",
+				"blackberry",
+				"watercress"
+			],
+			"reward": "summer_jam_jars",
+			"description": "What grows in summer."
+		},
+		{
+			"id": "autumn_basket",
+			"name": "Autumn Basket",
+			"log": "forage",
+			"season": "autumn",
+			"ids": [
+				"acorn",
+				"chestnut",
+				"button_mushroom",
+				"pinecone",
+				"blackberry",
+				"watercress"
+			],
+			"reward": "harvest_basket",
+			"description": "What grows in autumn."
+		},
+		{
+			"id": "winter_basket",
+			"name": "Winter Basket",
+			"log": "forage",
+			"season": "winter",
+			"ids": [
+				"acorn",
+				"pinecone",
+				"holly_sprig",
+				"snowdrop"
+			],
+			"reward": "holly_wreath",
+			"description": "What grows in winter."
+		},
+		{
+			"id": "beachcomber",
+			"name": "Beachcomber",
+			"log": "forage",
+			"ids": [
+				"scallop_shell",
+				"spiral_shell",
+				"pearly_conch",
+				"sand_dollar",
+				"sea_glass",
+				"kelp",
+				"sea_lettuce"
+			],
+			"reward": "shell_shadow_box",
+			"description": "Everything that washes up on the beach."
+		},
+		{
+			"id": "lucky_finds",
+			"name": "Lucky Finds",
+			"log": "forage",
+			"ids": [
+				"golden_chanterelle",
+				"winter_enoki",
+				"four_leaf_clover",
+				"moonflower",
+				"pearly_conch"
+			],
+			"reward": "lucky_finds_jar",
+			"description": "The rare ones."
+		}
+	]
+}

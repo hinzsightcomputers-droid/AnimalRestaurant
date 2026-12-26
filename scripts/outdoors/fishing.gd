@@ -87,6 +87,8 @@ static func record_catch(fish_id: String, size_cm: int, player_index: int) -> Di
 		GameEvents.announce("%s caught a %s (%d cm). It's in the pantry." % [who, name, size_cm])
 	if first_ever:
 		Pantry.unlock_found("first_fish", "made with what you catch!")
+	if is_new:
+		CollectionSets.check()  # The last of a set: its keepsake.
 	SaveGame.save_game()
 	return { "new": is_new, "biggest": is_biggest and not is_new }
 

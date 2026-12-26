@@ -100,6 +100,7 @@ static func record_find(item_id: String, player_index: int) -> bool:
 		GameEvents.announce("%s found %s.%s" % [who, a_name(item), " It's in the pantry." if food else ""])
 	if is_new:
 		Pantry.unlock_found("first_" + item_id, "made with what you gather!")
+		CollectionSets.check()  # The last of a set: its keepsake.
 	SaveGame.save_game()
 	return is_new
 

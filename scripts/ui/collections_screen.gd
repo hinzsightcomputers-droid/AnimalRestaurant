@@ -2,14 +2,16 @@
 # item gets a card with a little turning model of it, or a dark silhouette and
 # "???" until someone finds one. The focused card's details show underneath:
 # how many, the biggest, who found the first and when, or for one not found
-# yet, a hint of where and when to look. Opened from the catalogue (the
+# yet, a hint of where and when to look. A third tab, Sets, shows the
+# collection sets (CollectionSets): how far along each is and its keepsake,
+# which turns from a silhouette into the real thing once it's done. Opened from the catalogue (the
 # summary screen's Collections button) or the debug panel. Moving (any
 # player's keys or stick, arrows, the mouse) picks a card; interact presses a
 # tab; Close (or Escape / B) closes it. Pauses the game while open.
 class_name CollectionsScreen
 extends CanvasLayer
 
-enum Tab { FISH, FORAGE }
+enum Tab { FISH, FORAGE, SETS }
 
 const GROUP := "collections_screen"
 const CARD_SIZE := Vector2(150, 150)
@@ -27,6 +29,7 @@ var _was_paused := false
 var _panel: PanelContainer
 var _fish_button: Button
 var _forage_button: Button
+var _sets_button: Button
 var _close_button: Button
 var _grid: GridContainer
 var _scroll: ScrollContainer
@@ -73,8 +76,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(InputSetup.TAB_PREV) or event.is_action_pressed(InputSetup.TAB_NEXT):  # LB / RB: the other log.
 		get_viewport().set_input_as_handled()
-		_show_tab(Tab.FORAGE if _tab == Tab.FISH else Tab.FISH)
-		(_fish_button if _tab == Tab.FISH else _forage_button).grab_focus()
+		var step := 1 if event.is_action_pressed(InputSetup.TAB_NEXT) else -1
+		_show_tab(wrapi(_tab + step, 0, Tab.size()) as Tab)
+		_tab_button().grab_focus()
 		return
 	for player_index in InputSetup.MAX_PLAYERS:
 		if event.is_action_pressed(InputSetup.action_name(player_index, "interact")):
@@ -127,7 +131,8 @@ func _build() -> void:
 	content.add_child(tabs)
 	_fish_button = _button(tabs, "", _show_tab.bind(Tab.FISH))
 	_forage_button = _button(tabs, "", _show_tab.bind(Tab.FORAGE))
-	for button in [_fish_button, _forage_button]:
+	_sets_button = _button(tabs, "", _show_tab.bind(Tab.SETS))
+	for button in [_fish_button, _forage_button, _sets_button]:
 		button.toggle_mode = true  # The open tab shows pressed in.
 
 	_scroll = ScrollContainer.new()
@@ -178,19 +183,21 @@ func _show_tab(tab: Tab) -> void:
 	_tab = tab
 	_fish_button.text = "Fish  %d/%d" % [GameState.fish_log.size(), GameData.fish.size()]
 	_forage_button.text = "Forage  %d/%d" % [GameState.forage_log.size(), GameData.forage.size()]
+	_sets_button.text = "Sets  %d/%d" % [CollectionSets.all().filter(func(s): return CollectionSets.is_done(s["id"])).size(), CollectionSets.all().size()]
 	_fish_button.set_pressed_no_signal(tab == Tab.FISH)
 	_forage_button.set_pressed_no_signal(tab == Tab.FORAGE)
+	_sets_button.set_pressed_no_signal(tab == Tab.SETS)
 	for card in _cards:
 		card.queue_free()
 	_cards.clear()
 	_models.clear()
-	var entries: Array[Dictionary] = GameData.fish if tab == Tab.FISH else GameData.forage
+	var entries: Array = GameData.fish if tab == Tab.FISH else (GameData.forage if tab == Tab.FORAGE else CollectionSets.shown())
 	for entry in entries:
 		_add_card(entry)
 	# Tabs go down into the first card; the first row of cards goes up to the tabs.
-	var tab_button := _fish_button if tab == Tab.FISH else _forage_button
+	var tab_button := _tab_button()
 	if not _cards.is_empty():
-		for button in [_fish_button, _forage_button]:
+		for button in [_fish_button, _forage_button, _sets_button]:
 			button.focus_neighbor_bottom = button.get_path_to(_cards[0])
 		for i in mini(_grid.columns, _cards.size()):
 			_cards[i].focus_neighbor_top = _cards[i].get_path_to(tab_button)
@@ -199,10 +206,18 @@ func _show_tab(tab: Tab) -> void:
 			_cards[i].focus_neighbor_bottom = _cards[i].get_path_to(_close_button)
 		_close_button.focus_neighbor_top = _close_button.get_path_to(_cards[last_row_start])
 	tab_button.grab_focus()
-	_details.text = "Pick a card to see more. %s" % ("Fish are caught at the pond after hours." if tab == Tab.FISH else "Things to gather turn up around the garden after hours, new every day.")
+	var about := { Tab.FISH: "Fish are caught at the pond after hours.", Tab.FORAGE: "Things to gather turn up around the garden after hours, new every day.",
+		Tab.SETS: "Finish a set for a keepsake. Seasonal sets only show in their season." }
+	_details.text = "Pick a card to see more. %s" % about[tab]
+
+
+func _tab_button() -> Button:
+	return [_fish_button, _forage_button, _sets_button][_tab]
 
 
 func _found(entry: Dictionary) -> bool:
+	if _tab == Tab.SETS:
+		return CollectionSets.is_done(entry["id"])
 	return (GameState.fish_log if _tab == Tab.FISH else GameState.forage_log).has(entry["id"])
 
 
@@ -231,6 +246,9 @@ func _add_card(entry: Dictionary) -> void:
 	box.add_child(_preview(entry, found))
 	var label := Label.new()
 	label.text = entry.get("name", "?") if found else "???"
+	if _tab == Tab.SETS:  # A set's name always shows, with how far along it is.
+		var count := CollectionSets.progress(entry)
+		label.text = "%s  %d/%d" % [entry.get("name", "?"), count[0], count[1]]
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	label.add_theme_font_size_override("font_size", 16)
@@ -258,6 +276,9 @@ func _preview(entry: Dictionary, found: bool) -> Control:
 		model = Fishing.make_model(entry, 1.0)
 		model.rotation.y = PI / 2.0  # Side on.
 		pivot.position.y = 0.0
+	elif _tab == Tab.SETS:  # Its keepsake.
+		model = Decor.build(Decor.get_item(String(entry.get("reward", ""))))
+		model.position.y = 0.2 if Decor.get_item(String(entry.get("reward", ""))).get("kind", "") == "wall" else -0.25  # Wall pieces hang down from their top.
 	else:
 		model = Forage.make_model(entry, 1.0)
 		model.position.y = -0.4
@@ -286,6 +307,8 @@ func _preview(entry: Dictionary, found: bool) -> Control:
 
 
 func _describe(entry: Dictionary) -> String:
+	if _tab == Tab.SETS:
+		return CollectionSets.describe(entry)
 	if not _found(entry):
 		return "???\n%s%s" % [_hint(entry), "\nA rare one!" if entry.get("rarity", "") == "rare" else ""]
 	var lines := PackedStringArray()
