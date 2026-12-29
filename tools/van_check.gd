@@ -58,6 +58,18 @@ func _ready() -> void:
 	var call := MooberOrders.make_far({ "kind": "townsfolk", "id": GameData.callers[0]["id"] })
 	call["basket"] = 2
 	GameState.app_orders = [call]
+	# The wheel with one clip free: a basket of two can't be opened, so the Guide doesn't say to.
+	var stand_ins: Array[Order] = []
+	while TicketWheel.free_clips(get_tree()) > 1:
+		stand_ins.append(Order.new(null, GameData.random_dish(), {}))
+		stand_ins.back().on_wheel = true
+		deliveries.order_board.orders.append(stand_ins.back())
+	var app_guide: Guide = _find(get_tree().root, func(n): return n is Guide)[0]
+	var instead := String(app_guide.next_step(player, {}).get("key", ""))
+	ok = _check("one clip free: the Guide cooks before opening a basket of two (%s)" % instead, instead not in ["", "app_order"]) and ok
+	for order in stand_ins:
+		deliveries.order_board.orders.erase(order)
+	ok = _check("room for it: the Guide says to open it", app_guide.next_step(player, {}).get("key", "") == "app_order") and ok
 	var interact := InputSetup.action_name(0, "interact")
 	phone.moober._view(player)
 	await get_tree().create_timer(2.5).timeout

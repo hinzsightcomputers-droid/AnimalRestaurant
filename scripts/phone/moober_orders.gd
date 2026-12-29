@@ -126,6 +126,12 @@ func _tickets_needed() -> int:
 	return int(call.get("basket", 1)) if _far(call) else 1
 
 
+# Whether the oldest order can be opened now: there is one, with a clip free on
+# the wheel for each of its tickets.
+func can_open() -> bool:
+	return GameState.phone_unlocked and not GameState.app_orders.is_empty() and TicketWheel.free_clips(get_tree()) >= _tickets_needed()
+
+
 # An across-town order still counts as one only at night with the van (a
 # saved one seen by day is just an ordinary order).
 func _far(call: Dictionary) -> bool:

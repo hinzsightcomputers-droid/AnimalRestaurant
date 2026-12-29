@@ -207,7 +207,8 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 			front.append(_job(counter, "seat", "seat_%d" % i))
 	jobs.append(front)
 	# An app order waiting: nothing to walk to, just the phone button to press.
-	var app_waiting := GameState.phone_unlocked and not GameState.app_orders.is_empty() and not TicketWheel.is_full(get_tree())
+	# (Not while the wheel can't take it: an across-town basket needs a clip for every dish.)
+	var app_waiting := phone != null and phone.moober != null and phone.moober.can_open()
 	jobs.append([{ "target": null, "button": "phone", "key": "app_order", "claim": "app_order",
 			"hint": _hint("app_order", { "button": InputSetup.phone_hint(index) }) }] if app_waiting else [])
 	var cleaning: Array = []

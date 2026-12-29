@@ -61,6 +61,19 @@ const PHOTO_ANGLES := [
 ]
 
 
+# The same message over and over: the arrow's asking for something that can't be
+# done (a stall the STUCK watch misses, as each message counts as progress).
+var _said_last := ""
+var _said_times := 0
+func _on_message(text: String) -> void:
+	_said_times = _said_times + 1 if text == _said_last else 1
+	_said_last = text
+	if _said_times <= 10:
+		note("MSG " + text)
+	elif _said_times % 100 == 11:
+		note("STUCK? the same message %d times: %s  Step: '%s'" % [_said_times, text, last_hint])
+
+
 func note(text: String) -> void:
 	var line := "[%6.1f] %s" % [t, text]
 	print(line)
@@ -215,7 +228,7 @@ func _ready() -> void:
 	GameClock.set_offset_days(day - 1)
 	Engine.time_scale = speed
 	note("DAY RUN %d  speed x%.1f  date %s (%s)" % [day, speed, GameClock.today(), GameClock.weekday_id()])
-	GameEvents.message.connect(func(text): note("MSG " + text))
+	GameEvents.message.connect(_on_message)
 	get_tree().change_scene_to_file.call_deferred("res://scenes/intro/logo_splash.tscn")
 	while t < 80.0 and not _in_restaurant():
 		await tick(0.5)
