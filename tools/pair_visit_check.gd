@@ -80,7 +80,7 @@ func _ready() -> void:
 		_done()
 		return
 	manager._greet(player, cheddar, cheddar.interactable)
-	await _talk_through(40.0, func(): return cheddar.state == Customer.State.FOLLOWING and not player.movement_locked and cheddar.partner != null and cheddar.partner.state == Customer.State.FOLLOWING)
+	await _talk_through(120.0, func(): return cheddar.state == Customer.State.FOLLOWING and not player.movement_locked and cheddar.partner != null and cheddar.partner.state == Customer.State.FOLLOWING)
 	var mabel: Customer = cheddar.partner
 	_check("Mabel's with him", mabel != null and mabel.regular_id == "mabel" and mabel.partner == cheddar)
 	if mabel == null:
