@@ -284,6 +284,11 @@ func party_waiting() -> bool:
 	return is_trained() and not party_done() and DayCycle.doors_open()
 
 
+# Where to talk to her while a mishap's waiting (the Guide), else null.
+func mishap_job() -> Interactable:
+	return _talk_spot if not mishap.is_empty() and not _busy else null
+
+
 func _prompt(player_index: int) -> String:
 	var player := Player.find(get_tree(), player_index)
 	if _busy or partying or player == null or player.movement_locked or player.in_conversation() or player.held_item != null:
@@ -359,27 +364,40 @@ func surprise_party(player_index: int) -> void:
 		return
 	partying = true
 	_busy = true
-	player.movement_locked = true
+	# Every chef comes up, holding still to watch, but one who's in the middle of
+	# something (a talk, fishing, a close-up) isn't pulled out of it.
+	var coming: Array[Player] = [player]
+	for i in InputSetup.MAX_PLAYERS:
+		var someone := Player.find(get_tree(), i)
+		if someone != null and someone != player and not someone.movement_locked and not someone.in_conversation():
+			coming.append(someone)
+	for chef in coming:
+		chef.movement_locked = true
+		chef.velocity = Vector3.ZERO
+		if chef != player:
+			roof._fade(chef.player_index, true)
 	await roof._fade(player_index, true)
 	roof.party = true
 	roof._hangout_leave()
 	var guests := _build_party(roof)
 	var middle := roof._origin + PARTY_MIDDLE
-	var index := 0
-	for i in 4:
-		var someone := Player.find(get_tree(), i)
-		if someone != null:
-			roof._place(someone, middle + Vector3(0.6 * index, 0.0, 0.3 * index), PI)
-			index += 1
+	coming = coming.filter(func(c): return is_instance_valid(c))  # (Someone may have left the game.)
+	for index in coming.size():
+		roof._place(coming[index], middle + Vector3(0.6 * index, 0.0, 0.3 * index), PI)
 	if view_manager != null:
 		for _pass in 3:
-			var rig := view_manager.rig_for(player_index)
-			if rig != null:
-				rig.snap()
+			for chef in coming:
+				var rig := view_manager.rig_for(chef.player_index) if is_instance_valid(chef) else null
+				if rig != null:
+					rig.snap()
 			await get_tree().process_frame
 	var wide := CameraZoomSettings.new()
 	wide.distance = 6.5
-	player.request_camera_focus(middle + Vector3(0.0, 1.0, -1.2), wide)
+	for chef in coming:
+		if is_instance_valid(chef):
+			chef.request_camera_focus(middle + Vector3(0.0, 1.0, -1.2), wide)
+			if chef != player:
+				roof._fade(chef.player_index, false)
 	await roof._fade(player_index, false)
 	_confetti(roof._roof, PARTY_MIDDLE + Vector3(0.0, 0.5, -1.4))
 	var words: Dictionary = data().get("party", {})
@@ -413,10 +431,11 @@ func surprise_party(player_index: int) -> void:
 	state()["party_on"] = GameState.date
 	SaveGame.save_game()
 	GameEvents.announce(String(words.get("after", "")))
-	if is_instance_valid(player):
-		player.release_camera_focus()
-		player.ignore_interact_until_released()
-		player.movement_locked = false
+	for chef in coming:
+		if is_instance_valid(chef):
+			chef.release_camera_focus()
+			chef.ignore_interact_until_released()
+			chef.movement_locked = false
 	_busy = false
 
 

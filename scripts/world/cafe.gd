@@ -749,8 +749,8 @@ func _pick_person(regular: bool) -> String:
 func _elsewhere(regular_id: String) -> bool:
 	if not Outings.out_now(regular_id).is_empty():
 		return true
-	if Rooftop.current != null and is_instance_valid(Rooftop.current) and regular_id in Rooftop.current.friends:
-		return true
+	if Rooftop.current != null and is_instance_valid(Rooftop.current) and (Rooftop.current.party or regular_id in Rooftop.current.friends):
+		return true  # (The surprise party: they're all up there.)
 	return CookingClass.is_class_day() and not CookingClass.done_today() and regular_id in CookingClass.pick_students()
 
 

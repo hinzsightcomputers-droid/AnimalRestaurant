@@ -108,6 +108,7 @@
 			"bin_back": "Put the bin back at the sink",
 			"wipe": "Wipe the table",
 			"chat": "{name} is eating: go and have a chat",
+			"mishap": "{name} had a mishap by the pass: go and see",
 			"ring_bell": "Everyone's served: ring the bell at the host stand",
 			"write_menu": "Write the menu on the chalkboard by the door to open",
 			"wait_sitting": "{name} is finding their seat",
