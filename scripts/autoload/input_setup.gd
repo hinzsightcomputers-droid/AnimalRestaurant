@@ -21,8 +21,11 @@ const KEYBOARD_HINTS := {"keys_left": "E", "keys_right": "Enter"}
 const PAD_HINT := "A"
 const KEYBOARD_MOVE_HINTS := {"keys_left": "WASD", "keys_right": "the arrow keys"}
 const PAD_MOVE_HINT := "the stick"
-const KEYBOARD_DECOR_HINTS := {"keys_left": "E place or pick up (hold to drag), Q rotate, R next item, F store, X done", "keys_right": "Enter place or pick up (hold to drag), comma rotate, period next item, slash store, Backspace done"}
-const PAD_DECOR_HINT := "A place or pick up (hold to drag), X rotate, RB next item, Y store, B done"
+# %s is what the rotate button does: DECOR_ROTATE_WORD, or DECOR_WALL_WORD with wall decor in hand.
+const KEYBOARD_DECOR_HINTS := {"keys_left": "E place or pick up (hold to drag), Q %s, R next item, F store, X done", "keys_right": "Enter place or pick up (hold to drag), comma %s, period next item, slash store, Backspace done"}
+const PAD_DECOR_HINT := "A place or pick up (hold to drag), X %s, RB next item, Y store, B done"
+const DECOR_ROTATE_WORD := "rotate"
+const DECOR_WALL_WORD := "up/down"  # Wall decor doesn't turn: the button moves it up or down the wall (DecorateMode.rotate_item).
 const KEYBOARD_UP_HINTS := {"keys_left": "W", "keys_right": "Up"}
 const KEYBOARD_PHONE_HINTS := {"keys_left": "Tab", "keys_right": "]"}
 const PAD_PHONE_HINT := "LB"
@@ -198,10 +201,11 @@ func move_hint(player_index: int) -> String:
 	return KEYBOARD_MOVE_HINTS.get(device, PAD_MOVE_HINT)
 
 
-# The Decorate mode controls for this player's device.
-func decor_hint(player_index: int) -> String:
+# The Decorate mode controls for this player's device. `on_wall`: wall decor is
+# in hand, so the rotate button is named for what it does to that.
+func decor_hint(player_index: int, on_wall := false) -> String:
 	var device: String = _devices.get(player_index, "")
-	return KEYBOARD_DECOR_HINTS.get(device, PAD_DECOR_HINT)
+	return String(KEYBOARD_DECOR_HINTS.get(device, PAD_DECOR_HINT)) % (DECOR_WALL_WORD if on_wall else DECOR_ROTATE_WORD)
 
 
 # Text for the move-up key, e.g. "W" (or "the stick" on a gamepad).

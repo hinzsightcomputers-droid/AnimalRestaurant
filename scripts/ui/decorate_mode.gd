@@ -429,6 +429,6 @@ func _refresh() -> void:
 		if not Decor.set_note(item).is_empty():
 			lines.append(Decor.set_note(item))
 		if wall:
-			lines.append("On the wall, height %d of %d (rotate to move it up or down)" % [height + 1, DecorWalls.HEIGHTS.size()])
-	lines.append(InputSetup.decor_hint(player.player_index))
+			lines.append("On the wall, height %d of %d" % [height + 1, DecorWalls.HEIGHTS.size()])
+	lines.append(InputSetup.decor_hint(player.player_index, wall))
 	_label.text = "\n".join(lines)

@@ -129,6 +129,8 @@ func _ready() -> void:
 	mode.cursor = Vector2(float(left["plane"]) + 0.22, -2.5)
 	mode._refresh()
 	_check("decorate: green by the left wall between windows", mode.can_place())
+	var up_down := InputSetup.decor_hint(mode.player.player_index, true).get_slice(",", 1).strip_edges()
+	_check("decorate: the hint calls rotate '%s' with a frame in hand" % up_down, mode._label.text.contains(up_down) and up_down.ends_with("up/down") and not mode._label.text.contains("rotate"))
 	mode.use()
 	var hung_one: Dictionary = GameState.decor_placed[-1] if not GameState.decor_placed.is_empty() else {}
 	_check("decorate: hung on the left wall near the cursor (%s)" % hung_one, hung_one.get("wall", "") == "dining_left" and absf(float(hung_one.get("z", 9.0)) + 2.5) < 0.5 and absf(float(hung_one.get("y", 0.0)) - 1.7) < 0.01)
