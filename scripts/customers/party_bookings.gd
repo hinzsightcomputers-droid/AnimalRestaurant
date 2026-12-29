@@ -111,6 +111,13 @@ static func _meal_index() -> int:
 	return maxi(phases.size() - 1, 0)
 
 
+# Whether someone from town is a guest at today's party: they come for that,
+# not as a walk-in too (they'd be upstairs and downstairs at once).
+static func is_guest_today(townsfolk_id: String) -> bool:
+	var party := GameState.party
+	return String(party.get("date", "")) == GameState.date and party.get("guests", []).any(func(g): return g.get("townsfolk", "") == townsfolk_id)
+
+
 static func _regulars_planned_today() -> Array:
 	var out: Array = []
 	for meal in GameState.todays_plan():

@@ -83,7 +83,7 @@ static func pick_walk_in(progress := 0.0) -> Dictionary:
 	var free := GameData.townsfolk.filter(func(p):
 		var state: Dictionary = GameState.townsfolk.get(p["id"], {})
 		var unmet := int(state.get("visits", 0)) == 0 and not state.has("first_day")
-		return state.get("in_town", false) and int(state.get("last_visit", 0)) != today and (allow_new or not unmet) and not p["id"] in working)
+		return state.get("in_town", false) and int(state.get("last_visit", 0)) != today and (allow_new or not unmet) and not p["id"] in working and not PartyBookings.is_guest_today(p["id"]))
 	var late_after := float(settings().get("late_after", 0.6))
 	var on_time := free.filter(func(p): return p.get("talk", {}).get("arrives", "") != "late")
 	if progress < late_after and not on_time.is_empty():
@@ -116,7 +116,7 @@ static func pick_again(inside: Array) -> Dictionary:
 	var working := Staff.hired_townsfolk()
 	var met := GameData.townsfolk.filter(func(p):
 		var state: Dictionary = GameState.townsfolk.get(p["id"], {})
-		return state.get("in_town", false) and (int(state.get("visits", 0)) > 0 or state.has("first_day")) and not p["id"] in inside and not p["id"] in working)
+		return state.get("in_town", false) and (int(state.get("visits", 0)) > 0 or state.has("first_day")) and not p["id"] in inside and not p["id"] in working and not PartyBookings.is_guest_today(p["id"]))
 	if met.is_empty():
 		return {}
 	var times := func(p) -> int:

@@ -442,6 +442,8 @@ func _spawn(next: Dictionary, paced: bool) -> void:
 			person = Townsfolk.pick_again(get_children().filter(func(c): return c is Customer and c.is_townsfolk()).map(func(c): return c.townsfolk_id))
 	if paced and not person.is_empty() and _companion_in < 0.0:
 		_companion = TownsfolkFriends.pair_for(person["id"], ArrivalPacing.pair_scale())
+		if PartyBookings.is_guest_today(String(_companion.get("id", ""))):
+			_companion = {}  # Upstairs at the party today.
 		if not _companion.is_empty():
 			_companion_in = COMPANION_GAP
 	if critic:

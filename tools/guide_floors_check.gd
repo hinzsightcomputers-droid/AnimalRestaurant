@@ -71,6 +71,16 @@ func _party(room: PartyRoom) -> void:
 	while waited < 60.0 and (room.guests.is_empty() or not room._walking.is_empty() or room.guests.any(func(c): return not c.is_seated())):
 		await _wait(0.5)
 		waited += 0.5
+	var town: Array = room.party["guests"].filter(func(g): return g.has("townsfolk")).map(func(g): return g["townsfolk"])
+	var walked_in: Array = []
+	var before := GameState.townsfolk.duplicate(true)
+	for i in 60:
+		var person := Townsfolk.pick_walk_in(1.0)
+		if person.is_empty():
+			person = Townsfolk.pick_again([])
+		walked_in.append(person.get("id", ""))
+	GameState.townsfolk = before
+	_check("%d of the guests are from town; none of them walks in downstairs too" % town.size(), not town.is_empty() and not walked_in.any(func(id): return id in town))
 	var guest: Customer = room.guests[0]
 	var order: Order = customers.order_board.orders.filter(func(o): return o.customer == guest)[0]
 	player.set_held_item(CookedDish.new(order, 0.9))
