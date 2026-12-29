@@ -518,14 +518,36 @@ static func drink_order(townsfolk_id: String, chef_id: String) -> Dictionary:
 	elif favorite.is_empty() and lines.has("fallback"):
 		drink = on_menu.call(lines.get("fallback_drink", ""))
 		if not drink.is_empty() or not lines.has("fallback_drink"):
-			text = lines["fallback"]
+			text = _once_today(townsfolk_id, lines["fallback"])
 	if drink.is_empty():
 		drink = on_menu.call(lines.get("other_drink", ""))
 		if drink.is_empty():
 			drink = GameData.random_drink()
 		if text.is_empty():
-			text = lines.get("other", "")
+			text = _once_today(townsfolk_id, lines.get("other", ""))
 	return { "drink": drink, "text": fill(text, context(townsfolk_id, chef_id, {}, drink)) }
+
+
+# One of these drink lines ("fallback", their "no such drink" line, or
+# "other") they haven't said yet today: a single line or a list of them. Once
+# they've said them all today it's "", so the shared drink_order line asks for
+# the drink instead: until their favorite's on the menu that's every visit, and
+# the same complaint three times a day wears thin.
+# Remembered in their state as drink_said: { day, said: [line keys] }.
+static func _once_today(townsfolk_id: String, lines: Variant) -> String:
+	var options: Array = (lines if lines is Array else [lines]).filter(func(line): return String(line) != "")
+	var state := _state(townsfolk_id)
+	var memory: Dictionary = state.get("drink_said", {})
+	if int(memory.get("day", -1)) != GameState.day_number:
+		memory = { "day": GameState.day_number, "said": [] }
+		state["drink_said"] = memory
+	var said: Array = memory["said"]
+	var fresh := options.filter(func(line): return not str(String(line).hash()) in said)
+	if fresh.is_empty():
+		return ""
+	var line := String(fresh.pick_random())
+	said.append(str(line.hash()))
+	return line
 
 
 # The ordering conversation for this visit, or {} for none they can have. One
