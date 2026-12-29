@@ -52,7 +52,7 @@ static func bonus(key: String) -> float:
 
 
 static func is_music_night() -> bool:
-	return is_open() and int(GameClock.now_local()["weekday"]) == int(data().get("weekday", 5))
+	return is_open() and GameClock.restaurant_weekday() == int(data().get("weekday", 5))
 
 
 # This week's musician: the musicians you've met take turns week by week,

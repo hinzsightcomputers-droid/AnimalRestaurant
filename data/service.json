@@ -59,7 +59,7 @@
 		"moved_away": "{name} moved away. Bye, {name}!"
 	},
 	"regular_get_going": "I should get going soon. Just finishing up.",
-	"_guide": "The Guide's arrow for new chefs: one per player, pointing the walking way to their next step, with a line at the bottom of their view (hints, by step; {name}, {verb}, {station} and {dish} are filled in). Shown to a new chef (until they've finished their first customer, or worked a shift), or to everyone with the Guide arrow setting. A new chef's first customer is followed through the whole visit (the wait_ hints show, with no arrow, while there's nothing to do for them), then a box in their view says lesson_done_title and lesson_done, with a chime, until they press on, and the arrow's gone for them from then on.",
+	"_guide": "The Guide's arrow for new chefs: one per player, pointing the walking way to their next step, with a line at the bottom of their view (hints, by step; {name}, {verb}, {station} and {dish} are filled in). Shown to a new chef (until they've finished their first customer, or worked a shift), or to everyone with the Guide arrow setting. A new chef's first customer is followed through the whole visit (the wait_ hints show, with no arrow, while there's nothing to do for them), then a box in their view says lesson_done_title and lesson_done, with a chime, until they press on, and the arrow's gone for them from then on. A job in another room than the chef's (the party room, the roof, the café) goes by the stairs first: floors says how the line puts it.",
 	"guide": {
 		"hint_font_size": 24,
 		"lesson_done_title": "Tutorial complete!",
@@ -67,6 +67,11 @@
 		"evening_done_title": "Your first evening",
 		"evening_done": "The rest of the night is yours: fish, forage, decorate from the shop, or change your look at the wardrobe. A new restaurant day starts at 5 AM.",
 		"meanwhile": "{job} (then back to {name})",
+		"floors": {
+			"party": "{job} (upstairs)",
+			"roof": "{job} (up on the roof)",
+			"back": "{job} (go back out first)"
+		},
 		"hints": {
 			"open_up": "Open up for the day at the host stand",
 			"seat": "A customer is waiting: seat them at the host stand",
@@ -90,6 +95,8 @@
 			"van": "Put it in the van out front: it's going across town",
 			"class": "Share it with the cooking class",
 			"tv": "Present it to the TV camera",
+			"trash": "Too late for that one: throw it out in the trash bin",
+			"cake": "Everyone's eaten upstairs: bring out the party cake",
 			"phone": "The phone's ringing: answer it",
 			"app_order": "A Moober order is waiting: press {button} to see it",
 			"print_bill": "A customer wants the bill: print it at the host stand",

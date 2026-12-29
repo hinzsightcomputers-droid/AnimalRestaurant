@@ -115,6 +115,15 @@ static func season(date := "") -> String:
 	return found
 
 
+# The day of the week it is in the restaurant, 0 (Sunday) to 6: the day being
+# played (GameState.date), which past midnight is still the day before. The
+# weekly things (music night, the bus, the roof...) go by this, not the real
+# clock's weekday, so they don't stop or start at midnight.
+static func restaurant_weekday() -> int:
+	var date := GameState.date if not GameState.date.is_empty() else today()
+	return int(Time.get_datetime_dict_from_datetime_string(date + "T12:00:00", true)["weekday"])
+
+
 static func is_weekend(date := "") -> bool:
 	return weekday_id(date) in GameData.time_settings.get("weekend", ["sat", "sun"])
 

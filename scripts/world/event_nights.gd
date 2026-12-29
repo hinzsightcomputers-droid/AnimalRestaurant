@@ -57,7 +57,7 @@ static func this_weeks() -> Dictionary:
 
 
 static func is_event_day() -> bool:
-	return is_open() and int(GameClock.now_local()["weekday"]) == int(data().get("weekday", 6))
+	return is_open() and GameClock.restaurant_weekday() == int(data().get("weekday", 6))
 
 
 static func meal_index() -> int:

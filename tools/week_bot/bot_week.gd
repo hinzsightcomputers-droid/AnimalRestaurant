@@ -38,6 +38,7 @@ var slow_noted := false
 var players := 1          # --players=N: co-op, every chef played at once.
 var chefs_state := {}     # See _state().
 var looping: Array[int] = []
+var evening_only := false  # --evening: straight to after hours (stages 4 and 5 in a few minutes).
 var playing := false      # The chefs past the first keep playing while true.
 # --photos: candidate store screenshots (PhotoMode: frozen, no UI) from fixed
 # angles whenever the restaurant's busy, plus each close-up the first time it's
@@ -195,6 +196,8 @@ func _ready() -> void:
 			seconds = float(a.get_slice("=", 1))
 		if a.begins_with("--players="):
 			players = clampi(int(a.get_slice("=", 1)), 1, InputSetup.MAX_PLAYERS)
+		if a == "--evening":
+			evening_only = true
 		if a == "--photos":
 			photos = true
 		if a.begins_with("--after="):
@@ -227,8 +230,17 @@ func _ready() -> void:
 		_check_views()
 	await shot("morning")
 	note("RATING " + Rating.page_text().replace("\n", " / "))
+	if evening_only:
+		cm.send_everyone_home()
+		cm.accepting_customers = false
+		DayCycle.force(DayCycle.Phase.AFTER_HOURS)
+		await tick(2.5)
+		for i in 10:  # (The makeover's picker, on a first stage 5 day.)
+			await play_step()
+			await tick(0.3)
+		await after_hours()
 	# The day: follow the arrow until the summary screen.
-	while t < seconds and not _summary_open():
+	while not evening_only and t < seconds and not _summary_open():
 		await tick(0.3)
 		if not is_instance_valid(main) or get_tree().current_scene != main:  # A new scene (opening up the new day).
 			await tick(1.0)
@@ -246,7 +258,9 @@ func _ready() -> void:
 			if not stuck_shot:
 				stuck_shot = true
 				await shot("stuck")
-	if _summary_open():
+	if evening_only:
+		pass
+	elif _summary_open():
 		await do_summary()
 		await after_hours()
 	else:
@@ -416,6 +430,13 @@ func play_step(p := 0) -> void:
 					b.pressed.emit()
 					return
 		await key(KEY_ESCAPE)
+		return
+	var picker := find_all(get_tree().root, func(n): return n is MakeoverPicker, []) if p == 0 and GameState.makeover.is_empty() and me.movement_locked else []
+	if not picker.is_empty():  # Stage 5's makeover: any look will do.
+		await shot("makeover")
+		note("MAKEOVER picked " + String(Makeover.keys()[0]))
+		picker[0]._choose(Makeover.keys()[0])
+		await tick(1.0)
 		return
 	var step: Dictionary = guide.steps.get(p, {})
 	var hint := String(step.get("hint", ""))
@@ -667,6 +688,7 @@ func after_hours() -> void:
 		if not p.is_empty():
 			offers["%s (%s)" % [p, n.get_parent().name]] = true
 	note("ON OFFER: " + ", ".join(offers.keys()))
+	await evening_tour()
 	var began := t
 	last_hint = ""
 	while t - began < after:
@@ -676,6 +698,149 @@ func after_hours() -> void:
 	await shot("night")
 	if photos:
 		await store_photos("night")
+
+
+# Stages 4 and 5 after hours: whatever's on tonight, like a player who goes and
+# has a look at all of it. The class and the TV show, cooking for them by the
+# arrow; the party room; the roof (everyone up there, the telescope); the café
+# (taking orders, making them, a chat). Each says how it went ("TOUR ...").
+func evening_tour() -> void:
+	var lesson := main.find_child("CookingClass", true, false) as CookingClass
+	if lesson != null and lesson.interactable.enabled:
+		await _cook_for("class", lesson.interactable, func(): return CookingClass.done_today())
+	var show := main.find_child("TvShow", true, false) as TvShow
+	if show != null and show.interactable.enabled:
+		await _cook_for("tv", show.interactable, func(): return TvShow.done_today())
+	var pip := main.find_child("Apprentice", true, false) as Apprentice
+	if pip != null:
+		await _visit_all("apprentice", pip)
+	var room := main.find_child("PartyRoom", true, false) as PartyRoom
+	if room != null:
+		await _use(room.stairs_up)
+		await tick(1.5)
+		note("TOUR party room: upstairs %s" % room.is_upstairs(chef.global_position))
+		await shot("party_room")
+		await _use(room.stairs_down)
+		await tick(1.5)
+	var roof := main.find_child("Rooftop", true, false) as Rooftop
+	if roof != null:
+		await _use(roof.stairs_up)
+		await tick(1.5)
+		note("TOUR roof: up there %s, friends %s" % [Rooftop.is_up(chef.global_position), ", ".join(roof.friends)])
+		await shot("roof")
+		await _visit_all("roof", roof)
+		await _use(roof.stairs_down)
+		await tick(1.5)
+	var cafe := Cafe.find(get_tree())
+	if cafe != null and Cafe.is_open():
+		await _cafe_shift(cafe, 90.0 if evening_only else 180.0)
+	note("TOUR done, chef at %s" % chef.global_position)
+
+
+# Start it, then by the arrow till it's done (or four minutes).
+func _cook_for(what: String, spot: Interactable, done: Callable) -> void:
+	note("TOUR %s: '%s'" % [what, spot.prompt_for(0)])
+	await shot(what)
+	var money := GameState.money
+	var pressed := await _use(spot)
+	var began := t
+	while t - began < 240.0 and not done.call():
+		await tick(0.3)
+		await play_step()
+	await _settle()
+	note("TOUR %s: %s in %.0fs, $%d (started %s)" % [what, "done" if done.call() else "NOT DONE", t - began, GameState.money - money, pressed])
+
+
+# Everything under `place` with something to say to the chef, once each.
+func _visit_all(what: String, place: Node) -> void:
+	for spot: Interactable in find_all(place, func(n): return n is Interactable and n.enabled, []):
+		if not is_instance_valid(spot) or String(spot.name) == "Interactable" and what == "roof" and spot in [place.stairs_up, place.stairs_down]:
+			continue
+		var prompt := spot.prompt_for(0)
+		if prompt.is_empty() or spot.global_position.distance_to(chef.global_position) > 60.0:
+			continue
+		note("TOUR %s: '%s'%s" % [what, prompt, "" if await _use(spot) else "  CAN'T USE IT"])
+		await tick(0.5)
+		await _settle()
+
+
+# An evening at the café: `long` seconds of whatever's wanted most.
+func _cafe_shift(cafe: Cafe, long: float) -> void:
+	await _use(cafe._door)
+	await tick(2.0)
+	note("TOUR café: inside %s" % cafe.is_inside(chef))
+	var served := int(GameState.cafe.get("served", 0))
+	var money := GameState.money
+	var came := {}
+	var chats := 0
+	var began := t
+	var shot_taken := false
+	while t - began < long:
+		await tick(0.3)
+		if chef.movement_locked or chef.in_conversation():
+			await play_step()
+			continue
+		for guest in cafe.guests():
+			came[String(guest["name"])] = true
+		if not shot_taken and cafe.guests().size() >= 3:
+			shot_taken = true
+			await shot("cafe")
+		var next: Interactable = null
+		var idle: Interactable = null
+		for guest in cafe.guests():
+			if chef.held_item != null and guest["state"] == "waiting" and not cafe._need_for(guest, chef.held_item).is_empty():
+				next = guest["talk"]
+			elif chef.held_item == null and guest["state"] == "wait_order":
+				next = guest["talk"]
+			elif chef.held_item == null and guest["state"] == "staying" and not guest["chatted"]:
+				idle = guest["talk"]
+		if next == null and chef.held_item == null:
+			var pastry := cafe._next_need("pastry")
+			if not cafe._next_need("drink").is_empty():
+				next = cafe._machine
+			elif not cafe._next_need("pastry", true).is_empty():
+				next = cafe._case
+			elif not pastry.is_empty():
+				next = cafe._oven
+			else:
+				next = idle
+				chats += 1 if idle != null else 0
+		if next != null and not await _use(next):
+			note("TOUR café: CAN'T USE '%s'" % next.prompt_for(0))
+	await _settle()
+	note("TOUR café: %d served, $%d, %d chats, came: %s, holding %s" % [int(GameState.cafe.get("served", 0)) - served, GameState.money - money, chats, ", ".join(PackedStringArray(came.keys())), chef.held_item])
+	await _use(cafe._exit)
+	await tick(2.0)
+	note("TOUR café: back out %s" % not cafe.is_inside(chef))
+
+
+# Through any talk or close-up that's open.
+func _settle() -> void:
+	var began := t
+	while t - began < 90.0 and (chef.movement_locked or chef.in_conversation()):
+		await play_step()
+		await tick(0.3)
+
+
+# Stand by a thing and press the button at it. False if its prompt never came up.
+func _use(spot: Interactable) -> bool:
+	if spot == null or not is_instance_valid(spot):
+		return false
+	await _settle()
+	for dist in [0.7, 0.4, 1.0]:
+		for i in 8:
+			var dir := Vector3(cos(i * TAU / 8.0), 0.0, sin(i * TAU / 8.0))
+			if not is_instance_valid(spot):
+				return false
+			chef.global_position = Vector3(spot.global_position.x, chef.global_position.y, spot.global_position.z) + dir * dist
+			chef.reset_physics_interpolation()
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+			if is_instance_valid(spot) and chef.interactor.focused == spot:
+				await press(0)
+				await tick(0.3)
+				return true
+	return false
 
 
 # --photos: a busy moment, or a close-up not shot yet today.

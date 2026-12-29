@@ -53,6 +53,10 @@ var _check_left := 0.0
 var _zoom := CameraZoomSettings.new()
 
 
+var stairs_up: Interactable    # At the bottom, out back...
+var stairs_down: Interactable  # ...and at the top (the Guide points at them).
+
+
 static func data() -> Dictionary:
 	if _data.is_empty():
 		var parsed = JSON.parse_string(FileAccess.get_file_as_string(PATH))
@@ -86,7 +90,7 @@ static func meal_index() -> int:
 
 # Today is one of the roof's dining days.
 static func dining_day() -> bool:
-	return is_open() and int(GameClock.now_local()["weekday"]) in data().get("dining", {}).get("weekdays", [5, 6]).map(func(d): return int(d))
+	return is_open() and GameClock.restaurant_weekday() in data().get("dining", {}).get("weekdays", [5, 6]).map(func(d): return int(d))
 
 
 # The roof's tables are taking customers right now.
@@ -189,10 +193,12 @@ func hangout_now() -> void:
 # Tonight's friends: close enough, and not out on an outing or in a class.
 func _pick_friends() -> Array[String]:
 	var settings: Dictionary = data().get("hangout", {})
+	var in_class: Array = CookingClass.pick_students() if CookingClass.is_class_day() else []
 	var ids: Array = GameState.regulars.keys().filter(func(id):
 		var record: Dictionary = GameState.regulars[id]
 		return record.get("introduced", false) and not Redemption.is_gone(record) \
-			and RegularMemory.stage_of(record) >= int(settings.get("from_stage", 2)) and not CookingClass._on_outing(String(id)))
+			and RegularMemory.stage_of(record) >= int(settings.get("from_stage", 2)) and not CookingClass._on_outing(String(id)) \
+			and not String(id) in in_class)
 	ids.sort()
 	var day := int(GameClock.now_unix() / 86400)
 	var picked: Array[String] = []
@@ -448,6 +454,7 @@ func _build_stairs() -> void:
 	spot.interacted.connect(func(index: int): _go(index, true))
 	stairs.add_child(spot)
 	spot.position = _stairs_bottom() + Vector3(0.4, 0.0, -0.5)
+	stairs_up = spot
 
 
 func _build_roof() -> void:
@@ -650,6 +657,7 @@ func _build_stairs_down(record: Dictionary) -> void:
 	spot.interacted.connect(func(index: int): _go(index, false))
 	_roof.add_child(spot)
 	spot.position = middle + Vector3(-0.9, 0.0, 0.0)
+	stairs_down = spot
 
 
 # --- Pieces ---------------------------------------------------------------------

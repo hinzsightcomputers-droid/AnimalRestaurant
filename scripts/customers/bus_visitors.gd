@@ -43,7 +43,7 @@ static func tip_percent() -> float:
 
 
 static func is_bus_day() -> bool:
-	return is_open() and int(GameClock.now_local()["weekday"]) in data().get("bus_days", []).map(func(d): return int(d))
+	return is_open() and GameClock.restaurant_weekday() in data().get("bus_days", []).map(func(d): return int(d))
 
 
 static func meal_index() -> int:
@@ -60,7 +60,12 @@ static func new_group() -> Array:
 	var size: Array = data().get("group", [3, 4])
 	var count := randi_range(int(size[0]), int(size[1]))
 	var town := String(data().get("towns", ["Out of Town"]).pick_random())
-	var names: Array = data().get("names", ["Visitor"]).duplicate()
+	# Not a name someone here already has (Pip and Juniper live in town).
+	var here := GameData.townsfolk.map(func(p): return String(p.get("name", ""))) + GameData.characters.values().map(func(c): return String(c.get("name", "")))
+	here.append(Apprentice.name_of())
+	var names: Array = data().get("names", ["Visitor"]).filter(func(n): return not String(n) in here)
+	if names.is_empty():
+		names = data().get("names", ["Visitor"]).duplicate()
 	names.shuffle()
 	var out := []
 	for i in count:

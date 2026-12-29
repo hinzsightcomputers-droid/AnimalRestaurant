@@ -70,7 +70,7 @@ static func guides(player_index: int) -> bool:
 
 
 func _process(delta: float) -> void:
-	var serving := DayCycle.is_open() or DayCycle.is_closing() or DayCycle.is_night() or DayCycle.is_new_day_waiting()
+	var serving := DayCycle.is_open() or DayCycle.is_closing() or DayCycle.is_night() or DayCycle.is_new_day_waiting() or _evening_cooking()
 	var players: Array = get_tree().get_nodes_in_group(Player.GROUP).filter(func(p): return p is Player)
 	players.sort_custom(func(a, b): return a.player_index < b.player_index)
 	var evening := is_evening()
@@ -93,9 +93,9 @@ func _process(delta: float) -> void:
 		var arrow := _arrow_for(player)
 		var step := {}
 		if serving and guides(player.player_index):
-			step = next_step(player, claimed)
+			step = _by_the_stairs(player, next_step(player, claimed))
 		elif evening and new_to_evening(player.player_index):
-			step = _evening_step(player)
+			step = _by_the_stairs(player, _evening_step(player))
 			_check_evening(player)
 		if _evening_cheer.has(player.player_index) and not player.movement_locked and not player.in_conversation():
 			_evening_cheer.erase(player.player_index)
@@ -125,6 +125,8 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 		var partner: Customer = customer_manager._leading_partner.get(index)
 		var names := leading.display_name + (" and " + partner.display_name if is_instance_valid(partner) else "")
 		return _nearest(player, seats, "lead", { "name": names })
+	if _order_gone(held):  # The class or the show ended without it.
+		return _step(_spot(TrashBin), "trash")
 	if held is CookedDish:
 		var order: Order = held.order
 		if order.customer != null and is_instance_valid(order.customer):
@@ -210,6 +212,8 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 	var on_pass: Array = pass_counter.items() if pass_counter != null else []
 	if plates_first:  # Parked ingredients wait there till there's a plate for them.
 		on_pass = on_pass.filter(func(item): return not (item is Ingredients and item.order.customer != null))
+	var party_room := _first(PartyRoom) as PartyRoom  # Upstairs, everyone's eaten: the cake (the meal can't end till it's out).
+	jobs.append([_job(party_room.cake_job() if party_room != null else null, "cake", "cake")])
 	jobs.append([_job(pass_counter.interactable if not on_pass.is_empty() else null, "pick_up", "pass")])
 	# What the prep cook chopped, waiting on a board for the stove (see PrepCook).
 	var prepped: Array = []
@@ -254,6 +258,60 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 			meanwhile["hint"] = String(settings().get("meanwhile", "{job} (then back to {name})")).format({ "job": meanwhile["hint"], "name": first.display_name if first != null else "" })
 			return meanwhile
 	return lesson_wait
+
+
+# After hours, a dish on for the cooking class or the TV show (or one that
+# came too late still in someone's hands): the arrow helps with it like by day.
+func _evening_cooking() -> bool:
+	if not is_evening():
+		return false
+	return order_board.orders.any(func(o): return String(o.caller.get("kind", "")) in ["class", "tv"]) \
+		or get_tree().get_nodes_in_group(Player.GROUP).any(func(p): return p is Player and _order_gone(p.held_item))
+
+
+# Food or ingredients for a class or show that's over (nobody will take it).
+func _order_gone(held: RefCounted) -> bool:
+	if not (held is CookedDish or held is Ingredients) or held.order == null:
+		return false
+	return String(held.order.caller.get("kind", "")) in ["class", "tv"] and not held.order in order_board.orders
+
+
+# --- Upstairs -----------------------------------------------------------------
+
+# The rooms built far off that a chef fades to (the party room, the roof, the
+# café): a step in another one than the chef's in goes by the stairs, so the
+# arrow points at those first, and the line says where the job is. From one
+# upstairs room to the other, it's down first.
+func _by_the_stairs(player: Player, step: Dictionary) -> Dictionary:
+	var target: Interactable = step.get("target")
+	if target == null:
+		return step
+	var here := _floor_of(player.global_position)
+	var there := _floor_of(target.global_position)
+	if here == there:
+		return step
+	var way := step.duplicate()
+	var stairs: Interactable = here["out"] if not here.is_empty() else there["in"]
+	if stairs == null:
+		return step
+	way["target"] = stairs
+	way["job"] = target
+	way["hint"] = String(settings().get("floors", {}).get("back" if not here.is_empty() else there["id"], "{job}")).format({ "job": step.get("hint", "") })
+	return way
+
+
+# Which far-off room `point` is in, and the ways in and out of it: { id, in, out },
+# or {} for the restaurant and outdoors.
+func _floor_of(point: Vector3) -> Dictionary:
+	var party_room := _first(PartyRoom) as PartyRoom
+	if party_room != null and party_room.is_upstairs(point):
+		return { "id": "party", "in": party_room.stairs_up, "out": party_room.stairs_down }
+	if Rooftop.is_up(point):
+		return { "id": "roof", "in": Rooftop.current.stairs_up, "out": Rooftop.current.stairs_down }
+	var cafe := _first(Cafe) as Cafe
+	if cafe != null and cafe.way_out(point) != null:
+		return { "id": "cafe", "in": null, "out": cafe.way_out(point) }
+	return {}
 
 
 # --- The first customer -----------------------------------------------------

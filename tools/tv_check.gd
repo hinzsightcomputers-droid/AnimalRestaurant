@@ -14,6 +14,7 @@ var ok := true
 
 func _ready() -> void:
 	GameState.stage = 5
+	GameState.makeover = "lodge"  # (Unpicked, the picker opens and holds the chef.)
 	GameState.stage_building = 5
 	GameState.stars = maxi(GameState.stars, 5)
 	GameState.tv_show = {}

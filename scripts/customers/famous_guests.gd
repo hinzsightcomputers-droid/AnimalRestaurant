@@ -67,7 +67,7 @@ static func is_visiting_day() -> bool:
 	if not is_open() or season_guest().is_empty() or came_this_season():
 		return false
 	var weekday := int(data().get("weekday", 0))
-	return weekday < 0 or int(GameClock.now_local()["weekday"]) == weekday
+	return weekday < 0 or GameClock.restaurant_weekday() == weekday
 
 
 static func meal_index() -> int:

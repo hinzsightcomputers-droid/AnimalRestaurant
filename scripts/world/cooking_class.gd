@@ -62,7 +62,7 @@ static func _week() -> int:
 
 
 static func is_class_day() -> bool:
-	return is_open() and int(_day().get("weekday", -1)) == int(data().get("weekday", 3))
+	return is_open() and GameClock.restaurant_weekday() == int(data().get("weekday", 3))
 
 
 static func done_today() -> bool:

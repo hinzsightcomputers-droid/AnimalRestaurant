@@ -46,6 +46,8 @@ var _origin := Vector3.ZERO
 var _room: Node3D
 var _cake: Node3D
 var _cake_spot: Interactable
+var stairs_up: Interactable    # At the bottom, in the dining room...
+var stairs_down: Interactable  # ...and at the top (the Guide points at them).
 var photos: PartyPhotos  # The board of party photos on the right-hand wall.
 var _moving := {}          # Player index -> true while fading between floors.
 var _walking: Array = []   # [customer, seat] still walking in to the stairs.
@@ -164,6 +166,11 @@ func _all_eaten() -> bool:
 	return true
 
 
+# Where a chef brings out the cake, once everyone's eaten (the Guide), else null.
+func cake_job() -> Interactable:
+	return _cake_spot if _cake_called and not _cake_out else null
+
+
 func _cake_prompt(_player_index: int) -> String:
 	return PartyBookings.text("cake_prompt") if _cake_called and not _cake_out else ""
 
@@ -230,8 +237,14 @@ func _pay(player_index: int) -> void:
 	party["state"] = "done"
 
 
-# Everyone says goodnight and heads off (down the stairs, out of sight).
+# Everyone says goodnight and heads off (down the stairs, out of sight). They
+# take their plates down with them, back on the rack: there's no clearing the
+# long table, so without this a party used up the kitchen's plates for good.
 func _send_home() -> void:
+	var sink := get_tree().get_first_node_in_group(Sink.GROUP) as Sink
+	for customer in guests:
+		if sink != null and is_instance_valid(customer) and customer.served_dish != null:
+			sink.add_clean_plate()
 	await get_tree().create_timer(0.3, false).timeout
 	for customer in guests:
 		if is_instance_valid(customer):
@@ -271,6 +284,8 @@ func is_upstairs(point: Vector3) -> bool:
 # --- Up and down ----------------------------------------------------------------
 
 func _stairs_prompt(player_index: int) -> String:
+	if customer_manager != null and customer_manager.leading(player_index) != null:
+		return ""  # Someone they're seating stays down here: the party room's for party guests.
 	return "" if _moving.has(player_index) else PartyBookings.text("go_up")
 
 
@@ -409,6 +424,7 @@ func _build_stairs() -> void:
 	spot.interacted.connect(func(index: int): _go(index, true))
 	stairs.add_child(spot)
 	spot.position = _stairs_bottom()
+	stairs_up = spot
 
 
 func _build_room() -> void:
@@ -547,6 +563,7 @@ func _build_stairs_down(record: Dictionary) -> void:
 	spot.interacted.connect(func(index: int): _go(index, false))
 	_room.add_child(spot)
 	spot.position = middle + Vector3(-0.9, 0.0, 0.0)
+	stairs_down = spot
 
 
 func _build_cake_table(record: Dictionary) -> void:

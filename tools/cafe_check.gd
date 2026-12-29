@@ -170,6 +170,22 @@ func _ready() -> void:
 	await get_tree().create_timer(1.0).timeout
 	await _shot("cafe_12_full.png")
 
+	# Full, stools too: the machine, the case and the oven can still be used.
+	var stools := range(Cafe.data()["seats"].size()).filter(func(i): return Cafe.data()["seats"][i]["kind"] == "counter")
+	for i in mini(stools.size(), cafe.guests().size()):
+		var sitter: Dictionary = cafe.guests()[i]
+		sitter["seat"] = stools[i]
+		sitter["path"] = []
+		sitter["state"] = "waiting"
+		sitter["needs"] = [{ "kind": "drink", "id": Cafe.data()["drinks"][0]["id"], "claimed": false }, { "kind": "pastry", "id": Cafe.data()["pastries"][0]["id"], "claimed": false }]
+		sitter["figure"].position = cafe._seat_point(sitter)
+	player.set_held_item(null)
+	for pair in [["machine", cafe._machine], ["case", cafe._case], ["oven", cafe._oven]]:
+		player.global_position = pair[1].global_position + Vector3(0.0, 0.05, 0.0)
+		await get_tree().create_timer(0.4).timeout
+		var focus: Interactable = player.interactor.focused
+		_check("someone on every stool: at the %s it's '%s'" % [pair[0], focus.prompt_for(0) if focus != null else "nothing"], focus == pair[1])
+
 	cafe._on_exit(0)
 	await get_tree().create_timer(1.4).timeout
 	_check("back outside", not cafe.is_inside(player) and _flat(player.global_position - cafe._door.global_position) < 2.0)

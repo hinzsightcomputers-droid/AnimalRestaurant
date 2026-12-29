@@ -591,6 +591,11 @@ func is_inside(player: Player) -> bool:
 	return absf(local.x) < _room_size.x / 2.0 + 1.0 and absf(local.z) < _room_size.y / 2.0 + 1.0
 
 
+# The way out, for a chef who's in here (the Guide's arrow), else null.
+func way_out(from: Vector3) -> Interactable:
+	return _exit if from.distance_to(_room.global_position) < 15.0 else null
+
+
 func _anyone_inside() -> bool:
 	for node in get_tree().get_nodes_in_group(Player.GROUP):
 		if is_inside(node as Player):
@@ -729,7 +734,7 @@ func _pick_person(regular: bool) -> String:
 	if regular:
 		for id in GameState.regulars:
 			var record: Dictionary = GameState.regulars[id]
-			if GameData.characters.has(id) and int(record.get("visits", 0)) > 0 and not Redemption.is_gone(record) and not id in here:
+			if GameData.characters.has(id) and int(record.get("times_visited", 0)) > 0 and not Redemption.is_gone(record) and not id in here and not _elsewhere(id):
 				choices.append(id)
 	if choices.is_empty():
 		for person: Dictionary in GameData.townsfolk:
@@ -737,6 +742,16 @@ func _pick_person(regular: bool) -> String:
 			if not id.is_empty() and not id in here:
 				choices.append(id)
 	return choices.pick_random() if not choices.is_empty() else ""
+
+
+# Whether a regular's somewhere else tonight: up on the roof, out on an outing
+# (Zakk at the pond) or in the cooking class.
+func _elsewhere(regular_id: String) -> bool:
+	if not Outings.out_now(regular_id).is_empty():
+		return true
+	if Rooftop.current != null and is_instance_valid(Rooftop.current) and regular_id in Rooftop.current.friends:
+		return true
+	return CookingClass.is_class_day() and not CookingClass.done_today() and regular_id in CookingClass.pick_students()
 
 
 func _name_of(person: String) -> String:
@@ -789,6 +804,9 @@ func _update_guest(guest: Dictionary, delta: float) -> void:
 	if not is_instance_valid(figure):
 		_guests.erase(guest)
 		return
+	# Taking an order beats the machine, the case and the oven; a chat doesn't
+	# (someone on a stool by the machine kept it from being used at all).
+	guest["talk"].priority = 3 if String(guest["state"]) == "wait_order" else 0
 	var path: Array = guest["path"]
 	if not path.is_empty():
 		var target: Vector3 = path[0]

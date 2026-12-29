@@ -47,7 +47,7 @@ static func text(key: String, values: Dictionary = {}) -> String:
 
 
 static func is_show_day() -> bool:
-	return is_open() and int(CookingClass._day().get("weekday", -1)) == int(data().get("weekday", 4))
+	return is_open() and GameClock.restaurant_weekday() == int(data().get("weekday", 4))
 
 
 static func done_today() -> bool:
@@ -98,6 +98,10 @@ func _ready() -> void:
 		dish = pick_dish()
 		if not dish.is_empty() and DayCycle.is_open():
 			get_tree().create_timer(16.0, false).timeout.connect(func(): GameEvents.announce(text("morning", { "dish": dish.get("name", "") })))
+
+
+func _exit_tree() -> void:
+	_hide_banner()  # It's on the window itself, so it would stay up over the title screen.
 
 
 func _process(delta: float) -> void:

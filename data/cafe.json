@@ -45,8 +45,8 @@
 		{ "kind": "table", "at": [1.6, 2.3], "turn": 180, "table": [1.6, 1.7] },
 		{ "kind": "table", "at": [1.6, 0.2], "turn": 180, "table": [1.6, -0.4] },
 		{ "kind": "armchair", "at": [3.4, 1.0], "turn": -70, "table": [2.7, 1.4] },
-		{ "kind": "counter", "at": [-1.4, -1.9], "turn": 180 },
-		{ "kind": "counter", "at": [-0.6, -1.9], "turn": 180 }
+		{ "kind": "counter", "at": [-2.05, -1.9], "turn": 180 },
+		{ "kind": "counter", "at": [-1.35, -1.9], "turn": 180 }
 	],
 	"text": {
 		"sign": "24 Hour Café",
