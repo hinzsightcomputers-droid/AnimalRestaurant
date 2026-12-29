@@ -224,6 +224,12 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 	for board in _all(ChoppingBoard).filter(func(b): return is_instance_valid(b) and b.is_inside_tree() and b.prepped != null):
 		prepped.append(_job(board.interactable, "take_prep", "prep_%s" % board.name, { "what": board.prepped.display_name() }))
 	jobs.append(prepped)
+	# A drink someone's waited a while for comes before the next dish: it's quick, and they can't order food till it's there.
+	var drinks := DrinkStation.with_work_for(get_tree(), index)
+	var drink_job := [_job(drinks.interactable if drinks != null else null, "make_drink", "drinks")]
+	var drinks_first := drinks != null and drinks.longest_wait() > float(settings().get("drink_first_after", 30.0))
+	if drinks_first:
+		jobs.append(drink_job)
 	# One chef per order waiting for its ingredients, up to one per freezer (a bigger kitchen has two).
 	var gathering: Array = []
 	var waiting_orders := order_board.orders.filter(func(o): return o.state == Order.State.WAITING and o.on_wheel).size()
@@ -232,8 +238,8 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 	for i in mini(waiting_orders, freezers.size()):
 		gathering.append(_job(freezers[i].interactable, "freezer", "freezer_%d" % i))
 	jobs.append(gathering)
-	var drinks := DrinkStation.with_work_for(get_tree(), index)
-	jobs.append([_job(drinks.interactable if drinks != null else null, "make_drink", "drinks")])
+	if not drinks_first:
+		jobs.append(drink_job)
 	var sink := _first(Sink) as Sink
 	for table in _tables():
 		if table.helper != null:

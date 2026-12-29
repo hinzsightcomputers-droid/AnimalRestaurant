@@ -3,6 +3,8 @@ extends Node
 # The Guide with every stove busy (co-op, w-p4-cant-reach): a chef holding a
 # stove dish's ingredients is told to wait by one ("cook_wait"), not sent to
 # cook at a stove that won't take it; with a stove free it's "cook" again.
+# And drinks: a dish comes first, till someone's waited a while for a drink;
+# then the machine whose customer has waited longest.
 #   APPDATA=<copy> godot --resolution 1280x720 res://tools/guide_wait_check.tscn
 
 var main: Node
@@ -40,6 +42,26 @@ func _ready() -> void:
 	for stove in stoves:
 		stove.session = null
 	busy.free()
+	player.set_held_item(null)
+	var customers := _find(main, func(n): return n is CustomerManager)[0] as CustomerManager
+	var guests: Array[Customer] = []
+	for prep in ["pour", "brew"]:
+		var guest := customers.reel_extra_at(GameData.random_species(), plain[0], customers._free_seats()[0])
+		guest.drink = GameData.drink_menu().filter(func(d): return d.get("prep", "pour") == prep)[0]
+		guest.drink_secret = false
+		guest._set_state(Customer.State.WAITING_FOR_DRINK)
+		guests.append(guest)
+	var order := Order.new(null, plain[0], {})
+	order.on_wheel = true
+	guide.order_board.orders.append(order)
+	step = guide.next_step(player, {})
+	_check("drinks just ordered: the dish first (%s)" % step.get("key", ""), step.get("key", "") == "freezer")
+	guests[0].drink_wait = 40.0
+	guests[1].drink_wait = 90.0
+	step = guide.next_step(player, {})
+	_check("waited 90 s for a hot one: the drink first (%s), at the brew machine" % step.get("key", ""), step.get("key", "") == "make_drink" and step.get("target") == DrinkStation.with_work_for(get_tree(), 0).interactable and DrinkStation.with_work_for(get_tree(), 0).brewer)
+	guests[1].drink_wait = 35.0
+	_check("the cold one's waited longer: the fountain", not DrinkStation.with_work_for(get_tree(), 0).brewer)
 	print("WAIT %s" % ("ALL OK" if ok else "SOME FAILED"))
 	get_tree().quit(0 if ok else 1)
 

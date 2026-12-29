@@ -5,6 +5,8 @@ extends Node
 # copy of a save that has an account, e.g.:
 #   APPDATA=<copy> SHOTS=<folder> godot --resolution 1920x1080 res://tools/perf_check.tscn
 # Extra players join on made-up gamepads and make new chefs in that copy.
+# STAGE=5 measures with that stage built (whatever the save has); FULL=1 fills
+# every free seat downstairs, as in a busy lunch.
 # Vsync off so it shows the headroom, not the monitor's cap.
 
 var main: Node
@@ -13,6 +15,11 @@ var main: Node
 func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
+	if OS.has_environment("STAGE"):
+		GameState.stage = int(OS.get_environment("STAGE"))
+		GameState.stage_building = GameState.stage
+		GameState.stars = maxi(GameState.stars, GameState.stage)
+		GameState.makeover = "lodge"  # (Unpicked, stage 5's picker opens and holds the chef.)
 	main = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().create_timer(3.0).timeout
@@ -26,6 +33,8 @@ func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # Again: Settings puts the player's own back once the window's up.
 	Engine.max_fps = 0
 	print("window ", DisplayServer.window_get_size(), " gpu ", RenderingServer.get_video_adapter_name(), " (type %d)  effects %s  ssao %s" % [RenderingServer.get_video_adapter_type(), "full" if Settings.effects == Settings.FULL else "light", _find(main, func(n): return n is WorldEnvironment)[0].environment.ssao_enabled])
+	if OS.get_environment("FULL") == "1":
+		_fill_seats()
 	var pm: PlayerManager = _find(main, func(n): return n is PlayerManager)[0]
 	for count in [1, 2, 3, 4]:
 		while InputSetup.active_players().size() < count:
@@ -45,6 +54,16 @@ func _ready() -> void:
 		print("views: ", _find(main, func(n): return n is SubViewport and n.size.x > 0).map(func(v): return v.size))
 		await _measure("%d player%s" % [count, "" if count == 1 else "s"], 12.0)
 	get_tree().quit()
+
+
+func _fill_seats() -> void:
+	var customers: CustomerManager = _find(main, func(n): return n is CustomerManager)[0]
+	var filled := 0
+	for seat: Seat in customers._free_seats():
+		if not Rooftop.is_up(seat.global_position):
+			customers.reel_extra_at(GameData.random_species(), GameData.random_dish(), seat)
+			filled += 1
+	print("seats filled: ", filled)
 
 
 func _measure(label: String, seconds: float) -> void:

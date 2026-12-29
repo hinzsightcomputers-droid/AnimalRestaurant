@@ -78,12 +78,25 @@ func has_work_for(index: int) -> bool:
 	return player != null and _pourer == null and player.tray_room("drinks") and not _drinks_to_make().is_empty()
 
 
-# A station with something to make for this player, or null.
+# The station with something to make for this player (the one whose customer has
+# waited longest), or null.
 static func with_work_for(tree: SceneTree, index: int) -> DrinkStation:
+	var best: DrinkStation = null
 	for station: DrinkStation in tree.get_nodes_in_group(GROUP):
-		if station.has_work_for(index):
-			return station
-	return null
+		if station.has_work_for(index) and (best == null or station.longest_wait() > best.longest_wait()):
+			best = station
+	return best
+
+
+# How long the customer who's waited longest for one of this machine's drinks
+# has waited, in seconds.
+func longest_wait() -> float:
+	var longest := 0.0
+	var to_make := _drinks_to_make().map(func(d): return d["id"])
+	for customer in _waiting():
+		if customer.drink_secret or customer.drink.get("id", "") in to_make:
+			longest = maxf(longest, customer.drink_wait)
+	return longest
 
 
 func _prompt_for(player_index: int) -> String:

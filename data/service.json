@@ -59,9 +59,10 @@
 		"moved_away": "{name} moved away. Bye, {name}!"
 	},
 	"regular_get_going": "I should get going soon. Just finishing up.",
-	"_guide": "The Guide's arrow for new chefs: one per player, pointing the walking way to their next step, with a line at the bottom of their view (hints, by step; {name}, {verb}, {station} and {dish} are filled in). Shown to a new chef (until they've finished their first customer, or worked a shift), or to everyone with the Guide arrow setting. A new chef's first customer is followed through the whole visit (the wait_ hints show, with no arrow, while there's nothing to do for them), then a box in their view says lesson_done_title and lesson_done, with a chime, until they press on, and the arrow's gone for them from then on. A job in another room than the chef's (the party room, the roof, the café) goes by the stairs first: floors says how the line puts it.",
+	"_guide": "The Guide's arrow for new chefs: one per player, pointing the walking way to their next step, with a line at the bottom of their view (hints, by step; {name}, {verb}, {station} and {dish} are filled in). Shown to a new chef (until they've finished their first customer, or worked a shift), or to everyone with the Guide arrow setting. A new chef's first customer is followed through the whole visit (the wait_ hints show, with no arrow, while there's nothing to do for them), then a box in their view says lesson_done_title and lesson_done, with a chime, until they press on, and the arrow's gone for them from then on. A job in another room than the chef's (the party room, the roof, the café) goes by the stairs first: floors says how the line puts it. A drink someone has waited drink_first_after seconds for comes before the next dish.",
 	"guide": {
 		"hint_font_size": 24,
+		"drink_first_after": 30,
 		"lesson_done_title": "Tutorial complete!",
 		"lesson_done": "Now on to the rest of the customers! You know the way now, so you're on your own from here.",
 		"evening_done_title": "Your first evening",

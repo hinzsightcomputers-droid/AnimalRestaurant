@@ -88,6 +88,7 @@ var line_place := 0:          # Place in line at the host stand: 0 is at the fro
 			line_place_changed.emit(self)
 
 var wait_seconds := 0.0       # From ordering food until it arrives.
+var drink_wait := 0.0         # From ordering a drink until it arrives.
 var plan_index := -1          # Which of the meal's planned customers this is (-1: not from the plan).
 var paced := false            # An arrival ArrivalPacing counts while they wait for food (not a friend tagging along, or a scene's visitor).
 var served_quality := 0.0     # Quality of the dish they were served (0..1).
@@ -349,6 +350,8 @@ func _physics_process(delta: float) -> void:
 		match state:
 			State.WAITING_FOR_FOOD:
 				wait_seconds += delta
+			State.WAITING_FOR_DRINK:
+				drink_wait += delta
 			State.EATING:
 				_eat(delta)
 	var before := global_position
