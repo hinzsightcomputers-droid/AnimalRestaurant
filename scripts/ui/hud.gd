@@ -304,9 +304,29 @@ func _show_message(text: String) -> void:
 func _refresh_messages() -> void:
 	var lines := PackedStringArray()
 	for message in _messages:
-		lines.append(message["text"])
+		lines.append_array(_fit_lines(message["text"]))
 	message_label.text = "\n".join(lines)
 	message_label.visible = not lines.is_empty()  # No empty slate.
+
+
+# `text` broken between words where it'd be wider than the screen. (Not the
+# label's own wrapping: its board fits its lines, so it needs them broken.)
+func _fit_lines(text: String) -> PackedStringArray:
+	var font := message_label.get_theme_font("font")
+	var font_size := message_label.get_theme_font_size("font_size")
+	var widest := get_viewport().get_visible_rect().size.x * 0.86
+	var lines := PackedStringArray()
+	for part in text.split("\n"):
+		var line := ""
+		for word in part.split(" "):
+			var longer := word if line.is_empty() else line + " " + word
+			if not line.is_empty() and font.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > widest:
+				lines.append(line)
+				line = word
+			else:
+				line = longer
+		lines.append(line)
+	return lines
 
 
 # Chalk on little slate boards in wood frames, like the menu chalkboard by the

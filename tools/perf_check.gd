@@ -5,8 +5,11 @@ extends Node
 # copy of a save that has an account, e.g.:
 #   APPDATA=<copy> SHOTS=<folder> godot --resolution 1920x1080 res://tools/perf_check.tscn
 # Extra players join on made-up gamepads and make new chefs in that copy.
-# STAGE=5 measures with that stage built (whatever the save has); FULL=1 fills
-# every free seat downstairs, as in a busy lunch.
+# STAGE=5 measures with that stage built (whatever the save has). GUESTS=12 seats
+# that many downstairs, all eating: about the busiest a rush gets (99: every
+# seat, far more than ever come in at once).
+# COST=1 only says which parts of the game cost the most draw calls with four
+# chefs in: each is hidden in turn, and the big ones' own parts after them.
 # Vsync off so it shows the headroom, not the monitor's cap.
 
 var main: Node
@@ -33,10 +36,11 @@ func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # Again: Settings puts the player's own back once the window's up.
 	Engine.max_fps = 0
 	print("window ", DisplayServer.window_get_size(), " gpu ", RenderingServer.get_video_adapter_name(), " (type %d)  effects %s  ssao %s" % [RenderingServer.get_video_adapter_type(), "full" if Settings.effects == Settings.FULL else "light", _find(main, func(n): return n is WorldEnvironment)[0].environment.ssao_enabled])
-	if OS.get_environment("FULL") == "1":
-		_fill_seats()
+	if OS.has_environment("GUESTS"):
+		_fill_seats(int(OS.get_environment("GUESTS")))
 	var pm: PlayerManager = _find(main, func(n): return n is PlayerManager)[0]
-	for count in [1, 2, 3, 4]:
+	var cost := OS.get_environment("COST") == "1"
+	for count in [4] if cost else [1, 2, 3, 4]:
 		while InputSetup.active_players().size() < count:
 			var index := pm._first_free_index()
 			InputSetup.assign_device(index, "pad_%d" % (index + 4))
@@ -52,15 +56,47 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		get_tree().root.get_texture().get_image().save_png(OS.get_environment("SHOTS") + "/p%d.png" % count)
 		print("views: ", _find(main, func(n): return n is SubViewport and n.size.x > 0).map(func(v): return v.size))
+		if cost:
+			get_tree().paused = true  # Nothing moves in or out of view meanwhile.
+			await _cost(main, 0)
+			break
 		await _measure("%d player%s" % [count, "" if count == 1 else "s"], 12.0)
 	get_tree().quit()
 
 
-func _fill_seats() -> void:
+func _calls() -> float:
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	return Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+
+
+func _cost(at: Node, depth: int) -> void:
+	var rows := []
+	for node in at.get_children():
+		if not (node is Node3D and node.visible) and not (not node is Node3D and not node is CanvasLayer and not node is Control and node.get_child_count() > 0):
+			continue
+		var before: float = await _calls()
+		var shown: Array = [node] if node is Node3D else node.get_children().filter(func(c): return c is Node3D and c.visible)
+		for each in shown:
+			each.visible = false
+		var saved: float = before - await _calls()
+		for each in shown:
+			if is_instance_valid(each):
+				each.visible = true
+		if saved >= 25:
+			rows.append([saved, node])
+	rows.sort_custom(func(a, b): return a[0] > b[0])
+	for row in rows.slice(0, 14):
+		print("COST %s%4d  %s" % ["    ".repeat(depth), row[0], row[1].name])
+		if row[0] >= 90 and depth < 4:
+			await _cost(row[1], depth + 1)
+
+
+func _fill_seats(most: int) -> void:
 	var customers: CustomerManager = _find(main, func(n): return n is CustomerManager)[0]
 	var filled := 0
 	for seat: Seat in customers._free_seats():
-		if not Rooftop.is_up(seat.global_position):
+		if filled < most and not Rooftop.is_up(seat.global_position):
 			customers.reel_extra_at(GameData.random_species(), GameData.random_dish(), seat)
 			filled += 1
 	print("seats filled: ", filled)

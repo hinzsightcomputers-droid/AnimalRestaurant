@@ -4,7 +4,7 @@
 	"hint": "Left and right to try each look on the room, then choose.",
 	"chosen": "The restaurant's signature look: {name}!",
 	"hang_height": 2.55,
-	"board": [-1.1, 0.45],
+	"board": [-8.2, 0.4],
 	"looks": {
 		"lodge": {
 			"name": "Woodland Lodge",

@@ -63,6 +63,7 @@ func _ready() -> void:
 	_build_lights(middle, half)
 	if record.has("pond"):
 		_build_pond(record["pond"])
+	MeshMerge.gather(self)  # (The bulbs glow and the water shines: they stay apart.)
 	_refresh(true)
 
 

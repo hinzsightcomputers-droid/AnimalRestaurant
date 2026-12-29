@@ -449,6 +449,7 @@ func _build_stairs() -> void:
 	label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	label.position = Vector3(start - 0.2, 2.0, z - width * 0.5)
 	stairs.add_child(label)
+	MeshMerge.gather(stairs)
 	var spot := Interactable.new()
 	spot.name = "Interactable"
 	spot.radius = 1.2

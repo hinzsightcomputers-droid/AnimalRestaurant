@@ -55,6 +55,7 @@ func _build_look() -> void:
 		_visual.add_child(knob)
 		for back in [-1.0, 1.0]:
 			_box(Vector3(0.1, 0.08, 0.1), Vector3(side * (SIZE.x * 0.5 - 0.08), 0.04, back * (SIZE.z * 0.5 - 0.08)), wood.darkened(0.3))
+	MeshMerge.gather(_visual)
 
 
 func _box(box_size: Vector3, at: Vector3, color: Color) -> void:

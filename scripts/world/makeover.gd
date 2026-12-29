@@ -122,6 +122,7 @@ func show_look(key: String) -> void:
 					_float(at, Color(String(colors[i % colors.size()])))
 	var board: Array = data().get("board", [-1.1, 0.45])
 	_board(Vector3(float(board[0]), high, float(board[1])), String(record.get("board", record.get("name", ""))))
+	MeshMerge.gather(_pieces)
 
 
 # The shared wall and floor materials in `record`'s colours (empty: as built).

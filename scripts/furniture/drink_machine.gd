@@ -62,6 +62,7 @@ func show_drinks(drinks: Array, width: float, hot: bool) -> void:
 	_stream.mesh = mesh
 	_stream.visible = false
 	add_child(_stream)
+	MeshMerge.gather(self, _badges + _buttons + [_stream])  # All that doesn't move.
 
 
 # Light up tap `index` (-1: none).

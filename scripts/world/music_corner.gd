@@ -202,6 +202,7 @@ func _build() -> void:
 		var angle := TAU * i / 3.0
 		var leg := _box(Vector3(cos(angle) * 0.12, 0.22, -0.5 + sin(angle) * 0.12), Vector3(0.035, 0.45, 0.035), WOOD_DARK)
 		leg.rotation = Vector3(sin(angle) * 0.12, 0.0, -cos(angle) * 0.12)
+	MeshMerge.gather(self)  # (Before the mic, which a musician's own replaces.)
 	_build_mic(1.25)
 	# Something to keep chefs off the stool (decor keeps clear by data/seating.json).
 	var body := StaticBody3D.new()

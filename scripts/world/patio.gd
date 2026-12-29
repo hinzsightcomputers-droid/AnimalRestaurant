@@ -39,6 +39,7 @@ func _ready() -> void:
 	_build_deck(middle, half)
 	_build_planters(middle, half)
 	_build_lights(middle, half)
+	MeshMerge.gather(self)  # (The bulbs glow: they stay apart.)
 	_refresh(true)
 
 

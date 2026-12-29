@@ -419,6 +419,7 @@ func _build_stairs() -> void:
 	stairs.add_child(label)
 	for i in 3:
 		_balloon(stairs, Vector3(start - 0.05 + (i - 1) * 0.12, 1.25 + i * 0.12, rail_z + 0.05 * i), BALLOONS[i])
+	MeshMerge.gather(stairs)
 	var spot := Interactable.new()
 	spot.name = "Interactable"
 	spot.radius = 1.1
