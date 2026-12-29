@@ -479,6 +479,24 @@ func play_step(p := 0) -> void:
 	if target == null or not is_instance_valid(target) or me.movement_locked:
 		last_branch = "no target" if target == null or not is_instance_valid(target) else "locked"
 		return
+	if _busy_for(target, me):
+		# Every stove (or the oven) is in use, so the guide points at one to wait
+		# by (Guide._free). It shows nobody else a prompt until it's free, which
+		# isn't being stuck: just stand by.
+		if s.get("waiting", "") != target.get_parent().name:
+			s["waiting"] = target.get_parent().name
+			s["waited_from"] = t
+			s["wait_flagged"] = false
+			note("%swaits for %s (in use)" % [who, s["waiting"]])
+		elif t - s["waited_from"] > 120.0 and not s["wait_flagged"]:  # No dish takes this long: it may never come free.
+			s["wait_flagged"] = true
+			note("STUCK? %swaiting over 120s for %s" % [who, s["waiting"]])
+		last_branch = "waiting for " + s["waiting"]
+		s["stuck"] = 0.0
+		return
+	if not String(s.get("waiting", "")).is_empty():
+		note("%s   waited %.1fs for %s" % [who, t - s["waited_from"], s["waiting"]])
+		s["waiting"] = ""
 	last_branch = "go to " + target.get_parent().name
 	var to := target.global_position
 	var from := me.global_position
@@ -531,6 +549,14 @@ func _up_to_the_roof(me: Player) -> bool:
 		if _led[id]:
 			note("ROOF %s goes up" % guest.display_name)
 	return _led[id]
+
+
+# A stove or oven someone else is cooking at (a close-up or the stir game).
+static func _busy_for(target: Interactable, me: Player) -> bool:
+	var station := target.get_parent() as CookingStation
+	if station == null:
+		return false
+	return station.session != null or (station.minigame != null and station._cook != me)
 
 
 # At a drink machine: along to the right tap, hold interact until the fill line,
