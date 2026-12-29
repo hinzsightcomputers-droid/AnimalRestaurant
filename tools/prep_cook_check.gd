@@ -81,7 +81,15 @@ func _ready() -> void:
 	var board: ChoppingBoard = prep._board
 	_check("a board of their own", board != null and board.helper == prep)
 	_check("no chop prompt on their board for a chef", board != null and board._prompt_for(0) == "")
+	await _until(func(): return prep.carrying != null, 20.0)
+	var model_path := prep.carrying.model_path() if prep.carrying != null else ""
+	_check("carrying the ingredients' own model (%s), not the box" % model_path.get_file(), \
+		prep._look != null and prep._look.visible and not prep._crate.visible)
+	Engine.time_scale = 1.0
+	await _shot_of(prep, "prep_carrying.png")
+	Engine.time_scale = SPEED
 	await _until(func(): return prep.job == PrepCook.Job.CHOP and prep._path.is_empty(), 40.0)
+	_check("put down to chop: nothing in their hands", prep._look != null and not prep._look.visible and not prep._crate.visible)
 	_check("chopping at the board (%.2f m from its front)" % _flat(prep.global_position - prep._in_front_of(board)), _flat(prep.global_position - prep._in_front_of(board)) < 0.6)
 	_check("the board's knife is in their hands", not board.knife[0].visible)
 	Engine.time_scale = 1.0

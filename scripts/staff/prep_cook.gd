@@ -15,7 +15,8 @@ extends StaffHelper
 enum Job { NONE, TO_FREEZER, TO_BOARD, CHOP, TO_REST }
 
 const REST_FROM_FREEZER := Vector3(1.0, 0.0, 1.0)  # Where they wait, from the freezer (in its own turn: +z is its front).
-const FIND_SECONDS := 5.0     # How often they look round the kitchen again for boards and freezers (more get bought).
+const CRATE_SIZE := Vector3(0.36, 0.18, 0.26)  # What they carry fits this (the plain crate's size).
+const FIND_SECONDS := 5.0    # How often they look round the kitchen again for boards and freezers (more get bought).
 
 var carrying: Ingredients = null   # Out of the freezer, on the way to the board or being chopped.
 
@@ -26,7 +27,9 @@ var _boards: Array = []
 var _freezers: Array = []
 var _found_left := 0.0
 var _chop_left := 0.0              # Till the next knife sound.
-var _crate := MeshInstance3D.new()
+var _crate := MeshInstance3D.new()   # A tinted box, for ingredients with no model of their own.
+var _look: ModelFit = null          # The ingredients' own model, as chefs carry them (HeldItemDisplay).
+var _look_of: Ingredients = null    # What _look was made for, so it's only rebuilt when that changes.
 
 
 func _init() -> void:
@@ -36,7 +39,7 @@ func _init() -> void:
 func _ready() -> void:
 	super._ready()
 	var box := BoxMesh.new()
-	box.size = Vector3(0.36, 0.18, 0.26)
+	box.size = CRATE_SIZE
 	_crate.mesh = box
 	_crate.position = HOLD_AT
 	_crate.visible = false
@@ -165,7 +168,7 @@ func _start_chopping() -> void:
 	_chop_left = 0.0
 	_work_left = _speed("chop_seconds", 9.0) * clampf(carrying.chops_needed() / 6.0, 0.7, 1.5)
 	_board.show_knife(false)
-	_crate.visible = false
+	_show_crate()  # Put down on the board to chop.
 
 
 func _chopped() -> void:
@@ -186,6 +189,7 @@ func _chopped() -> void:
 	_order = null
 	carrying = null
 	job = Job.NONE
+	_show_crate()
 
 
 # Their order's gone (or a chef took the board): they put it all down and think again.
@@ -239,11 +243,35 @@ func _working() -> bool:
 func _animate(what: String, delta: float) -> void:
 	super._animate(what, delta)
 	_crate.position = HOLD_AT
+	if _look != null:
+		_look.position = _look_bottom()
 
 
+# What they're carrying, in their hands: its own model (the one a chef carries,
+# from data/ingredients.json), or the box tinted its colour if it has none.
 func _show_crate() -> void:
-	_crate.visible = carrying != null and job != Job.CHOP
-	if carrying != null:
+	if carrying != _look_of:
+		_swap_look()
+	var held := carrying != null and job != Job.CHOP
+	_crate.visible = held and _look == null
+	if _look != null:
+		_look.visible = held
+
+
+func _swap_look() -> void:
+	if _look != null:
+		_look.queue_free()
+		_look = null
+	_look_of = carrying
+	if carrying == null:
+		return
+	_look = ModelFit.place(carrying.model_path(), self, _look_bottom(), Vector3(CRATE_SIZE.x, 0.0, CRATE_SIZE.z))
+	if _look == null:
 		var tint := StandardMaterial3D.new()
 		tint.albedo_color = carrying.color()
 		_crate.material_override = tint
+
+
+# ModelFit stands a model on its spot, so the model's spot is the crate's bottom.
+func _look_bottom() -> Vector3:
+	return HOLD_AT - Vector3(0.0, CRATE_SIZE.y * 0.5, 0.0)
