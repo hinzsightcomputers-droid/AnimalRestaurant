@@ -322,6 +322,9 @@ func _up_prompt(player_index: int) -> String:
 
 
 func _down_prompt(player_index: int) -> String:
+	var player := Player.find(get_tree(), player_index)
+	if player != null and player.movement_locked:
+		return ""  # Not over the surprise party, or a talk by the stairs.
 	return "" if _moving.has(player_index) else text("go_down")
 
 
