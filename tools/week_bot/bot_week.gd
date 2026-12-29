@@ -461,6 +461,8 @@ func play_step(p := 0) -> void:
 		await tick(0.5)
 		return
 	var target: Interactable = step.get("target")
+	if k == "lead" and _up_to_the_roof(me):
+		target = Rooftop.current.stairs_up
 	if target == null or not is_instance_valid(target) or me.movement_locked:
 		last_branch = "no target" if target == null or not is_instance_valid(target) else "locked"
 		return
@@ -499,6 +501,23 @@ func play_step(p := 0) -> void:
 			note("%scan't reach %s (focused %s)" % [who, target.get_parent().name, me.interactor.focused.get_parent().name if me.interactor.focused else "nothing"])
 			s["stuck"] = -6.0
 			me.global_position = Vector3(to.x, from.y, to.z) - away.normalized() * 0.8
+
+
+# Friday and Saturday dinners at stage 5: every other guest is led up to the
+# roof while a table's free there (the arrow only knows the nearest table).
+var _led := {}  # Customer id -> whether they go up.
+func _up_to_the_roof(me: Player) -> bool:
+	var guest := cm.leading(me.player_index)
+	if guest == null or not Rooftop.dining_now() or Rooftop.is_up(me.global_position):
+		return false
+	if not cm._tables().any(func(table): return Rooftop.is_up(table.global_position) and table.can_seat(me.player_index)):
+		return false
+	var id := guest.get_instance_id()
+	if not _led.has(id):
+		_led[id] = _led.size() % 2 == 0
+		if _led[id]:
+			note("ROOF %s goes up" % guest.display_name)
+	return _led[id]
 
 
 # At a drink machine: along to the right tap, hold interact until the fill line,
