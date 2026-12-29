@@ -87,12 +87,17 @@ func _ready() -> void:
 	player.set_held_item(TakeoutBag.of_dish(CookedDish.new(far_orders[0], 0.9)))
 	car._on_interacted(0)
 	ok = _check("the first bag's in the van", car.loaded.size() == 1) and ok
+	var guide: Guide = _find(get_tree().root, func(n): return n is Guide)[0]
+	ok = _check("the Guide doesn't say to drive with half a basket", car.job_for(0) == "" and guide.next_step(player, {}).get("target") != car.interactable) and ok
 	ok = _check("it won't drive with half a basket", car._waiting_basket() != "" and car._prompt_for(0).begins_with("Drive")) and ok
 	car._on_interacted(0)
 	ok = _check("so it doesn't", car.driver < 0) and ok
 	player.set_held_item(TakeoutBag.of_dish(CookedDish.new(far_orders[1], 0.9)))
 	car._on_interacted(0)
 	ok = _check("the whole basket's in", car.loaded.size() == 2 and car._waiting_basket() == "") and ok
+
+	var step := guide.next_step(player, {})
+	ok = _check("the Guide says to climb in and drive (\"%s\")" % step.get("hint", ""), step.get("target") == car.interactable and String(step.get("hint", "")).begins_with("The van")) and ok
 
 	# The drive: the cab, the door, paid once with the fee.
 	DeliveryDrive.test_autopilot = true

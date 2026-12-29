@@ -222,6 +222,7 @@ func _ready() -> void:
 		await intro_step()
 	note("in the restaurant: game day %d  money $%d  stars %d  phase %s" % [GameState.day_number, GameState.money, GameState.stars, DayCycle.phase_name()])
 	_grab_nodes()
+	DeliveryDrive.test_autopilot = true  # The van's drives steer themselves (the talks at the doors are pressed through).
 	Settings.guide_always = true  # The "Guide arrow" setting: the arrow stays on after the tutorial.
 	if players > 1:
 		playing = true

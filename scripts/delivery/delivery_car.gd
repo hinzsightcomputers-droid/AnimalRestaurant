@@ -100,6 +100,17 @@ func available() -> bool:
 	return DayCycle.is_night() and GameState.phone_unlocked and driver < 0
 
 
+# What there is for this chef to do at the wheel (the Guide): "drive" once it's
+# loaded and nobody's basket is only part in, "navigate" when another chef's
+# waiting for someone to hop in, "wait" when they're the one waiting, or "".
+func job_for(player_index: int) -> String:
+	if not available() or loaded.is_empty() or not _waiting_basket().is_empty():
+		return ""
+	if waiting_driver < 0 or not needs_navigator():
+		return "drive"
+	return "wait" if waiting_driver == player_index else "navigate"
+
+
 func _prompt_for(player_index: int) -> String:
 	var player := Player.find(get_tree(), player_index)
 	if player == null or not available() or player.movement_locked:

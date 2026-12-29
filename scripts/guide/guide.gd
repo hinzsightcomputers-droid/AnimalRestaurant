@@ -177,6 +177,10 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 	var wheel := _first(TicketWheel) as TicketWheel
 	if not player.tickets.is_empty() and wheel != null and not TicketWheel.is_full(get_tree()):
 		return _step(wheel.interactable, "clip")
+	var car := delivery_manager.car
+	var driving := car.job_for(index) if car != null else ""
+	if driving == "wait":  # At the wheel till someone hops in.
+		return _wait("van_wait", {})
 	# The first customer comes first; while they sit, eat or wait, the arrow shows
 	# what else needs doing (so a new chef isn't left standing while others wait).
 	var lesson_wait := {}
@@ -246,6 +250,8 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 	jobs.append(chats)
 	var apprentice := _first(Apprentice) as Apprentice  # Stage 5: her mishaps are how she learns.
 	jobs.append([_job(apprentice.mishap_job() if apprentice != null else null, "mishap", "mishap", { "name": Apprentice.name_of() })])
+	# Bags in the van (or cart) and nothing left to cook: someone has to take them, or the night never ends.
+	jobs.append([_job(car.interactable if not driving.is_empty() else null, "van_" + driving, "van", { "vehicle": DeliveryCar.vehicle_word() })])
 	var menu_board := MenuBoard.find(get_tree())
 	jobs.append([_job(menu_board.interactable if menu_board != null and menu_board.is_waiting() and menu_board.session == null else null, "write_menu", "menu")])
 	jobs.append([_job(counter if day_manager.bell_ready() else null, "ring_bell", "bell")])
