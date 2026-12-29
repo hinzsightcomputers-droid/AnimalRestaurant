@@ -9,7 +9,7 @@
 			"new_things": ["Four window booths", "A bar with four stools", "More tables, set the way you'd find them in a real bistro", "A new wall for decor", "Room for one more customer at a time"],
 			"arrival_bonus": 1,
 			"grow_left": 3.0 },
-		{ "stage": 3, "name": "Neighborhood Restaurant", "stars": 3, "fee": 3000, "built": true,
+		{ "stage": 3, "name": "Neighborhood Restaurant", "stars": 3, "fee": 2400, "built": true,
 			"description": "A wide patio out front under string lights with its own side door, a wooden back deck by a lily pond, a kitchen garden out back, and the kitchen knocked through to the left: room to move, a second freezer and another chopping board.",
 			"reveal": "The crew worked through the night: welcome to the Neighborhood Restaurant! The kitchen's bigger.",
 			"new_things": ["A wider patio out front with string lights and a side door", "A wooden back deck with string lights by a lily pond", "A kitchen garden out back: plant, water, harvest", "Regulars book tables ahead on the MyFone", "A photo wall for your best friends", "A bigger kitchen with room to move", "A second freezer", "Another chopping board"],
