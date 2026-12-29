@@ -650,9 +650,14 @@ func scripted_hold(delta: float, input: CookInput) -> bool:
 		input.stick = _scripted_aim
 		return _power < _scripted_goal  # Let go (pushing the aim) at the goal.
 	var down: float = _doneness[_down_side()]
-	if down < 1.0:  # Cooking: drift toward the middle, a little circle so it never sticks.
-		var t := Time.get_ticks_msec() * 0.002
-		input.stick = (-_offset * 8.0).limit_length(0.6) + Vector2(cos(t), sin(t)) * 0.35
+	# Cooking: held near the middle (the hot spot), a small quick circle so it
+	# never sticks. Tossed just past seared: the wind-up cooks it a touch more,
+	# so it lands near 1.0, well inside "just right" (perfect_from..perfect_to).
+	# (A wide slow circle and waiting for 1.0 had it at ~30 s, where a good
+	# player takes ~22.)
+	if down < perfect_from + 0.05:
+		var t := Time.get_ticks_msec() * 0.006
+		input.stick = (-_offset * 12.0).limit_length(0.6) + Vector2(cos(t), sin(t)) * 0.15
 		return false
 	if _offset.length() > _room() * 0.4:
 		input.stick = (-_offset * 10.0).limit_length(1.0)
