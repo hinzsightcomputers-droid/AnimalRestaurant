@@ -60,6 +60,28 @@ func _ready() -> void:
 	guests[1].drink_wait = 90.0
 	step = guide.next_step(player, {})
 	_check("waited 90 s for a hot one: the drink first (%s), at the brew machine" % step.get("key", ""), step.get("key", "") == "make_drink" and step.get("target") == DrinkStation.with_work_for(get_tree(), 0).interactable and DrinkStation.with_work_for(get_tree(), 0).brewer)
+	order.customer = guests[0]
+	guests[0].wait_seconds = 120.0
+	step = guide.next_step(player, {})
+	_check("someone's waited longer for a dish: the dish first (%s)" % step.get("key", ""), step.get("key", "") == "freezer")
+	guests[0].wait_seconds = 0.0
+	guests[1]._set_state(Customer.State.WAITING_FOOD_ORDER)
+	step = guide.next_step(player, {})
+	_check("a clip free: take the food order (%s)" % step.get("key", ""), step.get("key", "") == "food_order")
+	var extra: Array[Order] = []
+	while not TicketWheel.is_full(get_tree()) and extra.size() < 40:
+		extra.append(Order.new(null, plain[0], {}))
+		extra.back().on_wheel = true
+		guide.order_board.orders.append(extra.back())
+	step = guide.next_step(player, {})
+	_check("the wheel's full: something else (%s)" % step.get("key", ""), TicketWheel.is_full(get_tree()) and step.get("target") != null and step.get("key", "") != "food_order")
+	player.add_ticket(extra.back())
+	step = guide.next_step(player, {})
+	_check("the last ticket's in their pocket: clip it (%s)" % step.get("key", ""), step.get("key", "") == "clip")
+	player.take_tickets()
+	for full in extra:
+		guide.order_board.orders.erase(full)
+	guests[1]._set_state(Customer.State.WAITING_FOR_DRINK)
 	guests[1].drink_wait = 35.0
 	_check("the cold one's waited longer: the fountain", not DrinkStation.with_work_for(get_tree(), 0).brewer)
 	print("WAIT %s" % ("ALL OK" if ok else "SOME FAILED"))

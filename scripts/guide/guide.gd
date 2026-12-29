@@ -175,7 +175,7 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 	if DayCycle.is_new_day_waiting():
 		return _step(customer_manager.order_counter.interactable, "open_up")
 	var wheel := _first(TicketWheel) as TicketWheel
-	if not player.tickets.is_empty() and wheel != null and not TicketWheel.is_full(get_tree()):
+	if not player.tickets.is_empty() and wheel != null and wheel.has_empty_clip():
 		return _step(wheel.interactable, "clip")
 	var car := delivery_manager.car
 	var driving := car.job_for(index) if car != null else ""
@@ -193,7 +193,9 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 	var jobs: Array[Array] = []  # Most pressing first; each a list of { target, hint, claim }.
 	jobs.append([_job(phone.interactable if phone != null and phone.is_ringing() else null, "phone", "phone")])
 	var front: Array = []
-	for customer in _customers(Customer.State.WAITING_DRINK_ORDER) + _customers(Customer.State.WAITING_FOOD_ORDER):
+	# (No clip free on the wheel: no food order can be taken till a dish is done.)
+	var ordering := _customers(Customer.State.WAITING_FOOD_ORDER) if not TicketWheel.is_full(get_tree()) else []
+	for customer in _customers(Customer.State.WAITING_DRINK_ORDER) + ordering:
 		var hint := "drink_order" if customer.state == Customer.State.WAITING_DRINK_ORDER else "food_order"
 		front.append(_job(customer.interactable, hint, customer, { "name": customer.display_name }))
 	var counter := customer_manager.order_counter.interactable
@@ -224,10 +226,15 @@ func next_step(player: Player, claimed: Dictionary) -> Dictionary:
 	for board in _all(ChoppingBoard).filter(func(b): return is_instance_valid(b) and b.is_inside_tree() and b.prepped != null):
 		prepped.append(_job(board.interactable, "take_prep", "prep_%s" % board.name, { "what": board.prepped.display_name() }))
 	jobs.append(prepped)
-	# A drink someone's waited a while for comes before the next dish: it's quick, and they can't order food till it's there.
+	# A drink someone's waited a while for, longer than anyone's waited for a dish nobody's started, comes
+	# before the next dish: it's quick, and they can't order food till it's there. (Always drinks first, and the dishes pile up.)
 	var drinks := DrinkStation.with_work_for(get_tree(), index)
 	var drink_job := [_job(drinks.interactable if drinks != null else null, "make_drink", "drinks")]
-	var drinks_first := drinks != null and drinks.longest_wait() > float(settings().get("drink_first_after", 30.0))
+	var dish_wait := 0.0
+	for order: Order in order_board.orders:
+		if order.state == Order.State.WAITING and order.customer != null and is_instance_valid(order.customer):
+			dish_wait = maxf(dish_wait, order.customer.wait_seconds)
+	var drinks_first := drinks != null and drinks.longest_wait() > maxf(float(settings().get("drink_first_after", 30.0)), dish_wait)
 	if drinks_first:
 		jobs.append(drink_job)
 	# One chef per order waiting for its ingredients, up to one per freezer (a bigger kitchen has two).

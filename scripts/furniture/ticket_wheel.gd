@@ -66,6 +66,12 @@ static func is_full(tree: SceneTree) -> bool:
 	return wheel != null and wheel.order_board.orders.size() >= wheel.clips
 
 
+# A clip with nothing on it. (is_full counts the tickets still in pockets, which
+# have theirs to come.)
+func has_empty_clip() -> bool:
+	return _tickets.size() < clips
+
+
 # Clips not spoken for yet (lots when there's no wheel).
 static func free_clips(tree: SceneTree) -> int:
 	var wheel := tree.get_first_node_in_group(GROUP) as TicketWheel
