@@ -24,7 +24,7 @@ var _idle := 0.0
 var _shakes := 0
 var _shaker: Node3D
 var _fill: MeshInstance3D
-var _meter := Node3D.new()
+var _meter: Node3D
 var _scripted_wait := 0.0
 
 
@@ -37,6 +37,7 @@ func marks_spot() -> bool:
 
 
 func _begin() -> void:
+	_meter = Node3D.new()  # Made here, not with the action: a recipe's own copy never begins, so nothing would free them.
 	var pot := session.surface(in_surface)
 	_shaker = _make_shaker()
 	_shaker.position = pot.position + Vector3(pot.radius() * 1.6, 0.18, 0.0)

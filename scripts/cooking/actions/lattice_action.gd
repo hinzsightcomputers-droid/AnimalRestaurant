@@ -32,7 +32,7 @@ var _taken := {}                           # "across" / "down" -> slot indices w
 var _knife: MeshInstance3D                 # Over the sheet: where the next strip comes off.
 var _sheet: Dictionary
 var _scripted_at := Vector2.INF            # A reel: where it cuts next.
-var _guides := Node3D.new()               # Dashed lines where the next strips go.
+var _guides: Node3D               # Dashed lines where the next strips go.
 
 
 func _init() -> void:
@@ -57,6 +57,7 @@ func uses_cursor() -> bool:
 
 
 func _begin() -> void:
+	_guides = Node3D.new()  # Made here, not with the action: a recipe's own copy never begins, so nothing would free them.
 	var cookies: Array = session.context.get("cookies", [])
 	if cookies.is_empty():
 		finish(1.0)

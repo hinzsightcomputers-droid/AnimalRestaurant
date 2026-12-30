@@ -98,7 +98,7 @@ func _ready() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == TOGGLE_KEY:
+	if OS.is_debug_build() and key != null and key.pressed and not key.echo and key.keycode == TOGGLE_KEY:
 		enabled = not enabled
 		GameEvents.announce("New art style %s (F7)" % ("on" if enabled else "off"))
 		get_viewport().set_input_as_handled()

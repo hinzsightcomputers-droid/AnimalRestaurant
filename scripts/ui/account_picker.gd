@@ -92,6 +92,7 @@ func _show_next() -> void:
 		button.add_theme_font_size_override("font_size", 22)
 		button.pressed.connect(_choose.bind(account["id"]))
 		account_list.add_child(button)
+	_link_list()
 	account_scroll.visible = not choices.is_empty()
 	account_scroll.custom_minimum_size.y = mini(choices.size() * ROW_HEIGHT, MAX_LIST_HEIGHT)
 
@@ -100,6 +101,21 @@ func _show_next() -> void:
 		(letters.get_child(0) as Button).grab_focus()
 	else:
 		(account_list.get_child(account_list.get_child_count() - choices.size()) as Button).grab_focus()
+
+
+# Up and down go through every chef in turn, even those scrolled out of sight
+# (left to itself, the d-pad skips past them to the name box).
+func _link_list() -> void:
+	account_scroll.follow_focus = true
+	var rows := account_list.get_children().filter(func(row): return not row.is_queued_for_deletion())
+	for i in rows.size():
+		var row: Button = rows[i]
+		row.focus_neighbor_top = row.get_path_to(rows[maxi(i - 1, 0)])
+		if i < rows.size() - 1:
+			row.focus_neighbor_bottom = row.get_path_to(rows[i + 1])
+	if not rows.is_empty():
+		rows[-1].focus_neighbor_bottom = rows[-1].get_path_to(letters.get_child(0))
+		name_edit.focus_neighbor_top = name_edit.get_path_to(rows[-1])
 
 
 # Typing on a keyboard always goes into the name box, whatever has focus (so

@@ -38,8 +38,8 @@ var _home := Vector3.ZERO
 var _rise := {}                            # Cookie -> its scale, height and top before it rose.
 var _puffed := 0.0
 var _raw := {}                             # Cookie material -> its raw color.
-var _glow := OmniLight3D.new()
-var _meter := Node3D.new()
+var _glow: OmniLight3D
+var _meter: Node3D
 var _fill: MeshInstance3D
 var _hum: AudioStreamPlayer3D
 var _burning := false  # Past golden: the cook looks up, startled, once.
@@ -63,6 +63,8 @@ func aims() -> bool:
 
 
 func _begin() -> void:
+	_glow = OmniLight3D.new()  # Made here, not with the action: a recipe's own copy never begins, so nothing would free them.
+	_meter = Node3D.new()
 	_tray = session.surface(tray)
 	_home = _tray.position
 	for cookie: MeshInstance3D in session.context.get("cookies", []):

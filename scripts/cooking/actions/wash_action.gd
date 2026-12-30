@@ -35,7 +35,7 @@ var _bin: DishBinModel
 var _dish: Node3D = null                   # The one being washed.
 var _carrying := false
 var _spots: Array[Dictionary] = []         # { node, dirt, offset } on the dish being washed.
-var _sponge := Node3D.new()
+var _sponge: Node3D
 var _last := Vector3.ZERO
 var _left := 0
 var _load := 0                             # Dishes the bin came with.
@@ -59,6 +59,7 @@ var _profile := PackedFloat32Array()       # The top of the dish being washed at
 
 
 func _begin() -> void:
+	_sponge = Node3D.new()  # Made here, not with the action: a recipe's own copy never begins, so nothing would free them.
 	_bin = session.surface(bin_surface).get_node("Bin")
 	_left = _bin.contents.get_child_count()
 	_load = _left

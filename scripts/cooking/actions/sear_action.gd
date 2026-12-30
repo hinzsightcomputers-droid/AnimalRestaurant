@@ -67,9 +67,9 @@ const PAN_WIDTH := 0.663                # The pan model's width over its length.
 const TILE := 30                        # The map's squares, in pixels (smaller in split screen).
 const MOUSE_TILT_REACH := 0.2           # The mouse this far from the pan's middle tips it all the way.
 
-var _pan := Node3D.new()                 # Its middle at the pan's middle, on the floor of the pan.
+var _pan: Node3D                 # Its middle at the pan's middle, on the floor of the pan.
 var _burner: Node3D
-var _steak := Node3D.new()
+var _steak: Node3D
 var _faces: Array[Color] = []            # Each side's color, its alpha how done it is.
 var _look := ShaderMaterial.new()
 var _fat: CPUParticles3D                 # Sizzling round where it sits.
@@ -114,6 +114,8 @@ func uses_cursor() -> bool:
 
 
 func _begin() -> void:
+	_pan = Node3D.new()  # Made here, not with the action: a recipe's own copy never begins, so nothing would free them.
+	_steak = Node3D.new()
 	_build_burner()
 	_build_pan()
 	_build_steak()

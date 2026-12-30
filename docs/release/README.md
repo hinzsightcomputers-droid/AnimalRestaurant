@@ -8,15 +8,18 @@
 
 `build/` is ignored by git.
 
-1. **Export templates (once).** Install the Godot 4.7.2 export templates: Editor > Manage Export Templates > Download and Install, about 1 GB. They aren't installed on the dev laptop yet.
+1. **Export templates (once).** Install the Godot 4.7.2 export templates: Editor > Manage Export Templates > Download and Install, about 1 GB. On the dev laptop since 2026-12-30 (just the Windows and Linux 64-bit ones).
 2. **Check what's left out.** Run:
 
        godot --headless --path . --script res://tools/export_check.gd
 
    It must say `0 problem(s)`. It lists anything the game ships that depends on a file the preset leaves out.
-3. **Export.** Use Project > Export > Windows > Export Project, or:
+3. **Export.** From Git Bash (steps 2 and 3 together, about 2 minutes):
 
-       godot --headless --path . --export-release "Windows" "build/windows/Dinner Time.exe"
+       tools/release/build.sh            # Windows and Steam Deck
+       tools/release/build.sh playtest   # Windows with the F3 panel still in it
+
+   F3 (debug panel), F4 and F7 only work in the editor and the playtest build, not in the release.
 
 4. **Play it.** Run the .exe from `build/windows`, not the editor. A first launch should go:
    - the logo
@@ -52,11 +55,23 @@ Ways to shrink it further, if it matters:
 - Smaller textures on the Meshy models, which use 2048 or 4096 pixel textures. They could be imported at half size (`process/size_limit`).
 - Ogg Vorbis for the long music.
 
-### Checked so far (without templates)
+### Checking the release build itself
 
-The data pack was exported on its own (`--export-pack`, no templates needed) and run with the editor's exe (`--main-pack`). It's laid out the same as a real build. Both passed with 0 problems:
-- a brand-new player, from the logo into the restaurant, gamepad only (tools/gamepad_fresh_check)
-- every menu, the shop and photo mode on a copy of a day-8 save (tools/gamepad_check)
+The checks in `tools/` can run on real release code:
+
+    tools/release/build.sh check
+    SAVE=none tools/release/check.sh gamepad_fresh          # a brand-new player
+    SAVE=<folder with a save> tools/release/check.sh gamepad cafe drink
+
+Do this for each beta build. It finds things the editor hides. On 2026-12-30:
+the release build crashed as it closed if anything made of dough had been
+baked (the recipes' own copies of some cooking steps held a light nothing
+freed). Fixed; every dish now closes cleanly.
+
+Passing on the release build (2026-12-30): a brand-new player from the logo to
+the restaurant and every menu at 1280x800, gamepad only; every dish's close-up;
+drinks; the café; the rooftop; event nights; the apprentice; star unlocks;
+buying a stage; the prep cook.
 
 ## Store checklist (Steam)
 
@@ -81,10 +96,10 @@ Decisions only Alex can make are marked **(Alex)**.
   - **Recommended:** a dedicated graphics card for 3–4 player split screen at 1080p.
   - These were measured on one laptop. Confirm on another PC if possible.
 - [ ] Steam Deck: the game plays fully with a controller and uses built-in graphics (Effects: Light). To check on a real Deck:
-  - text is readable at 1280x800
+  - text is readable at 1280x800 (looks fine in pictures taken at that size)
   - nothing needs a keyboard or mouse
   - it suspends and resumes cleanly
-- [ ] Windows exe icon. Godot sets it from `assets/icon.png` only if rcedit is set up (Editor Settings > Export > Windows > rcedit). Otherwise the .exe shows Godot's icon.
+- [x] Windows exe icon: Stitches, set by the export (no rcedit needed in Godot 4.7).
 - [ ] Code signing (optional). Unsigned builds show a SmartScreen warning when downloaded directly. Steam installs avoid most of that.
 - [ ] Steamworks (achievements, cloud saves) isn't in the game. Steam Cloud can still sync the save folder without code (Auto-Cloud). The saves are in the user folder: `%APPDATA%/Godot/app_userdata/AnimalRestaurant`.
   - project.godot pins that folder (`config/custom_user_dir_name`), so the project's old name lives on in it. Renaming it to "Dinner Time" would have to happen **before launch**, with the playtesters' saves moved over; afterwards players would lose theirs **(Alex)**.

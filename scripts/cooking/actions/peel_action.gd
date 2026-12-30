@@ -40,7 +40,7 @@ const ASIDE_DROP := 0.035                  # The counter's this much lower than 
 @export var peeler_height := 0.03          # How high the peeler hovers when not pressed.
 
 var _carrot: Node3D                        # Laid along the board (see ChopAction.lay_along).
-var _spin := Node3D.new()                  # Turns the carrot about its length, a side at a time.
+var _spin: Node3D                  # Turns the carrot about its length, a side at a time.
 var _left := 0.0
 var _right := 0.0
 var _z := 0.0
@@ -72,6 +72,7 @@ func view_point() -> Vector3:
 
 
 func _begin() -> void:
+	_spin = Node3D.new()  # Made here, not with the action: a recipe's own copy never begins, so nothing would free them.
 	var board := session.surface(on_surface).position
 	_board_y = board.y
 	_left = board.x + offset_x - length * 0.5

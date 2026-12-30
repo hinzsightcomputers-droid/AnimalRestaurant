@@ -50,6 +50,9 @@ func _ready() -> void:
 	cafe._on_door(0)
 	await get_tree().create_timer(1.4).timeout
 	_check("inside", cafe.is_inside(player))
+	if OS.get_environment("STOP_AT") == "1":
+		_finish()
+		return
 	await _shot("cafe_02_inside.png")
 
 	# A guest: in line, order, sit.
@@ -71,6 +74,9 @@ func _ready() -> void:
 	cafe._on_guest(0, guest)
 	await _until(func(): return guest["state"] == "waiting", 15.0)
 	_check("they've gone to sit and wait", guest["state"] == "waiting")
+	if OS.get_environment("STOP_AT") == "2":
+		_finish()
+		return
 	await _shot("cafe_04_waiting.png")
 
 	# The drink, in its close-up.
@@ -88,6 +94,9 @@ func _ready() -> void:
 			shots += 1
 			await _shot("cafe_05_drink_%d.png" % shots)
 	_check("a %s in hand (%.0f%%, %.0f s)" % [player.held_item.display_name() if player.held_item is Drink else "nothing", (player.held_item.quality * 100.0) if player.held_item is Drink else 0.0, clock], player.held_item is Drink)
+	if OS.get_environment("STOP_AT") == "3":
+		_finish()
+		return
 	await get_tree().create_timer(0.4).timeout
 	await _shot("cafe_06_holding.png")
 	var money := GameState.money
@@ -124,6 +133,9 @@ func _ready() -> void:
 		cafe._on_guest(0, guest)
 	await get_tree().create_timer(0.5).timeout
 	_check("all served: they paid ($%d)" % (GameState.money - money), GameState.money > money and guest["needs"].is_empty())
+	if OS.get_environment("STOP_AT") == "4":
+		_finish()
+		return
 	_check("settled in: %s" % guest["activity"].get("id", ""), guest["state"] == "staying")
 	await _shot("cafe_09_staying.png")
 
@@ -136,11 +148,17 @@ func _ready() -> void:
 			break
 		await _advance()
 	_check("chatted", guest["chatted"] and not guest["figure"].talking and not player.movement_locked)
+	if OS.get_environment("STOP_AT") == "5":
+		_finish()
+		return
 
 	# Home time.
 	guest["stay"] = 0.0
 	await _until(func(): return not guest in cafe.guests(), 20.0)
 	_check("they went home", not guest in cafe.guests())
+	if OS.get_environment("STOP_AT") == "6":
+		_finish()
+		return
 
 	# Someone else, at the counter stools, just to see you.
 	var visitor := {}
@@ -189,6 +207,9 @@ func _ready() -> void:
 	cafe._on_exit(0)
 	await get_tree().create_timer(1.4).timeout
 	_check("back outside", not cafe.is_inside(player) and _flat(player.global_position - cafe._door.global_position) < 2.0)
+	if OS.get_environment("STOP_AT") == "7":
+		_finish()
+		return
 	DayCycle.force(DayCycle.Phase.MEAL, 0)
 	await get_tree().create_timer(1.0).timeout
 	_check("the guests go when the day starts", cafe.guests().is_empty())

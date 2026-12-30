@@ -135,7 +135,7 @@ static func look_for_hour(hour: int) -> String:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var key_event := event as InputEventKey
-	if key_event != null and key_event.pressed and not key_event.echo and key_event.keycode == KEY_F4:
+	if OS.is_debug_build() and key_event != null and key_event.pressed and not key_event.echo and key_event.keycode == KEY_F4:
 		_apply_look(LOOK_ORDER[(LOOK_ORDER.find(_look_name) + 1) % LOOK_ORDER.size()])
 		return
 	if _picker != null:

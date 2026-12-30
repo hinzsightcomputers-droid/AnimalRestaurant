@@ -15,6 +15,7 @@ const DISHES := "pancakes,croissant,acorn_cookies,cherry_pie,pork_dumplings,appl
 var main: Node
 var player: Player
 var failed := 0
+var _steps := 0
 
 
 func _ready() -> void:
@@ -55,13 +56,18 @@ func _ready() -> void:
 func _play(id: String, session: CookSession) -> void:
 	var last: CookAction = null
 	var clock := 0.0
-	while is_instance_valid(session) and not session.is_finished and clock < 150.0:
+	while is_instance_valid(session) and not session.is_finished and clock < 260.0:
 		await get_tree().process_frame
 		clock += get_process_delta_time()
 		if not is_instance_valid(session) or session.current == null or session.current == last:
 			continue
 		if last != null:
 			print("CHECK %s '%s' %.2f" % [id, last.title, last.quality])
+		if OS.get_environment("STOP_AT") != "" and _steps >= int(OS.get_environment("STOP_AT")):
+			print("CHECK stopping at step %d" % _steps)
+			get_tree().quit()
+			return
+		_steps += 1
 		last = session.current
 		session.input.scripted = false
 		await _left_over(id, session)

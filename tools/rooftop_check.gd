@@ -105,6 +105,10 @@ func _ready() -> void:
 	customers._leading.erase(0)
 
 	# The hangout, after hours.
+	for i in 7:  # Not a night when everyone's at the class or on an outing.
+		if not roof._pick_friends().is_empty():
+			break
+		GameClock.set_offset_days(GameClock.offset_days() + 1)
 	roof.hangout_now()
 	await get_tree().create_timer(1.0).timeout
 	ok = _check("%d friends round the fire pit (%s)" % [roof.friends.size(), ", ".join(roof.friends)], roof.friends.size() >= 1) and ok

@@ -16,7 +16,7 @@ func _ready() -> void:
 		var d: Node = get_script().new()
 		d.driver = true
 		get_tree().root.add_child.call_deferred(d)
-		get_tree().change_scene_to_file.call_deferred(ProjectSettings.get_setting("application/run/main_scene"))
+		get_tree().change_scene_to_file.call_deferred("res://scenes/intro/logo_splash.tscn")
 		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	await _wait(2.0)

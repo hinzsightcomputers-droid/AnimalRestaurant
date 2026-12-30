@@ -49,6 +49,10 @@ var _wipe_armed := false
 
 func _ready() -> void:
 	visible = false
+	if not OS.is_debug_build():  # Not in the game players get: only in the editor and debug exports.
+		queue_free()
+		set_process_input(false)
+		return
 	_build()
 
 

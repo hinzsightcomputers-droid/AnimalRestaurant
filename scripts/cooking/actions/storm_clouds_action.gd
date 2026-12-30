@@ -155,4 +155,4 @@ func scripted_hold(delta: float, input: CookInput) -> bool:
 	var round := Vector2.from_angle(start + _dropped * TAU / clouds) * bowl.radius() * ring_share
 	var target := Vector3(bowl.position.x + round.x, bowl.liquid_top(), bowl.position.z + round.y)
 	input.move_to(target, delta, 2.0)
-	return _cloud.position.distance_to(target + Vector3(0.0, 0.07, 0.0)) < 0.006 and not input.held
+	return _cloud.position.distance_to(target + Vector3(0.0, 0.07, 0.0)) < 0.014 and not input.held  # The gap moves on: the cloud trails it by about 8 mm.

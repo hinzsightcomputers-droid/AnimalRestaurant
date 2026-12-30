@@ -11,13 +11,14 @@ extends CookAction
 @export var crumbs_per_spill := 5
 
 var _spills: Array[Dictionary] = []        # { at, radius, dirt, material, crumbs }
-var _cloth := Node3D.new()
+var _cloth: Node3D
 var _last := Vector3.ZERO
 var _rubbed := 0.0                         # How far the cloth's gone since it last left a streak.
 var _swish: AudioStreamPlayer3D
 
 
 func _begin() -> void:
+	_cloth = Node3D.new()  # Made here, not with the action: a recipe's own copy never begins, so nothing would free them.
 	for at in session.context.get("spills", []):
 		_spills.append(_make_spill(at))
 	_build_cloth()
