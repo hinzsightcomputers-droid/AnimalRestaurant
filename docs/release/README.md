@@ -79,6 +79,11 @@ Decisions only Alex can make are marked **(Alex)**.
 
 - [ ] **Launch price (Alex).**
 - [ ] Store page text: short description, long description, features, tags **(Alex)**.
+  - Draft for Alex to rewrite (2026-12-30): https://claude.ai/artifact/RqNut9XQ67gPurBhX184af. It also has the tags, page settings and an AI disclosure draft.
+- [ ] Steam dates, read on Valve's own pages 2026-12-30:
+  - Next Fest February 2027 is **cancelled**. The next is June 14-21 (register by April 25), only for games that release after June 21, so an April 11 launch misses it.
+  - **Couch Co-Op Fest, February 8-15**: needs local co-op, takes unreleased games with a public Coming Soon page, no demo or discount needed. Set Co-Op > Local under Basic Info, then register at partner.steamgames.com/optin/sale/couch_coop_2027.
+  - Store page review takes 3-5 business days; send it at least 7 days before it should go live. It has to be public at least 2 weeks before launch.
 - [ ] Capsule images:
   - header 920x430
   - small 462x174
